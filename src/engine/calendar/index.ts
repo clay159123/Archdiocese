@@ -81,12 +81,14 @@ function resolveDay(n: number, candidates: Candidate[], ctx: YearContext): {
 
   const memorials = all.filter(isObligatoryMemorial);
   if (winner === memorials[0] && memorials.length > 1) {
-    // Two obligatory memorials on one day: both become optional (Roman Missal, rubric for the
-    // Immaculate Heart). Mary, Mother of the Church prevails over another memorial. // VERIFY
+    // Mary, Mother of the Church prevails over another memorial, which is not celebrated that year
+    // (CDW Notification of March 24, 2018). Otherwise, two coinciding obligatory memorials both
+    // become optional (CDW Notification of December 8, 1998, Prot. n. 2671/98/L).
     const motherOfChurch = memorials.find((m) => m.id === 'mary-mother-church');
     if (motherOfChurch) {
       winner = motherOfChurch;
-      memorials.filter((m) => m !== motherOfChurch).forEach((m) => options.push(asOption(m, 'OPTIONAL_MEMORIAL')));
+      notes.push('The memorial of Mary, Mother of the Church prevails over the memorial of ' +
+        memorials.filter((m) => m !== motherOfChurch).map((m) => m.title).join(' and ') + ', which is omitted this year.');
     } else {
       winner = all.find((c) => c.temporal)!;
       memorials.forEach((m) => options.push(asOption(m, 'OPTIONAL_MEMORIAL')));
@@ -96,6 +98,7 @@ function resolveDay(n: number, candidates: Candidate[], ctx: YearContext): {
 
   for (const c of rest) {
     if (c === winner || isSolemnity(c) || c.temporal || options.some((o) => o.id === c.id)) continue;
+    if (winner.id === 'mary-mother-church') continue;
     const memorial = isObligatoryMemorial(c) || isOptionalMemorial(c);
     if (!memorial) continue; // impeded feasts are omitted that year (UNLYC 60)
     if (winner.temporal && winner.level === 9) {
@@ -174,7 +177,6 @@ function holyDayOfObligation(d: DraftDay, ctx: YearContext): boolean {
   const w = weekday(d.n);
   if (w === 0) return true;
   const id = d.winner.id;
-  const transferred = d.winner.notes.some((x) => x.startsWith('Transferred'));
   switch (id) {
     case 'nativity':
       return true;
@@ -184,8 +186,10 @@ function holyDayOfObligation(d: DraftDay, ctx: YearContext): boolean {
       // US: abrogated when the solemnity falls on a Saturday or a Monday (USCCB, 1991).
       return w !== 1 && w !== 6;
     case 'immaculate-conception':
-      // Patronal feast of the US: always obliges, except when transferred off a Sunday. // VERIFY
-      return !transferred;
+      // Patronal feast of the US: always obliges, even on a Saturday or Monday. When transferred
+      // off a Sunday of Advent, the obligation transfers with it (Dicastery for Legislative Texts,
+      // 2024, communicated to the US bishops; first applied December 9, 2024).
+      return true;
     case 'ascension':
       return !ctx.settings.ascensionOnSunday;
     default:

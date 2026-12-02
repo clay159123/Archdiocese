@@ -86,7 +86,7 @@ describe('transfers and coincidences', () => {
   it('moves the Immaculate Conception off a Sunday of Advent (2024)', () => {
     expect(day(2024, 12, 8).title).toBe('Second Sunday of Advent');
     expect(day(2024, 12, 9).id).toBe('immaculate-conception');
-    expect(day(2024, 12, 9).holyDayOfObligation).toBe(false);
+    expect(day(2024, 12, 9).holyDayOfObligation).toBe(true); // the obligation transfers too (2024 ruling)
   });
   it('moves the Annunciation out of Holy Week (2024)', () => {
     expect(findId(2024, 'annunciation')).toBe('4/8');
@@ -131,6 +131,21 @@ describe('transfers and coincidences', () => {
 // Checked against the USCCB "Liturgical Calendar for the Dioceses of the United States of America
 // 2027" (emendation of February 2026). A day-by-day comparison of all 398 days from November 29,
 // 2026 to December 31, 2027 matched except for this archdiocese's own proper feasts.
+describe('Mary, Mother of the Church', () => {
+  it('prevails over any memorial it meets, which is omitted', () => {
+    let coincidences = 0;
+    for (let y = 2000; y <= 2100; y++) {
+      const e = toYMD(easter(y) + 50);
+      const d = day(y, e.month + 1, e.day);
+      if (d.level < 10) continue; // a feast or solemnity (e.g. the Visitation, May 31) outranks it
+      expect(d.id).toBe('mary-mother-church');
+      expect(d.options).toEqual([]);
+      if (d.notes.some((n) => n.includes('prevails'))) coincidences++;
+    }
+    expect(coincidences).toBeGreaterThan(0);
+  });
+});
+
 describe('USCCB Liturgical Calendar 2027', () => {
   it('transfers the Annunciation from Holy Thursday to Monday, April 5', () => {
     expect(day(2027, 3, 25).id).toBe('holy-thursday');

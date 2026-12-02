@@ -75,13 +75,15 @@ and it will be fixed and cited.
   St. John Henry Newman (Oct 9); Easter Sunday ranked as a Solemnity; Holy Saturday shown in the
   Easter Vigil's color; Thanksgiving and Independence Day Masses offered as options.
 - The US proper calendar matches the USCCB's list (St. Teresa of Calcutta is not on it).
+- **Immaculate Conception moved off a Sunday:** the obligation transfers with it (Dicastery for
+  Legislative Texts, 2024; applied on December 9, 2024).
+- **Mary, Mother of the Church** prevails over a coinciding memorial, which is omitted
+  (CDW Notification, March 24, 2018). The Immaculate Heart is different: when it meets another
+  obligatory memorial both become optional (CDW Notification, December 8, 1998).
 
 ## Open items to verify
 
 - Folded chasubles for deacon and subdeacon in the 1962 rubrics: required, optional, or abolished?
 - Prelate of Honour: biretta tuft color and choir dress details
 - Transfer rules for St. Joseph (Mar 19) and the Annunciation (Mar 25) in every collision case
-- Immaculate Conception on a Sunday of Advent: the US handling of the obligation when transferred
 - Exact paragraph numbers for the bishop's insignia in the *Ceremonial of Bishops*
-- When Mary, Mother of the Church (Monday after Pentecost) coincides with another obligatory memorial,
-  the engine lets it prevail and makes the other optional (based on the CDW's 2018 clarification)
