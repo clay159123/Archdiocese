@@ -74,7 +74,7 @@ are included so the game's rules stay accurate. Setting: Latin Church, present d
 - Claimed apparitions or miracles: the bishop investigates and submits a judgment to the
   Dicastery for the Doctrine of the Faith (2024 Norms)
 
-**Abuse allegations** (to be handled seriously, if included at all; see open questions)
+**Abuse allegations** (realistic and sober; see design decisions)
 - Real procedures: report to civil authorities, remove from ministry pending investigation,
   diocesan review board, *Vos estis lux mundi* (2019/2023), the US Charter (2002)
 
@@ -179,9 +179,11 @@ Rules follow *Ut sive sollicite* (1969) and current practice.
 
 ---
 
-## Open questions
+## Design decisions
 
-- Tone: serious simulation, or lighter with humor?
-- Abuse crisis: realistic, abstracted, or left out?
-- Traditional Latin Mass: include as an option or not?
-- Art style for clergy and vestments: simple flat icons, or detailed paper dolls?
+- **Tone:** serious simulation. Events read like real chancery situations.
+- **Abuse allegations:** included realistically, with real procedures and real consequences,
+  including the harm to victims. Written soberly, never graphically, and never as a "win" to optimize.
+- **Traditional Latin Mass:** included as an option, decided under *Traditionis custodes*;
+  it unlocks the older vestments (maniple, tunicle).
+- **Art:** detailed layered SVG paper dolls for clergy and vestments.
