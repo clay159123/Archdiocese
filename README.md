@@ -13,6 +13,8 @@ npm install
 npm run dev
 ```
 
+Run the tests with `npm test`.
+
 Open the address it prints (usually http://localhost:5173).
 
 ## How to play (version 1)
@@ -20,7 +22,10 @@ Open the address it prints (usually http://localhost:5173).
 - Each turn is one month. Take up to **2 decisions** per month, then press **Next Month**.
 - Collections come in and operating costs go out. Christmas and Easter months draw bigger crowds.
 - Faith and Engagement slowly drift down unless you invest in them, and buildings decay.
-- The liturgical season and its color follow the real General Roman Calendar (Easter is computed).
+- The **Liturgical Calendar** tab shows every day of the year: the General Roman Calendar, the US
+  proper calendar, and the archdiocese's own feasts, with rank, color, optional memorials,
+  holy days of obligation, and fast and abstinence days. Precedence and transfers follow the
+  *Universal Norms on the Liturgical Year* (see `src/engine/calendar`, tested in `calendar.test.ts`).
 - Save, Load, and New Game use your browser's local storage.
 
 ## Code layout

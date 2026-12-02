@@ -75,3 +75,8 @@ and it will be fixed and cited.
 - Transfer rules for St. Joseph (Mar 19) and the Annunciation (Mar 25) in every collision case
 - Immaculate Conception on a Sunday of Advent: the US handling of the obligation when transferred
 - Exact paragraph numbers for the bishop's insignia in the *Ceremonial of Bishops*
+- When Mary, Mother of the Church (Monday after Pentecost) coincides with another obligatory memorial,
+  the engine lets it prevail and makes the other optional (based on the CDW's 2018 clarification)
+- Additions to the General Roman Calendar or the US proper calendar after 2021 (e.g. any celebration
+  added under Pope Leo XIV) are not yet included and need checking against the current *Ordo*
+- Whether St. Teresa of Calcutta (Sept. 5) has been added to the US proper calendar

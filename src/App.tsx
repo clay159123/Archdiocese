@@ -7,10 +7,12 @@ import ResourceBar from './components/ResourceBar';
 import ParishList from './components/ParishList';
 import ActionPanel from './components/ActionPanel';
 import EventLog from './components/EventLog';
+import CalendarPanel from './components/CalendarPanel';
 
 export default function App() {
   const [state, dispatch] = useReducer(gameReducer, undefined, () => loadGame() ?? createStartingState());
   const [notice, setNotice] = useState<string | null>(null);
+  const [tab, setTab] = useState<'dashboard' | 'calendar'>('dashboard');
 
   const flash = (text: string) => {
     setNotice(text);
@@ -43,7 +45,16 @@ export default function App() {
       />
       {notice && <div className="notice">{notice}</div>}
       <ResourceBar resources={state.resources} />
-      <main className="layout">
+      <nav className="tabs">
+        <button className={tab === 'dashboard' ? 'active' : ''} onClick={() => setTab('dashboard')}>Archdiocese</button>
+        <button className={tab === 'calendar' ? 'active' : ''} onClick={() => setTab('calendar')}>Liturgical Calendar</button>
+      </nav>
+      {tab === 'calendar' && (
+        <section className="panel">
+          <CalendarPanel year={state.year} month={state.month} />
+        </section>
+      )}
+      <main className="layout" hidden={tab !== 'dashboard'}>
         <section className="panel parishes">
           <h2>Parishes</h2>
           <ParishList parishes={state.parishes} />

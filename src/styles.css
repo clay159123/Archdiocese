@@ -90,3 +90,46 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   .layout { grid-template-columns: 1fr; grid-template-areas: 'parishes' 'actions' 'log'; }
   .resources { grid-template-columns: 1fr; }
 }
+
+/* Tabs */
+.tabs { display: flex; gap: 0.25rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); }
+.tabs button { border-radius: 6px 6px 0 0; border-bottom: none; }
+.tabs button.active { background: var(--accent); color: white; border-color: var(--accent); }
+.layout[hidden] { display: none; }
+
+/* Liturgical calendar */
+.swatch-none { border-style: dashed; }
+.calendar-head { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+.calendar-head h2 { margin: 0; min-width: 11rem; text-align: center; }
+.cycles { font-size: 0.9rem; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.calendar-dow { text-align: center; font-size: 0.8rem; color: var(--muted); padding-bottom: 2px; }
+.calendar-cell {
+  display: flex; flex-direction: column; align-items: stretch; text-align: left; gap: 2px;
+  min-height: 5.2rem; padding: 4px 6px; border-left: 6px solid; border-radius: 4px; font-size: 0.75rem;
+  overflow: hidden;
+}
+.calendar-cell.major { background: #fbf3df; }
+.calendar-cell.selected { outline: 2px solid var(--accent); }
+.cell-top { display: flex; gap: 4px; align-items: center; }
+.cell-day { font-weight: bold; font-size: 0.95rem; margin-right: auto; }
+.cell-title { line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.badge { font-size: 0.65rem; background: var(--accent); color: white; border-radius: 3px; padding: 0 3px; }
+.badge.penance { background: #5b2a86; }
+.day-detail { margin-top: 1rem; border-top: 3px double var(--gold); padding-top: 0.75rem; }
+.day-detail h3 { margin: 0.25rem 0 0.5rem; color: var(--accent); }
+.day-date { color: var(--muted); font-size: 0.9rem; }
+.day-facts { display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: center; }
+.day-facts .swatch { vertical-align: middle; }
+.obligation { color: var(--accent); font-weight: bold; }
+.penance-text { color: #5b2a86; font-weight: bold; }
+.day-options ul, .day-notes { margin: 0.4rem 0; padding-left: 1.2rem; }
+.day-options .swatch { vertical-align: middle; width: 0.8rem; height: 0.8rem; }
+.day-notes { font-style: italic; color: var(--muted); }
+.source { font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem; }
+
+@media (max-width: 800px) {
+  .calendar-cell { min-height: 3.2rem; font-size: 0.65rem; padding: 3px; border-left-width: 4px; }
+  .cell-title { display: none; }
+  .cell-top .badge { font-size: 0; width: 7px; height: 7px; padding: 0; border-radius: 50%; }
+}

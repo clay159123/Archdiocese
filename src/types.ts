@@ -8,6 +8,87 @@ export type Season =
   | 'Paschal Triduum'
   | 'Easter';
 
+// ---------- Liturgical calendar ----------
+
+export type LiturgicalColor = 'white' | 'red' | 'green' | 'violet' | 'rose' | 'black' | 'gold' | 'none';
+
+/** How a day or celebration is ranked (Universal Norms on the Liturgical Year, 8-15). */
+export type CelebrationKind =
+  | 'SOLEMNITY'
+  | 'FEAST'
+  | 'MEMORIAL'
+  | 'OPTIONAL_MEMORIAL'
+  | 'COMMEMORATION' // All Souls
+  | 'DAY_OF_PRAYER' // US: January 22
+  | 'SUNDAY'
+  | 'WEEKDAY'
+  | 'TRIDUUM';
+
+/** A celebration in the calendar data (fixed date). */
+export interface CelebrationDef {
+  id: string;
+  title: string;
+  kind: CelebrationKind;
+  color: LiturgicalColor;
+  altColors?: LiturgicalColor[];
+  /** 0 = January */
+  month: number;
+  day: number;
+  /** Celebration of the Lord (affects precedence). */
+  isLord?: boolean;
+  /** From a proper (national or diocesan) calendar rather than the General Roman Calendar. */
+  proper?: boolean;
+  /** Overrides the computed precedence level (Table of Liturgical Days, UNLYC 59). */
+  level?: number;
+  note?: string;
+  source: string;
+}
+
+export type PenanceDay = 'FAST_AND_ABSTINENCE' | 'ABSTINENCE' | 'FRIDAY_PENANCE';
+
+export interface OptionalCelebration {
+  id: string;
+  title: string;
+  kind: 'OPTIONAL_MEMORIAL' | 'COMMEMORATION';
+  color: LiturgicalColor;
+}
+
+/** The fully resolved liturgical day. */
+export interface LiturgicalDay {
+  year: number;
+  month: number;
+  day: number;
+  /** 0 = Sunday */
+  weekday: number;
+  season: Season;
+  id: string;
+  title: string;
+  kind: CelebrationKind;
+  /** Precedence level 1-13 (lower outranks higher). */
+  level: number;
+  color: LiturgicalColor;
+  altColors: LiturgicalColor[];
+  /** Optional memorials or commemorations that may be celebrated instead. */
+  options: OptionalCelebration[];
+  holyDayOfObligation: boolean;
+  penance: PenanceDay | null;
+  sundayCycle: 'A' | 'B' | 'C';
+  weekdayCycle: 'I' | 'II';
+  notes: string[];
+  source?: string;
+}
+
+export interface CalendarSettings {
+  /** US: Epiphany on the Sunday between January 2 and 8. */
+  epiphanyOnSunday: boolean;
+  /** Most US provinces move the Ascension to the Seventh Sunday of Easter. */
+  ascensionOnSunday: boolean;
+  /** US: Corpus Christi on the Sunday after Trinity Sunday. */
+  corpusChristiOnSunday: boolean;
+}
+
+// ---------- Game ----------
+
 export interface Resources {
   /** Spiritual vitality of the archdiocese, 0-100. */
   faith: number;
