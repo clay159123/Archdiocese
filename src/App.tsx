@@ -8,11 +8,12 @@ import ParishList from './components/ParishList';
 import ActionPanel from './components/ActionPanel';
 import EventLog from './components/EventLog';
 import CalendarPanel from './components/CalendarPanel';
+import VestmentsPanel from './components/VestmentsPanel';
 
 export default function App() {
   const [state, dispatch] = useReducer(gameReducer, undefined, () => loadGame() ?? createStartingState());
   const [notice, setNotice] = useState<string | null>(null);
-  const [tab, setTab] = useState<'dashboard' | 'calendar'>('dashboard');
+  const [tab, setTab] = useState<'dashboard' | 'calendar' | 'vestments'>('dashboard');
 
   const flash = (text: string) => {
     setNotice(text);
@@ -48,7 +49,13 @@ export default function App() {
       <nav className="tabs">
         <button className={tab === 'dashboard' ? 'active' : ''} onClick={() => setTab('dashboard')}>Archdiocese</button>
         <button className={tab === 'calendar' ? 'active' : ''} onClick={() => setTab('calendar')}>Liturgical Calendar</button>
+        <button className={tab === 'vestments' ? 'active' : ''} onClick={() => setTab('vestments')}>Vestments</button>
       </nav>
+      {tab === 'vestments' && (
+        <section className="panel">
+          <VestmentsPanel weekStart={state.weekStart} />
+        </section>
+      )}
       {tab === 'calendar' && (
         <section className="panel">
           <CalendarPanel weekStart={state.weekStart} />

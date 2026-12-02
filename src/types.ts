@@ -161,7 +161,68 @@ export interface Clergy {
   id: string;
 }
 
-// TODO: clerical dress and liturgical vestments, with customization.
-export interface Vestment {
-  id: string;
+// ---------- Vestments ----------
+
+export type ClericalOrder = 'deacon' | 'priest' | 'archbishop';
+
+export type GarmentId =
+  | 'cassock'
+  | 'amice'
+  | 'alb'
+  | 'cincture'
+  | 'pectoral-cross'
+  | 'stole'
+  | 'dalmatic'
+  | 'chasuble'
+  | 'pallium'
+  | 'zucchetto'
+  | 'mitre'
+  | 'crosier'
+  | 'ring';
+
+/** Law: required by the liturgical books. Custom: traditional, not required. Regional: varies by place. */
+export type RuleKind = 'LAW' | 'CUSTOM' | 'REGIONAL';
+
+export interface GarmentDef {
+  id: GarmentId;
+  name: string;
+  description: string;
+  /** What the garment signifies, in the Church's tradition. */
+  meaning?: string;
+  /** Traditional vesting prayer (from the Missale Romanum; optional in the current Missal). */
+  prayer?: string;
+  source: string;
+}
+
+export type ChasubleStyle = 'gothic' | 'roman';
+export type MitreKind = 'simplex' | 'auriphrygiata' | 'pretiosa';
+
+/** One garment as worn on a given day. */
+export interface VestedGarment {
+  id: GarmentId;
+  /** Liturgical color for colored vestments; undefined for white linen and the like. */
+  color?: LiturgicalColor;
+  rule: RuleKind;
+  /** Why it's worn (or how) on this occasion. */
+  note: string;
+  /** Worn beneath another vestment, so not visible. */
+  hidden?: boolean;
+}
+
+export interface VestingOptions {
+  /** Use an alternate permitted color (rose, gold, black...). */
+  color?: LiturgicalColor;
+  chasubleStyle: ChasubleStyle;
+  /** A stational or more solemn Mass (dalmatic under the chasuble and pallium for the archbishop). */
+  solemn: boolean;
+}
+
+export interface Vesting {
+  order: ClericalOrder;
+  occasion: string;
+  color: LiturgicalColor;
+  colorOptions: LiturgicalColor[];
+  garments: VestedGarment[];
+  mitre?: MitreKind;
+  notes: string[];
 }

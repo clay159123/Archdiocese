@@ -147,3 +147,34 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .skip-buttons button { flex: 1; font-size: 0.9rem; }
 .skip-note { font-size: 0.8rem; margin: 0.4rem 0 0; }
 .calendar-cell.this-week { box-shadow: inset 0 -3px 0 var(--gold); }
+
+/* Vestments */
+.vest-days { display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.75rem; }
+.vest-days button, .vest-controls button { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.85rem; padding: 0.3rem 0.55rem; }
+.vest-days button.active, .vest-controls button.active { border-color: var(--accent); background: #fbf3df; font-weight: bold; }
+.vest-days input { font: inherit; }
+.vestments h2 { margin-top: 0.25rem; margin-bottom: 0.1rem; }
+.vest-controls { display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: center; margin: 0.75rem 0; }
+.vest-controls > span { display: inline-flex; gap: 0.3rem; align-items: center; flex-wrap: wrap; }
+.vest-figures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+.vest-figure-card { display: flex; flex-direction: column; align-items: center; padding: 0.5rem; background: linear-gradient(#fffdf8, #f1e8d6); }
+.vest-figure-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.vestment-figure { width: 100%; max-width: 220px; height: auto; }
+.garment.highlighted { filter: drop-shadow(0 0 4px #e0a800) drop-shadow(0 0 2px #e0a800); }
+.vest-detail { margin-top: 1rem; border-top: 3px double var(--gold); padding-top: 0.75rem; }
+.vest-stepper { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.5rem; }
+.garment-list { padding-left: 1.4rem; }
+.garment-list li { padding: 0.45rem 0.4rem; border-bottom: 1px solid var(--border); }
+.garment-list li.current { background: #fbf3df; }
+.garment-list li.later { opacity: 0.45; }
+.garment-head { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.rule { font-size: 0.7rem; border-radius: 3px; padding: 0 4px; color: white; }
+.rule-law { background: var(--accent); }
+.rule-custom { background: #7a6a58; }
+.rule-regional { background: #2f5f8a; }
+.garment-list details p { margin: 0.3rem 0; }
+.prayer { font-style: italic; }
+@media (max-width: 800px) {
+  .vest-figures { gap: 0.3rem; }
+  .vest-figure-card { padding: 0.2rem; font-size: 0.75rem; }
+}

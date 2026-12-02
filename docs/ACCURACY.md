@@ -87,3 +87,7 @@ and it will be fixed and cited.
 - Prelate of Honour: biretta tuft color and choir dress details
 - Transfer rules for St. Joseph (Mar 19) and the Annunciation (Mar 25) in every collision case
 - Exact paragraph numbers for the bishop's insignia in the *Ceremonial of Bishops*
+- Good Friday: whether the bishop uses the crosier and which mitre (the game shows the simple mitre
+  and crosier)
+- The exact occasions on which the Metropolitan wears the pallium (the game uses Sundays, solemnities,
+  and feasts, adjustable with the "Solemn" setting)

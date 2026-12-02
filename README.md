@@ -30,6 +30,8 @@ Open the address it prints (usually http://localhost:5173).
   proper calendar, and the archdiocese's own feasts, with rank, color, optional memorials,
   holy days of obligation, and fast and abstinence days. Precedence and transfers follow the
   *Universal Norms on the Liturgical Year* (see `src/engine/calendar`, tested in `calendar.test.ts`).
+- The **Vestments** tab shows a deacon, a priest, and you as Archbishop vested for any day, with
+  each garment's rule, meaning, source, and traditional vesting prayer. Vest them step by step.
 - Save, Load, and New Game use your browser's local storage.
 
 ## Code layout
