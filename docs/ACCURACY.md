@@ -1,0 +1,77 @@
+# Accuracy Standard
+
+This game aims to be faithful to Catholic doctrine, dogma, liturgical law, canon law, and
+practice. These rules apply to every feature.
+
+## 1. Every rule has a source
+
+Game data that encodes a Church rule (a liturgical color, a rank of celebration, what a deacon may
+wear, a minimum age for ordination) carries a citation in the code, for example:
+
+```ts
+{ id: 'rose', name: 'Rose', source: 'GIRM 346f' }
+```
+
+If a rule can't be sourced, it is marked `// VERIFY` and listed in the open items below, and the
+game treats it as a custom rather than a law.
+
+## 2. Sources, in order of authority
+
+1. Scripture, the Ecumenical Councils, and papal teaching
+2. *Catechism of the Catholic Church* (CCC)
+3. *Code of Canon Law* (1983) (c.)
+4. Liturgical books:
+   - *Roman Missal* (3rd typical edition) and the *General Instruction of the Roman Missal* (GIRM)
+   - *Universal Norms on the Liturgical Year and the Calendar* (UNLYC) and the *Table of Liturgical Days*
+   - *Ceremonial of Bishops* (*Caeremoniale Episcoporum*, CE)
+   - *Rite of Dedication of a Church and an Altar*
+   - *Book of Blessings*
+5. Dicastery documents:
+   - *Ut sive sollicite* (1969): dress of cardinals, bishops, and prelates
+   - *Ratio Fundamentalis Institutionis Sacerdotalis* (2016): priestly formation
+   - *Domus Ecclesiae* (1989): minor basilicas
+   - DDF *Norms for Discerning Alleged Supernatural Phenomena* (2024)
+6. United States Conference of Catholic Bishops (USCCB):
+   - US proper calendar
+   - Holy days of obligation
+   - US adaptations to the GIRM
+   - *Program of Priestly Formation* (6th ed.)
+   - *Built of Living Stones* (2000): church architecture
+7. For the Traditional Latin Mass option: the 1962 *Missale Romanum*, 1960 *Code of Rubrics*,
+   *Ritus servandus*, and *Traditionis custodes* (2021)
+
+## 3. Law versus custom versus regional practice
+
+The game distinguishes three things and says which one applies:
+
+- **Law**: binding (e.g. a priest celebrating Mass wears a chasuble, GIRM 337)
+- **Custom**: traditional but not required (e.g. 33 buttons on a cassock, vesting prayers in the
+  current Missal)
+- **Regional**: varies by country or province (e.g. the Ascension is moved to Sunday in most US
+  provinces, but not all)
+
+## 4. What the player can and cannot do
+
+The player is a metropolitan archbishop and has only the powers that office really has:
+
+- **Can**: assign pastors, ordain, authorize the Latin Mass under *Traditionis custodes*, dedicate
+  churches, merge parishes after consulting the Presbyteral Council, rule on alleged apparitions
+  (with the DDF's approval), etc.
+- **Cannot**: appoint bishops, change doctrine, define dogma, alter the universal calendar, grant
+  annulments personally outside the tribunal process, or dispense from divine law
+- The game never presents doctrine as negotiable. Events may involve people who dissent; the game
+  presents the Church's teaching accurately and does not reward heterodoxy.
+
+## 5. Honest limits
+
+Where practice is disputed among faithful Catholics, or where a rule has changed over time, the
+game says so instead of picking a side silently. Corrections are welcome: report anything wrong
+and it will be fixed and cited.
+
+## Open items to verify
+
+- Folded chasubles for deacon and subdeacon in the 1962 rubrics: required, optional, or abolished?
+- Prelate of Honour: biretta tuft color and choir dress details
+- Transfer rules for St. Joseph (Mar 19) and the Annunciation (Mar 25) in every collision case
+- Immaculate Conception on a Sunday of Advent: the US handling of the obligation when transferred
+- Exact paragraph numbers for the bishop's insignia in the *Ceremonial of Bishops*
