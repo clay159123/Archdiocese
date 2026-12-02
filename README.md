@@ -42,6 +42,8 @@ src/
 
 ## Roadmap
 
+See [ROADMAP.md](ROADMAP.md) for the full plan. Summary:
+
 1. ~~Core loop: resources, parishes, monthly turns, liturgical seasons~~
 2. Clergy: priests and deacons, assignments, ordinations, recommending bishops (appointed by the Pope)
 3. Crises and events: administrative and theological situations grounded in canon law
