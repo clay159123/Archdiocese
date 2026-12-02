@@ -121,23 +121,37 @@ export interface LogEntry {
   tone: LogTone;
 }
 
+/** Totals for the most recent stretch of weeks advanced. */
+export interface WeekReport {
+  weeks: number;
+  income: number;
+  expenses: number;
+}
+
 export interface GameState {
-  version: 1;
+  version: 2;
   archdioceseName: string;
-  year: number;
-  /** 0 = January ... 11 = December */
-  month: number;
+  /** Day number (days since 1970-01-01) of the Sunday that begins the current week. */
+  weekStart: number;
   resources: Resources;
   parishes: Parish[];
+  /** Decisions taken this week. */
   actionsUsed: number;
   lastAppealYear: number | null;
+  /** Week (day number of its Sunday) of each parish's most recent parish mission. */
+  lastMission: Record<string, number>;
+  lastOutreach: number | null;
+  lastReport: WeekReport | null;
   log: LogEntry[];
   nextLogId: number;
   rngSeed: number;
 }
 
+/** week: one week. month: up to 4 weeks. feast: up to 26 weeks. Skips stop at a week with a major celebration. */
+export type AdvanceMode = 'week' | 'month' | 'feast';
+
 export type GameAction =
-  | { type: 'NEXT_MONTH' }
+  | { type: 'ADVANCE'; mode: AdvanceMode }
   | { type: 'TAKE_ACTION'; action: ActionType; parishId?: string }
   | { type: 'LOAD'; state: GameState }
   | { type: 'NEW_GAME' };

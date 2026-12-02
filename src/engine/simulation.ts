@@ -1,36 +1,43 @@
-import type { GameState, Parish } from '../types';
+import type { AdvanceMode, GameState, Parish, WeekReport } from '../types';
 import { randomRange } from './rng';
-import { addLog, clamp, formatMoney } from './log';
-import {
-  isHighHolyMonth,
-  monthLabel,
-  observancesInMonth,
-  seasonForMonth,
-} from './liturgicalCalendar';
+import { addLog, clamp } from './log';
+import { notableDays, weekDays, weekHasNotableDay } from './time';
 
 // Tuning constants. The treasury is the consolidated finances of the archdiocese and its parishes.
 export const WEEKS_PER_MONTH = 4.33;
 const GIVING_PER_ATTENDING_FAMILY = 30; // dollars per week
-const HIGH_HOLY_MULTIPLIER = 1.3;
-const CHANCERY_OVERHEAD = 20_000; // per month
+const CHANCERY_OVERHEAD_PER_WEEK = 4_600;
 const FAITH_BASELINE = 45; // faith drifts toward this without effort
 const ENGAGEMENT_BASELINE = 40;
-const DRIFT_RATE = 0.03;
+const DRIFT_PER_WEEK = 0.007;
 
 export function weeklyCollection(p: Parish): number {
   return Math.round(p.families * (p.attendance / 100) * GIVING_PER_ATTENDING_FAMILY);
 }
 
-export function parishOperatingCost(p: Parish): number {
-  return Math.round(15_000 + p.families * 20 + (100 - p.condition) * 120);
+export function weeklyOperatingCost(p: Parish): number {
+  return Math.round((15_000 + p.families * 20 + (100 - p.condition) * 120) / WEEKS_PER_MONTH);
 }
 
 function targetAttendance(p: Parish, faith: number, engagement: number): number {
   return 5 + faith * 0.2 + engagement * 0.15 + (p.condition - 50) * 0.05;
 }
 
-/** Closes out the current month (finances, drift) and starts the next one. */
-export function advanceMonth(state: GameState): GameState {
+/**
+ * Crowds swell for Christmas and Easter (and, less, for holy days of obligation),
+ * and so does the collection.
+ */
+function collectionMultiplier(weekStart: number): number {
+  let m = 1;
+  for (const d of weekDays(weekStart)) {
+    if (d.id === 'easter' || d.id === 'nativity') m += 0.6;
+    else if (d.holyDayOfObligation && d.weekday !== 0) m += 0.15;
+  }
+  return m;
+}
+
+/** Plays out the current week and starts the next one. */
+export function advanceWeek(state: GameState): { state: GameState; income: number; expenses: number } {
   let seed = state.rngSeed;
   const roll = (min: number, max: number): number => {
     const [v, next] = randomRange(seed, min, max);
@@ -39,32 +46,21 @@ export function advanceMonth(state: GameState): GameState {
   };
 
   const { faith, engagement } = state.resources;
-  const holyMultiplier = isHighHolyMonth(state.year, state.month) ? HIGH_HOLY_MULTIPLIER : 1;
-
-  // Finances for the month just ended.
-  const income = state.parishes.reduce(
-    (sum, p) => sum + weeklyCollection(p) * WEEKS_PER_MONTH * holyMultiplier,
-    0,
+  const income = Math.round(
+    state.parishes.reduce((sum, p) => sum + weeklyCollection(p), 0) * collectionMultiplier(state.weekStart),
   );
   const expenses =
-    state.parishes.reduce((sum, p) => sum + parishOperatingCost(p), 0) + CHANCERY_OVERHEAD;
-  const net = Math.round(income - expenses);
+    state.parishes.reduce((sum, p) => sum + weeklyOperatingCost(p), 0) + CHANCERY_OVERHEAD_PER_WEEK;
 
-  let next: GameState = addLog(
-    state,
-    `Collections ${formatMoney(income)}, expenses ${formatMoney(expenses)} (net ${formatMoney(net)}).` +
-      (holyMultiplier > 1 ? ' Holy day crowds swelled the collection.' : ''),
-    net >= 0 ? 'good' : 'bad',
-  );
+  let next: GameState = state;
 
-  // Parishes change slowly.
   const parishes = state.parishes.map((p) => {
     const target = targetAttendance(p, faith, engagement);
-    const attendance = clamp(p.attendance + (target - p.attendance) * 0.1 + roll(-0.5, 0.5), 2, 60);
-    const condition = clamp(p.condition - roll(0.5, 2), 0, 100);
-    const growth = (engagement - 50) / 4000 + roll(-0.002, 0.002);
+    const attendance = clamp(p.attendance + (target - p.attendance) * 0.025 + roll(-0.25, 0.25), 2, 60);
+    const condition = clamp(p.condition - roll(0.1, 0.45), 0, 100);
+    const growth = (engagement - 50) / 17_000 + roll(-0.001, 0.001);
     const families = Math.max(50, Math.round(p.families * (1 + growth)));
-    return { ...p, attendance: Math.round(attendance * 10) / 10, condition: Math.round(condition), families };
+    return { ...p, attendance: Math.round(attendance * 10) / 10, condition: Math.round(condition * 10) / 10, families };
   });
 
   for (const p of parishes) {
@@ -75,27 +71,41 @@ export function advanceMonth(state: GameState): GameState {
   }
 
   const resources = {
-    faith: Math.round(clamp(faith + (FAITH_BASELINE - faith) * DRIFT_RATE + roll(-0.5, 0.5), 0, 100) * 10) / 10,
+    faith: Math.round(clamp(faith + (FAITH_BASELINE - faith) * DRIFT_PER_WEEK + roll(-0.25, 0.25), 0, 100) * 10) / 10,
     engagement: Math.round(
-      clamp(engagement + (ENGAGEMENT_BASELINE - engagement) * DRIFT_RATE + roll(-0.5, 0.5), 0, 100) * 10,
+      clamp(engagement + (ENGAGEMENT_BASELINE - engagement) * DRIFT_PER_WEEK + roll(-0.25, 0.25), 0, 100) * 10,
     ) / 10,
-    treasury: state.resources.treasury + net,
+    treasury: state.resources.treasury + income - expenses,
   };
 
   if (state.resources.treasury >= 0 && resources.treasury < 0) {
     next = addLog(next, 'The archdiocese is in debt. The finance council is alarmed.', 'bad');
   }
 
-  // Move to the next month.
-  const month = (state.month + 1) % 12;
-  const year = state.month === 11 ? state.year + 1 : state.year;
-  next = { ...next, parishes, resources, month, year, actionsUsed: 0, rngSeed: seed };
+  next = { ...next, parishes, resources, weekStart: state.weekStart + 7, actionsUsed: 0, rngSeed: seed };
 
-  const observances = observancesInMonth(year, month);
+  const notable = notableDays(next.weekStart);
+  const sunday = weekDays(next.weekStart)[0];
   next = addLog(
     next,
-    `${monthLabel(year, month)} begins: ${seasonForMonth(year, month)}.` +
-      (observances.length ? ` ${observances.join(', ')}.` : ''),
+    `${sunday.title}.` + (notable.length ? ` This week: ${notable.map((d) => d.title).join('; ')}.` : ''),
   );
-  return next;
+  return { state: next, income, expenses };
+}
+
+const MAX_WEEKS: Record<AdvanceMode, number> = { week: 1, month: 4, feast: 26 };
+
+/** Advances one or more weeks. Multi-week skips stop at the first week with a major celebration. */
+export function advance(state: GameState, mode: AdvanceMode): GameState {
+  let s = state;
+  const report: WeekReport = { weeks: 0, income: 0, expenses: 0 };
+  for (let i = 0; i < MAX_WEEKS[mode]; i++) {
+    const r = advanceWeek(s);
+    s = r.state;
+    report.weeks++;
+    report.income += r.income;
+    report.expenses += r.expenses;
+    if (mode !== 'week' && weekHasNotableDay(s.weekStart)) break;
+  }
+  return { ...s, lastReport: report };
 }

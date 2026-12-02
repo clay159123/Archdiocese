@@ -1,6 +1,7 @@
 import type { GameState } from './types';
 
-const SAVE_KEY = 'archdiocese-save-v1';
+// Saves from version 1 (monthly turns) are not compatible with weekly turns.
+const SAVE_KEY = 'archdiocese-save-v2';
 
 export function saveGame(state: GameState): void {
   localStorage.setItem(SAVE_KEY, JSON.stringify(state));
@@ -11,7 +12,7 @@ export function loadGame(): GameState | null {
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as GameState;
-    return parsed.version === 1 && Array.isArray(parsed.parishes) ? parsed : null;
+    return parsed.version === 2 && Array.isArray(parsed.parishes) ? parsed : null;
   } catch {
     return null;
   }

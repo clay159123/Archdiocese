@@ -8,6 +8,10 @@ Detailed designs: [Calendar](docs/design/calendar.md), [Vestments](docs/design/v
 Faith, Treasury, Engagement; five parishes; monthly turns with liturgical seasons; four decisions;
 event log; save/load.
 
+## Stage 1b: Weekly turns ✅ (done)
+Each turn is one liturgical week; skip buttons stop at major celebrations; actions have realistic
+frequencies (annual parish missions, annual appeal).
+
 ## Stage 2: Full liturgical calendar ✅ (done; local parish titles come with the cathedral and parishes)
 Day-by-day General Roman Calendar with ranks, precedence and transfers; US proper calendar and holy
 days of obligation; your archdiocese's proper calendar (patron, cathedral title and dedication);

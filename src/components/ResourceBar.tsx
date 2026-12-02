@@ -1,4 +1,4 @@
-import type { Resources } from '../types';
+import type { Resources, WeekReport } from '../types';
 import { formatMoney } from '../engine/log';
 
 function Meter({ label, value }: { label: string; value: number }) {
@@ -11,7 +11,8 @@ function Meter({ label, value }: { label: string; value: number }) {
   );
 }
 
-export default function ResourceBar({ resources }: { resources: Resources }) {
+export default function ResourceBar({ resources, report }: { resources: Resources; report: WeekReport | null }) {
+  const net = report ? report.income - report.expenses : 0;
   return (
     <div className="resources">
       <Meter label="Faith" value={resources.faith} />
@@ -20,6 +21,13 @@ export default function ResourceBar({ resources }: { resources: Resources }) {
         <div className={`resource-value ${resources.treasury < 0 ? 'negative' : ''}`}>
           {formatMoney(resources.treasury)}
         </div>
+        {report && (
+          <div className="report">
+            {report.weeks === 1 ? 'Last week' : `Last ${report.weeks} weeks`}: collections {formatMoney(report.income)},
+            expenses {formatMoney(report.expenses)}{' '}
+            <span className={net >= 0 ? 'good' : 'bad'}>({net >= 0 ? '+' : ''}{formatMoney(net)})</span>
+          </div>
+        )}
       </div>
       <Meter label="Engagement" value={resources.engagement} />
     </div>

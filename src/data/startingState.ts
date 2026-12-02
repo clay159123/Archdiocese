@@ -1,7 +1,8 @@
 import type { GameState, Parish } from '../types';
+import { dn } from '../engine/calendar/dates';
 
-export const ACTIONS_PER_MONTH = 2;
-export const MAX_LOG_ENTRIES = 10;
+export const ACTIONS_PER_WEEK = 1;
+export const MAX_LOG_ENTRIES = 15;
 
 const startingParishes: Parish[] = [
   { id: 'cathedral', name: 'Cathedral of the Immaculate Conception', families: 3200, attendance: 26, condition: 72 },
@@ -11,22 +12,24 @@ const startingParishes: Parish[] = [
   { id: 'st-therese', name: 'St. Thérèse of Lisieux Parish', families: 900, attendance: 17, condition: 81 },
 ];
 
-/** A new game starts in December, during Advent, at the start of the liturgical year. */
+/** A new game begins on the First Sunday of Advent 2026, the start of the liturgical year. */
 export function createStartingState(seed: number = Date.now()): GameState {
   return {
-    version: 1,
+    version: 2,
     archdioceseName: 'Archdiocese of Port Saint Clare',
-    year: 2026,
-    month: 11,
+    weekStart: dn(2026, 10, 29),
     resources: { faith: 50, treasury: 250_000, engagement: 45 },
     parishes: startingParishes.map((p) => ({ ...p })),
     actionsUsed: 0,
     lastAppealYear: null,
+    lastMission: {},
+    lastOutreach: null,
+    lastReport: null,
     log: [
       {
         id: 0,
-        date: 'December 2026',
-        text: 'You have been installed as Archbishop. The liturgical year begins with Advent.',
+        date: 'Nov 29, 2026',
+        text: 'You have been installed as Archbishop. The liturgical year begins with the First Sunday of Advent.',
         tone: 'neutral',
       },
     ],

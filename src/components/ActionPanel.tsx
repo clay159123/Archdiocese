@@ -1,7 +1,7 @@
 import { useState, type Dispatch } from 'react';
 import type { ActionType, GameAction, GameState } from '../types';
 import { ACTION_DEFS, actionBlockedReason } from '../engine/actions';
-import { ACTIONS_PER_MONTH } from '../data/startingState';
+import { ACTIONS_PER_WEEK } from '../data/startingState';
 
 interface Props {
   state: GameState;
@@ -10,11 +10,11 @@ interface Props {
 
 export default function ActionPanel({ state, dispatch }: Props) {
   const [parishId, setParishId] = useState(state.parishes[0]?.id ?? '');
-  const remaining = ACTIONS_PER_MONTH - state.actionsUsed;
+  const remaining = ACTIONS_PER_WEEK - state.actionsUsed;
 
   return (
     <div>
-      <h2>Decisions <span className="muted">({remaining} of {ACTIONS_PER_MONTH} left this month)</span></h2>
+      <h2>This Week&rsquo;s Decision <span className="muted">({remaining === 0 ? 'made' : `${remaining} available`})</span></h2>
       <label className="parish-select">
         Parish:{' '}
         <select value={parishId} onChange={(e) => setParishId(e.target.value)}>
@@ -42,9 +42,20 @@ export default function ActionPanel({ state, dispatch }: Props) {
           );
         })}
       </div>
-      <button className="next-month" onClick={() => dispatch({ type: 'NEXT_MONTH' })}>
-        Next Month &rarr;
-      </button>
+      <div className="advance">
+        <button className="next-week" onClick={() => dispatch({ type: 'ADVANCE', mode: 'week' })}>
+          Next Week &rarr;
+        </button>
+        <div className="skip-buttons">
+          <button onClick={() => dispatch({ type: 'ADVANCE', mode: 'month' })} title="Up to 4 weeks; stops at a week with a major celebration">
+            Skip up to 4 weeks
+          </button>
+          <button onClick={() => dispatch({ type: 'ADVANCE', mode: 'feast' })} title="Stops at the next week with a solemnity, major feast, or holy day">
+            Skip to next major feast
+          </button>
+        </div>
+        <p className="muted skip-note">Skipped weeks still play out: collections, costs, and drift continue, but no decisions are made.</p>
+      </div>
     </div>
   );
 }

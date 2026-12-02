@@ -19,8 +19,12 @@ Open the address it prints (usually http://localhost:5173).
 
 ## How to play (version 1)
 
-- Each turn is one month. Take up to **2 decisions** per month, then press **Next Month**.
-- Collections come in and operating costs go out. Christmas and Easter months draw bigger crowds.
+- Each turn is one **week**, Sunday to Saturday, opening on that Sunday's liturgy. Make **one decision**
+  per week, then press **Next Week**, or skip ahead (up to 4 weeks, or to the next major feast).
+  Skips stop at any week with a solemnity, major feast, or holy day.
+- Weekly collections come in and operating costs go out. Christmas, Easter, and holy days draw bigger crowds.
+- Parish missions are once a year per parish; outreach programs once every 4 weeks; the Annual Appeal
+  once a year. Gains get smaller as Faith and Engagement climb.
 - Faith and Engagement slowly drift down unless you invest in them, and buildings decay.
 - The **Liturgical Calendar** tab shows every day of the year: the General Roman Calendar, the US
   proper calendar, and the archdiocese's own feasts, with rank, color, optional memorials,

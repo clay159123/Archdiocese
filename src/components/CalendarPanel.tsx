@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { CelebrationKind, LiturgicalDay } from '../types';
 import { liturgicalMonth } from '../engine/calendar';
+import { dn, toYMD } from '../engine/calendar/dates';
 import { COLOR_INFO, MONTH_NAMES, isMajorDay } from '../engine/liturgicalCalendar';
 
 const KIND_LABEL: Record<CelebrationKind | 'PROPER_MASS', string> = {
@@ -34,19 +35,26 @@ function Swatch({ color, title }: { color: LiturgicalDay['color']; title?: strin
 }
 
 interface Props {
-  year: number;
-  month: number;
+  /** Day number of the current week's Sunday. */
+  weekStart: number;
 }
 
-export default function CalendarPanel({ year, month }: Props) {
-  const [view, setView] = useState({ year, month });
-  const [selected, setSelected] = useState(1);
+export default function CalendarPanel({ weekStart }: Props) {
+  const start = toYMD(weekStart);
+  const [view, setView] = useState({ year: start.year, month: start.month });
+  const [selected, setSelected] = useState(start.day);
 
-  // Follow the game when it advances to a new month.
+  // Follow the game to the current week.
   useEffect(() => {
-    setView({ year, month });
-    setSelected(1);
-  }, [year, month]);
+    const s = toYMD(weekStart);
+    setView({ year: s.year, month: s.month });
+    setSelected(s.day);
+  }, [weekStart]);
+
+  const inCurrentWeek = (d: LiturgicalDay) => {
+    const n = dn(d.year, d.month, d.day);
+    return n >= weekStart && n < weekStart + 7;
+  };
 
   const days = liturgicalMonth(view.year, view.month);
   const leadingBlanks = days[0].weekday;
@@ -78,7 +86,7 @@ export default function CalendarPanel({ year, month }: Props) {
         {days.map((d) => (
           <button
             key={d.day}
-            className={`calendar-cell ${d.day === selected ? 'selected' : ''} ${isMajorDay(d) ? 'major' : ''}`}
+            className={`calendar-cell ${d.day === selected ? 'selected' : ''} ${isMajorDay(d) ? 'major' : ''} ${inCurrentWeek(d) ? 'this-week' : ''}`}
             style={{ borderLeftColor: d.color === 'none' ? '#999' : d.color === 'white' ? '#d6c79f' : COLOR_INFO[d.color].css }}
             onClick={() => setSelected(d.day)}
           >

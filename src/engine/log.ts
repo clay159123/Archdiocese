@@ -1,10 +1,10 @@
 import type { GameState, LogTone } from '../types';
 import { MAX_LOG_ENTRIES } from '../data/startingState';
-import { monthLabel } from './liturgicalCalendar';
+import { shortDate } from './time';
 
 /** Adds an entry to the front of the log, keeping only the most recent entries. */
 export function addLog(state: GameState, text: string, tone: LogTone = 'neutral'): GameState {
-  const entry = { id: state.nextLogId, date: monthLabel(state.year, state.month), text, tone };
+  const entry = { id: state.nextLogId, date: shortDate(state.weekStart), text, tone };
   return {
     ...state,
     log: [entry, ...state.log].slice(0, MAX_LOG_ENTRIES),

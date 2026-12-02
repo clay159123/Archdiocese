@@ -1,11 +1,6 @@
 import type { GameState } from '../types';
-import {
-  COLOR_INFO,
-  monthLabel,
-  observancesInMonth,
-  seasonColor,
-  seasonForMonth,
-} from '../engine/liturgicalCalendar';
+import { COLOR_INFO } from '../engine/liturgicalCalendar';
+import { longDate, notableDays, weekDays } from '../engine/time';
 
 interface Props {
   state: GameState;
@@ -16,22 +11,26 @@ interface Props {
 }
 
 export default function Header({ state, onSave, onLoad, onNewGame, canLoad }: Props) {
-  const season = seasonForMonth(state.year, state.month);
-  const color = COLOR_INFO[seasonColor(state.year, state.month)];
-  const observances = observancesInMonth(state.year, state.month);
+  const sunday = weekDays(state.weekStart)[0];
+  const color = COLOR_INFO[sunday.color];
+  const notable = notableDays(state.weekStart).filter((d) => d.weekday !== 0);
 
   return (
     <header className="header">
       <div>
         <h1>{state.archdioceseName}</h1>
         <div className="date-line">
-          <strong>{monthLabel(state.year, state.month)}</strong>
+          <strong>Week of {longDate(state.weekStart)}</strong>
           <span className="season">
             <span className="swatch" style={{ background: color.css }} title={`Liturgical color: ${color.name}`} />
-            {season} <span className="muted">({color.name})</span>
+            {sunday.title} <span className="muted">({sunday.season})</span>
           </span>
         </div>
-        {observances.length > 0 && <div className="observances">{observances.slice(0, 4).join(' · ')}{observances.length > 4 && ' · …'}</div>}
+        {notable.length > 0 && (
+          <div className="observances">
+            This week: {notable.map((d) => `${d.title} (${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.weekday]})`).join(' · ')}
+          </div>
+        )}
       </div>
       <div className="file-buttons">
         <button onClick={onSave}>Save</button>

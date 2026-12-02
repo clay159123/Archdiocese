@@ -133,3 +133,17 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   .cell-title { display: none; }
   .cell-top .badge { font-size: 0; width: 7px; height: 7px; padding: 0; border-radius: 50%; }
 }
+
+/* Weekly turns */
+.report { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+.report .good { color: var(--good); }
+.report .bad { color: var(--bad); }
+.advance { margin-top: 1rem; }
+.next-week {
+  width: 100%; padding: 0.75rem; font-size: 1.1rem; font-weight: bold;
+  background: var(--accent); color: white; border-color: var(--accent);
+}
+.skip-buttons { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+.skip-buttons button { flex: 1; font-size: 0.9rem; }
+.skip-note { font-size: 0.8rem; margin: 0.4rem 0 0; }
+.calendar-cell.this-week { box-shadow: inset 0 -3px 0 var(--gold); }

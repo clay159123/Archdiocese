@@ -44,14 +44,14 @@ export default function App() {
         canLoad={hasSave()}
       />
       {notice && <div className="notice">{notice}</div>}
-      <ResourceBar resources={state.resources} />
+      <ResourceBar resources={state.resources} report={state.lastReport} />
       <nav className="tabs">
         <button className={tab === 'dashboard' ? 'active' : ''} onClick={() => setTab('dashboard')}>Archdiocese</button>
         <button className={tab === 'calendar' ? 'active' : ''} onClick={() => setTab('calendar')}>Liturgical Calendar</button>
       </nav>
       {tab === 'calendar' && (
         <section className="panel">
-          <CalendarPanel year={state.year} month={state.month} />
+          <CalendarPanel weekStart={state.weekStart} />
         </section>
       )}
       <main className="layout" hidden={tab !== 'dashboard'}>
