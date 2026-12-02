@@ -128,6 +128,47 @@ describe('transfers and coincidences', () => {
   });
 });
 
+// Checked against the USCCB "Liturgical Calendar for the Dioceses of the United States of America
+// 2027" (emendation of February 2026). A day-by-day comparison of all 398 days from November 29,
+// 2026 to December 31, 2027 matched except for this archdiocese's own proper feasts.
+describe('USCCB Liturgical Calendar 2027', () => {
+  it('transfers the Annunciation from Holy Thursday to Monday, April 5', () => {
+    expect(day(2027, 3, 25).id).toBe('holy-thursday');
+    expect(findId(2027, 'annunciation')).toBe('4/5');
+  });
+  it('places the Ascension by province', () => {
+    expect(findId(2027, 'ascension')).toBe('5/9');
+    const thursday = liturgicalYear(2027, { epiphanyOnSunday: true, ascensionOnSunday: false, corpusChristiOnSunday: true });
+    const asc = thursday.find((d) => d.id === 'ascension')!;
+    expect([asc.month + 1, asc.day, asc.holyDayOfObligation]).toEqual([5, 6, true]);
+  });
+  it('makes the Immaculate Heart optional when it meets St. Boniface (June 5)', () => {
+    const d = day(2027, 6, 5);
+    expect(d.kind).toBe('WEEKDAY');
+    expect(d.options.map((o) => o.id)).toEqual(expect.arrayContaining(['immaculate-heart', 'boniface', 'saturday-mary']));
+  });
+  it('lifts the All Saints obligation on a Monday', () => {
+    expect(day(2027, 11, 1).id).toBe('all-saints');
+    expect(day(2027, 11, 1).holyDayOfObligation).toBe(false);
+  });
+  it('omits Our Lady of Guadalupe on the Third Sunday of Advent', () => {
+    expect(day(2027, 12, 12).title).toBe('Third Sunday of Advent (Gaudete Sunday)');
+    expect(findId(2027, 'our-lady-guadalupe')).toBeNull();
+  });
+  it('includes St. John Henry Newman on October 9', () => {
+    expect(day(2027, 10, 9).options.map((o) => o.id)).toEqual(
+      expect.arrayContaining(['denis', 'john-leonardi', 'john-henry-newman', 'saturday-mary']),
+    );
+  });
+  it('gives Holy Saturday the color of the Easter Vigil, and ranks Easter as a Solemnity', () => {
+    expect(day(2027, 3, 27).color).toBe('white');
+    expect(day(2027, 3, 28).kind).toBe('SOLEMNITY');
+  });
+  it('offers the Thanksgiving Day Mass', () => {
+    expect(day(2027, 11, 25).options.map((o) => o.title)).toEqual(['St. Catherine of Alexandria, Virgin and Martyr', 'Thanksgiving Day']);
+  });
+});
+
 describe('every year resolves', () => {
   it('produces a celebration for every day 2000-2100', () => {
     for (let y = 2000; y <= 2100; y++) {

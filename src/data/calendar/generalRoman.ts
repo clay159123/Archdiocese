@@ -228,6 +228,9 @@ export const GENERAL_ROMAN_CALENDAR: CelebrationDef[] = [
   c(10, 7, 'our-lady-rosary', 'Our Lady of the Rosary', M, W),
   c(10, 9, 'denis', 'St. Denis, Bishop, and Companions, Martyrs', OM, R),
   c(10, 9, 'john-leonardi', 'St. John Leonardi, Priest', OM, W),
+  c(10, 9, 'john-henry-newman', 'St. John Henry Newman, Priest and Doctor of the Church', OM, W, {
+    source: 'General Roman Calendar, as given in the USCCB Liturgical Calendar for 2027 (emendation of February 2026)',
+  }),
   c(10, 11, 'john-xxiii', 'St. John XXIII, Pope', OM, W),
   c(10, 14, 'callistus', 'St. Callistus I, Pope and Martyr', OM, R),
   c(10, 15, 'teresa-avila', 'St. Teresa of Jesus, Virgin and Doctor', M, W),

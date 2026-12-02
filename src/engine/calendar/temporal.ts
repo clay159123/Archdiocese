@@ -128,8 +128,11 @@ export function temporalDay(n: number, ctx: YearContext): Candidate {
       }
       if (n === e - 1) {
         return make('holy-saturday', 'Holy Saturday', {
-          kind: 'TRIDUUM', level: 1, color: 'none',
-          notes: ['No Mass during the day; the altar is left bare.', 'The Easter Vigil after nightfall is celebrated in white.'],
+          kind: 'TRIDUUM', level: 1, color: 'white',
+          notes: [
+            'No Mass is celebrated during the day; the altar is left bare.',
+            'The color given is for the Easter Vigil, celebrated after nightfall.',
+          ],
         });
       }
       return make(`holy-week-${w}`, `${wd} of Holy Week`, { kind: 'WEEKDAY', level: 2, color: 'violet' });
@@ -151,7 +154,7 @@ export function temporalDay(n: number, ctx: YearContext): Candidate {
   if (n >= e && n <= ctx.pentecost) {
     if (n === e) {
       return make('easter', 'Easter Sunday of the Resurrection of the Lord', {
-        kind: 'TRIDUUM', level: 1, color: 'white', isLord: true,
+        kind: 'SOLEMNITY', level: 1, color: 'white', isLord: true,
       });
     }
     if (n < e + 7) {

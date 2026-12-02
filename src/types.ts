@@ -49,7 +49,8 @@ export type PenanceDay = 'FAST_AND_ABSTINENCE' | 'ABSTINENCE' | 'FRIDAY_PENANCE'
 export interface OptionalCelebration {
   id: string;
   title: string;
-  kind: 'OPTIONAL_MEMORIAL' | 'COMMEMORATION';
+  /** PROPER_MASS: a Mass for a US civic observance (Independence Day, Thanksgiving Day). */
+  kind: 'OPTIONAL_MEMORIAL' | 'COMMEMORATION' | 'PROPER_MASS';
   color: LiturgicalColor;
 }
 

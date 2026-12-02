@@ -68,6 +68,14 @@ Where practice is disputed among faithful Catholics, or where a rule has changed
 game says so instead of picking a side silently. Corrections are welcome: report anything wrong
 and it will be fixed and cited.
 
+## Verification done
+
+- **USCCB Liturgical Calendar 2027** (emendation of February 2026): every day from Nov 29, 2026 to
+  Dec 31, 2027 compared with the engine (see `scripts/usccb-check`). Fixes made: added
+  St. John Henry Newman (Oct 9); Easter Sunday ranked as a Solemnity; Holy Saturday shown in the
+  Easter Vigil's color; Thanksgiving and Independence Day Masses offered as options.
+- The US proper calendar matches the USCCB's list (St. Teresa of Calcutta is not on it).
+
 ## Open items to verify
 
 - Folded chasubles for deacon and subdeacon in the 1962 rubrics: required, optional, or abolished?
@@ -77,6 +85,3 @@ and it will be fixed and cited.
 - Exact paragraph numbers for the bishop's insignia in the *Ceremonial of Bishops*
 - When Mary, Mother of the Church (Monday after Pentecost) coincides with another obligatory memorial,
   the engine lets it prevail and makes the other optional (based on the CDW's 2018 clarification)
-- Additions to the General Roman Calendar or the US proper calendar after 2021 (e.g. any celebration
-  added under Pope Leo XIV) are not yet included and need checking against the current *Ordo*
-- Whether St. Teresa of Calcutta (Sept. 5) has been added to the US proper calendar

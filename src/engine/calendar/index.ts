@@ -204,9 +204,15 @@ function finalize(d: DraftDay, ctx: YearContext): LiturgicalDay {
   const { year, month, day } = toYMD(d.n);
   const endYear = d.n >= ctx.advent1 ? year + 1 : year;
   const notes = [...d.winner.notes, ...d.notes];
-  if (month === 6 && day === 4) notes.push('Independence Day: the Mass for Independence Day may be used.');
-  if (month === 10 && weekday(d.n) === 4 && day >= 22 && day <= 28) {
-    notes.push('Thanksgiving Day: the Mass for Thanksgiving Day may be used.');
+  const options = [...d.options];
+  // US Proper Calendar: Masses for Independence Day and Thanksgiving Day, on days that are not
+  // Sundays, solemnities, or feasts.
+  const civic =
+    month === 6 && day === 4 ? 'Independence Day'
+    : month === 10 && weekday(d.n) === 4 && day >= 22 && day <= 28 ? 'Thanksgiving Day'
+    : null;
+  if (civic && d.winner.level >= 9) {
+    options.push({ id: civic.toLowerCase().replace(' ', '-'), title: civic, kind: 'PROPER_MASS', color: 'white' });
   }
   return {
     year, month, day,
@@ -218,7 +224,7 @@ function finalize(d: DraftDay, ctx: YearContext): LiturgicalDay {
     level: d.winner.level,
     color: d.winner.color,
     altColors: d.winner.altColors,
-    options: d.options,
+    options,
     holyDayOfObligation: holyDayOfObligation(d, ctx),
     penance: penanceFor(d, ctx),
     sundayCycle: (['C', 'A', 'B'] as const)[endYear % 3],

@@ -3,7 +3,8 @@ import type { CelebrationKind, LiturgicalDay } from '../types';
 import { liturgicalMonth } from '../engine/calendar';
 import { COLOR_INFO, MONTH_NAMES, isMajorDay } from '../engine/liturgicalCalendar';
 
-const KIND_LABEL: Record<CelebrationKind, string> = {
+const KIND_LABEL: Record<CelebrationKind | 'PROPER_MASS', string> = {
+  PROPER_MASS: 'Proper Mass',
   SOLEMNITY: 'Solemnity',
   FEAST: 'Feast',
   MEMORIAL: 'Memorial',

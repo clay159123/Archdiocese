@@ -44,6 +44,7 @@ of the *Ratio Fundamentalis*; evaluations and discernment; ordination into your 
 diaconate program.
 
 ## Stage 8: The Latin Mass (1962)
+Validate against a 1962 Ordo (a 2026-27 Traditional Latin Mass Ordo is available for testing).
 Authorization under *Traditionis custodes*; the 1962 calendar; Extraordinary Form vestments
 (maniple, tunicle, folded chasubles, pontificals) and color rules.
 
