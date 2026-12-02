@@ -1,0 +1,92 @@
+:root {
+  --bg: #f6f1e7;
+  --panel: #fffdf8;
+  --ink: #2a2118;
+  --muted: #7a6a58;
+  --accent: #8b1a1a;
+  --gold: #b8892b;
+  --border: #e3d8c4;
+  --good: #2f6b3a;
+  --bad: #a3201d;
+  font-family: Georgia, 'Times New Roman', serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2 { margin: 0 0 0.5rem; color: var(--accent); }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.15rem; }
+.muted { color: var(--muted); font-weight: normal; }
+
+.app { max-width: 1200px; margin: 0 auto; padding: 1rem; }
+
+.header {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;
+  border-bottom: 3px double var(--gold); padding-bottom: 0.75rem; margin-bottom: 1rem;
+}
+.date-line { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.season { display: inline-flex; align-items: center; gap: 0.4rem; }
+.swatch { width: 1rem; height: 1rem; border-radius: 50%; border: 1px solid #0004; display: inline-block; }
+.observances { margin-top: 0.3rem; font-style: italic; color: var(--muted); font-size: 0.9rem; }
+.file-buttons { display: flex; gap: 0.5rem; }
+
+button {
+  font: inherit; cursor: pointer; border: 1px solid var(--border); background: var(--panel);
+  color: var(--ink); padding: 0.4rem 0.8rem; border-radius: 6px;
+}
+button:hover:not(:disabled) { border-color: var(--gold); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.notice {
+  position: fixed; top: 1rem; left: 50%; transform: translateX(-50%);
+  background: var(--accent); color: white; padding: 0.5rem 1rem; border-radius: 6px; z-index: 10;
+}
+
+.resources { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1rem; }
+.resource { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; }
+.resource-label { color: var(--muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.resource-value { font-size: 1.5rem; font-weight: bold; }
+.resource-value.negative { color: var(--bad); }
+
+.meter { height: 8px; background: #eadfcb; border-radius: 4px; overflow: hidden; margin-top: 0.3rem; flex: 1; }
+.meter.small { height: 6px; margin: 0; }
+.meter-fill { height: 100%; background: var(--gold); }
+.meter-fill.warn { background: #c9822b; }
+.meter-fill.bad { background: var(--bad); }
+
+.layout { display: grid; grid-template-columns: 1.3fr 1fr; grid-template-areas: 'parishes actions' 'log actions'; gap: 1rem; }
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+.parishes { grid-area: parishes; }
+.actions { grid-area: actions; }
+.log { grid-area: log; }
+
+.parish-list { display: flex; flex-direction: column; gap: 0.6rem; }
+.parish-card { border: 1px solid var(--border); border-radius: 6px; padding: 0.6rem 0.75rem; }
+.parish-name { font-weight: bold; margin-bottom: 0.25rem; }
+.parish-stats { display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.9rem; }
+.condition { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; margin-top: 0.35rem; }
+
+.parish-select { display: block; margin-bottom: 0.75rem; }
+.parish-select select { font: inherit; padding: 0.25rem; max-width: 100%; }
+.action-list { display: flex; flex-direction: column; gap: 0.5rem; }
+.action-button { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 0.2rem; }
+.action-button span { font-size: 0.85rem; color: var(--muted); }
+.action-button em { font-size: 0.8rem; color: var(--bad); }
+.next-month {
+  margin-top: 1rem; width: 100%; padding: 0.75rem; font-size: 1.1rem; font-weight: bold;
+  background: var(--accent); color: white; border-color: var(--accent);
+}
+
+.event-log { list-style: none; margin: 0; padding: 0; font-size: 0.9rem; }
+.event-log li { padding: 0.4rem 0; border-bottom: 1px solid var(--border); }
+.event-log li:last-child { border-bottom: none; }
+.log-date { display: block; font-size: 0.75rem; color: var(--muted); }
+.log-good { color: var(--good); }
+.log-bad { color: var(--bad); }
+
+@media (max-width: 800px) {
+  .layout { grid-template-columns: 1fr; grid-template-areas: 'parishes' 'actions' 'log'; }
+  .resources { grid-template-columns: 1fr; }
+}
