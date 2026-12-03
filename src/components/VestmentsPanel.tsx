@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type Dispatch } from 'react';
-import type { AppearanceKey, ChasubleStyle, ClericalOrder, CommissionItem, DesignKey, GameAction, GameState, LiturgicalColor } from '../types';
+import type { AppearanceKey, ChasubleStyle, LiturgicalDay, ClericalOrder, CommissionItem, DesignKey, GameAction, GameState, LiturgicalColor } from '../types';
 import { liturgicalDay } from '../engine/calendar';
 import { dn, toYMD, WEEKDAY_NAMES } from '../engine/calendar/dates';
 import { COLOR_INFO } from '../engine/liturgicalCalendar';
@@ -223,6 +223,7 @@ export default function VestmentsPanel({ state, dispatch }: Props) {
           <input type="checkbox" checked={solemn} onChange={(e) => setSolemn(e.target.checked)} /> Solemn (stational) Mass
         </label>
       </div>
+      <SolemnTip day={day} solemn={solemn} order={order} />
       {mode === 'design' && (
         <div className="copy-row muted">
           Each cleric has his own design in each color.{' '}
@@ -390,6 +391,42 @@ export default function VestmentsPanel({ state, dispatch }: Props) {
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** When a Mass should be celebrated as a solemn (stational) Mass, and what changes. */
+function SolemnTip({ day, solemn, order }: { day: LiturgicalDay; solemn: boolean; order: ClericalOrder }) {
+  const recommended = defaultSolemn(day);
+  const why =
+    day.id === 'good-friday'
+      ? 'Good Friday is not a Mass: the Celebration of the Passion is stark, without the pallium or the dalmatic beneath the chasuble.'
+      : day.weekday === 0
+        ? 'It is a Sunday: the cathedral’s principal Mass is celebrated solemnly.'
+        : day.level <= 8
+          ? `It is a ${day.kind === 'SOLEMNITY' ? 'solemnity' : 'feast'}, celebrated solemnly at the cathedral.`
+          : 'It is a weekday or memorial: an ordinary Mass is usual.';
+  const effect =
+    order === 'archbishop'
+      ? 'Solemn adds the dalmatic beneath your chasuble (CE 56) and the pallium (CE 62).'
+      : order === 'deacon'
+        ? 'At a solemn Mass the deacon always wears the dalmatic; at lesser Masses it may be omitted (GIRM 338).'
+        : 'For the priest, nothing changes; solemnity changes what the archbishop and deacon wear.';
+  return (
+    <div className={`solemn-tip ${solemn !== recommended ? 'off' : ''}`}>
+      <strong>{recommended ? 'Solemn recommended.' : 'Not solemn, usually.'}</strong> {why}{' '}
+      <span className="muted">
+        Use a solemn (stational) Mass for the archbishop&rsquo;s principal celebrations: Sundays, solemnities, and feasts at the
+        cathedral, the Easter Triduum, the Chrism Mass, ordinations, and the cathedral&rsquo;s title and dedication (CE 119&ndash;120).
+        Not for weekday Masses, memorials, or small celebrations. {effect}
+      </span>
+      {solemn !== recommended && (
+        <div className="solemn-warn">
+          {solemn
+            ? 'You have made this Mass solemn on a day that usually isn’t. That is allowed (for an ordination, a visit, or a parish anniversary, say), but not the norm.'
+            : 'You have made this Mass non-solemn on a day that usually is solemn.'}
+        </div>
+      )}
     </div>
   );
 }

@@ -244,3 +244,6 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .appearance-row { display: flex; gap: 0.3rem; flex-wrap: wrap; align-items: center; margin: 0.3rem 0; font-size: 0.85rem; }
 .appearance-row button { font-size: 0.8rem; padding: 0.2rem 0.5rem; display: inline-flex; gap: 0.3rem; align-items: center; }
 .appearance-row button.active { border-color: var(--accent); background: #fbf3df; font-weight: bold; }
+.solemn-tip { font-size: 0.82rem; background: #f7f1e3; border-left: 4px solid #b8892b; padding: 0.4rem 0.6rem; border-radius: 4px; margin: 0.4rem 0 0.6rem; }
+.solemn-tip.off { border-left-color: var(--accent); }
+.solemn-warn { color: var(--accent); margin-top: 0.25rem; font-style: italic; }
