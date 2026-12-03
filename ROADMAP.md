@@ -42,7 +42,6 @@ with optional changes for one color or one cleric; grandeur by rank (archbishop 
 Order a whole set at once: every cleric's vestments and cope and the altar, one price, arriving together.
 The sacristy planner: every color and set on one screen with what's owned, missing, and on order; suggested next
 purchases; ordering all improvements up to a budget; linens, insignia, and the humeral veil.
-**Next (streamlining):** vestment makers and unlocks in release mode.
 **Later:** wear and retirement, blessing, parish sacristies, choir and street dress.
 **Later:** scheduling the cathedral's liturgies (e.g. weekly Vespers or Benediction), with effects on Faith.
 
@@ -95,6 +94,14 @@ under 80 (Universi Dominici gregis). The vestment designer gains cardinal's dres
 
 ## Stage 10: Polish
 Art pass on the figures (bodies, faces, hands, drapery); tutorial; scenarios; achievements; end-of-tenure summary at 75; balance.
+
+**Release progression (release mode only; test mode keeps everything open):**
+- Vestment makers and unlocks: start with a church-supply company (polyester, wool, machine embroidery, simple cuts);
+  earn access to a vestment house (silk damask, appliqué, galloon) and later a convent of embroidering sisters or a
+  European atelier (brocade, hand goldwork, gilt clasps, lace) through orders, the cathedral's reputation, benefactors,
+  and events (a benefactor funds a goldwork set, an old set found in the attic). Locked options stay visible with
+  the reason.
+- Which set the sacristan chooses when gold could replace white (gold is optional in the US).
 
 ## Stage 11: Android (Play Store)
 Capacitor packaging; automated .aab builds; Play Console listing and the 12-tester, 14-day closed test.
