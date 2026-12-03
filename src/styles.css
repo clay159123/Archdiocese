@@ -365,3 +365,6 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
   .cath-stage { top: 0; z-index: 5; }
   .cathedral-figure { max-height: 32vh; }
 }
+.age-toggle { display: flex; gap: 0.3rem; align-items: center; margin-top: 0.3rem; }
+.age-toggle button { font-size: 0.75rem; padding: 0.15rem 0.5rem; }
+.age-toggle button.active { background: var(--accent); color: white; border-color: var(--accent); }

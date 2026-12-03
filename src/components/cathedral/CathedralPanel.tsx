@@ -36,6 +36,7 @@ function Meter({ label, value }: { label: string; value: number }) {
 
 export default function CathedralPanel({ state, dispatch }: { state: GameState; dispatch: Dispatch<GameAction> }) {
   const [view, setView] = useState<View>('exterior');
+  const [aged, setAged] = useState(false);
   const d = state.cathedral.design;
   const est = estimate(d);
   const style = d.style as CathedralStyle;
@@ -95,7 +96,14 @@ export default function CathedralPanel({ state, dispatch }: { state: GameState; 
 
       <div className="cath-workspace">
         <aside className="cath-stage">
-          {view === 'plan' ? <FloorPlanFigure d={d} /> : <FacadeFigure d={d} />}
+          {view === 'plan' ? <FloorPlanFigure d={d} /> : <FacadeFigure d={d} age={aged ? 30 : 0} />}
+          {view !== 'plan' && (
+            <div className="age-toggle">
+              <button className={!aged ? 'active' : ''} onClick={() => setAged(false)}>New</button>
+              <button className={aged ? 'active' : ''} onClick={() => setAged(true)}>After 30 years</button>
+              {d.roof === 'copper' && <span className="muted small"> copper turns green</span>}
+            </div>
+          )}
           <div className="cath-stats">
             <div className="cath-total">
               Estimate: <strong>{millions(est.cost)}</strong> &middot; about <strong>{est.years} years</strong> to build &middot;{' '}

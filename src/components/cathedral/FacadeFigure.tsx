@@ -13,7 +13,19 @@ const WALL: Record<string, { fill: string; line: string }> = {
   stucco: { fill: '#f3eadb', line: '#ddd0b8' },
   concrete: { fill: '#c9c7c1', line: '#a9a7a1' },
 };
-const ROOF: Record<string, string> = { slate: '#4b5660', copper: '#5fa38d', tile: '#b25a35', lead: '#878d93' };
+const ROOF: Record<string, string> = { slate: '#4b5660', copper: '#b87333', tile: '#b25a35', lead: '#878d93' };
+const PATINA = '#5fa38d';
+
+/** Copper starts bright and weathers to a green patina over about 25 years. */
+function roofColor(roof: string, age: number): string {
+  const base = ROOF[roof] ?? ROOF.slate;
+  if (roof !== 'copper') return base;
+  const t = Math.max(0, Math.min(1, age / 25));
+  const mix = (a: string, b: string, i: number) =>
+    Math.round(parseInt(a.slice(1 + i * 2, 3 + i * 2), 16) * (1 - t) + parseInt(b.slice(1 + i * 2, 3 + i * 2), 16) * t)
+      .toString(16).padStart(2, '0');
+  return `#${mix(base, PATINA, 0)}${mix(base, PATINA, 1)}${mix(base, PATINA, 2)}`;
+}
 const GLASS = '#30496e';
 const GOLD = '#d4af37';
 const DOOR = '#5a3a22';
@@ -272,11 +284,12 @@ function Tower({ x, w, top, style, wall, roof, pattern, level = 1, glass = GLASS
   );
 }
 
-export default function FacadeFigure({ d }: { d: CathedralDesign }) {
+/** `age`: years since the cathedral was finished (copper roofs turn green). */
+export default function FacadeFigure({ d, age = 0 }: { d: CathedralDesign; age?: number }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const style = d.style as CathedralStyle;
   const wall = WALL[d.material] ?? WALL.limestone;
-  const roof = ROOF[d.roof] ?? ROOF.slate;
+  const roof = roofColor(d.roof, age);
   const W = WIDTH[d.size] ?? 190;
   const hs = HEIGHT[d.size] ?? 1;
   const x0 = 200 - W / 2;
@@ -331,8 +344,7 @@ export default function FacadeFigure({ d }: { d: CathedralDesign }) {
   const portalShape = style === 'gothic' ? 'pointed' : style === 'neoclassical' || style === 'modern' ? 'square' : 'round';
   const doorH = 90 * hs;
   const doorW = W * 0.16;
-  const statueCount = d.statues === 'many' ? 7 : d.statues === 'few' ? 3 : 0;
-  const statueY = eave - 4;
+  const statueTiers = d.statues === 'many' ? 2 : d.statues === 'few' ? 1 : 0;
 
   const geo: Geo = {
     style, level, glass: level >= 1 ? `url(#${uid}-glass)` : GLASS,
@@ -440,19 +452,31 @@ export default function FacadeFigure({ d }: { d: CathedralDesign }) {
         <path d={`M194,${eave + 22} V${eave - 6} ${portalShape === 'pointed' ? 'Q194,' + (eave - 18) + ' 200,' + (eave - 22) + ' Q206,' + (eave - 18) + ' 206,' + (eave - 6) : 'A6,6 0 0 1 206,' + (eave - 6)} V${eave + 22} Z`} fill={geo.glass} stroke="#5a4a30" strokeWidth="0.6" />
       ) : null}
 
-      {/* Statues in niches */}
-      {statueCount > 0 && (
+      {/* Statues in niches on the solid wall between the doors (never across a window): one tier for a few,
+          two for a gallery of saints. A Neoclassical front sets them on the portico instead. */}
+      {statueTiers > 0 && (
         <g>
-          {Array.from({ length: statueCount }, (_, i) => {
-            const sx = x0 + (W * (i + 1)) / (statueCount + 1);
-            return (
-              <g key={i}>
-                <path d={`M${sx - 5},${statueY} V${statueY - 20} A5,5 0 0 1 ${sx + 5},${statueY - 20} V${statueY} Z`} fill="#00000022" />
-                <ellipse cx={sx} cy={statueY - 9} rx="2.6" ry="8" fill="#efe6d0" />
-                <circle cx={sx} cy={statueY - 19} r="2.2" fill="#efe6d0" />
-              </g>
-            );
-          })}
+          {style === 'neoclassical'
+            ? [x0 + W * 0.1, 200, x1 - W * 0.1].slice(0, statueTiers === 1 ? 3 : 3).map((sx, i) => (
+                <g key={i}>
+                  <ellipse cx={sx} cy={(sx === 200 ? eave - 26 * hs : eave + 8) - 9} rx="2.8" ry="8.5" fill="#e2d5b6" stroke="#6f6047" strokeWidth="0.45" />
+                  <circle cx={sx} cy={(sx === 200 ? eave - 26 * hs : eave + 8) - 19} r="2.3" fill="#e2d5b6" stroke="#6f6047" strokeWidth="0.45" />
+                </g>
+              ))
+            : Array.from({ length: statueTiers }, (_, t) => t).flatMap((t) =>
+                [-0.44, -0.165, 0.165, 0.44].map((f) => {
+                  const sx = 200 + W * f;
+                  const base = 300 - doorH * (t === 0 ? 0.42 : 0.04) - 2;
+                  return (
+                    <g key={`${t}${f}`}>
+                      <path d={`M${sx - 5},${base} V${base - 20} A5,5 0 0 1 ${sx + 5},${base - 20} V${base} Z`} fill="#00000030" />
+                      <rect x={sx - 5.5} y={base} width="11" height="2.5" fill={wall.line} />
+                      <ellipse cx={sx} cy={base - 9} rx="2.6" ry="8" fill="#e2d5b6" stroke="#6f6047" strokeWidth="0.45" />
+                      <circle cx={sx} cy={base - 19} r="2.2" fill="#e2d5b6" stroke="#6f6047" strokeWidth="0.45" />
+                    </g>
+                  );
+                }),
+              )}
         </g>
       )}
 
@@ -474,6 +498,7 @@ export default function FacadeFigure({ d }: { d: CathedralDesign }) {
       {d.towers === 'campanile' && <Tower x={x1 + 18} w={tw * 0.8} top={towerTop - 30 * hs} style={style} wall={wall} roof={roof} pattern={pattern} level={level} glass={geo.glass} />}
 
       <OrnamentTop g={geo} />
+
 
       {/* People at the steps, always the same size: they show how big the cathedral is. */}
       <g fill="#3b3a44">

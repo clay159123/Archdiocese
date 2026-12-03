@@ -163,7 +163,7 @@ export const CATHEDRAL_SLOTS: Record<CathedralKey, CathedralSlot> = {
     help: 'The roof, and the caps of the towers, spires, and dome.',
     options: [
       o('slate', 'Slate', 1.0, 7, 'Dark grey slate, durable and traditional.', ['gothic', 'romanesque', 'neoclassical']),
-      o('copper', 'Copper', 1.3, 8, 'Copper that weathers to a green patina.', ['gothic', 'baroque', 'renaissance', 'neoclassical', 'modern', 'byzantine']),
+      o('copper', 'Copper', 1.3, 8, 'Bright copper when new, weathering over twenty years or so to a green patina.', ['gothic', 'baroque', 'renaissance', 'neoclassical', 'modern', 'byzantine']),
       o('tile', 'Red clay tile', 0.9, 7, 'Terracotta tile, warm and southern.', ['mission', 'romanesque', 'renaissance', 'byzantine']),
       o('lead', 'Lead', 1.2, 7, 'Grey lead, as on many European cathedrals and domes.', ['gothic', 'baroque', 'renaissance', 'byzantine']),
     ],
