@@ -298,7 +298,10 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
         </span>
         {view === 'vesting' && (
           <span>
-            {(Object.keys(RITE_NAMES) as Rite[]).map((r) => (
+            {(Object.keys(RITE_NAMES) as Rite[])
+              // Benediction is always in white: in Design it is offered only while designing white.
+              .filter((r) => r !== 'benediction' || mode === 'sacristy' || rite === 'benediction' || wanted === 'white')
+              .map((r) => (
               <button key={r} className={r === rite ? 'active' : ''} onClick={() => { setRite(r); setStep(null); }}>{RITE_NAMES[r]}</button>
             ))}
           </span>
