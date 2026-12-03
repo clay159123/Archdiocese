@@ -4,6 +4,7 @@ import { advance } from './simulation';
 import { applyAction } from './actions';
 import { applyPreset, clearOverride, commission, copyDesign, deliverOne, orderSet, rushOrder, setAppearance, setDesign } from './vestmentDesign';
 import { addLog, formatMoney } from './log';
+import { setCathedral } from './cathedral';
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
@@ -32,6 +33,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return deliverOne(state, action.id, true);
     case 'SET_DEACON_KIND':
       return { ...state, designs: { ...state.designs, deaconKind: action.kind } };
+    case 'SET_CATHEDRAL':
+      return setCathedral(state, action.key, action.value);
     case 'SET_ARMS':
       return { ...state, arms: { ...state.arms, ...action.arms } };
     case 'SET_APPEARANCE':

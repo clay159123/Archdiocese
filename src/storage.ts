@@ -2,6 +2,7 @@ import type { ClericalOrder, ColorKey, GameState, LiturgicalColor, OwnedVestment
 import { DEFAULT_DESIGN } from './data/vestments/options';
 import { bookFrom, startingSacristy, tierUsage } from './engine/vestmentDesign';
 import { DEFAULT_ARMS } from './data/heraldry';
+import { DEFAULT_CATHEDRAL } from './data/cathedral/options';
 
 // Saves from version 1 (monthly turns) are not compatible with weekly turns.
 const SAVE_KEY = 'archdiocese-save-v2';
@@ -29,6 +30,11 @@ export function loadGame(): GameState | null {
       // Saves from before lavish, standard, and plain sets: what they had becomes the standard set.
       designs: { ...designs, colored: withTier(designs.colored) },
       arms: { ...DEFAULT_ARMS, ...parsed.arms },
+      // Saves from before the new cathedral: the old cathedral becomes the pro-cathedral.
+      cathedral: parsed.cathedral ?? { stage: 'design', design: { ...DEFAULT_CATHEDRAL } },
+      parishes: parsed.parishes.map((p) =>
+        p.id === 'cathedral' && p.name === 'Cathedral of the Immaculate Conception' ? { ...p, name: 'Pro-Cathedral of the Immaculate Conception' } : p,
+      ),
       sacristy: refreshStarter({
         ...sacristy,
         colored: withTier(sacristy.colored),

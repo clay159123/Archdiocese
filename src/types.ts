@@ -1,3 +1,5 @@
+import type { CathedralDesign, CathedralKey } from './data/cathedral/options';
+
 // All game types live here.
 
 export type Season =
@@ -151,6 +153,8 @@ export interface GameState {
   sacristy: Sacristy;
   /** Your coat of arms as Archbishop. */
   arms: Arms;
+  /** The new cathedral, from design to dedication. */
+  cathedral: CathedralProject;
 }
 
 /** week: one week. month: up to 4 weeks. feast: up to 26 weeks. Skips stop at a week with a major celebration. */
@@ -164,6 +168,7 @@ export type GameAction =
   | { type: 'CLEAR_OVERRIDE'; order: ClericalOrder; color: LiturgicalColor; tier: Tier; key: DesignKey; level: 'color' | 'cleric' }
   | { type: 'APPLY_PRESET'; preset: PresetId }
   | { type: 'SET_ARMS'; arms: Partial<Arms> }
+  | { type: 'SET_CATHEDRAL'; key: CathedralKey | 'title' | 'naming'; value: string }
   // Test mode only
   | { type: 'TEST_ADD_FUNDS'; amount: number }
   | { type: 'RUSH_ORDER'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
@@ -395,4 +400,15 @@ export interface Arms {
   /** 1, or 3 arranged two and one. */
   count: 1 | 3;
   motto: string;
+}
+
+// ---------- The new cathedral ----------
+
+/**
+ * The old Cathedral of the Immaculate Conception serves as the pro-cathedral while a new cathedral is
+ * designed and built. Stages after design (consents, fundraising, construction, dedication) come in part 4d.
+ */
+export interface CathedralProject {
+  stage: 'design';
+  design: CathedralDesign;
 }

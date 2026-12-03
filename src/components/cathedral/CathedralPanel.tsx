@@ -1,0 +1,183 @@
+import { useState, type Dispatch } from 'react';
+import type { GameAction, GameState } from '../../types';
+import { CATHEDRAL_SLOTS, NAMINGS, STYLE_NAMES, TITLES, type CathedralKey, type CathedralStyle } from '../../data/cathedral/options';
+import { cathedralName, estimate, suitsStyle } from '../../engine/cathedral';
+import { formatMoney } from '../../engine/log';
+import FacadeFigure from './FacadeFigure';
+import FloorPlanFigure from './FloorPlanFigure';
+
+type View = 'exterior' | 'plan' | 'sanctuary' | 'windows';
+
+const VIEWS: { id: View; label: string }[] = [
+  { id: 'exterior', label: 'Exterior facade' },
+  { id: 'plan', label: 'Floor plan' },
+  { id: 'sanctuary', label: 'Sanctuary interior' },
+  { id: 'windows', label: 'Windows & chapels' },
+];
+
+const VIEW_KEYS: Record<View, CathedralKey[]> = {
+  exterior: ['style', 'towers', 'material', 'roof', 'rose', 'portal', 'statues'],
+  plan: ['plan', 'size', 'site'],
+  sanctuary: [],
+  windows: [],
+};
+
+const millions = (n: number) => `$${(n / 1_000_000).toFixed(n >= 100_000_000 ? 0 : 1)} million`;
+
+function Meter({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="cath-meter">
+      <span>{label}</span>
+      <span className="pips-track"><span className="pips-fill" style={{ width: `${value * 10}%` }} /></span>
+      <span>{value}</span>
+    </div>
+  );
+}
+
+export default function CathedralPanel({ state, dispatch }: { state: GameState; dispatch: Dispatch<GameAction> }) {
+  const [view, setView] = useState<View>('exterior');
+  const d = state.cathedral.design;
+  const est = estimate(d);
+  const style = d.style as CathedralStyle;
+  const set = (key: CathedralKey | 'title' | 'naming', value: string) => dispatch({ type: 'SET_CATHEDRAL', key, value });
+
+  return (
+    <div className="cathedral">
+      <div className="cath-head">
+        <h2>The new {cathedralName(d)}</h2>
+        <div className="muted">
+          Design stage &middot; Until it is dedicated, the old church serves as the <strong>pro-cathedral</strong>, the seat of the
+          archbishop in the meantime.
+        </div>
+      </div>
+
+      <div className="cath-project">
+        <label>
+          Title{' '}
+          <select value={d.title} onChange={(e) => set('title', e.target.value)}>
+            {[...new Set(TITLES.map((t) => t.group))].map((g) => (
+              <optgroup key={g} label={g}>
+                {TITLES.filter((t) => t.group === g).map((t) => (
+                  <option key={t.id} value={t.id}>{t.name.replace(/^the /, 'The ')}</option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        <label>
+          Name{' '}
+          <select value={d.naming} onChange={(e) => set('naming', e.target.value)}>
+            {NAMINGS.map((n) => <option key={n.id} value={n.id}>{n.label}</option>)}
+          </select>
+        </label>
+        <label>
+          Architect{' '}
+          <select value={d.architect} onChange={(e) => set('architect', e.target.value)}>
+            {CATHEDRAL_SLOTS.architect.options.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.label} ({Math.round(o.cost * 100)}% fee){suitsStyle(o, style) ? '' : ' (unusual for this style)'}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="muted small">
+          The title can be any the Church allows (the Holy Trinity; Christ, by a mystery of his life or a title in the liturgy;
+          the Holy Spirit; Our Lady, likewise; the angels; or a saint in the Roman Martyrology), and is fixed once the church is
+          dedicated (c. 1218). {NAMINGS.find((n) => n.id === d.naming)?.note}
+        </div>
+      </div>
+
+      <div className="cath-views">
+        {VIEWS.map((v) => (
+          <button key={v.id} className={view === v.id ? 'active' : ''} onClick={() => setView(v.id)}>{v.label}</button>
+        ))}
+      </div>
+
+      <div className="cath-workspace">
+        <aside className="cath-stage">
+          {view === 'plan' ? <FloorPlanFigure d={d} /> : <FacadeFigure d={d} />}
+          <div className="cath-stats">
+            <div className="cath-total">
+              Estimate: <strong>{millions(est.cost)}</strong> &middot; about <strong>{est.years} years</strong> to build &middot;{' '}
+              {est.seats.toLocaleString('en-US')} seats
+            </div>
+            <Meter label="Beauty" value={est.beauty} />
+            <Meter label="Harmony" value={est.harmony} />
+            <details>
+              <summary className="muted small">Cost breakdown</summary>
+              <table className="cost-table">
+                <tbody>
+                  {est.lines.map((l) => (
+                    <tr key={l.label}>
+                      <td>{l.label}</td>
+                      <td>{formatMoney(l.amount)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div className="muted small">Furnishings, glass, organ, and bells are added in later parts.</div>
+            </details>
+            {est.problems.map((p) => <div key={p} className="cath-problem">⚠ {p}</div>)}
+            {est.unusual.length > 0 && (
+              <ul className="cath-unusual">
+                {est.unusual.map((u) => <li key={u}>{u}</li>)}
+              </ul>
+            )}
+          </div>
+        </aside>
+
+        <div className="cath-choices">
+          {VIEW_KEYS[view].length === 0 ? (
+            <div className="step-panel">
+              <h3>{VIEWS.find((v) => v.id === view)!.label}</h3>
+              <p>
+                {view === 'sanctuary'
+                  ? 'Coming in part 4b: the altar, cathedra, ambo, crucifix, candles, tabernacle and its chapel, baldacchino or reredos, communion rail, font, and ambry, each checked against liturgical law.'
+                  : 'Coming in part 4c: the stained-glass windows and their subjects, the Lady Chapel and other chapels, statues, and the Stations of the Cross.'}
+              </p>
+            </div>
+          ) : (
+            VIEW_KEYS[view].map((key) => {
+              const slot = CATHEDRAL_SLOTS[key];
+              return (
+                <div key={key} className="choice-slot">
+                  <h4>{slot.label}</h4>
+                  <div className="muted slot-help">{slot.help}</div>
+                  <div className="option-grid">
+                    {slot.options.map((o) => {
+                      const fits = key === 'style' || key === 'site' || key === 'size' || suitsStyle(o, style);
+                      const cost =
+                        key === 'style' || key === 'material' || key === 'plan'
+                          ? `×${o.cost} building cost`
+                          : key === 'size'
+                            ? `${Number(o.id).toLocaleString('en-US')} seats`
+                            : o.cost === 0 ? 'No cost' : formatMoney(o.cost);
+                      return (
+                        <button key={o.id} className={`option-card ${d[key] === o.id ? 'active' : ''}`} onClick={() => set(key, o.id)}>
+                          <span className="option-name">{o.label}</span>
+                          <span className="option-cost">{cost}</span>
+                          {key !== 'style' && key !== 'site' && key !== 'size' && (
+                            <span className={`option-mood ${fits ? 'mood-versatile' : 'mood-rich'}`}>
+                              {fits ? `Suits ${STYLE_NAMES[style]}` : `Unusual for ${STYLE_NAMES[style]}`}
+                            </span>
+                          )}
+                          <span className="pips">
+                            <span className="pips-label">Beauty</span>
+                            <span className="pips-track"><span className="pips-fill" style={{ width: `${o.beauty * 10}%` }} /></span>
+                            <span className="pips-value">{o.beauty}</span>
+                          </span>
+                          <span className="option-desc">{o.description}</span>
+                          {o.note && <span className="option-note">{o.note}</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

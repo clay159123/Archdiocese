@@ -50,9 +50,21 @@ the vestment customizer (cut, fabric, orphreys, embroidery, lace); sacristy inve
 commissioning, blessing, wear and retirement; clerical dress by rank.
 See [vestments design](docs/design/vestments.md).
 
-## Stage 4: The cathedral
-Name and title; architecture, sanctuary, chapels, glass, organ, bells, crypt, heraldry; required
-elements enforced by liturgical law; building in phases; dedication; minor basilica petition.
+## Stage 4: The cathedral (in progress)
+A new cathedral, designed and built from scratch; meanwhile the old Immaculate Conception church serves as the
+pro-cathedral. Four views (exterior facade, floor plan, sanctuary interior, windows and chapels), each with choices.
+- **4a (done):** title (only those c. 1218 allows) and name (Cathedral, Metropolitan Cathedral, Archcathedral);
+  site; architect; style (eight); plan (Latin cross, basilica, centralized, fan); size; towers or dome; walls;
+  roof; rose window; portals and sculpture; facade statues. Drawn facade and floor plan; estimate of cost, years,
+  seats, beauty, and harmony (choices unusual for the style).
+- **4b:** the sanctuary interior, checked against liturgical law: altar, cathedra, ambo, crucifix, candles,
+  tabernacle and its chapel, baldacchino or reredos, communion rail, font, ambry.
+- **4c:** windows and chapels: stained-glass subjects, Lady Chapel and other chapels, statues, Stations of the Cross.
+- **4d:** the project: consent of the Finance Council and College of Consultors (c. 1277), permits, capital
+  campaign, benefactors and naming gifts, construction in phases over years, events; a test-mode skip to the next step.
+- **4e:** organ, bells, crypt; blessing of the site and laying the cornerstone; the Rite of Dedication and the new
+  anniversary in the calendar; petition to become a minor basilica.
+- **4f:** effects (Faith, attendance, pilgrims, donations, vocations) and upkeep.
 See [cathedral design](docs/design/cathedral.md).
 
 ## Stage 5: Clergy

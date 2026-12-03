@@ -1,5 +1,10 @@
 # Design: The Cathedral
 
+> **Decided (Dec 2026):** the player builds a **new** cathedral from scratch. The old Cathedral of the Immaculate
+> Conception serves as the **pro-cathedral** until the new one is dedicated. Four views, each with choices: exterior
+> facade, floor plan, sanctuary interior, and windows and chapels. Full projects (consents, campaign, benefactors,
+> phases over years, events), with a test-mode skip to the next step. See the roadmap for the parts (4a to 4f).
+
 Your cathedral is the mother church of the archdiocese and holds your *cathedra*, the chair that
 makes it a cathedral. You customize it, build it out over years, and celebrate the archdiocese's
 major liturgies in it.

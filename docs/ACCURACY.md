@@ -102,3 +102,10 @@ and it will be fixed and cited.
   Ministry, and Life of Permanent Deacons*
 - The cincture is drawn over the stole, as when the stole is tucked under it; the vesting order (cincture, then stole)
   is unchanged
+- Cathedral titles: the list follows c. 1218 and the *Rite of Dedication of a Church*, ch. 2, n. 4; confirm that every
+  Marian and Christological title offered is "already accepted in the liturgy"
+- Pro-cathedral: whether the archdiocese keeps celebrating the dedication anniversary of the old church as the
+  cathedral's (the calendar still lists "Dedication of the Cathedral of the Immaculate Conception")
+- Cathedral cost estimates are calibrated to Our Lady of the Angels, Los Angeles (2002) and Christ the Light, Oakland
+  (2008), each about $190 million including land and furnishings
+

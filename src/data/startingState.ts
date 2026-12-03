@@ -2,12 +2,13 @@ import type { GameState, Parish } from '../types';
 import { dn } from '../engine/calendar/dates';
 import { startingSacristy } from '../engine/vestmentDesign';
 import { DEFAULT_ARMS } from './heraldry';
+import { DEFAULT_CATHEDRAL } from './cathedral/options';
 
 export const ACTIONS_PER_WEEK = 1;
 export const MAX_LOG_ENTRIES = 15;
 
 const startingParishes: Parish[] = [
-  { id: 'cathedral', name: 'Cathedral of the Immaculate Conception', families: 3200, attendance: 26, condition: 72 },
+  { id: 'cathedral', name: 'Pro-Cathedral of the Immaculate Conception', families: 3200, attendance: 26, condition: 72 },
   { id: 'st-brigid', name: 'St. Brigid Parish', families: 1400, attendance: 21, condition: 58 },
   { id: 'st-joseph', name: 'St. Joseph the Worker Parish', families: 2100, attendance: 19, condition: 64 },
   { id: 'ol-guadalupe', name: 'Our Lady of Guadalupe Parish', families: 2600, attendance: 31, condition: 49 },
@@ -40,5 +41,6 @@ export function createStartingState(seed: number = Date.now()): GameState {
     designs: { colored: {}, linens: {}, insignia: {}, styles: {}, colorOverrides: {}, layout: 2 },
     sacristy: startingSacristy(),
     arms: { ...DEFAULT_ARMS },
+    cathedral: { stage: 'design', design: { ...DEFAULT_CATHEDRAL } },
   };
 }
