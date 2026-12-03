@@ -5,6 +5,8 @@ import { cathedralName, estimate, suitsStyle } from '../../engine/cathedral';
 import { formatMoney } from '../../engine/log';
 import FacadeFigure from './FacadeFigure';
 import FloorPlanFigure from './FloorPlanFigure';
+import InteriorFigure from './InteriorFigure';
+import { RULE_LABEL } from '../../data/cathedral/sanctuary';
 
 type View = 'exterior' | 'plan' | 'sanctuary' | 'windows';
 
@@ -17,8 +19,11 @@ const VIEWS: { id: View; label: string }[] = [
 
 const VIEW_KEYS: Record<View, CathedralKey[]> = {
   exterior: ['style', 'ornament', 'towers', 'material', 'roof', 'rose', 'portal', 'statues'],
-  plan: ['plan', 'size', 'site'],
-  sanctuary: [],
+  plan: ['plan', 'size', 'site', 'choir', 'chapels', 'sacristy', 'crypt', 'residence', 'forecourt'],
+  sanctuary: [
+    'altar', 'altarForm', 'relics', 'canopy', 'reredos', 'crucifix', 'candles', 'cathedra', 'cathedraPlace', 'ambo',
+    'tabernacle', 'rail', 'floor', 'ceiling',
+  ],
   windows: [],
 };
 
@@ -99,8 +104,14 @@ export default function CathedralPanel({ state, dispatch }: { state: GameState; 
 
       <div className="cath-workspace">
         <aside className="cath-stage">
-          {view === 'plan' ? <FloorPlanFigure d={d} /> : <FacadeFigure d={d} age={aged ? 30 : 0} />}
-          {view !== 'plan' && (
+          {view === 'plan' ? (
+            <FloorPlanFigure d={d} />
+          ) : view === 'sanctuary' ? (
+            <InteriorFigure d={d} />
+          ) : (
+            <FacadeFigure d={d} age={aged ? 30 : 0} />
+          )}
+          {view === 'exterior' && (
             <div className="age-toggle">
               <button className={!aged ? 'active' : ''} onClick={() => setAged(false)}>New</button>
               <button className={aged ? 'active' : ''} onClick={() => setAged(true)}>After 30 years</button>
@@ -152,7 +163,10 @@ export default function CathedralPanel({ state, dispatch }: { state: GameState; 
               const slot = CATHEDRAL_SLOTS[key];
               return (
                 <div key={key} className="choice-slot">
-                  <h4>{slot.label}</h4>
+                  <h4>
+                    {slot.label}{' '}
+                    {view === 'sanctuary' && slot.options.every((x) => x.rule === 'LAW') && <span className="rule rule-law">Required</span>}
+                  </h4>
                   <div className="muted slot-help">{slot.help}</div>
                   <div className="option-grid">
                     {byCost(allowedIn(key, style)).map((o) => {
@@ -167,7 +181,9 @@ export default function CathedralPanel({ state, dispatch }: { state: GameState; 
                             : o.cost === 0 ? 'No cost' : formatMoney(o.cost);
                       return (
                         <button key={o.id} className={`option-card ${d[key] === o.id ? 'active' : ''}`} onClick={() => set(key, o.id)}>
-                          <span className="option-name">{o.label}</span>
+                          <span className="option-name">
+                            {o.label} {o.rule === 'US' && <span className="rule rule-regional">{RULE_LABEL.US}</span>}
+                          </span>
                           <span className="option-cost">{cost}</span>
                           {key !== 'style' && key !== 'site' && key !== 'size' && key !== 'ornament' && (
                             <span className={`option-mood ${fits ? 'mood-versatile' : 'mood-rich'}`}>

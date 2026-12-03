@@ -20,7 +20,13 @@ export type CathedralKey =
   | 'roof'
   | 'rose'
   | 'portal'
-  | 'statues';
+  | 'statues'
+  | 'choir'
+  | 'chapels'
+  | 'sacristy'
+  | 'crypt'
+  | 'residence'
+  | 'forecourt';
 
 export type CathedralDesign = Record<CathedralKey, string> & { title: string; naming: string };
 
@@ -138,6 +144,68 @@ export const CATHEDRAL_SLOTS: Record<CathedralKey, CathedralSlot> = {
       o('10000', '10,000 seats', 10000, 7, 'Among the largest churches in the world, like the National Shrine of the Immaculate Conception in Washington. A project for generations.'),
     ],
   },
+  choir: {
+    key: 'choir',
+    label: 'Choir and organ',
+    help: 'Where the choir sings and the organ stands. The organ itself (its size and stops) is chosen in part 4e.',
+    options: [
+      o('gallery', 'Choir gallery over the entrance', 1_500_000, 6, 'A loft above the main doors for the choir and the organ, as in most American churches.'),
+      o('chancel', 'Choir in the chancel', 3_000_000, 8, 'Carved choir stalls facing each other between the nave and the sanctuary, with the organ beside them, as in the great cathedrals.', ['gothic', 'romanesque', 'renaissance', 'baroque', 'neoclassical', 'byzantine']),
+      o('both', 'Gallery and chancel, two organs', 6_000_000, 10, 'A great gallery organ over the doors and a second organ with the choir stalls in the chancel.', ['gothic', 'romanesque', 'renaissance', 'baroque', 'neoclassical']),
+    ],
+  },
+  chapels: {
+    key: 'chapels',
+    label: 'Side chapels',
+    help: 'Chapels for prayer, devotion, and smaller Masses: the Lady Chapel, chapels of saints, a chapel of reconciliation. Their altars, glass, and saints are chosen in part 4c.',
+    options: [
+      o('none', 'None', 0, 4, 'No side chapels.'),
+      o('two', 'Two chapels', 3_000_000, 6, 'A chapel on each side, for Our Lady and the patron saint.'),
+      o('four', 'Four chapels', 7_000_000, 8, 'Four chapels opening off the transepts and aisles.'),
+      o('chevet', 'A ring of chapels around the apse', 15_000_000, 10, 'An ambulatory walkway behind the sanctuary with chapels radiating from it (a chevet), as at Chartres and Notre-Dame.', ['gothic', 'romanesque']),
+    ],
+  },
+  sacristy: {
+    key: 'sacristy',
+    label: 'Sacristy',
+    help: 'Where vestments, vessels, and books are kept and the clergy vest.',
+    options: [
+      o('simple', 'A sacristy', 500_000, 6, 'One sacristy with cabinets for vestments and vessels.'),
+      o('large', 'Sacristies and treasury', 2_000_000, 8, 'A vesting sacristy, a working sacristy, and a treasury to keep and display the cathedral’s heirloom vestments, chalices, and reliquaries.'),
+    ],
+  },
+  crypt: {
+    key: 'crypt',
+    label: 'Crypt',
+    help: 'Beneath the sanctuary. Diocesan bishops may be buried in their cathedral (c. 1242).',
+    options: [
+      o('none', 'None', 0, 5, 'No crypt.'),
+      o('burial', 'Burial crypt', 4_000_000, 7, 'A vaulted crypt where the archbishops of the see will rest.'),
+      o('church', 'Crypt church', 10_000_000, 9, 'A church beneath the sanctuary, with its own altar, the tombs of the archbishops, and room for weekday Masses.'),
+    ],
+  },
+  residence: {
+    key: 'residence',
+    label: 'Clergy residence and offices',
+    help: 'Buildings beside the cathedral. Without them the clergy go on living at the pro-cathedral’s rectory.',
+    options: [
+      o('none', 'None', 0, 4, 'The clergy live at the old pro-cathedral rectory.'),
+      o('rectory', 'A rectory', 3_000_000, 6, 'A house for the rector and the cathedral’s priests.'),
+      o('residence', 'Rectory and archbishop’s residence', 8_000_000, 8, 'The rectory, and a residence for you beside your cathedral.'),
+      o('close', 'A cathedral close', 20_000_000, 10, 'Rectory, archbishop’s residence, chancery offices, and a parish hall, gathered around a garden.'),
+    ],
+  },
+  forecourt: {
+    key: 'forecourt',
+    label: 'Forecourt and cloister',
+    help: 'The approach to the doors, and an enclosed garden beside the church.',
+    options: [
+      o('none', 'None', 0, 4, 'The doors open onto the street.'),
+      o('plaza', 'A plaza', 2_000_000, 6, 'A paved plaza before the doors where crowds gather after Mass.'),
+      o('atrium', 'An atrium', 6_000_000, 8, 'A colonnaded court with a fountain before the doors, as at the early Roman basilicas.', ['romanesque', 'byzantine', 'renaissance', 'neoclassical', 'baroque', 'modern']),
+      o('cloister', 'A cloister', 8_000_000, 9, 'A garden enclosed by arcaded walks beside the church, for quiet and processions.', ['gothic', 'romanesque', 'mission']),
+    ],
+  },
   towers: {
     key: 'towers',
     label: 'Towers',
@@ -222,6 +290,7 @@ const EXCLUDES: Partial<Record<CathedralKey, Record<string, CathedralStyle[]>>> 
   reredos: { screen: ['modern', 'neoclassical'], retablo: ['modern'] },
   crucifix: { rood: ['modern', 'baroque', 'neoclassical'] },
   floor: { cosmati: ['modern'] },
+  chapels: { chevet: ['renaissance', 'baroque', 'neoclassical', 'mission', 'byzantine', 'modern'] },
 };
 for (const [key, byId] of Object.entries(EXCLUDES)) {
   for (const opt of CATHEDRAL_SLOTS[key as CathedralKey].options) {

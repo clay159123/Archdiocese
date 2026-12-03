@@ -32,6 +32,14 @@ describe('the new cathedral', () => {
     expect(e.harmony).toBe(10);
   });
 
+  it('adds the cost of chapels, crypt, residence and the rest, each in tiers', () => {
+    const plain = estimate(GOTHIC);
+    const full = estimate({ ...GOTHIC, choir: 'both', chapels: 'chevet', sacristy: 'large', crypt: 'church', residence: 'close', forecourt: 'cloister' });
+    expect(full.cost).toBeGreaterThan(plain.cost + 40_000_000);
+    expect(full.years).toBeGreaterThan(plain.years);
+    expect(estimate({ ...GOTHIC, chapels: 'four' }).cost).toBeGreaterThan(estimate({ ...GOTHIC, chapels: 'two' }).cost);
+  });
+
   it('costs more and takes longer when bigger, and less in simpler styles', () => {
     const big = estimate({ ...GOTHIC, size: '4000' });
     const small = estimate({ ...GOTHIC, size: '800' });

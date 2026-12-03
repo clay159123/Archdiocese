@@ -33,7 +33,7 @@ export function suitsStyle(opt: CathedralOption, style: string): boolean {
 
 /** Choices whose fit with the style matters (not the site, the size, or the style itself). */
 const STYLED: CathedralKey[] = [
-  'architect', 'plan', 'towers', 'material', 'roof', 'rose', 'portal', 'statues',
+  'architect', 'plan', 'choir', 'chapels', 'forecourt', 'towers', 'material', 'roof', 'rose', 'portal', 'statues',
   ...(Object.keys(SANCTUARY_SLOTS) as CathedralKey[]),
 ];
 const SANCTUARY_KEYS = Object.keys(SANCTUARY_SLOTS) as CathedralKey[];
@@ -90,7 +90,9 @@ export function estimate(d: CathedralDesign): CathedralEstimate {
     (sum, k) => sum + Math.round(cathOption(k, d).cost * (SCALED.includes(k) ? seats / 1500 : 1)),
     0,
   );
-  const construction = building + roofCost + towerCost + facade + sanctuary;
+  const additions = (['choir', 'chapels', 'sacristy', 'crypt'] as CathedralKey[]).reduce((sum, k) => sum + cathOption(k, d).cost, 0);
+  const grounds = cathOption('residence', d).cost + cathOption('forecourt', d).cost;
+  const construction = building + roofCost + towerCost + facade + sanctuary + additions + grounds;
   const fee = Math.round(construction * architect.cost);
   const lines: CostLine[] = [
     { label: `Building (${seats.toLocaleString('en-US')} seats, ${STYLE_NAMES[style]}, ${ornament.label.toLowerCase()}, ${material.label.toLowerCase()})`, amount: building },
@@ -98,6 +100,8 @@ export function estimate(d: CathedralDesign): CathedralEstimate {
     { label: towers.label, amount: towerCost },
     { label: 'Facade: doors, sculpture, rose window, statues', amount: facade },
     { label: 'Sanctuary and interior: altar, cathedra, ambo, tabernacle, floor, ceiling', amount: sanctuary },
+    { label: 'Choir, chapels, sacristy, crypt', amount: additions },
+    { label: 'Residence, offices, forecourt, cloister', amount: grounds },
     { label: `Architect’s fee (${Math.round(architect.cost * 100)}%)`, amount: fee },
     { label: `Site: ${site.label.toLowerCase()}`, amount: site.cost },
   ];
@@ -105,7 +109,8 @@ export function estimate(d: CathedralDesign): CathedralEstimate {
 
   // Ornament adds years, more so in the styles that carve the most (Gothic above all).
   const ornamentYears = { plain: -0.5, rich: 0, magnificent: 1.5 + COMPLEXITY[style] * 0.5 }[d.ornament] ?? 0;
-  const years = Math.round((2 + seats / 800 + COMPLEXITY[style] + ornamentYears + (TOWER_YEARS[d.towers] ?? 0) + (d.site === 'hill' ? 0.5 : 0)) * 2) / 2;
+  const extraYears = (d.chapels === 'chevet' ? 1 : 0) + (d.crypt === 'church' ? 0.5 : 0) + (d.residence === 'close' ? 0.5 : 0);
+  const years = Math.round((extraYears + 2 + seats / 800 + COMPLEXITY[style] + ornamentYears + (TOWER_YEARS[d.towers] ?? 0) + (d.site === 'hill' ? 0.5 : 0)) * 2) / 2;
 
   const unusual = STYLED.filter((k) => !suitsStyle(cathOption(k, d), style)).map(
     (k) => `${CATHEDRAL_SLOTS[k].label}: ${cathOption(k, d).label.toLowerCase()} is unusual for ${STYLE_NAMES[style]}`,
@@ -113,6 +118,7 @@ export function estimate(d: CathedralDesign): CathedralEstimate {
   const harmony = Math.max(0, 10 - 1.5 * unusual.length);
   const keys: CathedralKey[] = [
     'site', 'architect', 'style', 'ornament', 'plan', 'size', 'towers', 'material', 'roof', 'rose', 'portal', 'statues', ...SANCTUARY_KEYS,
+    'choir', 'chapels', 'sacristy', 'crypt', 'residence', 'forecourt',
   ];
   const quality = keys.reduce((sum, k) => sum + cathOption(k, d).beauty, 0) / keys.length;
   const beauty = Math.round((0.7 * quality + 0.3 * harmony) * 10) / 10;
