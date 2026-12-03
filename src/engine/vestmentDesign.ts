@@ -18,6 +18,7 @@ import type {
   OwnedVestments,
   PendingCommission,
   Sacristy,
+  SetPiece,
   VestmentDesign,
 } from '../types';
 import { APPEARANCE, COLOR_MOOD, DEFAULT_APPEARANCE, DEFAULT_DESIGN, option, SLOTS, type VestOption } from '../data/vestments/options';
@@ -558,7 +559,7 @@ export function pendingFor(state: GameState, item: CommissionItem, order: Cleric
 }
 
 export function commissionBlockedReason(
-  state: GameState, item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor, tier: Tier = 'standard',
+  state: GameState, item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor, tier: Tier = 'standard', ignoreFunds = false,
 ): string | null {
   if (PER_COLOR.includes(item) && (!color || color === 'none')) return 'Choose a color.';
   if (PER_COLOR.includes(item) && color && tierUsage(color)[tier].days === 0) {
@@ -570,11 +571,118 @@ export function commissionBlockedReason(
   const d = designFor(state.designs, order, color ?? 'white', tier);
   // Until vestments wear out, there is no reason to buy the same thing twice.
   if (matchesOwned(state, item, order, color, d, tier)) return 'The sacristy already has exactly this design.';
-  if (statsFor(item, order, d, color, tier).cost > state.resources.treasury) return 'Not enough money in the treasury.';
+  if (!ignoreFunds && statsFor(item, order, d, color, tier).cost > state.resources.treasury) return 'Not enough money in the treasury.';
   return null;
 }
 
 /** Places an order with a vestment maker. It is paid for now and delivered after its lead time. */
+/** A pending order for one item, not yet added to the sacristy. */
+function makePending(state: GameState, id: number, item: CommissionItem, order: ClericalOrder, color: LiturgicalColor | undefined, tier: Tier) {
+  const d = designFor(state.designs, order, color ?? 'white', tier);
+  const stats = statsFor(item, order, d, color, tier);
+  const weeks = leadWeeks(item, order, d);
+  const p: PendingCommission = {
+    id,
+    item,
+    order,
+    color: PER_COLOR.includes(item) ? color : undefined,
+    tier: PER_COLOR.includes(item) ? tier : undefined,
+    label: describeDesign(item, order, d),
+    design: pick(d, KEYS_OF[item]),
+    beauty: stats.beauty,
+    durability: stats.durability,
+    acquired: null,
+    cost: stats.cost,
+    ordered: state.weekStart,
+    due: state.weekStart + weeks * 7,
+  };
+  return { p, weeks, stats };
+}
+
+// ---------- Whole sets ----------
+
+/** The pieces of a matching set in one color: each cleric's vestments and cope, and the altar. */
+export function setPieces(color: LiturgicalColor): SetPiece[] {
+  const pieces: SetPiece[] = ORDERS.map((order) => ({ item: 'vestments', order }));
+  for (const order of ORDERS) {
+    // The deacon wears a cope only for Benediction, which is always in white.
+    if (order !== 'deacon' || color === 'white') pieces.push({ item: 'cope', order });
+  }
+  pieces.push({ item: 'altar', order: 'archbishop' });
+  return pieces;
+}
+
+export function pieceName(piece: SetPiece): string {
+  if (piece.item === 'altar') return 'Altar frontal, chalice veil, and burse';
+  const who = piece.order === 'archbishop' ? 'Your' : `The ${piece.order}’s`;
+  return piece.item === 'cope' ? `${who} cope` : `${who} vestments`;
+}
+
+export interface SetQuote {
+  pieces: { piece: SetPiece; cost: number; weeks: number; fit: number; faith: number; blocked: string | null }[];
+  cost: number;
+  weeks: number;
+  faith: number;
+}
+
+/** Prices a set order: the chosen pieces that can be ordered, with one delivery date (the longest lead time). */
+export function quoteSet(state: GameState, color: LiturgicalColor, tier: Tier, chosen: SetPiece[]): SetQuote {
+  const pieces = chosen.map((piece) => {
+    const blocked = commissionBlockedReason(state, piece.item, piece.order, color, tier, true);
+    const { weeks, stats } = makePending(state, 0, piece.item, piece.order, color, tier);
+    const fx = deliveryEffects(state, piece.item, piece.order, color, stats.beauty, tier);
+    return { piece, cost: stats.cost, weeks, fit: stats.beauty, faith: fx.faith, blocked };
+  });
+  const ok = pieces.filter((x) => !x.blocked);
+  return {
+    pieces,
+    cost: ok.reduce((sum, x) => sum + x.cost, 0),
+    weeks: Math.max(0, ...ok.map((x) => x.weeks)),
+    faith: Math.round(ok.reduce((sum, x) => sum + x.faith, 0) * 10) / 10,
+  };
+}
+
+/**
+ * Orders the chosen pieces of a set together. They share a batch, are paid for now, and arrive together
+ * on the date of the longest lead time. Pieces that can't be ordered (already owned, on order) are skipped.
+ */
+export function orderSet(state: GameState, color: LiturgicalColor, tier: Tier, chosen: SetPiece[], rush = false): GameState {
+  const quote = quoteSet(state, color, tier, chosen);
+  const ok = quote.pieces.filter((x) => !x.blocked);
+  if (!ok.length || quote.cost > state.resources.treasury) return state;
+  const batch = state.sacristy.nextId;
+  let nextId = state.sacristy.nextId;
+  const pending = ok.map(({ piece }) => {
+    const { p } = makePending(state, nextId++, piece.item, piece.order, color, tier);
+    return { ...p, due: state.weekStart + quote.weeks * 7, batch };
+  });
+  let next: GameState = {
+    ...state,
+    sacristy: { ...state.sacristy, pending: [...state.sacristy.pending, ...pending], nextId },
+    resources: { ...state.resources, treasury: state.resources.treasury - quote.cost },
+  };
+  const setName = `the ${TIER_NAME[tier].toLowerCase()} ${COLOR_INFO[color].name.toLowerCase()} set`;
+  next = addLog(
+    next,
+    `You ordered ${setName} (${ok.length} piece${ok.length === 1 ? '' : 's'}) from a vestment maker (${formatMoney(quote.cost)}). Expected in about ${quote.weeks} weeks, the week of ${shortDate(state.weekStart + quote.weeks * 7)}.`,
+  );
+  return rush ? deliverBatch(next, batch, true) : next;
+}
+
+/** Delivers every piece of a batch at once, with one entry in the log. */
+function deliverBatch(state: GameState, batch: number, rushed = false): GameState {
+  const pieces = state.sacristy.pending.filter((p) => p.batch === batch);
+  if (!pieces.length) return state;
+  const faithBefore = state.resources.faith;
+  let next = state;
+  for (const p of pieces) next = deliverOne(next, p.id, rushed, true);
+  const first = pieces[0];
+  const setName = `The ${TIER_NAME[first.tier ?? 'standard'].toLowerCase()} ${COLOR_INFO[first.color ?? 'white'].name.toLowerCase()} set`;
+  const effect = next.resources.faith > faithBefore ? ' The faithful notice the care given to the liturgy.' : '';
+  const how = rushed ? ' (test mode: rushed)' : '';
+  return addLog(next, `${setName} arrived from the vestment maker${how}: ${pieces.length} piece${pieces.length === 1 ? '' : 's'}.${effect}`, 'good');
+}
+
 export function commission(state: GameState, item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor, tier: Tier = 'standard'): GameState {
   if (commissionBlockedReason(state, item, order, color, tier)) return state;
   const d = designFor(state.designs, order, color ?? 'white', tier);
@@ -606,10 +714,12 @@ export function commission(state: GameState, item: CommissionItem, order: Cleric
   );
 }
 
-/** Delivers orders that are due by the current week. Called as each week begins. */
+/** Delivers orders that are due by the current week. Called as each week begins. Sets arrive together. */
 export function deliverCommissions(state: GameState): GameState {
   let next = state;
-  for (const p of state.sacristy.pending.filter((q) => q.due <= state.weekStart)) next = deliverOne(next, p.id);
+  const due = state.sacristy.pending.filter((q) => q.due <= state.weekStart);
+  for (const batch of new Set(due.filter((p) => p.batch !== undefined).map((p) => p.batch!))) next = deliverBatch(next, batch);
+  for (const p of due.filter((q) => q.batch === undefined)) next = deliverOne(next, p.id);
   return next;
 }
 
@@ -629,7 +739,10 @@ export function rushOrder(state: GameState, item: CommissionItem, order: Clerica
 }
 
 /** Delivers one pending order now (on its due date, or rushed in test mode). */
-export function deliverOne(state: GameState, id: number, rushed = false): GameState {
+export function deliverOne(state: GameState, id: number, rushed = false, quiet = false): GameState {
+  // Rushing one piece of a set rushes the whole set.
+  const piece = state.sacristy.pending.find((q) => q.id === id);
+  if (!quiet && piece?.batch !== undefined) return deliverBatch(state, piece.batch, rushed);
   let next = state;
   for (const p of state.sacristy.pending.filter((q) => q.id === id)) {
     const tier = p.tier ?? 'standard';
@@ -653,6 +766,7 @@ export function deliverOne(state: GameState, id: number, rushed = false): GameSt
     const name = itemName(p.item, p.order, p.color, p.tier);
     const effect = fx.faith > 0 ? ' The faithful notice the care given to the liturgy.' : '';
     const how = rushed ? ' (test mode: rushed)' : '';
+    if (quiet) continue;
     next = addLog(next, `${name[0].toUpperCase()}${name.slice(1)} arrived from the vestment maker${how}.${effect}`, 'good');
   }
   return next;

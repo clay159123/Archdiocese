@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type Dispatch } from 'react';
-import type { AppearanceKey, ChasubleStyle, DesignScope, LiturgicalDay, PresetId, OwnedVestments, PendingCommission, Rite, Tier, ClericalOrder, CommissionItem, DesignKey, GameAction, GameState, LiturgicalColor } from '../types';
+import type { AppearanceKey, ChasubleStyle, DesignScope, SetPiece, LiturgicalDay, PresetId, OwnedVestments, PendingCommission, Rite, Tier, ClericalOrder, CommissionItem, DesignKey, GameAction, GameState, LiturgicalColor } from '../types';
 import { liturgicalDay } from '../engine/calendar';
 import { dn, toYMD, WEEKDAY_NAMES } from '../engine/calendar/dates';
 import { COLOR_INFO } from '../engine/liturgicalCalendar';
@@ -10,6 +10,9 @@ import {
   fitFor,
   tierFor,
   resolveTier,
+  setPieces,
+  pieceName,
+  quoteSet,
   PRESETS,
   RANK_SHIFT,
   sourceOf,
@@ -642,7 +645,15 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
 
           {s === total + 1 && (
             <div className="step-panel">
-              {mode === 'design' && <CommissionPanel state={state} dispatch={dispatch} testMode={testMode} order={order} color={vesting.color} tier={shownTier} items={commissionItems(order)} />}
+              {mode === 'design' && (
+                <>
+                  <SetOrderPanel key={`${vesting.color}:${shownTier}`} state={state} dispatch={dispatch} testMode={testMode} color={vesting.color} tier={shownTier} />
+                  <details className="separate-orders">
+                    <summary>Or order {order === 'archbishop' ? 'your' : `the ${order}’s`} pieces separately (also linens, insignia, and the humeral veil)</summary>
+                    <CommissionPanel state={state} dispatch={dispatch} testMode={testMode} order={order} color={vesting.color} tier={shownTier} items={commissionItems(order)} intro={false} />
+                  </details>
+                </>
+              )}
               <SacristyOverview state={state} dispatch={dispatch} testMode={testMode} />
             </div>
           )}
@@ -707,6 +718,66 @@ function SourceTag({ state, dispatch, order, color, tier, k }: Props & { order: 
       {src === 'rank' && <>from the {TIER_NAME[tier].toLowerCase()} style, a step {order === 'archbishop' ? 'richer for you' : 'simpler for the deacon'}</>}
       {(src === 'style' || src === 'default') && <>from the {TIER_NAME[tier].toLowerCase()} style{others ? ` (changed in ${others} color${others === 1 ? '' : 's'})` : ''}</>}
     </span>
+  );
+}
+
+/** Orders a whole matching set at once: every cleric's vestments and cope, and the altar, arriving together. */
+function SetOrderPanel({ state, dispatch, testMode, color, tier }: Props & { color: LiturgicalColor; tier: Tier }) {
+  const all = setPieces(color);
+  const full = quoteSet(state, color, tier, all);
+  const [chosen, setChosen] = useState<boolean[]>(() => full.pieces.map((x) => !x.blocked));
+  const picked: SetPiece[] = all.filter((_, i) => chosen[i]);
+  const quote = quoteSet(state, color, tier, picked);
+  const name = `${TIER_NAME[tier].toLowerCase()} ${COLOR_INFO[color].name.toLowerCase()} set`;
+  const usable = quote.pieces.filter((x) => !x.blocked).length;
+  const short = quote.cost > state.resources.treasury;
+  return (
+    <div className="set-order">
+      <h3>Order the {name}</h3>
+      <p className="muted small">
+        Everything in the set is made together and arrives together, on the date of the piece that takes longest. You pay when you
+        order; it doesn&rsquo;t use your weekly decision.
+      </p>
+      <table className="set-table">
+        <tbody>
+          {full.pieces.map((x, i) => (
+            <tr key={i} className={x.blocked ? 'blocked-row' : ''}>
+              <td>
+                <label>
+                  <input
+                    type="checkbox"
+                    disabled={!!x.blocked}
+                    checked={!x.blocked && chosen[i]}
+                    onChange={(e) => setChosen((c) => c.map((v, j) => (j === i ? e.target.checked : v)))}
+                  />{' '}
+                  {pieceName(x.piece)}
+                </label>
+              </td>
+              <td>{x.blocked ? <em className="muted">{x.blocked.replace(/\.$/, '')}</em> : <>fit {x.fit}</>}</td>
+              <td>{x.blocked ? '' : formatMoney(x.cost)}</td>
+              <td>{x.blocked ? '' : `${x.weeks} wk`}</td>
+              <td className="good">{!x.blocked && x.faith > 0 ? `Faith +${x.faith}` : ''}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="set-total">
+        <strong>{usable} piece{usable === 1 ? '' : 's'}: {formatMoney(quote.cost)}</strong>
+        {usable > 0 && <> &middot; arrives the week of {shortDate(state.weekStart + quote.weeks * 7)} ({quote.weeks} weeks)</>}
+        {quote.faith > 0 && <> &middot; <span className="good">Faith +{quote.faith} on arrival</span></>}
+      </div>
+      <div className="set-buttons">
+        <button className="primary" disabled={!usable || short} onClick={() => dispatch({ type: 'ORDER_SET', color, tier, pieces: picked })}>
+          Order the set for {formatMoney(quote.cost)}
+        </button>
+        {testMode && (
+          <button className="rush" disabled={!usable || short} onClick={() => dispatch({ type: 'ORDER_SET', color, tier, pieces: picked, rush: true })}>
+            Rush order: receive now
+          </button>
+        )}
+        {short && <em className="blocked">Not enough money in the treasury.</em>}
+      </div>
+    </div>
   );
 }
 

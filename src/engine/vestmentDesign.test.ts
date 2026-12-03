@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createStartingState } from '../data/startingState';
 import { gameReducer } from './reducer';
-import { colorKey, designFor, leadWeeks, NO_CHOICE, ownedDesignFor, resolveTier, slotsFor, sourceOf, tierFor, tierUsage, vestmentStats } from './vestmentDesign';
+import { colorKey, designFor, leadWeeks, NO_CHOICE, ownedDesignFor, quoteSet, resolveTier, setPieces, slotsFor, sourceOf, tierFor, tierUsage, vestmentStats } from './vestmentDesign';
 import { DEFAULT_DESIGN, SLOTS } from '../data/vestments/options';
 import { vestFor } from './vestments';
 import { liturgicalDay } from './calendar';
@@ -294,5 +294,33 @@ describe('set styles, overrides, rank, and presets', () => {
       const fit = vestmentStats('priest', designFor(s.designs, 'priest', c, t), c, t).beauty;
       expect(fit).toBeGreaterThan(6.5);
     }
+  });
+});
+
+describe('ordering whole sets', () => {
+  it('orders every piece together, delivers them together, and logs one arrival', () => {
+    let s = gameReducer(createStartingState(1), { type: 'APPLY_PRESET', preset: 'recommended' });
+    const pieces = setPieces('white');
+    expect(pieces).toHaveLength(7); // three vestments, three copes (white), the altar
+    const quote = quoteSet(s, 'white', 'lavish', pieces);
+    s = gameReducer(s, { type: 'ORDER_SET', color: 'white', tier: 'lavish', pieces });
+    expect(s.sacristy.pending).toHaveLength(7);
+    expect(new Set(s.sacristy.pending.map((p) => p.due)).size).toBe(1);
+    expect(new Set(s.sacristy.pending.map((p) => p.batch)).size).toBe(1);
+    expect(s.resources.treasury).toBe(250_000 - quote.cost);
+    for (let i = 0; i < quote.weeks; i++) s = gameReducer(s, { type: 'ADVANCE', mode: 'week' });
+    expect(s.sacristy.pending).toHaveLength(0);
+    expect(s.log.filter((l) => l.text.includes('set arrived'))).toHaveLength(1);
+    expect(s.sacristy.altar['white:lavish']).toBeDefined();
+    // Ordering it again is refused: every piece is now owned exactly.
+    expect(gameReducer(s, { type: 'ORDER_SET', color: 'white', tier: 'lavish', pieces })).toBe(s);
+  });
+
+  it('leaves out the deacon’s cope except in white, and can be rushed in test mode', () => {
+    expect(setPieces('violet').some((p) => p.item === 'cope' && p.order === 'deacon')).toBe(false);
+    let s = gameReducer(createStartingState(1), { type: 'APPLY_PRESET', preset: 'recommended' });
+    s = gameReducer(s, { type: 'ORDER_SET', color: 'violet', tier: 'lavish', pieces: setPieces('violet'), rush: true });
+    expect(s.sacristy.pending).toHaveLength(0);
+    expect(s.sacristy.colored[colorKey('priest', 'violet', 'lavish')]).toBeDefined();
   });
 });

@@ -168,6 +168,7 @@ export type GameAction =
   | { type: 'TEST_ADD_FUNDS'; amount: number }
   | { type: 'RUSH_ORDER'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
   | { type: 'DELIVER_NOW'; id: number }
+  | { type: 'ORDER_SET'; color: LiturgicalColor; tier: Tier; pieces: SetPiece[]; rush?: boolean }
   | { type: 'SET_DEACON_KIND'; kind: DeaconKind }
   | { type: 'SET_APPEARANCE'; order: ClericalOrder; key: AppearanceKey; value: string }
   | { type: 'COPY_DESIGN'; order: ClericalOrder; color: LiturgicalColor; tier: Tier; to: 'colors' | 'clerics' | 'tiers' }
@@ -245,6 +246,12 @@ export interface VestingOptions {
 
 export type Rite = 'mass' | 'vespers' | 'benediction';
 export type DeaconKind = 'permanent' | 'transitional';
+
+/** One piece of a matching set: a cleric's vestments or cope, or the altar. */
+export interface SetPiece {
+  item: 'vestments' | 'cope' | 'altar';
+  order: ClericalOrder;
+}
 
 export interface Vesting {
   order: ClericalOrder;
@@ -357,6 +364,8 @@ export interface PendingCommission extends OwnedVestments {
   /** Week it was ordered and week it will be delivered (day numbers of Sundays). */
   ordered: number;
   due: number;
+  /** Pieces ordered together as one set share a batch and arrive together. */
+  batch?: number;
 }
 
 export interface Sacristy {

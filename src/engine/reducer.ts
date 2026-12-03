@@ -2,7 +2,7 @@ import type { GameAction, GameState } from '../types';
 import { createStartingState } from '../data/startingState';
 import { advance } from './simulation';
 import { applyAction } from './actions';
-import { applyPreset, clearOverride, commission, copyDesign, deliverOne, rushOrder, setAppearance, setDesign } from './vestmentDesign';
+import { applyPreset, clearOverride, commission, copyDesign, deliverOne, orderSet, rushOrder, setAppearance, setDesign } from './vestmentDesign';
 import { addLog, formatMoney } from './log';
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
@@ -26,6 +26,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       );
     case 'RUSH_ORDER':
       return rushOrder(state, action.item, action.order, action.color, action.tier);
+    case 'ORDER_SET':
+      return orderSet(state, action.color, action.tier, action.pieces, action.rush);
     case 'DELIVER_NOW':
       return deliverOne(state, action.id, true);
     case 'SET_DEACON_KIND':

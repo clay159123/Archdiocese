@@ -309,3 +309,15 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 .source-color, .source-cleric { color: #2f5f8a; }
 .source-rank { color: var(--gold); }
 .link-btn { border: none; background: none; padding: 0; color: var(--accent); text-decoration: underline; font-size: inherit; font-style: normal; cursor: pointer; }
+.set-order { border: 2px solid var(--gold); border-radius: 8px; padding: 0.6rem 0.8rem; margin-bottom: 0.8rem; background: #fffdf6; }
+.set-order h3 { margin-top: 0; }
+.set-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.set-table td { padding: 0.2rem 0.4rem; border-bottom: 1px solid var(--border); }
+.set-table .blocked-row { opacity: 0.6; }
+.set-table .good, .set-total .good { color: var(--good); }
+.set-total { margin: 0.5rem 0; font-size: 0.9rem; }
+.set-buttons { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.set-buttons .primary { background: var(--accent); color: white; border-color: var(--accent); font-weight: bold; }
+.set-buttons .blocked { color: var(--bad); font-size: 0.85rem; }
+.separate-orders { margin: 0.5rem 0 1rem; }
+.separate-orders summary { cursor: pointer; color: var(--accent); }

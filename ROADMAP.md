@@ -39,7 +39,8 @@ the rank of the day, with the nearest set used when one is missing; tips show wh
 **Done (3e):** set styles: one design per set (lavish, standard, plain) shared by every color, cleric, cope, and altar,
 with optional changes for one color or one cleric; grandeur by rank (archbishop richer, deacon simpler); style presets
 (Gothic Revival, Roman, Simple, Recommended for each season).
-**Next (streamlining):** order whole sets at once; the sacristy planner; vestment makers and unlocks in release mode.
+Order a whole set at once: every cleric's vestments and cope and the altar, one price, arriving together.
+**Next (streamlining):** the sacristy planner; vestment makers and unlocks in release mode.
 **Later:** wear and retirement, blessing, parish sacristies, choir and street dress.
 **Later:** scheduling the cathedral's liturgies (e.g. weekly Vespers or Benediction), with effects on Faith.
 
