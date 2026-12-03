@@ -17,8 +17,8 @@ const GLASS = '#30496e';
 const GOLD = '#d4af37';
 const DOOR = '#5a3a22';
 
-const WIDTH: Record<string, number> = { '800': 150, '1500': 190, '2500': 230, '4000': 270 };
-const HEIGHT: Record<string, number> = { '800': 0.82, '1500': 0.92, '2500': 1, '4000': 1.08 };
+const WIDTH: Record<string, number> = { '800': 150, '1500': 190, '2500': 230, '4000': 265, '6000': 280, '10000': 292 };
+const HEIGHT: Record<string, number> = { '800': 0.82, '1500': 0.92, '2500': 1, '4000': 1.06, '6000': 1.12, '10000': 1.18 };
 
 function Cross({ x, y, s = 1, color = GOLD }: { x: number; y: number; s?: number; color?: string }) {
   return <path d={`M${x},${y - 12 * s} v${12 * s} M${x - 4 * s},${y - 8 * s} h${8 * s}`} stroke={color} strokeWidth={1.8 * s} />;
@@ -217,8 +217,18 @@ export default function FacadeFigure({ d }: { d: CathedralDesign }) {
   const statueCount = d.statues === 'many' ? 7 : d.statues === 'few' ? 3 : 0;
   const statueY = eave - 4;
 
+  // Zoom out so the tallest part (spires, dome, tower) fits, keeping the proportions: a huge cathedral looks huge.
+  const tallest = Math.min(
+    0,
+    d.towers === 'twin' || d.towers === 'single' ? towerTop - (d.towers === 'single' ? 40 * hs : 0) - tw * (style === 'gothic' ? 2.1 : 1.1) - 20 : 0,
+    d.towers === 'dome' ? eave - 95 * hs - W * 0.3 - 40 : 0,
+    d.towers === 'spire' ? apex - 150 * hs - 20 : 0,
+    d.towers === 'campanile' ? towerTop - 30 * hs - tw * 0.8 * (style === 'gothic' ? 2.1 : 1.1) - 20 : 0,
+  );
+  const vbH = 330 - tallest;
+  const vbW = (vbH * 400) / 330;
   return (
-    <svg viewBox="0 0 400 330" className="cathedral-figure" role="img" aria-label="The west front of the new cathedral">
+    <svg viewBox={`${200 - vbW / 2} ${tallest} ${vbW} ${vbH}`} className="cathedral-figure" role="img" aria-label="The west front of the new cathedral">
       <defs>
         <linearGradient id={sky} x1="0" x2="0" y1="0" y2="1">
           <stop offset="0" stopColor="#bcd3e8" />
@@ -234,8 +244,8 @@ export default function FacadeFigure({ d }: { d: CathedralDesign }) {
           )}
         </pattern>
       </defs>
-      <rect x="0" y="0" width="400" height="330" fill={`url(#${sky})`} />
-      <rect x="0" y="300" width="400" height="30" fill="#b9ad92" />
+      <rect x={200 - vbW / 2} y={tallest} width={vbW} height={vbH} fill={`url(#${sky})`} />
+      <rect x={200 - vbW / 2} y="300" width={vbW} height="30" fill="#b9ad92" />
       <rect x={x0 - 30} y="300" width={W + 60} height="8" fill="#d8ccb0" />
 
       {/* Behind the front: a dome or a crossing spire */}
@@ -333,6 +343,15 @@ export default function FacadeFigure({ d }: { d: CathedralDesign }) {
       {d.towers === 'single' && <Tower x={200 - tw / 2} w={tw} top={towerTop - 40 * hs} style={style} wall={wall} roof={roof} pattern={pattern} />}
       {d.towers === 'campanile' && <Tower x={x1 + 18} w={tw * 0.8} top={towerTop - 30 * hs} style={style} wall={wall} roof={roof} pattern={pattern} />}
 
+      {/* People at the steps, always the same size: they show how big the cathedral is. */}
+      <g fill="#3b3a44">
+        {[x0 - 14, 200 + W * 0.12, 200 + W * 0.17, x1 + 10].map((px, i) => (
+          <g key={i}>
+            <circle cx={px} cy={300 - 9.2} r="1.4" />
+            <path d={`M${px - 1.6},${300} L${px - 1.4},${300 - 7.5} Q${px},${300 - 8.6} ${px + 1.4},${300 - 7.5} L${px + 1.6},${300} Z`} />
+          </g>
+        ))}
+      </g>
       {/* A cross on the front */}
       {style !== 'renaissance' && style !== 'baroque' && d.towers !== 'single' && (
         <Cross x={200} y={style === 'mission' ? eave - 75 * hs : style === 'byzantine' ? eave - W * 0.32 : style === 'modern' ? eave - 80 * hs : apex} s={1.2} color={style === 'modern' ? '#3a3a3a' : GOLD} />

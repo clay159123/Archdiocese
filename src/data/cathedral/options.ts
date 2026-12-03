@@ -115,6 +115,8 @@ export const CATHEDRAL_SLOTS: Record<CathedralKey, CathedralSlot> = {
       o('1500', '1,500 seats', 1500, 8, 'A typical American cathedral.'),
       o('2500', '2,500 seats', 2500, 8, 'A large cathedral for great celebrations.'),
       o('4000', '4,000 seats', 4000, 7, 'One of the largest churches in the country. Hard to fill and costly to keep.'),
+      o('6000', '6,000 seats', 6000, 7, 'A great national church, a destination for pilgrims. Decades of building, and a congregation to grow into.'),
+      o('10000', '10,000 seats', 10000, 7, 'Among the largest churches in the world, like the National Shrine of the Immaculate Conception in Washington. A project for generations.'),
     ],
   },
   towers: {

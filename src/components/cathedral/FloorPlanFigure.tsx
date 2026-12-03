@@ -3,7 +3,7 @@ import type { CathedralDesign } from '../../data/cathedral/options';
 // An overhead plan of the new cathedral, with the altar at the top (traditionally the east) and the main
 // doors at the bottom. viewBox 0 0 320 440.
 
-const SCALE: Record<string, number> = { '800': 0.74, '1500': 0.86, '2500': 1, '4000': 1.12 };
+const SCALE: Record<string, number> = { '800': 0.74, '1500': 0.86, '2500': 1, '4000': 1.12, '6000': 1.22, '10000': 1.32 };
 const WALL = '#3d3428';
 const FLOOR = '#f6f0e2';
 const SANCTUARY = '#efe1bf';
@@ -150,8 +150,9 @@ export default function FloorPlanFigure({ d }: { d: CathedralDesign }) {
   }
 
   return (
-    <svg viewBox="0 0 320 440" className="cathedral-figure" role="img" aria-label="Floor plan of the new cathedral">
-      <rect x="0" y="0" width="320" height="440" fill="#fbf8f0" />
+    // The largest plans need more room above (the apse) and to the sides (the transepts).
+    <svg viewBox={s > 1.15 ? '-40 -110 400 550' : '0 0 320 440'} className="cathedral-figure" role="img" aria-label="Floor plan of the new cathedral">
+      <rect x="-40" y="-110" width="400" height="550" fill="#fbf8f0" />
       {/* Compass: the altar traditionally faces east */}
       <g transform="translate(290,30)">
         <path d="M0,-12 L4,2 L0,0 L-4,2 Z" fill="#8b1a1a" />

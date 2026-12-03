@@ -101,6 +101,7 @@ export function estimate(d: CathedralDesign): CathedralEstimate {
 
   const problems: string[] = [];
   if (d.site === 'pro-cathedral' && seats > 1500) problems.push('The site beside the pro-cathedral has room for no more than 1,500 seats.');
+  if (d.site === 'downtown' && seats > 6000) problems.push('No downtown block is large enough for 10,000 seats; choose the donated land or the hill.');
 
   return { seats, cost, lines, years, beauty, harmony: Math.round(harmony * 10) / 10, unusual, problems };
 }

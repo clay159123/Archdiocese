@@ -65,6 +65,8 @@ pro-cathedral. Four views (exterior facade, floor plan, sanctuary interior, wind
 - **4e:** organ, bells, crypt; blessing of the site and laying the cornerstone; the Rite of Dedication and the new
   anniversary in the calendar; petition to become a minor basilica.
 - **4f:** effects (Faith, attendance, pilgrims, donations, vocations) and upkeep.
+- **4g:** growing the cathedral after dedication: new chapels, towers, a crypt church, a cloister, a museum and
+  treasury, a pilgrim center, a choir school, and enlargements, each a project of its own.
 See [cathedral design](docs/design/cathedral.md).
 
 ## Stage 5: Clergy
