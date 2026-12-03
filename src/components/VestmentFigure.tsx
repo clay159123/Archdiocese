@@ -819,7 +819,8 @@ function Crosier({ kind }: { kind: string }) {
 const HAIR: Record<string, string> = {
   short: 'M81,56 Q82,36 100,36 Q118,36 119,56 Q114,44 100,44 Q86,44 81,56 Z',
   parted: 'M81,58 Q79,36 99,35 Q120,35 119,58 Q117,46 110,43 Q98,47 86,46 Q82,50 81,58 Z',
-  receding: 'M81,60 Q80,46 86,41 Q88,47 84,53 Z M119,60 Q120,46 114,41 Q112,47 116,53 Z M91,39 Q100,36 109,39 Q100,41 91,39 Z',
+  // Receded at the temples; the corners stay inside the head (circle r=19 at 100,58) so no gap shows.
+  receding: 'M81,57 Q82,38.5 100,38.5 Q118,38.5 119,57 Q117.5,50 115,47.5 L110.5,43.5 Q105,43.2 100,45.5 Q95,43.2 89.5,43.5 L85,47.5 Q82.5,50 81,57 Z',
   bald: 'M81,62 Q80,52 83,47 L85,59 Z M119,62 Q120,52 117,47 L115,59 Z',
 };
 
