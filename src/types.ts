@@ -171,6 +171,7 @@ export type GameAction =
   | { type: 'SET_CATHEDRAL'; key: CathedralKey | 'title' | 'naming'; value: string }
   // Test mode only
   | { type: 'TEST_ADD_FUNDS'; amount: number }
+  | { type: 'TEST_SET_FUNDS'; amount: number }
   | { type: 'RUSH_ORDER'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
   | { type: 'DELIVER_NOW'; id: number }
   | { type: 'ORDER_SET'; color: LiturgicalColor; tier: Tier; pieces: SetPiece[]; rush?: boolean }

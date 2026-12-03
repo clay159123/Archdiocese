@@ -54,3 +54,16 @@ describe('weekly turns', () => {
     expect(actionBlockedReason(s, 'mission', 'st-brigid')).toBeNull();
   });
 });
+
+describe('test mode treasury', () => {
+  it('sets the treasury to a typed amount', async () => {
+    const { parseMoney } = await import('../components/ResourceBar');
+    expect(parseMoney('1,250,000')).toBe(1_250_000);
+    expect(parseMoney('$5m')).toBe(5_000_000);
+    expect(parseMoney('500k')).toBe(500_000);
+    expect(parseMoney('1.5b')).toBe(1_500_000_000);
+    expect(parseMoney('-2m')).toBe(-2_000_000);
+    expect(parseMoney('lots')).toBeNull();
+    expect(gameReducer(createStartingState(), { type: 'TEST_SET_FUNDS', amount: 42_000_000 }).resources.treasury).toBe(42_000_000);
+  });
+});

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import type { Resources, WeekReport } from '../types';
 import { formatMoney } from '../engine/log';
 
@@ -14,25 +15,68 @@ function Meter({ label, value }: { label: string; value: number }) {
 interface Props {
   resources: Resources;
   report: WeekReport | null;
-  /** Test mode: clicking the treasury adds money. */
-  onTreasuryClick?: () => void;
+  /** Test mode: the treasury can be typed in. */
+  onSetTreasury?: (amount: number) => void;
 }
 
-export default function ResourceBar({ resources, report, onTreasuryClick }: Props) {
+/** Reads "1,250,000", "$1.25m", "500k", or "-2m" as dollars; null if it is not a number. */
+export function parseMoney(text: string): number | null {
+  const m = text.trim().toLowerCase().replace(/[$,\s]/g, '').match(/^(-?\d*\.?\d+)([kmb]?)$/);
+  if (!m) return null;
+  const mult = { '': 1, k: 1e3, m: 1e6, b: 1e9 }[m[2] as '' | 'k' | 'm' | 'b'];
+  return Math.round(parseFloat(m[1]) * mult);
+}
+
+/** The treasury as a field to type in, in test mode. */
+function TreasuryInput({ value, onSet }: { value: number; onSet: (n: number) => void }) {
+  const [text, setText] = useState(value.toLocaleString('en-US'));
+  const [bad, setBad] = useState(false);
+  useEffect(() => setText(value.toLocaleString('en-US')), [value]);
+  const commit = () => {
+    const n = parseMoney(text);
+    if (n === null) {
+      setBad(true);
+      return;
+    }
+    setBad(false);
+    if (n !== value) onSet(n);
+    else setText(value.toLocaleString('en-US'));
+  };
+  return (
+    <div className={`treasury-input ${bad ? 'bad' : ''}`}>
+      <span>$</span>
+      <input
+        aria-label="Treasury (test mode)"
+        value={text}
+        onChange={(e) => {
+          setText(e.target.value);
+          setBad(false);
+        }}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+          if (e.key === 'Escape') {
+            setText(value.toLocaleString('en-US'));
+            setBad(false);
+          }
+        }}
+      />
+    </div>
+  );
+}
+
+export default function ResourceBar({ resources, report, onSetTreasury }: Props) {
   const net = report ? report.income - report.expenses : 0;
   return (
     <div className="resources">
       <Meter label="Faith" value={resources.faith} />
-      <div
-        className={`resource ${onTreasuryClick ? 'clickable' : ''}`}
-        onClick={onTreasuryClick}
-        title={onTreasuryClick ? 'Test mode: click to add $500,000' : undefined}
-        role={onTreasuryClick ? 'button' : undefined}
-      >
-        <div className="resource-label">Treasury{onTreasuryClick && <span className="test-hint"> · click +$500,000</span>}</div>
-        <div className={`resource-value ${resources.treasury < 0 ? 'negative' : ''}`}>
-          {formatMoney(resources.treasury)}
-        </div>
+      <div className={`resource ${onSetTreasury ? 'editable' : ''}`}>
+        <div className="resource-label">Treasury{onSetTreasury && <span className="test-hint"> · type an amount (e.g. 5m, 500k)</span>}</div>
+        {onSetTreasury ? (
+          <TreasuryInput value={resources.treasury} onSet={onSetTreasury} />
+        ) : (
+          <div className={`resource-value ${resources.treasury < 0 ? 'negative' : ''}`}>{formatMoney(resources.treasury)}</div>
+        )}
         {report && (
           <div className="report">
             {report.weeks === 1 ? 'Last week' : `Last ${report.weeks} weeks`}: collections {formatMoney(report.income)},

@@ -26,6 +26,11 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         { ...state, resources: { ...state.resources, treasury: state.resources.treasury + action.amount } },
         `Test mode: added ${formatMoney(action.amount)} to the treasury.`,
       );
+    case 'TEST_SET_FUNDS':
+      return addLog(
+        { ...state, resources: { ...state.resources, treasury: Math.round(action.amount) } },
+        `Test mode: the treasury set to ${formatMoney(Math.round(action.amount))}.`,
+      );
     case 'RUSH_ORDER':
       return rushOrder(state, action.item, action.order, action.color, action.tier);
     case 'ORDER_SET':

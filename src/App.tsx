@@ -58,12 +58,12 @@ export default function App() {
         testMode={testMode}
         onToggleTestMode={toggleTestMode}
       />
-      {testMode && <div className="test-banner">Test mode: click the treasury for +$500,000; vestment orders can be rushed.</div>}
+      {testMode && <div className="test-banner">Test mode: type any amount into the treasury; vestment orders can be rushed.</div>}
       {notice && <div className="notice">{notice}</div>}
       <ResourceBar
         resources={state.resources}
         report={state.lastReport}
-        onTreasuryClick={testMode ? () => dispatch({ type: 'TEST_ADD_FUNDS', amount: 500_000 }) : undefined}
+        onSetTreasury={testMode ? (amount) => dispatch({ type: 'TEST_SET_FUNDS', amount }) : undefined}
       />
       {state.cathedral.decision && tab !== 'cathedral' && (
         <button className="cath-alert" onClick={() => setTab('cathedral')}>⚑ The cathedral project needs your decision</button>
