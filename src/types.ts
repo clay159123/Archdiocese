@@ -160,16 +160,16 @@ export type GameAction =
   | { type: 'ADVANCE'; mode: AdvanceMode }
   | { type: 'TAKE_ACTION'; action: ActionType; parishId?: string }
   | { type: 'LOAD'; state: GameState }
-  | { type: 'SET_DESIGN'; order: ClericalOrder; color: LiturgicalColor; key: DesignKey; value: string }
+  | { type: 'SET_DESIGN'; order: ClericalOrder; color: LiturgicalColor; tier: Tier; key: DesignKey; value: string }
   | { type: 'SET_ARMS'; arms: Partial<Arms> }
   // Test mode only
   | { type: 'TEST_ADD_FUNDS'; amount: number }
-  | { type: 'RUSH_ORDER'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor }
+  | { type: 'RUSH_ORDER'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
   | { type: 'DELIVER_NOW'; id: number }
   | { type: 'SET_DEACON_KIND'; kind: DeaconKind }
   | { type: 'SET_APPEARANCE'; order: ClericalOrder; key: AppearanceKey; value: string }
-  | { type: 'COPY_DESIGN'; order: ClericalOrder; color: LiturgicalColor; to: 'colors' | 'clerics' }
-  | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor }
+  | { type: 'COPY_DESIGN'; order: ClericalOrder; color: LiturgicalColor; tier: Tier; to: 'colors' | 'clerics' | 'tiers' }
+  | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
   | { type: 'NEW_GAME' };
 
 // TODO: clergy (priests, deacons, bishops), assignments, ordinations.
@@ -287,8 +287,16 @@ export type VestmentDesign = Record<DesignKey, string>;
 /** vestments: the colored vestments of one cleric in one color. linens: alb, amice, cincture. insignia: the archbishop's. */
 export type CommissionItem = 'vestments' | 'cope' | 'linens' | 'insignia' | 'veil' | 'altar';
 
-/** Key for one cleric's vestments in one color, e.g. "priest:violet". */
-export type ColorKey = `${ClericalOrder}:${LiturgicalColor}`;
+/**
+ * Each color has three sets: lavish (solemnities and the great Sundays), standard (Sundays in
+ * Ordinary Time and feasts), and plain (weekdays and memorials). The day decides which is used.
+ */
+export type Tier = 'lavish' | 'standard' | 'plain';
+
+/** Key for one cleric's set in one color and tier, e.g. "priest:violet:plain". */
+export type ColorKey = `${ClericalOrder}:${LiturgicalColor}:${Tier}`;
+/** Key for the altar's set in one color and tier, e.g. "white:lavish". */
+export type AltarKey = `${LiturgicalColor}:${Tier}`;
 
 /**
  * Designs are kept separately for each cleric and, for colored vestments, each color.
@@ -299,7 +307,7 @@ export interface DesignBook {
   linens: Partial<Record<ClericalOrder, Partial<VestmentDesign>>>;
   insignia: Partial<VestmentDesign>;
   /** Altar frontal, chalice veil, and burse, for each color. */
-  altar?: Partial<Record<LiturgicalColor, Partial<VestmentDesign>>>;
+  altar?: Partial<Record<AltarKey, Partial<VestmentDesign>>>;
   /** The humeral veil (always white). */
   veil?: Partial<VestmentDesign>;
   /** Whether the deacon shown is a permanent or transitional deacon. */
@@ -327,6 +335,7 @@ export interface PendingCommission extends OwnedVestments {
   item: CommissionItem;
   order: ClericalOrder;
   color?: LiturgicalColor;
+  tier?: Tier;
   cost: number;
   /** Week it was ordered and week it will be delivered (day numbers of Sundays). */
   ordered: number;
@@ -339,7 +348,7 @@ export interface Sacristy {
   insignia: OwnedVestments;
   copes: Partial<Record<ColorKey, OwnedVestments>>;
   veil?: OwnedVestments;
-  altar: Partial<Record<LiturgicalColor, OwnedVestments>>;
+  altar: Partial<Record<AltarKey, OwnedVestments>>;
   pending: PendingCommission[];
   nextId: number;
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createStartingState } from '../data/startingState';
 import { gameReducer } from './reducer';
-import { colorKey, designFor, leadWeeks, NO_CHOICE, slotsFor, vestmentStats } from './vestmentDesign';
+import { colorKey, designFor, leadWeeks, NO_CHOICE, ownedDesignFor, resolveTier, slotsFor, tierFor, vestmentStats } from './vestmentDesign';
 import { DEFAULT_DESIGN, SLOTS } from '../data/vestments/options';
 import { vestFor } from './vestments';
 import { liturgicalDay } from './calendar';
@@ -9,7 +9,7 @@ import type { DesignKey, GameState } from '../types';
 import { DEFAULT_ARMS, tinctureProblems } from '../data/heraldry';
 
 const set = (s: GameState, key: DesignKey, value: string, order: 'deacon' | 'priest' | 'archbishop' = 'archbishop', color: 'violet' | 'green' = 'violet') =>
-  gameReducer(s, { type: 'SET_DESIGN', order, color, key, value });
+  gameReducer(s, { type: 'SET_DESIGN', tier: 'standard', order, color, key, value });
 
 describe('vestment designer', () => {
   it('offers choices or an explanation at every vesting step', () => {
@@ -57,9 +57,9 @@ describe('vestment designer', () => {
     s = set(s, 'albStyle', 'lace', 'priest', 'violet');
     expect(designFor(s.designs, 'priest', 'green').albStyle).toBe('lace');
     expect(designFor(s.designs, 'deacon', 'green').albStyle).toBe(DEFAULT_DESIGN.albStyle);
-    s = gameReducer(s, { type: 'COPY_DESIGN', order: 'priest', color: 'violet', to: 'colors' });
+    s = gameReducer(s, { type: 'COPY_DESIGN', tier: 'standard', order: 'priest', color: 'violet', to: 'colors' });
     expect(designFor(s.designs, 'priest', 'gold').fabric).toBe('brocade');
-    s = gameReducer(s, { type: 'COPY_DESIGN', order: 'priest', color: 'violet', to: 'clerics' });
+    s = gameReducer(s, { type: 'COPY_DESIGN', tier: 'standard', order: 'priest', color: 'violet', to: 'clerics' });
     expect(designFor(s.designs, 'deacon', 'violet').fabric).toBe('brocade');
   });
 
@@ -125,20 +125,20 @@ describe('copes, Benediction, the altar, and arms', () => {
 
   it('stores the altar per color and delivers it to the sacristy', () => {
     let s = createStartingState(1);
-    s = gameReducer(s, { type: 'SET_DESIGN', order: 'archbishop', color: 'white', key: 'frontal', value: 'embroidered' });
+    s = gameReducer(s, { type: 'SET_DESIGN', tier: 'standard', order: 'archbishop', color: 'white', key: 'frontal', value: 'embroidered' });
     expect(designFor(s.designs, 'priest', 'white').frontal).toBe('embroidered');
     expect(designFor(s.designs, 'priest', 'violet').frontal).toBe(DEFAULT_DESIGN.frontal);
     s = gameReducer(s, { type: 'COMMISSION', item: 'altar', order: 'archbishop', color: 'white' });
     for (let i = 0; i < 30; i++) s = gameReducer(s, { type: 'ADVANCE', mode: 'week' });
-    expect(s.sacristy.altar.white!.design.frontal).toBe('embroidered');
+    expect(s.sacristy.altar['white:standard']!.design.frontal).toBe('embroidered');
   });
 
   it('keeps archbishop-only choices off other clerics, even when copied', () => {
     let s = createStartingState(1);
-    s = gameReducer(s, { type: 'SET_DESIGN', order: 'archbishop', color: 'white', key: 'symbol', value: 'arms' });
+    s = gameReducer(s, { type: 'SET_DESIGN', tier: 'standard', order: 'archbishop', color: 'white', key: 'symbol', value: 'arms' });
     expect(designFor(s.designs, 'archbishop', 'white').symbol).toBe('arms');
-    expect(gameReducer(s, { type: 'SET_DESIGN', order: 'priest', color: 'white', key: 'symbol', value: 'arms' })).toBe(s);
-    s = gameReducer(s, { type: 'COPY_DESIGN', order: 'archbishop', color: 'white', to: 'clerics' });
+    expect(gameReducer(s, { type: 'SET_DESIGN', tier: 'standard', order: 'priest', color: 'white', key: 'symbol', value: 'arms' })).toBe(s);
+    s = gameReducer(s, { type: 'COPY_DESIGN', tier: 'standard', order: 'archbishop', color: 'white', to: 'clerics' });
     expect(designFor(s.designs, 'priest', 'white').symbol).toBe(DEFAULT_DESIGN.symbol);
   });
 
@@ -194,5 +194,39 @@ describe('ordering what you already have', () => {
     expect(ordered).not.toBe(s);
     // Now the wool set is owned; ordering it again is refused.
     expect(gameReducer(ordered, { type: 'COMMISSION', item: 'vestments', order: 'priest', color: 'violet' })).toBe(ordered);
+  });
+});
+
+describe('lavish, standard, and plain sets', () => {
+  const day = (y: number, m: number, d: number) => liturgicalDay(y, m - 1, d);
+
+  it('picks the set by the rank of the day', () => {
+    expect(tierFor(day(2026, 12, 25))).toBe('lavish'); // Christmas
+    expect(tierFor(day(2026, 11, 29))).toBe('lavish'); // First Sunday of Advent
+    expect(tierFor(day(2027, 1, 17))).toBe('standard'); // Sunday in Ordinary Time
+    expect(tierFor(day(2026, 11, 30))).toBe('standard'); // St. Andrew, a feast
+    expect(tierFor(day(2027, 1, 19))).toBe('plain'); // weekday
+    expect(tierFor(day(2027, 3, 26))).toBe('plain'); // Good Friday
+    expect(tierFor(day(2027, 1, 19), 'benediction')).toBe('lavish');
+  });
+
+  it('uses the nearest set when one is missing, and a new set only on its own days', () => {
+    let s = createStartingState(1);
+    // The cathedral starts with only standard sets: used on every day.
+    expect(resolveTier(s.sacristy, 'vestments', 'priest', 'white', 'lavish')).toBe('standard');
+    expect(resolveTier(s.sacristy, 'vestments', 'priest', 'white', 'plain')).toBe('standard');
+    s = gameReducer(s, { type: 'SET_DESIGN', order: 'priest', color: 'white', tier: 'lavish', key: 'fabric', value: 'brocade' });
+    expect(designFor(s.designs, 'priest', 'white', 'lavish').fabric).toBe('brocade');
+    expect(designFor(s.designs, 'priest', 'white', 'standard').fabric).toBe(DEFAULT_DESIGN.fabric);
+    s = gameReducer(s, { type: 'RUSH_ORDER', item: 'vestments', order: 'priest', color: 'white', tier: 'lavish' });
+    expect(ownedDesignFor(s.sacristy, 'priest', 'white', 'lavish').fabric).toBe('brocade');
+    expect(ownedDesignFor(s.sacristy, 'priest', 'white', 'plain').fabric).toBe(DEFAULT_DESIGN.fabric);
+  });
+
+  it('lets a lavish set be richer than a plain one in the same color', () => {
+    const rich = { ...DEFAULT_DESIGN, fabric: 'damask', embroidery: 'applique', orphreyColor: 'silver', edging: 'cord', symbol: 'cross', orphrey: 'tau' };
+    const bare = { ...DEFAULT_DESIGN, fabric: 'wool', embroidery: 'applique', orphreyColor: 'tonal', edging: 'none', symbol: 'none', orphrey: 'none', stoleEnds: 'plain' };
+    expect(vestmentStats('priest', rich, 'violet', 'lavish').beauty).toBeGreaterThan(vestmentStats('priest', bare, 'violet', 'lavish').beauty);
+    expect(vestmentStats('priest', bare, 'violet', 'plain').beauty).toBeGreaterThan(vestmentStats('priest', rich, 'violet', 'plain').beauty);
   });
 });

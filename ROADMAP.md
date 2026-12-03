@@ -34,7 +34,9 @@ Also: orphrey color, edging and fringe, stole ends, lace linings, and each cleri
 **Done (3c):** Solemn Vespers and Benediction (cope, humeral veil, monstrance); copes with hood and morse; the
 altar (frontal, chalice veil, burse, crucifix, candles per GIRM 117); the Coat of Arms tab (archbishop's
 achievement, impaled with the see, rule of tincture, blazon), embroiderable on your chasuble and cope.
-**Next:** wear and retirement, blessing, choosing among sets, parish sacristies, choir and street dress.
+**Done (3d):** lavish, standard, and plain sets for each color (vestments, copes, altar), chosen automatically by
+the rank of the day, with the nearest set used when one is missing; tips show which colors and sets each choice suits.
+**Next:** wear and retirement, blessing, parish sacristies, choir and street dress.
 **Later:** scheduling the cathedral's liturgies (e.g. weekly Vespers or Benediction), with effects on Faith.
 
 Paper-doll figures; every Ordinary Form vestment and bishop's insignia; correct colors by day;

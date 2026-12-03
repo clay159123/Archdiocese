@@ -282,3 +282,15 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .test-hint { color: #2f5f8a; text-transform: none; letter-spacing: 0; }
 button.rush { border-color: #2f5f8a; color: #2f5f8a; }
 button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4rem; }
+.tier-row button.day-tier { border-color: var(--gold); }
+.tier-row .small { max-width: 46rem; }
+.tier-cell { font-size: 0.72rem; line-height: 1.25; text-align: left !important; white-space: nowrap; }
+.tier-letter { color: var(--muted); font-weight: bold; display: inline-block; width: 0.8rem; }
+.good-for { font-size: 0.7rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: center; }
+.good-chip { display: inline-flex; align-items: center; gap: 1px; border: 1px solid var(--border); border-radius: 8px; padding: 0 3px; background: #fffdf8; }
+.good-chip .swatch { width: 0.6rem; height: 0.6rem; margin-right: 2px; }
+.good-chip.current { border-color: var(--gold); }
+.good-chip span.here { color: white; background: var(--accent); border-radius: 3px; padding: 0 2px; }
+.tier-tips { margin: 0.35rem 0; padding-left: 1.1rem; font-size: 0.85rem; }
+.tier-tips li.current { font-weight: bold; }
+.tier-tips li.current .muted { font-weight: normal; }

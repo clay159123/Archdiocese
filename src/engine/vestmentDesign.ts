@@ -2,7 +2,11 @@ import type {
   Appearance,
   AppearanceKey,
   ClericalOrder,
+  AltarKey,
   ColorKey,
+  LiturgicalDay,
+  Rite,
+  Tier,
   CommissionItem,
   DesignBook,
   DesignKey,
@@ -62,7 +66,45 @@ export function itemForGarment(garment: GarmentId): CommissionItem | null {
   }
 }
 
-export const colorKey = (order: ClericalOrder, color: LiturgicalColor): ColorKey => `${order}:${color}`;
+export const TIERS: Tier[] = ['lavish', 'standard', 'plain'];
+export const TIER_NAME: Record<Tier, string> = { lavish: 'Lavish', standard: 'Standard', plain: 'Plain' };
+export const TIER_WHEN: Record<Tier, string> = {
+  lavish: 'solemnities, the Triduum and Easter octave, and the Sundays of Advent, Lent, and Easter; and Benediction',
+  standard: 'Sundays in Ordinary Time and feasts',
+  plain: 'weekdays and memorials, and Good Friday',
+};
+
+export const colorKey = (order: ClericalOrder, color: LiturgicalColor, tier: Tier = 'standard'): ColorKey => `${order}:${color}:${tier}`;
+export const altarKey = (color: LiturgicalColor, tier: Tier = 'standard'): AltarKey => `${color}:${tier}`;
+
+/**
+ * Which set the day calls for, by its rank in the Table of Liturgical Days: levels 1-4 (the Triduum,
+ * Christmas, Easter, the privileged Sundays, solemnities) lavish; 5-8 (feasts of the Lord, Sundays in
+ * Ordinary Time, feasts) standard; 9-13 (memorials and weekdays) plain. Good Friday is plain;
+ * Benediction always lavish.
+ */
+export function tierFor(day: LiturgicalDay, rite: Rite = 'mass'): Tier {
+  if (rite === 'benediction') return 'lavish';
+  if (day.id === 'good-friday') return 'plain';
+  if (day.level <= 4) return 'lavish';
+  if (day.level <= 8) return 'standard';
+  return 'plain';
+}
+
+/** If the set a day calls for isn't owned, the nearest one is used. */
+const FALLBACK: Record<Tier, Tier[]> = {
+  lavish: ['lavish', 'standard', 'plain'],
+  standard: ['standard', 'lavish', 'plain'],
+  plain: ['plain', 'standard', 'lavish'],
+};
+
+/** The tier actually used: the one called for, or the nearest one owned. */
+export function resolveTier(sacristy: Sacristy, item: 'vestments' | 'cope' | 'altar', order: ClericalOrder, color: LiturgicalColor, tier: Tier): Tier | null {
+  const table: Partial<Record<string, OwnedVestments>> =
+    item === 'vestments' ? sacristy.colored : item === 'cope' ? sacristy.copes : sacristy.altar;
+  const key = (t: Tier) => (item === 'altar' ? altarKey(color, t) : colorKey(order, color, t));
+  return FALLBACK[tier].find((t) => table[key(t)]) ?? null;
+}
 
 const KEYS_OF: Record<CommissionItem, DesignKey[]> = {
   vestments: VESTMENT_KEYS, cope: COPE_KEYS, linens: LINEN_KEYS, insignia: INSIGNIA_KEYS, veil: VEIL_KEYS, altar: ALTAR_KEYS,
@@ -82,38 +124,41 @@ function allowed(d: VestmentDesign, order: ClericalOrder): VestmentDesign {
   return out;
 }
 
-/** The full design one cleric is being designed in, for one color (with the altar and veil for that color). */
-export function designFor(book: DesignBook, order: ClericalOrder, color: LiturgicalColor): VestmentDesign {
+/** The full design one cleric is being designed in, for one color and tier (with the altar and veil). */
+export function designFor(book: DesignBook, order: ClericalOrder, color: LiturgicalColor, tier: Tier = 'standard'): VestmentDesign {
   return allowed(
     {
-      ...DEFAULT_DESIGN, ...book.linens[order], ...book.insignia, ...book.veil, ...book.altar?.[color],
-      ...book.colored[colorKey(order, color)],
+      ...DEFAULT_DESIGN, ...book.linens[order], ...book.insignia, ...book.veil, ...book.altar?.[altarKey(color, tier)],
+      ...book.colored[colorKey(order, color, tier)],
     },
     order,
   );
 }
 
-/** What one cleric actually wears from the sacristy, in one color. */
-export function ownedDesignFor(sacristy: Sacristy, order: ClericalOrder, color: LiturgicalColor): VestmentDesign {
+/** What one cleric actually wears from the sacristy on a day calling for this color and tier. */
+export function ownedDesignFor(sacristy: Sacristy, order: ClericalOrder, color: LiturgicalColor, tier: Tier = 'standard'): VestmentDesign {
+  const vt = resolveTier(sacristy, 'vestments', order, color, tier);
+  const at = resolveTier(sacristy, 'altar', order, color, tier);
   return {
     ...DEFAULT_DESIGN,
     ...sacristy.linens[order]?.design,
     ...sacristy.insignia.design,
     ...sacristy.veil?.design,
-    ...sacristy.altar[color]?.design,
-    ...sacristy.colored[colorKey(order, color)]?.design,
+    ...(at ? sacristy.altar[altarKey(color, at)]?.design : undefined),
+    ...(vt ? sacristy.colored[colorKey(order, color, vt)]?.design : undefined),
   };
 }
 
-/** The cope in the sacristy for this cleric and color, if any, as a full design. */
-export function ownedCopeDesign(sacristy: Sacristy, order: ClericalOrder, color: LiturgicalColor): VestmentDesign | null {
-  const cope = sacristy.copes[colorKey(order, color)];
-  return cope ? { ...ownedDesignFor(sacristy, order, color), ...cope.design } : null;
+/** The cope in the sacristy for this cleric, color, and tier (or the nearest owned), as a full design. */
+export function ownedCopeDesign(sacristy: Sacristy, order: ClericalOrder, color: LiturgicalColor, tier: Tier = 'standard'): VestmentDesign | null {
+  const t = resolveTier(sacristy, 'cope', order, color, tier);
+  const cope = t ? sacristy.copes[colorKey(order, color, t)] : undefined;
+  return cope ? { ...ownedDesignFor(sacristy, order, color, tier), ...cope.design } : null;
 }
 
-/** Colors the sacristy has vestments in for this cleric. */
+/** Colors the sacristy has vestments in for this cleric (any tier). */
 export function ownedColors(sacristy: Sacristy, order: ClericalOrder): LiturgicalColor[] {
-  return ALL_COLORS.filter((c) => sacristy.colored[colorKey(order, c)]);
+  return ALL_COLORS.filter((c) => TIERS.some((t) => sacristy.colored[colorKey(order, c, t)]));
 }
 
 /** Which design choices belong to each vesting step, for each cleric. */
@@ -161,9 +206,16 @@ const CLAVI_COST = 300;
  * too splendid for a penitential color or too plain for a festive one. Options without a mood
  * (linens, insignia) are scored on quality alone.
  */
-export function fitFor(opt: VestOption, color: LiturgicalColor): number {
+export const TIER_SHIFT: Record<Tier, number> = { lavish: 0.75, standard: 0, plain: -0.75 };
+
+/** The ideal splendor for a color's set in a tier: a lavish violet set is richer than a plain one, but still restrained. */
+export function targetMood(color: LiturgicalColor, tier: Tier = 'standard'): number {
+  return clamp((COLOR_MOOD[color] ?? 0) + TIER_SHIFT[tier], -2, 2);
+}
+
+export function fitFor(opt: VestOption, color: LiturgicalColor, tier: Tier = 'standard'): number {
   if (opt.mood === undefined) return opt.beauty;
-  const gap = Math.max(0, Math.abs(opt.mood - (COLOR_MOOD[color] ?? 0)) - 0.5);
+  const gap = Math.max(0, Math.abs(opt.mood - targetMood(color, tier)) - 0.5);
   return round1(Math.max(1, opt.beauty - 0.8 * gap));
 }
 
@@ -172,7 +224,7 @@ export function fitFor(opt: VestOption, color: LiturgicalColor): number {
  * Archbishop: chasuble, dalmatic (worn beneath it at solemn Masses), and stole.
  * Beauty here is fit for the color: different designs suit different seasons.
  */
-export function vestmentStats(order: ClericalOrder, d: VestmentDesign, color: LiturgicalColor): Stats {
+export function vestmentStats(order: ClericalOrder, d: VestmentDesign, color: LiturgicalColor, tier: Tier = 'standard'): Stats {
   const fabric = option('fabric', d);
   const chasuble = option('chasubleCut', d);
   const dalmatic = option('dalmaticCut', d);
@@ -183,7 +235,7 @@ export function vestmentStats(order: ClericalOrder, d: VestmentDesign, color: Li
   const ends = option('stoleEnds', d);
   const bandColor = option('orphreyColor', d);
   const edging = option('edging', d);
-  const f = (o: VestOption) => fitFor(o, color);
+  const f = (o: VestOption) => fitFor(o, color, tier);
   const pieces = order === 'archbishop' ? 3 : 2;
   const trimCost = edging.cost * pieces + ends.cost + bandColor.cost * (pieces - 1);
   const durability = round1(
@@ -229,9 +281,9 @@ export function linenStats(d: VestmentDesign): Stats {
 export const insigniaStats = (d: VestmentDesign) => combine(INSIGNIA_KEYS, [3, 2, 1, 1], d);
 
 /** A cope in one color: a large semicircle of fabric, front orphreys, hood, and clasp. */
-export function copeStats(d: VestmentDesign, color: LiturgicalColor): Stats {
+export function copeStats(d: VestmentDesign, color: LiturgicalColor, tier: Tier = 'standard'): Stats {
   const [fabric, hood, morse, work, band, edging] = (['fabric', 'copeHood', 'morse', 'embroidery', 'orphreyColor', 'edging'] as DesignKey[]).map((k) => option(k, d));
-  const f = (o: VestOption) => fitFor(o, color);
+  const f = (o: VestOption) => fitFor(o, color, tier);
   return {
     cost: Math.round((2200 * fabric.cost + (500 + hood.cost) * work.cost + morse.cost + edging.cost * 1.5 + band.cost) / 10) * 10,
     beauty: round1(0.3 * f(fabric) + 0.2 * f(work) + 0.15 * f(hood) + 0.1 * f(morse) + 0.1 * f(band) + 0.15 * f(edging)),
@@ -240,9 +292,9 @@ export function copeStats(d: VestmentDesign, color: LiturgicalColor): Stats {
 }
 
 /** The altar's frontal, chalice veil, and burse in one color. */
-export function altarStats(d: VestmentDesign, color: LiturgicalColor): Stats {
+export function altarStats(d: VestmentDesign, color: LiturgicalColor, tier: Tier = 'standard'): Stats {
   const [frontal, veil, burse] = ALTAR_KEYS.map((k) => option(k, d));
-  const f = (o: VestOption) => fitFor(o, color);
+  const f = (o: VestOption) => fitFor(o, color, tier);
   return {
     cost: frontal.cost + veil.cost + burse.cost,
     beauty: round1(0.6 * f(frontal) + 0.25 * f(veil) + 0.15 * f(burse)),
@@ -252,14 +304,14 @@ export function altarStats(d: VestmentDesign, color: LiturgicalColor): Stats {
 
 export const veilStats = (d: VestmentDesign) => combine(VEIL_KEYS, [1], d);
 
-export function statsFor(item: CommissionItem, order: ClericalOrder, d: VestmentDesign, color: LiturgicalColor = 'white'): Stats {
+export function statsFor(item: CommissionItem, order: ClericalOrder, d: VestmentDesign, color: LiturgicalColor = 'white', tier: Tier = 'standard'): Stats {
   switch (item) {
-    case 'vestments': return vestmentStats(order, d, color);
-    case 'cope': return copeStats(d, color);
+    case 'vestments': return vestmentStats(order, d, color, tier);
+    case 'cope': return copeStats(d, color, tier);
     case 'linens': return linenStats(d);
     case 'insignia': return insigniaStats(d);
     case 'veil': return veilStats(d);
-    case 'altar': return altarStats(d, color);
+    case 'altar': return altarStats(d, color, tier);
   }
 }
 
@@ -305,10 +357,10 @@ export function describeDesign(item: CommissionItem, order: ClericalOrder, d: Ve
   return `${l('mitreStyle')} mitre, ${l('crosier').toLowerCase()} crosier, ${l('pectoralCross').toLowerCase()} cross, ${l('ring').toLowerCase()} ring`;
 }
 
-export function itemName(item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor): string {
+export function itemName(item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor, tier?: Tier): string {
   if (item === 'insignia') return 'your pontifical insignia';
   if (item === 'veil') return 'the cathedral’s humeral veil';
-  const c = color ? COLOR_INFO[color].name.toLowerCase() : '';
+  const c = color ? `${tier ? `${TIER_NAME[tier].toLowerCase()} ` : ''}${COLOR_INFO[color].name.toLowerCase()}` : '';
   if (item === 'altar') return `the cathedral’s ${c} altar frontal and chalice veil`;
   const who = order === 'archbishop' ? 'your' : `the ${order}’s`;
   if (item === 'linens') return `${who} alb, amice, and cincture`;
@@ -317,18 +369,21 @@ export function itemName(item: CommissionItem, order: ClericalOrder, color?: Lit
 }
 
 function initial(item: CommissionItem, order: ClericalOrder, label: string, color: LiturgicalColor = 'white'): OwnedVestments {
-  const stats = statsFor(item, order, DEFAULT_DESIGN, color);
+  const stats = statsFor(item, order, DEFAULT_DESIGN, color, 'standard');
   return { label, design: pick(DEFAULT_DESIGN, KEYS_OF[item]), beauty: stats.beauty, durability: stats.durability, acquired: null };
 }
 
-/** The cathedral starts with serviceable, unremarkable vestments in the four main colors, and nothing in rose, gold, or black. */
+/**
+ * The cathedral starts with one serviceable, unremarkable set in each of the four main colors (counted as the
+ * standard set and used every day), and nothing in rose, gold, or black.
+ */
 export function startingSacristy(): Sacristy {
   const colored: Sacristy['colored'] = {};
   const linens: Sacristy['linens'] = {};
   const copes: Sacristy['copes'] = {};
   const altar: Sacristy['altar'] = {};
   for (const c of ['white', 'red', 'green', 'violet'] as const) {
-    altar[c] = initial('altar', 'archbishop', 'White cloth; polyester chalice veil', c);
+    altar[altarKey(c)] = initial('altar', 'archbishop', 'White cloth; polyester chalice veil', c);
   }
   for (const order of ORDERS) {
     for (const c of ['white', 'red', 'green', 'violet'] as const) {
@@ -350,11 +405,21 @@ export function startingSacristy(): Sacristy {
   };
 }
 
-export function ownedFor(sacristy: Sacristy, item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor): OwnedVestments | undefined {
+/**
+ * What the sacristy has for an item. With `resolve`, a missing tier falls back to the nearest one owned
+ * (what would actually be used); without it, only that exact tier counts.
+ */
+export function ownedFor(
+  sacristy: Sacristy, item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor, tier: Tier = 'standard', resolve = false,
+): OwnedVestments | undefined {
+  if (item === 'vestments' || item === 'cope' || item === 'altar') {
+    if (!color) return undefined;
+    const t = resolve ? resolveTier(sacristy, item, order, color, tier) : tier;
+    if (!t) return undefined;
+    if (item === 'altar') return sacristy.altar[altarKey(color, t)];
+    return (item === 'vestments' ? sacristy.colored : sacristy.copes)[colorKey(order, color, t)];
+  }
   switch (item) {
-    case 'vestments': return color ? sacristy.colored[colorKey(order, color)] : undefined;
-    case 'cope': return color ? sacristy.copes[colorKey(order, color)] : undefined;
-    case 'altar': return color ? sacristy.altar[color] : undefined;
     case 'linens': return sacristy.linens[order];
     case 'veil': return sacristy.veil;
     case 'insignia': return sacristy.insignia;
@@ -367,8 +432,11 @@ export const COLOR_USE: Record<LiturgicalColor, number> = {
   green: 1, white: 1, violet: 0.8, red: 0.5, gold: 0.5, rose: 0.3, black: 0.3, none: 0,
 };
 
-function weight(item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor): number {
-  const use = COLOR_USE[color ?? 'none'];
+/** Share of a color's use for each set: plain on most days, but standard on the Sundays most people attend. */
+export const TIER_USE: Record<Tier, number> = { lavish: 0.35, standard: 0.45, plain: 0.2 };
+
+function weight(item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor, tier: Tier = 'standard'): number {
+  const use = COLOR_USE[color ?? 'none'] * TIER_USE[tier];
   switch (item) {
     case 'vestments': return ORDER_WEIGHT[order] * use;
     case 'cope': return 0.15 * use;
@@ -381,43 +449,53 @@ function weight(item: CommissionItem, order: ClericalOrder, color?: LiturgicalCo
 }
 
 /** Effects when the item arrives, if it's more beautiful than what the sacristy has (with nothing owned, the baseline is 2). */
-export function deliveryEffects(state: GameState, item: CommissionItem, order: ClericalOrder, color: LiturgicalColor | undefined, beauty: number) {
-  const owned = ownedFor(state.sacristy, item, order, color);
-  const gain = Math.max(0, beauty - (owned?.beauty ?? 2));
-  const scale = weight(item, order, color) * gain;
+export function deliveryEffects(
+  state: GameState, item: CommissionItem, order: ClericalOrder, color: LiturgicalColor | undefined, beauty: number, tier: Tier = 'standard',
+) {
+  // Compared with what is used on those days now, scored for this tier.
+  const owned = ownedFor(state.sacristy, item, order, color, tier, true);
+  const ownedFit = owned && color && PER_COLOR.includes(item)
+    ? statsFor(item, order, { ...DEFAULT_DESIGN, ...owned.design }, color, tier).beauty
+    : owned?.beauty;
+  const gain = Math.max(0, beauty - (ownedFit ?? 2));
+  const scale = weight(item, order, color, tier) * gain;
   return { faith: round1(diminishing(scale, state.resources.faith)), attendance: round1(scale * 0.4) };
 }
 
-export function pendingFor(state: GameState, item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor) {
+export function pendingFor(state: GameState, item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor, tier: Tier = 'standard') {
   const perCleric = item === 'vestments' || item === 'cope' || item === 'linens';
+  const perColor = PER_COLOR.includes(item);
   return state.sacristy.pending.find(
-    (p) => p.item === item && (!perCleric || p.order === order) && (!PER_COLOR.includes(item) || p.color === color),
+    (p) => p.item === item && (!perCleric || p.order === order) && (!perColor || (p.color === color && (p.tier ?? 'standard') === tier)),
   );
 }
 
-export function commissionBlockedReason(state: GameState, item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor): string | null {
+export function commissionBlockedReason(
+  state: GameState, item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor, tier: Tier = 'standard',
+): string | null {
   if (PER_COLOR.includes(item) && (!color || color === 'none')) return 'Choose a color.';
   if (item === 'insignia' && order !== 'archbishop') return 'Only the archbishop wears pontifical insignia.';
-  const pending = pendingFor(state, item, order, color);
+  const pending = pendingFor(state, item, order, color, tier);
   if (pending) return `Already on order, due the week of ${shortDate(pending.due)}.`;
-  const d = designFor(state.designs, order, color ?? 'white');
+  const d = designFor(state.designs, order, color ?? 'white', tier);
   // Until vestments wear out, there is no reason to buy the same thing twice.
-  if (matchesOwned(state, item, order, color, d)) return 'The sacristy already has exactly this design.';
-  if (statsFor(item, order, d, color).cost > state.resources.treasury) return 'Not enough money in the treasury.';
+  if (matchesOwned(state, item, order, color, d, tier)) return 'The sacristy already has exactly this design.';
+  if (statsFor(item, order, d, color, tier).cost > state.resources.treasury) return 'Not enough money in the treasury.';
   return null;
 }
 
 /** Places an order with a vestment maker. It is paid for now and delivered after its lead time. */
-export function commission(state: GameState, item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor): GameState {
-  if (commissionBlockedReason(state, item, order, color)) return state;
-  const d = designFor(state.designs, order, color ?? 'white');
-  const stats = statsFor(item, order, d, color);
+export function commission(state: GameState, item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor, tier: Tier = 'standard'): GameState {
+  if (commissionBlockedReason(state, item, order, color, tier)) return state;
+  const d = designFor(state.designs, order, color ?? 'white', tier);
+  const stats = statsFor(item, order, d, color, tier);
   const weeks = leadWeeks(item, order, d);
   const p: PendingCommission = {
     id: state.sacristy.nextId,
     item,
     order,
     color: PER_COLOR.includes(item) ? color : undefined,
+    tier: PER_COLOR.includes(item) ? tier : undefined,
     label: describeDesign(item, order, d),
     design: pick(d, KEYS_OF[item]),
     beauty: stats.beauty,
@@ -434,7 +512,7 @@ export function commission(state: GameState, item: CommissionItem, order: Cleric
   };
   return addLog(
     next,
-    `You ordered ${itemName(item, order, color)} from a vestment maker (${formatMoney(stats.cost)}). Expected in about ${weeks} weeks, the week of ${shortDate(p.due)}.`,
+    `You ordered ${itemName(item, order, color, PER_COLOR.includes(item) ? tier : undefined)} from a vestment maker (${formatMoney(stats.cost)}). Expected in about ${weeks} weeks, the week of ${shortDate(p.due)}.`,
   );
 }
 
@@ -446,15 +524,17 @@ export function deliverCommissions(state: GameState): GameState {
 }
 
 /** Whether the sacristy already has this item made to this design. */
-export function matchesOwned(state: GameState, item: CommissionItem, order: ClericalOrder, color: LiturgicalColor | undefined, d: VestmentDesign): boolean {
-  const owned = ownedFor(state.sacristy, item, order, color);
+export function matchesOwned(
+  state: GameState, item: CommissionItem, order: ClericalOrder, color: LiturgicalColor | undefined, d: VestmentDesign, tier: Tier = 'standard',
+): boolean {
+  const owned = ownedFor(state.sacristy, item, order, color, tier);
   if (!owned) return false;
   return KEYS_OF[item].every((k) => (owned.design[k] ?? DEFAULT_DESIGN[k]) === d[k]);
 }
 
 /** Test mode: order and receive at once, at the normal price. */
-export function rushOrder(state: GameState, item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor): GameState {
-  const ordered = commission(state, item, order, color);
+export function rushOrder(state: GameState, item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor, tier: Tier = 'standard'): GameState {
+  const ordered = commission(state, item, order, color, tier);
   return ordered === state ? state : deliverOne(ordered, state.sacristy.nextId, true);
 }
 
@@ -462,12 +542,13 @@ export function rushOrder(state: GameState, item: CommissionItem, order: Clerica
 export function deliverOne(state: GameState, id: number, rushed = false): GameState {
   let next = state;
   for (const p of state.sacristy.pending.filter((q) => q.id === id)) {
-    const fx = deliveryEffects(next, p.item, p.order, p.color, p.beauty);
+    const tier = p.tier ?? 'standard';
+    const fx = deliveryEffects(next, p.item, p.order, p.color, p.beauty, tier);
     const owned: OwnedVestments = { label: p.label, design: p.design, beauty: p.beauty, durability: p.durability, acquired: next.weekStart };
     const sacristy: Sacristy = { ...next.sacristy, pending: next.sacristy.pending.filter((q) => q.id !== p.id) };
-    if (p.item === 'vestments') sacristy.colored = { ...sacristy.colored, [colorKey(p.order, p.color!)]: owned };
-    else if (p.item === 'cope') sacristy.copes = { ...sacristy.copes, [colorKey(p.order, p.color!)]: owned };
-    else if (p.item === 'altar') sacristy.altar = { ...sacristy.altar, [p.color!]: owned };
+    if (p.item === 'vestments') sacristy.colored = { ...sacristy.colored, [colorKey(p.order, p.color!, tier)]: owned };
+    else if (p.item === 'cope') sacristy.copes = { ...sacristy.copes, [colorKey(p.order, p.color!, tier)]: owned };
+    else if (p.item === 'altar') sacristy.altar = { ...sacristy.altar, [altarKey(p.color!, tier)]: owned };
     else if (p.item === 'linens') sacristy.linens = { ...sacristy.linens, [p.order]: owned };
     else if (p.item === 'veil') sacristy.veil = owned;
     else sacristy.insignia = owned;
@@ -479,7 +560,7 @@ export function deliverOne(state: GameState, id: number, rushed = false): GameSt
         q.id === 'cathedral' ? { ...q, attendance: clamp(q.attendance + fx.attendance, 0, 60) } : q,
       ),
     };
-    const name = itemName(p.item, p.order, p.color);
+    const name = itemName(p.item, p.order, p.color, p.tier);
     const effect = fx.faith > 0 ? ' The faithful notice the care given to the liturgy.' : '';
     const how = rushed ? ' (test mode: rushed)' : '';
     next = addLog(next, `${name[0].toUpperCase()}${name.slice(1)} arrived from the vestment maker${how}.${effect}`, 'good');
@@ -487,19 +568,20 @@ export function deliverOne(state: GameState, id: number, rushed = false): GameSt
   return next;
 }
 
-export function setDesign(state: GameState, order: ClericalOrder, color: LiturgicalColor, key: DesignKey, value: string): GameState {
+export function setDesign(state: GameState, order: ClericalOrder, color: LiturgicalColor, tier: Tier, key: DesignKey, value: string): GameState {
   if (!SLOTS[key] || !optionsFor(order, key).some((o) => o.id === value)) return state;
   const book = state.designs;
   const group = storageOf(key);
   if (group === 'insignia') return { ...state, designs: { ...book, insignia: { ...book.insignia, [key]: value } } };
   if (group === 'veil') return { ...state, designs: { ...book, veil: { ...book.veil, [key]: value } } };
   if (group === 'altar') {
-    return { ...state, designs: { ...book, altar: { ...book.altar, [color]: { ...book.altar?.[color], [key]: value } } } };
+    const ak = altarKey(color, tier);
+    return { ...state, designs: { ...book, altar: { ...book.altar, [ak]: { ...book.altar?.[ak], [key]: value } } } };
   }
   if (group === 'linens') {
     return { ...state, designs: { ...book, linens: { ...book.linens, [order]: { ...book.linens[order], [key]: value } } } };
   }
-  const ck = colorKey(order, color);
+  const ck = colorKey(order, color, tier);
   return { ...state, designs: { ...book, colored: { ...book.colored, [ck]: { ...book.colored[ck], [key]: value } } } };
 }
 
@@ -519,17 +601,22 @@ export function optionsFor(order: ClericalOrder, key: DesignKey) {
   return SLOTS[key].options.filter((o) => !o.onlyFor || o.onlyFor.includes(order));
 }
 
-/** Copies one cleric's design in one color to his other colors, or to the other clerics in the same color. */
-export function copyDesign(state: GameState, order: ClericalOrder, color: LiturgicalColor, to: 'colors' | 'clerics'): GameState {
+/**
+ * Copies one cleric's set (one color and tier) to his other colors in the same tier, to the other clerics,
+ * or to his other tiers in the same color.
+ */
+export function copyDesign(state: GameState, order: ClericalOrder, color: LiturgicalColor, tier: Tier, to: 'colors' | 'clerics' | 'tiers'): GameState {
   const book = state.designs;
-  const source = designFor(book, order, color);
+  const source = designFor(book, order, color, tier);
   const colored = { ...book.colored };
   const linens = { ...book.linens };
   if (to === 'colors') {
-    for (const c of ALL_COLORS) colored[colorKey(order, c)] = pick(source, COLORED_KEYS);
+    for (const c of ALL_COLORS) colored[colorKey(order, c, tier)] = pick(source, COLORED_KEYS);
+  } else if (to === 'tiers') {
+    for (const t of TIERS) colored[colorKey(order, color, t)] = pick(source, COLORED_KEYS);
   } else {
     for (const o of ORDERS) {
-      colored[colorKey(o, color)] = pick(source, COLORED_KEYS);
+      colored[colorKey(o, color, tier)] = pick(source, COLORED_KEYS);
       linens[o] = pick(source, LINEN_KEYS);
     }
   }
@@ -541,7 +628,7 @@ export function bookFrom(d: VestmentDesign): DesignBook {
   const book: DesignBook = { colored: {}, linens: {}, insignia: pick(d, INSIGNIA_KEYS) };
   for (const o of ORDERS) {
     book.linens[o] = pick(d, LINEN_KEYS);
-    for (const c of ALL_COLORS) book.colored[colorKey(o, c)] = pick(d, COLORED_KEYS);
+    for (const c of ALL_COLORS) for (const t of TIERS) book.colored[colorKey(o, c, t)] = pick(d, COLORED_KEYS);
   }
   return book;
 }

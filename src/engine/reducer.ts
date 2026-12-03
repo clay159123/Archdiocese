@@ -14,14 +14,14 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'LOAD':
       return action.state;
     case 'SET_DESIGN':
-      return setDesign(state, action.order, action.color, action.key, action.value);
+      return setDesign(state, action.order, action.color, action.tier, action.key, action.value);
     case 'TEST_ADD_FUNDS':
       return addLog(
         { ...state, resources: { ...state.resources, treasury: state.resources.treasury + action.amount } },
         `Test mode: added ${formatMoney(action.amount)} to the treasury.`,
       );
     case 'RUSH_ORDER':
-      return rushOrder(state, action.item, action.order, action.color);
+      return rushOrder(state, action.item, action.order, action.color, action.tier);
     case 'DELIVER_NOW':
       return deliverOne(state, action.id, true);
     case 'SET_DEACON_KIND':
@@ -31,9 +31,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'SET_APPEARANCE':
       return setAppearance(state, action.order, action.key, action.value);
     case 'COPY_DESIGN':
-      return copyDesign(state, action.order, action.color, action.to);
+      return copyDesign(state, action.order, action.color, action.tier, action.to);
     case 'COMMISSION':
-      return commission(state, action.item, action.order, action.color);
+      return commission(state, action.item, action.order, action.color, action.tier);
     case 'NEW_GAME':
       return createStartingState();
   }
