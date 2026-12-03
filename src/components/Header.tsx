@@ -8,9 +8,11 @@ interface Props {
   onLoad: () => void;
   onNewGame: () => void;
   canLoad: boolean;
+  testMode: boolean;
+  onToggleTestMode: () => void;
 }
 
-export default function Header({ state, onSave, onLoad, onNewGame, canLoad }: Props) {
+export default function Header({ state, onSave, onLoad, onNewGame, canLoad, testMode, onToggleTestMode }: Props) {
   const sunday = weekDays(state.weekStart)[0];
   const color = COLOR_INFO[sunday.color];
   const notable = notableDays(state.weekStart).filter((d) => d.weekday !== 0);
@@ -33,6 +35,9 @@ export default function Header({ state, onSave, onLoad, onNewGame, canLoad }: Pr
         )}
       </div>
       <div className="file-buttons">
+        <label className={`mode-toggle ${testMode ? 'on' : ''}`} title="Test mode adds shortcuts for trying things out">
+          <input type="checkbox" checked={testMode} onChange={onToggleTestMode} /> {testMode ? 'Test mode' : 'Release mode'}
+        </label>
         <button onClick={onSave}>Save</button>
         <button onClick={onLoad} disabled={!canLoad}>Load</button>
         <button onClick={onNewGame}>New Game</button>

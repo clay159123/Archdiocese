@@ -11,13 +11,25 @@ function Meter({ label, value }: { label: string; value: number }) {
   );
 }
 
-export default function ResourceBar({ resources, report }: { resources: Resources; report: WeekReport | null }) {
+interface Props {
+  resources: Resources;
+  report: WeekReport | null;
+  /** Test mode: clicking the treasury adds money. */
+  onTreasuryClick?: () => void;
+}
+
+export default function ResourceBar({ resources, report, onTreasuryClick }: Props) {
   const net = report ? report.income - report.expenses : 0;
   return (
     <div className="resources">
       <Meter label="Faith" value={resources.faith} />
-      <div className="resource">
-        <div className="resource-label">Treasury</div>
+      <div
+        className={`resource ${onTreasuryClick ? 'clickable' : ''}`}
+        onClick={onTreasuryClick}
+        title={onTreasuryClick ? 'Test mode: click to add $50,000' : undefined}
+        role={onTreasuryClick ? 'button' : undefined}
+      >
+        <div className="resource-label">Treasury{onTreasuryClick && <span className="test-hint"> · click +$50,000</span>}</div>
         <div className={`resource-value ${resources.treasury < 0 ? 'negative' : ''}`}>
           {formatMoney(resources.treasury)}
         </div>

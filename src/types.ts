@@ -162,6 +162,10 @@ export type GameAction =
   | { type: 'LOAD'; state: GameState }
   | { type: 'SET_DESIGN'; order: ClericalOrder; color: LiturgicalColor; key: DesignKey; value: string }
   | { type: 'SET_ARMS'; arms: Partial<Arms> }
+  // Test mode only
+  | { type: 'TEST_ADD_FUNDS'; amount: number }
+  | { type: 'RUSH_ORDER'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor }
+  | { type: 'DELIVER_NOW'; id: number }
   | { type: 'SET_APPEARANCE'; order: ClericalOrder; key: AppearanceKey; value: string }
   | { type: 'COPY_DESIGN'; order: ClericalOrder; color: LiturgicalColor; to: 'colors' | 'clerics' }
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor }

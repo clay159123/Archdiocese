@@ -158,3 +158,26 @@ describe('the solemn-Mass setting', () => {
     expect(a.mitre).toBe('pretiosa');
   });
 });
+
+describe('test mode', () => {
+  it('adds funds, rushes orders at the normal price, and delivers pending orders now', () => {
+    let s = createStartingState(1);
+    const start = s.resources.treasury;
+    s = gameReducer(s, { type: 'TEST_ADD_FUNDS', amount: 50_000 });
+    expect(s.resources.treasury).toBe(start + 50_000);
+
+    s = set(s, 'fabric', 'brocade', 'priest', 'green');
+    const cost = vestmentStats('priest', designFor(s.designs, 'priest', 'green'), 'green').cost;
+    const before = s.resources.treasury;
+    s = gameReducer(s, { type: 'RUSH_ORDER', item: 'vestments', order: 'priest', color: 'green' });
+    expect(s.resources.treasury).toBe(before - cost);
+    expect(s.sacristy.pending).toHaveLength(0);
+    expect(s.sacristy.colored[colorKey('priest', 'green')]!.design.fabric).toBe('brocade');
+
+    s = gameReducer(s, { type: 'COMMISSION', item: 'linens', order: 'deacon' });
+    const id = s.sacristy.pending[0].id;
+    s = gameReducer(s, { type: 'DELIVER_NOW', id });
+    expect(s.sacristy.pending).toHaveLength(0);
+    expect(s.sacristy.linens.deacon!.acquired).toBe(s.weekStart);
+  });
+});

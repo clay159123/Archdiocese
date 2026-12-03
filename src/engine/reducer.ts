@@ -2,7 +2,8 @@ import type { GameAction, GameState } from '../types';
 import { createStartingState } from '../data/startingState';
 import { advance } from './simulation';
 import { applyAction } from './actions';
-import { commission, copyDesign, setAppearance, setDesign } from './vestmentDesign';
+import { commission, copyDesign, deliverOne, rushOrder, setAppearance, setDesign } from './vestmentDesign';
+import { addLog, formatMoney } from './log';
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
@@ -14,6 +15,15 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return action.state;
     case 'SET_DESIGN':
       return setDesign(state, action.order, action.color, action.key, action.value);
+    case 'TEST_ADD_FUNDS':
+      return addLog(
+        { ...state, resources: { ...state.resources, treasury: state.resources.treasury + action.amount } },
+        `Test mode: added ${formatMoney(action.amount)} to the treasury.`,
+      );
+    case 'RUSH_ORDER':
+      return rushOrder(state, action.item, action.order, action.color);
+    case 'DELIVER_NOW':
+      return deliverOne(state, action.id, true);
     case 'SET_ARMS':
       return { ...state, arms: { ...state.arms, ...action.arms } };
     case 'SET_APPEARANCE':

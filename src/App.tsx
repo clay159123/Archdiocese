@@ -11,9 +11,19 @@ import CalendarPanel from './components/CalendarPanel';
 import VestmentsPanel from './components/VestmentsPanel';
 import CoatOfArmsPanel from './components/CoatOfArmsPanel';
 
+/** Test mode is a setting of this browser, not part of the saved game. */
+const TEST_MODE_KEY = 'archdiocese-test-mode';
+
 export default function App() {
   const [state, dispatch] = useReducer(gameReducer, undefined, () => loadGame() ?? createStartingState());
   const [notice, setNotice] = useState<string | null>(null);
+  const [testMode, setTestMode] = useState(() => localStorage.getItem(TEST_MODE_KEY) === '1');
+  const toggleTestMode = () => {
+    setTestMode((on) => {
+      localStorage.setItem(TEST_MODE_KEY, on ? '0' : '1');
+      return !on;
+    });
+  };
   const [tab, setTab] = useState<'dashboard' | 'calendar' | 'vestments' | 'arms'>('dashboard');
 
   const flash = (text: string) => {
@@ -44,9 +54,16 @@ export default function App() {
           }
         }}
         canLoad={hasSave()}
+        testMode={testMode}
+        onToggleTestMode={toggleTestMode}
       />
+      {testMode && <div className="test-banner">Test mode: click the treasury for +$50,000; vestment orders can be rushed.</div>}
       {notice && <div className="notice">{notice}</div>}
-      <ResourceBar resources={state.resources} report={state.lastReport} />
+      <ResourceBar
+        resources={state.resources}
+        report={state.lastReport}
+        onTreasuryClick={testMode ? () => dispatch({ type: 'TEST_ADD_FUNDS', amount: 50_000 }) : undefined}
+      />
       <nav className="tabs">
         <button className={tab === 'dashboard' ? 'active' : ''} onClick={() => setTab('dashboard')}>Archdiocese</button>
         <button className={tab === 'calendar' ? 'active' : ''} onClick={() => setTab('calendar')}>Liturgical Calendar</button>
@@ -55,7 +72,7 @@ export default function App() {
       </nav>
       {tab === 'vestments' && (
         <section className="panel">
-          <VestmentsPanel state={state} dispatch={dispatch} />
+          <VestmentsPanel state={state} dispatch={dispatch} testMode={testMode} />
         </section>
       )}
       {tab === 'arms' && (

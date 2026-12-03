@@ -137,9 +137,10 @@ function Swatch({ color }: { color: LiturgicalColor }) {
 interface Props {
   state: GameState;
   dispatch: Dispatch<GameAction>;
+  testMode?: boolean;
 }
 
-export default function VestmentsPanel({ state, dispatch }: Props) {
+export default function VestmentsPanel({ state, dispatch, testMode = false }: Props) {
   const { weekStart } = state;
   const [date, setDate] = useState(weekStart);
   const ymd = toYMD(date);
@@ -345,7 +346,7 @@ export default function VestmentsPanel({ state, dispatch }: Props) {
 
         {view === 'altar' && (
           <div className="vest-steps">
-            <AltarPanel state={state} dispatch={dispatch} color={vesting.color} mode={mode} />
+            <AltarPanel state={state} dispatch={dispatch} testMode={testMode} color={vesting.color} mode={mode} />
           </div>
         )}
         <div className="vest-steps" hidden={view === 'altar'}>
@@ -479,8 +480,8 @@ export default function VestmentsPanel({ state, dispatch }: Props) {
 
           {s === total + 1 && (
             <div className="step-panel">
-              {mode === 'design' && <CommissionPanel state={state} dispatch={dispatch} order={order} color={vesting.color} items={commissionItems(order)} />}
-              <SacristyOverview state={state} />
+              {mode === 'design' && <CommissionPanel state={state} dispatch={dispatch} testMode={testMode} order={order} color={vesting.color} items={commissionItems(order)} />}
+              <SacristyOverview state={state} dispatch={dispatch} testMode={testMode} />
             </div>
           )}
         </div>
@@ -529,7 +530,7 @@ function commissionItems(order: ClericalOrder): CommissionItem[] {
   return order === 'archbishop' ? ['vestments', 'cope', 'linens', 'insignia', 'veil'] : ['vestments', 'cope', 'linens', 'veil'];
 }
 
-function CommissionPanel({ state, dispatch, order, color, items, intro = true }: Props & { order: ClericalOrder; color: LiturgicalColor; items: CommissionItem[]; intro?: boolean }) {
+function CommissionPanel({ state, dispatch, testMode, order, color, items, intro = true }: Props & { order: ClericalOrder; color: LiturgicalColor; items: CommissionItem[]; intro?: boolean }) {
   const design = designFor(state.designs, order, color);
   const contents: Record<CommissionItem, string> = {
     vestments:
@@ -576,6 +577,12 @@ function CommissionPanel({ state, dispatch, order, color, items, intro = true }:
               <button disabled={!!blocked} title={blocked ?? ''} onClick={() => dispatch({ type: 'COMMISSION', item, order, color: c })}>
                 Order for {formatMoney(stats.cost)}
               </button>
+              {testMode && (
+                <button className="rush" disabled={!!blocked} title={blocked ?? 'Test mode: pay the same price and receive it now'}
+                  onClick={() => dispatch({ type: 'RUSH_ORDER', item, order, color: c })}>
+                  Rush order: receive now for {formatMoney(stats.cost)}
+                </button>
+              )}
               {blocked && <em className="blocked">{blocked}</em>}
             </div>
           );
@@ -585,7 +592,7 @@ function CommissionPanel({ state, dispatch, order, color, items, intro = true }:
   );
 }
 
-function SacristyOverview({ state }: { state: GameState }) {
+function SacristyOverview({ state, dispatch, testMode }: Props) {
   const { sacristy } = state;
   return (
     <div>
@@ -669,6 +676,7 @@ function SacristyOverview({ state }: { state: GameState }) {
               <span className="muted">
                 Ordered {shortDate(p.ordered)}, arrives the week of <strong>{shortDate(p.due)}</strong> ({Math.max(0, Math.round((p.due - state.weekStart) / 7))} weeks).
               </span>
+              {testMode && <button className="rush small-btn" onClick={() => dispatch({ type: 'DELIVER_NOW', id: p.id })}>Rush: deliver now</button>}
             </li>
           ))}
         </ul>
@@ -677,7 +685,7 @@ function SacristyOverview({ state }: { state: GameState }) {
   );
 }
 
-function AltarPanel({ state, dispatch, color, mode }: Props & { color: LiturgicalColor; mode: Mode }) {
+function AltarPanel({ state, dispatch, testMode, color, mode }: Props & { color: LiturgicalColor; mode: Mode }) {
   const design = designFor(state.designs, 'archbishop', color);
   const owned = state.sacristy.altar[color];
   return (
@@ -710,7 +718,7 @@ function AltarPanel({ state, dispatch, color, mode }: Props & { color: Liturgica
             </div>
           ))}
           <h4>Order for the cathedral</h4>
-          <CommissionPanel state={state} dispatch={dispatch} order="archbishop" color={color} items={['altar']} intro={false} />
+          <CommissionPanel state={state} dispatch={dispatch} testMode={testMode} order="archbishop" color={color} items={['altar']} intro={false} />
         </>
       )}
     </div>

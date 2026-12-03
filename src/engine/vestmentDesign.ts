@@ -438,9 +438,21 @@ export function commission(state: GameState, item: CommissionItem, order: Cleric
 
 /** Delivers orders that are due by the current week. Called as each week begins. */
 export function deliverCommissions(state: GameState): GameState {
-  const due = state.sacristy.pending.filter((p) => p.due <= state.weekStart);
   let next = state;
-  for (const p of due) {
+  for (const p of state.sacristy.pending.filter((q) => q.due <= state.weekStart)) next = deliverOne(next, p.id);
+  return next;
+}
+
+/** Test mode: order and receive at once, at the normal price. */
+export function rushOrder(state: GameState, item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor): GameState {
+  const ordered = commission(state, item, order, color);
+  return ordered === state ? state : deliverOne(ordered, state.sacristy.nextId, true);
+}
+
+/** Delivers one pending order now (on its due date, or rushed in test mode). */
+export function deliverOne(state: GameState, id: number, rushed = false): GameState {
+  let next = state;
+  for (const p of state.sacristy.pending.filter((q) => q.id === id)) {
     const fx = deliveryEffects(next, p.item, p.order, p.color, p.beauty);
     const owned: OwnedVestments = { label: p.label, design: p.design, beauty: p.beauty, durability: p.durability, acquired: next.weekStart };
     const sacristy: Sacristy = { ...next.sacristy, pending: next.sacristy.pending.filter((q) => q.id !== p.id) };
@@ -460,7 +472,8 @@ export function deliverCommissions(state: GameState): GameState {
     };
     const name = itemName(p.item, p.order, p.color);
     const effect = fx.faith > 0 ? ' The faithful notice the care given to the liturgy.' : '';
-    next = addLog(next, `${name[0].toUpperCase()}${name.slice(1)} arrived from the vestment maker.${effect}`, 'good');
+    const how = rushed ? ' (test mode: rushed)' : '';
+    next = addLog(next, `${name[0].toUpperCase()}${name.slice(1)} arrived from the vestment maker${how}.${effect}`, 'good');
   }
   return next;
 }

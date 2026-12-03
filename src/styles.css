@@ -272,3 +272,13 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   .arms-label { width: 100%; }
 }
 .preview-note { font-size: 0.8rem; font-style: italic; margin: 0.2rem 0 0.4rem; }
+
+/* Test mode */
+.mode-toggle { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.85rem; padding: 0.35rem 0.6rem; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; background: var(--panel); }
+.mode-toggle.on { background: #2f5f8a; color: white; border-color: #2f5f8a; }
+.test-banner { background: #2f5f8a; color: white; font-size: 0.85rem; padding: 0.35rem 0.7rem; border-radius: 6px; margin-bottom: 0.75rem; }
+.resource.clickable { cursor: pointer; outline: 2px dashed #2f5f8a; outline-offset: -2px; }
+.resource.clickable:active { background: #e8f0f8; }
+.test-hint { color: #2f5f8a; text-transform: none; letter-spacing: 0; }
+button.rush { border-color: #2f5f8a; color: #2f5f8a; }
+button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4rem; }
