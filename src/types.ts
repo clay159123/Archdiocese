@@ -159,6 +159,7 @@ export type GameAction =
   | { type: 'TAKE_ACTION'; action: ActionType; parishId?: string }
   | { type: 'LOAD'; state: GameState }
   | { type: 'SET_DESIGN'; order: ClericalOrder; color: LiturgicalColor; key: DesignKey; value: string }
+  | { type: 'SET_APPEARANCE'; order: ClericalOrder; key: AppearanceKey; value: string }
   | { type: 'COPY_DESIGN'; order: ClericalOrder; color: LiturgicalColor; to: 'colors' | 'clerics' }
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor }
   | { type: 'NEW_GAME' };
@@ -252,7 +253,11 @@ export type DesignKey =
   | 'mitreStyle'
   | 'crosier'
   | 'pectoralCross'
-  | 'ring';
+  | 'ring'
+  | 'orphreyColor'
+  | 'edging'
+  | 'stoleEnds'
+  | 'laceUnderlay';
 
 export type VestmentDesign = Record<DesignKey, string>;
 
@@ -270,7 +275,12 @@ export interface DesignBook {
   colored: Partial<Record<ColorKey, Partial<VestmentDesign>>>;
   linens: Partial<Record<ClericalOrder, Partial<VestmentDesign>>>;
   insignia: Partial<VestmentDesign>;
+  /** How each cleric looks (cosmetic). */
+  appearance?: Partial<Record<ClericalOrder, Partial<Appearance>>>;
 }
+
+export type AppearanceKey = 'skin' | 'hair' | 'hairStyle' | 'beard' | 'glasses';
+export type Appearance = Record<AppearanceKey, string>;
 
 export interface OwnedVestments {
   /** Short description, e.g. "Gothic cut, silk brocade, hand goldwork". */

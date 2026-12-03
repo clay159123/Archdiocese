@@ -28,11 +28,23 @@ describe('vestment designer', () => {
     }
   });
 
-  it('makes brocade with goldwork more beautiful and costly than polyester', () => {
-    const cheap = vestmentStats('priest', DEFAULT_DESIGN);
-    const fine = vestmentStats('priest', { ...DEFAULT_DESIGN, fabric: 'brocade', embroidery: 'goldwork', symbol: 'chi-rho' });
+  it('makes brocade with goldwork better and costlier than polyester for a feast', () => {
+    const cheap = vestmentStats('priest', DEFAULT_DESIGN, 'white');
+    const fine = vestmentStats('priest', { ...DEFAULT_DESIGN, fabric: 'brocade', embroidery: 'goldwork', symbol: 'chi-rho' }, 'white');
     expect(fine.beauty).toBeGreaterThan(cheap.beauty);
     expect(fine.cost).toBeGreaterThan(cheap.cost);
+  });
+
+  it('suits different designs to different seasons, and the starter set to none', () => {
+    const festive = { ...DEFAULT_DESIGN, fabric: 'brocade', embroidery: 'goldwork', orphreyColor: 'gold', edging: 'fringe', symbol: 'sacred-heart' };
+    const sober = { ...DEFAULT_DESIGN, fabric: 'wool', embroidery: 'applique', orphreyColor: 'tonal', edging: 'none', orphrey: 'column', symbol: 'none', stoleEnds: 'plain' };
+    const fit = (d: typeof festive, c: 'white' | 'violet') => vestmentStats('priest', d, c).beauty;
+    expect(fit(festive, 'white')).toBeGreaterThan(fit(sober, 'white'));
+    expect(fit(sober, 'violet')).toBeGreaterThan(fit(festive, 'violet'));
+    // A cheaper restrained set suits Lent as well as an expensive festive one suits Easter.
+    expect(Math.abs(fit(sober, 'violet') - fit(festive, 'white'))).toBeLessThan(1);
+    expect(vestmentStats('priest', sober, 'violet').cost).toBeLessThan(vestmentStats('priest', festive, 'white').cost);
+    for (const c of ['white', 'violet'] as const) expect(fit(DEFAULT_DESIGN, c)).toBeLessThan(Math.min(fit(sober, 'violet'), fit(festive, 'white')) - 1.5);
   });
 
   it('keeps designs separate for each cleric and each color', () => {
@@ -63,7 +75,7 @@ describe('vestment designer', () => {
     const before = s;
     const d = designFor(s.designs, 'archbishop', 'violet');
     s = gameReducer(s, { type: 'COMMISSION', item: 'vestments', order: 'archbishop', color: 'violet' });
-    expect(s.resources.treasury).toBe(before.resources.treasury - vestmentStats('archbishop', d).cost);
+    expect(s.resources.treasury).toBe(before.resources.treasury - vestmentStats('archbishop', d, 'violet').cost);
     expect(s.sacristy.pending).toHaveLength(1);
     expect(s.actionsUsed).toBe(0);
     // A second order of the same thing is refused while the first is pending.

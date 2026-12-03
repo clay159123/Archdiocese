@@ -235,3 +235,12 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .sacristy-table th, .sacristy-table td { border: 1px solid var(--border); padding: 0.25rem 0.45rem; text-align: center; }
 .sacristy-table tbody th { text-align: left; white-space: nowrap; }
 .small { font-size: 0.78rem; }
+.season-tip { background: #fbf3df; border-left: 4px solid var(--gold); padding: 0.5rem 0.7rem; border-radius: 4px; margin: 0.5rem 0; font-size: 0.9rem; }
+.option-mood { font-size: 0.72rem; font-style: italic; }
+.mood-festive { color: #8a6d1a; }
+.mood-rich { color: #8b1a1a; }
+.mood-versatile { color: #2f6b3a; }
+.mood-simple, .mood-restrained { color: #56287d; }
+.appearance-row { display: flex; gap: 0.3rem; flex-wrap: wrap; align-items: center; margin: 0.3rem 0; font-size: 0.85rem; }
+.appearance-row button { font-size: 0.8rem; padding: 0.2rem 0.5rem; display: inline-flex; gap: 0.3rem; align-items: center; }
+.appearance-row button.active { border-color: var(--accent); background: #fbf3df; font-weight: bold; }

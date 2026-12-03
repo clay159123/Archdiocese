@@ -28,6 +28,9 @@ beauty, and durability. Separate designs for the deacon, priest, and archbishop,
 to a vestment maker take realistic lead times (weeks for machine work, months for goldwork) and, on delivery,
 raise Faith and cathedral attendance when they improve on what the sacristy owns (weighted by how often the
 color is worn). A sacristy view shows what is actually worn on any day.
+Colored vestments are scored for *fit* to their color (splendor for white and gold, restraint for violet and
+black, dignity for green; GIRM 305, 313), so no single design is best; tips explain what suits each color.
+Also: orphrey color, edging and fringe, stole ends, lace linings, and each cleric's appearance.
 **Next:** wear and retirement, blessing, parish sacristies, choir and street dress.
 
 Paper-doll figures; every Ordinary Form vestment and bishop's insignia; correct colors by day;

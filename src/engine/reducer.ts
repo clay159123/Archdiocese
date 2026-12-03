@@ -2,7 +2,7 @@ import type { GameAction, GameState } from '../types';
 import { createStartingState } from '../data/startingState';
 import { advance } from './simulation';
 import { applyAction } from './actions';
-import { commission, copyDesign, setDesign } from './vestmentDesign';
+import { commission, copyDesign, setAppearance, setDesign } from './vestmentDesign';
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
@@ -14,6 +14,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return action.state;
     case 'SET_DESIGN':
       return setDesign(state, action.order, action.color, action.key, action.value);
+    case 'SET_APPEARANCE':
+      return setAppearance(state, action.order, action.key, action.value);
     case 'COPY_DESIGN':
       return copyDesign(state, action.order, action.color, action.to);
     case 'COMMISSION':

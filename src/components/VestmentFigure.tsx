@@ -1,6 +1,6 @@
 import { useId } from 'react';
-import type { GarmentId, LiturgicalColor, MitreKind, VestmentDesign, Vesting } from '../types';
-import { DEFAULT_DESIGN } from '../data/vestments/options';
+import type { Appearance, GarmentId, LiturgicalColor, MitreKind, VestmentDesign, Vesting } from '../types';
+import { APPEARANCE, DEFAULT_APPEARANCE, DEFAULT_DESIGN } from '../data/vestments/options';
 
 // Layered paper-doll figure, drawn front-on in vesting order. viewBox: 200 x 440 (y from -20).
 // Every design choice changes the drawing: cut, fabric texture, orphreys, symbol, embroidery,
@@ -32,6 +32,28 @@ function trimFor(color: LiturgicalColor): string {
   return GOLD;
 }
 
+const CONTRAST: Record<LiturgicalColor, string> = {
+  white: '#a3191c', red: '#f1e8d0', green: '#f1e8d0', violet: '#f1e8d0', rose: '#56287d', black: '#c4c8cc', gold: '#a3191c', none: '#c99a2e',
+};
+
+function shade(hex: string, amount: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (c: number) => Math.round(c * (1 - amount)).toString(16).padStart(2, '0');
+  return `#${f(n >> 16)}${f((n >> 8) & 255)}${f(n & 255)}`;
+}
+
+/** The color of the orphreys and edging, and whether they are metallic thread. */
+export interface Band {
+  fill: string;
+  metal: 'gold' | 'silver' | null;
+}
+export function bandFor(color: LiturgicalColor, orphreyColor: string): Band {
+  if (orphreyColor === 'silver') return { fill: color === 'white' ? '#9aa1a8' : SILVER, metal: 'silver' };
+  if (orphreyColor === 'contrast') return { fill: CONTRAST[color], metal: null };
+  if (orphreyColor === 'tonal') return { fill: shade(FABRIC[color], color === 'white' ? 0.16 : 0.38), metal: null };
+  return { fill: trimFor(color), metal: 'gold' };
+}
+
 /** Ids for SVG defs, unique per figure on the page. */
 type Ids = ReturnType<typeof makeIds>;
 function makeIds(uid: string) {
@@ -41,6 +63,7 @@ function makeIds(uid: string) {
     shade: `${base}-shade`,
     sheen: `${base}-sheen`,
     gold: `${base}-gold`,
+    silver: `${base}-silver`,
     couching: `${base}-couching`,
     lace: `${base}-lace`,
     clip: (name: string) => `${base}-clip-${name}`,
@@ -99,6 +122,11 @@ function Defs({ ids, fabric }: { ids: Ids; fabric: string }) {
         <stop offset="0.05" stopColor="#b8892b" />
         <stop offset="0.1" stopColor="#f2d36b" />
       </linearGradient>
+      <linearGradient id={ids.silver} x1="0" x2="200" y1="0" y2="30" gradientUnits="userSpaceOnUse" spreadMethod="reflect">
+        <stop offset="0" stopColor="#f2f4f6" />
+        <stop offset="0.05" stopColor="#8d949b" />
+        <stop offset="0.1" stopColor="#e3e6e9" />
+      </linearGradient>
       <pattern id={ids.couching} width="4" height="4" patternUnits="userSpaceOnUse">
         <path d="M0,4 L4,0" stroke={GOLD_DARK} strokeWidth="0.6" />
       </pattern>
@@ -129,29 +157,67 @@ function Cloth({ d, color, fabric, ids }: { d: string; color: LiturgicalColor; f
 }
 
 /** Embroidered bands. Machine work is flat; appliqué has a cord outline; goldwork is raised and shimmers. */
-function Bands({ d, width, color, work, ids }: { d: string; width: number; color: LiturgicalColor; work: string; ids: Ids }) {
+function Bands({ d, width, band, work, ids }: { d: string; width: number; band: Band; work: string; ids: Ids }) {
   if (!d) return null;
-  const trim = trimFor(color);
   if (work === 'goldwork') {
+    // Metallic thread laid over the band; on a colored band, gold couching outlines it.
+    const thread = band.metal === 'silver' ? url(ids.silver) : band.metal === 'gold' ? url(ids.gold) : band.fill;
     return (
       <g fill="none" strokeLinejoin="round">
-        <path d={d} stroke={GOLD_DARK} strokeWidth={width + 2.5} />
-        <path d={d} stroke={url(ids.gold)} strokeWidth={width} />
-        <path d={d} stroke={url(ids.couching)} strokeWidth={width} />
-        <path d={d} stroke="#fff3c4" strokeOpacity="0.7" strokeWidth="0.8" />
+        <path d={d} stroke={band.metal === 'silver' ? '#6d737a' : GOLD_DARK} strokeWidth={width + 2.5} />
+        {!band.metal && <path d={d} stroke={GOLD} strokeWidth={width + 1.2} />}
+        <path d={d} stroke={thread} strokeWidth={width - (band.metal ? 0 : 1)} />
+        <path d={d} stroke={url(ids.couching)} strokeWidth={width} opacity={band.metal ? 1 : 0.6} />
+        <path d={d} stroke="#fff3c4" strokeOpacity="0.6" strokeWidth="0.8" />
       </g>
     );
   }
   if (work === 'applique') {
     return (
       <g fill="none" strokeLinejoin="round">
-        <path d={d} stroke="#4a3608" strokeWidth={width + 2.5} />
-        <path d={d} stroke={trim} strokeWidth={width} />
-        <path d={d} stroke="#000" strokeOpacity="0.18" strokeWidth={width * 0.35} />
+        <path d={d} stroke="#3a2a08" strokeWidth={width + 2.5} />
+        <path d={d} stroke={band.fill} strokeWidth={width} />
+        <path d={d} stroke="#000" strokeOpacity="0.15" strokeWidth={width * 0.35} />
       </g>
     );
   }
-  return <path d={d} stroke={trim} strokeWidth={width} fill="none" strokeLinejoin="round" />;
+  return <path d={d} stroke={band.fill} strokeWidth={width} fill="none" strokeLinejoin="round" />;
+}
+
+/**
+ * Trim along a garment's edges, drawn inside its clip so only the inner half shows.
+ * Fringe hangs from the hem (the part of the outline below hemY).
+ */
+function Edging({ d, kind, band, clip, hemY, ids }: { d: string; kind: string; band: Band; clip: string; hemY: number; ids: Ids }) {
+  const metal = band.metal === 'silver' ? url(ids.silver) : band.metal === 'gold' ? url(ids.gold) : band.fill;
+  if (kind === 'none') return <path d={d} fill="none" stroke={OUTLINE} />;
+  if (kind === 'cord') {
+    return (
+      <g clipPath={url(clip)} fill="none">
+        <path d={d} stroke={band.fill} strokeWidth="3.4" />
+        <path d={d} stroke="#000" strokeOpacity="0.35" strokeWidth="3.4" strokeDasharray="1 1.6" />
+      </g>
+    );
+  }
+  const galloon = (
+    <g clipPath={url(clip)} fill="none">
+      <path d={d} stroke={metal} strokeWidth="7" />
+      <path d={d} stroke="#000" strokeOpacity="0.25" strokeWidth="7" strokeDasharray="0.8 2.2" />
+    </g>
+  );
+  if (kind === 'galloon') return galloon;
+  const hem = ids.clip(`hem-${hemY}`);
+  return (
+    <g>
+      {galloon}
+      <clipPath id={hem}>
+        <rect x="0" y={hemY} width="200" height="200" />
+      </clipPath>
+      <g clipPath={url(hem)} fill="none">
+        <path d={d} stroke={metal} strokeWidth="9" strokeDasharray="0.9 1.3" />
+      </g>
+    </g>
+  );
 }
 
 function Base() {
@@ -215,7 +281,7 @@ function Apparel({ color, ids }: { color: LiturgicalColor; ids: Ids }) {
 const ALB_BODY = 'M70,90 Q100,98 130,90 L148,398 Q100,404 52,398 Z';
 const ALB_SLEEVES = 'M70,92 L57,96 L38,248 L58,254 L74,136 Z M130,92 L143,96 L162,248 L142,254 L126,136 Z';
 
-function Alb({ style, ids }: { style: string; ids: Ids }) {
+function Alb({ style, underlay, ids }: { style: string; underlay: string | null; ids: Ids }) {
   const laceTop = style === 'deep-lace' ? 250 : style === 'lace' ? 352 : 999;
   const cuffTop = style === 'deep-lace' ? 196 : style === 'lace' ? 222 : 999;
   const folds =
@@ -246,10 +312,12 @@ function Alb({ style, ids }: { style: string; ids: Ids }) {
       {laceTop < 999 && (
         <g>
           <g clipPath={url(ids.clip('sleeve-lace'))}>
+            {underlay && <path d={ALB_SLEEVES} fill={underlay} />}
             <path d={ALB_SLEEVES} fill={url(ids.lace)} />
             <path d={ALB_SLEEVES} fill="none" stroke={LINEN} strokeWidth="1.5" />
           </g>
           <g clipPath={url(ids.clip('alb-lace'))}>
+            {underlay && <path d={ALB_BODY} fill={underlay} />}
             <path d={ALB_BODY} fill={url(ids.lace)} />
             <path d={ALB_BODY} fill="none" stroke={LINEN} strokeWidth="1.5" />
           </g>
@@ -302,21 +370,45 @@ function PectoralCross({ kind }: { kind: string }) {
   );
 }
 
-function Stole({ color, deacon, shape, fabric, ids }: { color: LiturgicalColor; deacon: boolean; shape: string; fabric: string; ids: Ids }) {
-  const trim = trimFor(color);
-  const spade = shape === 'spade';
+/** Fringe or tassels hanging from a stole end, between two points. */
+function StoleEnd({ x1, y1, x2, y2, kind, band }: { x1: number; y1: number; x2: number; y2: number; kind: string; band: Band }) {
+  if (kind === 'plain') return null;
+  if (kind === 'tassel') {
+    const x = (x1 + x2) / 2, y = (y1 + y2) / 2;
+    return (
+      <g stroke={band.fill} fill={band.fill}>
+        <line x1={x} y1={y} x2={x} y2={y + 5} strokeWidth="1.2" />
+        <circle cx={x} cy={y + 6} r="2.2" />
+        <path d={`M${x - 3},${y + 8} L${x - 4},${y + 16} M${x},${y + 8} L${x},${y + 17} M${x + 3},${y + 8} L${x + 4},${y + 16}`} strokeWidth="1.1" />
+      </g>
+    );
+  }
+  const n = Math.max(3, Math.round(Math.hypot(x2 - x1, y2 - y1) / 2.6));
+  const lines = Array.from({ length: n + 1 }, (_, i) => {
+    const x = x1 + ((x2 - x1) * i) / n, y = y1 + ((y2 - y1) * i) / n;
+    return `M${x.toFixed(1)},${y.toFixed(1)} v6`;
+  }).join(' ');
+  return <path d={lines} stroke={band.fill} strokeWidth="1" />;
+}
+
+function Stole({ color, deacon, d: design, ids }: { color: LiturgicalColor; deacon: boolean; d: VestmentDesign; ids: Ids }) {
+  const band = bandFor(color, design.orphreyColor);
+  const spade = design.stoleShape === 'spade';
+  const edge = design.edging === 'none' ? band.fill : band.metal === 'silver' ? SILVER : band.metal ? GOLD : band.fill;
+  const ends = design.stoleEnds;
   if (deacon) {
-    const band = 'M122,88 L136,96 L80,246 L68,238 Z';
-    const ends = spade
+    const strip = 'M122,88 L136,96 L80,246 L68,238 Z';
+    const tails = spade
       ? 'M70,242 L56,290 L77,292 L78,246 Z M78,246 L80,294 L100,290 L84,244 Z'
       : 'M70,242 L62,280 L72,282 L78,246 Z M78,246 L82,284 L92,280 L84,244 Z';
+    const bottoms = spade ? [[56, 290, 77, 292], [80, 294, 100, 290]] : [[62, 280, 72, 282], [82, 284, 92, 280]];
     return (
       <g>
-        <Cloth d={`${band} ${ends}`} color={color} fabric={fabric} ids={ids} />
-        <path d={band} fill="none" stroke={trim} strokeWidth="1.2" />
-        <path d={ends} fill="none" stroke={trim} strokeWidth="1.2" />
-        <path d="M100,160 v10 M95,165 h10" stroke={trim} strokeWidth="2" />
-        {spade && <path d="M66,272 v10 M61,277 h10 M89,274 v10 M84,279 h10" stroke={trim} strokeWidth="1.8" />}
+        <Cloth d={`${strip} ${tails}`} color={color} fabric={design.fabric} ids={ids} />
+        <path d={`${strip} ${tails}`} fill="none" stroke={edge} strokeWidth={design.edging === 'none' ? 1 : 1.8} />
+        <path d="M100,160 v10 M95,165 h10" stroke={band.fill} strokeWidth="2" />
+        {spade && <path d="M66,272 v10 M61,277 h10 M89,274 v10 M84,279 h10" stroke={band.fill} strokeWidth="1.8" />}
+        {bottoms.map(([a, b, c, e]) => <StoleEnd key={a} x1={a} y1={b} x2={c} y2={e} kind={ends} band={band} />)}
       </g>
     );
   }
@@ -324,45 +416,52 @@ function Stole({ color, deacon, shape, fabric, ids }: { color: LiturgicalColor; 
     ? 'M88,84 L97,86 L96,290 Q99,312 98,336 L76,336 Q78,312 84,290 Z M112,84 L103,86 L104,290 Q101,312 102,336 L124,336 Q122,312 116,290 Z'
     : 'M88,84 L97,86 L95,330 L82,330 Z M112,84 L103,86 L105,330 L118,330 Z';
   const crossY = spade ? 314 : 318;
+  const bottoms = spade ? [[76, 336, 98, 336], [102, 336, 124, 336]] : [[82, 330, 95, 330], [105, 330, 118, 330]];
   return (
     <g>
-      <Cloth d={d} color={color} fabric={fabric} ids={ids} />
-      <path d={d} fill="none" stroke={trim} strokeWidth="1.2" />
-      <path d={`M87.5,${crossY - 7} v14 M81,${crossY} h13 M112.5,${crossY - 7} v14 M106,${crossY} h13`} stroke={trim} strokeWidth="2" />
-      {!spade && <path d="M82,330 v6 M86,330 v6 M90,330 v6 M94,330 v6 M106,330 v6 M110,330 v6 M114,330 v6 M118,330 v6" stroke={trim} />}
-      {spade && <path d="M77,336 h21 M102,336 h21" stroke={trim} strokeWidth="2" />}
+      <Cloth d={d} color={color} fabric={design.fabric} ids={ids} />
+      <path d={d} fill="none" stroke={edge} strokeWidth={design.edging === 'none' ? 1 : 1.8} />
+      <path d={`M87.5,${crossY - 7} v14 M81,${crossY} h13 M112.5,${crossY - 7} v14 M106,${crossY} h13`} stroke={band.fill} strokeWidth="2" />
+      {bottoms.map(([a, b, c, e]) => <StoleEnd key={a} x1={a} y1={b} x2={c} y2={e} kind={ends} band={band} />)}
     </g>
   );
 }
 
-const DALMATIC: Record<string, { d: string; clavi: string; bars: string; cuffs: string }> = {
+const DALMATIC: Record<string, { d: string; clavi: string; bars: string; cuffs: string; hem: number }> = {
   gothic: {
-    d: 'M66,90 Q100,98 134,90 L144,340 L56,340 Z M66,92 L34,170 L54,188 L74,128 Z M134,92 L166,170 L146,188 L126,128 Z',
+    // Long body; wide sleeves following the arm down to mid-forearm. Every part is drawn clockwise,
+    // so overlaps fill instead of cancelling.
+    d: 'M66,90 Q100,98 134,90 L144,340 L56,340 Z M67,90 L76,134 L70,208 Q53,214 36,206 L55,96 Z M133,90 L145,96 L164,206 Q147,214 130,208 L124,134 Z',
     clavi: 'M82,94 L82,340 M118,94 L118,340',
     bars: 'M78,148 L122,148 M78,290 L122,290',
-    cuffs: 'M36,165 L55,182 M164,165 L145,182',
+    cuffs: 'M37,199 Q53,207 70,201 M163,199 Q147,207 130,201',
+    hem: 326,
   },
   roman: {
-    d: 'M70,90 Q100,98 130,90 L136,300 L64,300 Z M70,92 L48,126 L62,140 L74,118 Z M130,92 L152,126 L138,140 L126,118 Z',
+    // Shorter, stiffened body; short sleeves to just above the elbow.
+    d: 'M70,90 Q100,98 130,90 L136,300 L64,300 Z M69,90 L76,120 L75,146 Q62,152 50,146 L57,96 Z M131,90 L143,96 L150,146 Q138,152 125,146 L124,120 Z',
     clavi: 'M82,94 L82,300 M118,94 L118,300',
     bars: 'M78,140 L122,140 M78,268 L122,268',
-    cuffs: 'M50,123 L63,136 M150,123 L137,136',
+    cuffs: 'M51,140 Q62,146 75,140 M149,140 Q138,146 125,140',
+    hem: 288,
   },
 };
 
-function Dalmatic({ color, cut, fabric, work, ids }: { color: LiturgicalColor; cut: string; fabric: string; work: string; ids: Ids }) {
-  const s = DALMATIC[cut] ?? DALMATIC.gothic;
+function Dalmatic({ color, d: design, ids }: { color: LiturgicalColor; d: VestmentDesign; ids: Ids }) {
+  const s = DALMATIC[design.dalmaticCut] ?? DALMATIC.gothic;
   const clip = ids.clip('dalmatic');
+  const band = bandFor(color, design.orphreyColor);
   return (
     <g>
       <clipPath id={clip}>
         <path d={s.d} />
       </clipPath>
-      <Cloth d={s.d} color={color} fabric={fabric} ids={ids} />
+      <Cloth d={s.d} color={color} fabric={design.fabric} ids={ids} />
       <g clipPath={url(clip)}>
-        <Bands d={`${s.clavi} ${s.bars} ${s.cuffs}`} width={7} color={color} work={work} ids={ids} />
+        <Bands d={`${s.clavi} ${s.bars} ${s.cuffs}`} width={7} band={band} work={design.embroidery} ids={ids} />
       </g>
-      {cut === 'roman' && <path d="M64,300 L66,262 M136,300 L134,262" stroke="#000" strokeOpacity="0.35" />}
+      <Edging d={s.d} kind={design.edging} band={band} clip={clip} hemY={s.hem} ids={ids} />
+      {design.dalmaticCut === 'roman' && <path d="M64,300 L66,262 M136,300 L134,262" stroke="#000" strokeOpacity="0.35" />}
     </g>
   );
 }
@@ -375,6 +474,9 @@ const CHASUBLE: Record<string, string> = {
   monastic: 'M88,82 Q50,84 24,128 Q14,152 20,184 L32,376 Q100,398 168,376 L180,184 Q186,152 176,128 Q150,84 112,82 Z',
 };
 
+/** Below this line the outline is the hem, where fringe hangs. */
+const CHASUBLE_HEM: Record<string, number> = { gothic: 318, roman: 326, borromean: 334, spanish: 318, monastic: 362 };
+
 const ORPHREY: Record<string, { d: string; width: number }> = {
   'y-cross': { d: 'M64,88 L100,152 L136,88 M100,150 L100,400', width: 11 },
   column: { d: 'M100,80 L100,400', width: 20 },
@@ -386,9 +488,9 @@ const ORPHREY: Record<string, { d: string; width: number }> = {
 /** Where the symbol sits: on the column, below the orphrey crossing. */
 const SYMBOL_Y = 228;
 
-function Symbol({ kind, color, work, ids }: { kind: string; color: LiturgicalColor; work: string; ids: Ids }) {
+function Symbol({ kind, color, band, work, ids }: { kind: string; color: LiturgicalColor; band: Band; work: string; ids: Ids }) {
   if (kind === 'none') return null;
-  const ink = work === 'goldwork' ? url(ids.gold) : color === 'gold' ? '#5c470e' : GOLD;
+  const ink = work === 'goldwork' && band.metal ? url(band.metal === 'silver' ? ids.silver : ids.gold) : band.fill;
   const edge = work === 'applique' ? '#4a3608' : work === 'goldwork' ? GOLD_DARK : 'none';
   const y = SYMBOL_Y;
   return (
@@ -436,6 +538,7 @@ function Chasuble({ color, d: design, ids }: { color: LiturgicalColor; d: Vestme
   const o = ORPHREY[design.orphrey] ?? ORPHREY['y-cross'];
   const clip = ids.clip('chasuble');
   const full = design.chasubleCut === 'gothic' || design.chasubleCut === 'monastic';
+  const band = bandFor(color, design.orphreyColor);
   return (
     <g>
       <clipPath id={clip}>
@@ -446,10 +549,10 @@ function Chasuble({ color, d: design, ids }: { color: LiturgicalColor; d: Vestme
         {full && (
           <path d="M58,170 Q62,260 64,350 M142,170 Q138,260 136,350 M78,190 Q80,280 80,370 M122,190 Q120,280 120,370" stroke="#000" strokeOpacity="0.13" strokeWidth="2" fill="none" />
         )}
-        <Bands d={o.d} width={o.width} color={color} work={design.embroidery} ids={ids} />
-        <path d={d} fill="none" stroke={trimFor(color)} strokeWidth={design.orphrey === 'none' ? 2 : 4} />
+        <Bands d={o.d} width={o.width} band={band} work={design.embroidery} ids={ids} />
       </g>
-      <Symbol kind={design.symbol} color={color} work={design.embroidery} ids={ids} />
+      <Edging d={d} kind={design.edging} band={band} clip={clip} hemY={CHASUBLE_HEM[design.chasubleCut] ?? 320} ids={ids} />
+      <Symbol kind={design.symbol} color={color} band={band} work={design.embroidery} ids={ids} />
     </g>
   );
 }
@@ -565,23 +668,60 @@ function Crosier({ kind }: { kind: string }) {
   );
 }
 
-function Head() {
+const HAIR: Record<string, string> = {
+  short: 'M81,56 Q82,36 100,36 Q118,36 119,56 Q114,44 100,44 Q86,44 81,56 Z',
+  parted: 'M81,58 Q79,36 99,35 Q120,35 119,58 Q117,46 110,43 Q98,47 86,46 Q82,50 81,58 Z',
+  receding: 'M81,60 Q80,46 86,41 Q88,47 84,53 Z M119,60 Q120,46 114,41 Q112,47 116,53 Z M91,39 Q100,36 109,39 Q100,41 91,39 Z',
+  bald: 'M81,62 Q80,52 83,47 L85,59 Z M119,62 Q120,52 117,47 L115,59 Z',
+};
+
+function Head({ look }: { look: Appearance }) {
+  const opt = (k: keyof Appearance) => APPEARANCE[k].options.find((o) => o.id === look[k]);
+  const skin = opt('skin')?.swatch ?? SKIN;
+  const hair = opt('hair')?.swatch ?? '#6b5640';
+  const dark = shade(skin, 0.35);
   return (
     <g>
-      <rect x="93" y="72" width="14" height="14" fill={SKIN} />
-      <circle cx="100" cy="58" r="19" fill={SKIN} />
-      <path d="M81,56 Q82,36 100,36 Q118,36 119,56 Q114,44 100,44 Q86,44 81,56 Z" fill="#6b5640" />
-      <circle cx="93" cy="58" r="1.6" fill="#3a2c20" />
-      <circle cx="107" cy="58" r="1.6" fill="#3a2c20" />
-      <path d="M95,67 Q100,70 105,67" stroke="#a0705a" strokeWidth="1.2" fill="none" />
+      <rect x="93" y="72" width="14" height="14" fill={skin} />
+      <circle cx="100" cy="58" r="19" fill={skin} />
+      <ellipse cx="81.5" cy="60" rx="2.2" ry="4" fill={skin} />
+      <ellipse cx="118.5" cy="60" rx="2.2" ry="4" fill={skin} />
+      {look.hairStyle === 'bald' && <path d="M88,42 Q100,37 110,41" stroke="#fff" strokeOpacity="0.35" strokeWidth="2" fill="none" />}
+      <path d={HAIR[look.hairStyle] ?? HAIR.short} fill={hair} />
+      <path d="M90,53 q3,-1.5 6,0 M104,53 q3,-1.5 6,0" stroke={look.hair === 'white' ? '#bdb8ae' : hair} strokeWidth="1.2" fill="none" />
+      <circle cx="93" cy="58" r="1.6" fill="#2a2018" />
+      <circle cx="107" cy="58" r="1.6" fill="#2a2018" />
+      <path d="M100,59 q-1.5,4 0.5,5" stroke={dark} strokeWidth="0.9" fill="none" />
+      {look.beard === 'short' && (
+        <path d="M82,60 Q84,76 100,78 Q116,76 118,60 Q116,70 108,71 Q100,69 92,71 Q84,70 82,60 Z M93,67 Q100,64 107,67 Q100,66.5 93,67 Z" fill={hair} opacity="0.85" />
+      )}
+      {look.beard === 'full' && (
+        <path d="M81,56 Q80,86 100,88 Q120,86 119,56 Q116,70 108,70 Q100,67 92,70 Q84,70 81,56 Z M92,67 Q100,63 108,67 Q100,66 92,67 Z" fill={hair} />
+      )}
+      <path d="M95,68.5 Q100,71 105,68.5" stroke={look.beard === 'full' ? shade(hair, 0.4) : shade(skin, 0.3)} strokeWidth="1.2" fill="none" />
+      {look.glasses === 'round' && (
+        <g fill="#fff" fillOpacity="0.15" stroke="#2b2b2b" strokeWidth="1">
+          <circle cx="93" cy="58" r="4.6" />
+          <circle cx="107" cy="58" r="4.6" />
+          <path d="M97.6,57.5 Q100,56 102.4,57.5 M88.4,57 L82,56 M111.6,57 L118,56" fill="none" />
+        </g>
+      )}
+      {look.glasses === 'rect' && (
+        <g fill="#fff" fillOpacity="0.15" stroke="#2b2b2b" strokeWidth="1.1">
+          <rect x="87.5" y="54.5" width="10" height="7" rx="1.5" />
+          <rect x="102.5" y="54.5" width="10" height="7" rx="1.5" />
+          <path d="M97.5,57 L102.5,57 M87.5,56.5 L82,56 M112.5,56.5 L118,56" fill="none" />
+        </g>
+      )}
     </g>
   );
 }
 
-function Hands({ ring }: { ring: string | null }) {
+function Hands({ ring, look }: { ring: string | null; look: Appearance }) {
   const metal = ring === 'silver' ? SILVER : GOLD;
+  const skin = APPEARANCE.skin.options.find((o) => o.id === look.skin)?.swatch ?? SKIN;
   return (
-    <g fill={SKIN}>
+    <g fill={skin}>
       <ellipse cx="46" cy="258" rx="8" ry="10" />
       <ellipse cx="154" cy="258" rx="8" ry="10" />
       {ring && <circle cx="45" cy="262" r="2.4" fill="none" stroke={metal} strokeWidth="1.8" />}
@@ -593,13 +733,15 @@ function Hands({ ring }: { ring: string | null }) {
 interface Props {
   vesting: Vesting;
   design?: VestmentDesign;
+  appearance?: Appearance;
   /** Show only the first N garments (for vesting step by step). */
   step?: number;
   highlight?: GarmentId | null;
   title?: string;
 }
 
-export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, step, highlight, title }: Props) {
+export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, appearance, step, highlight, title }: Props) {
+  const look = appearance ?? DEFAULT_APPEARANCE[vesting.order];
   const ids = makeIds(useId());
   const shown = vesting.garments.slice(0, step ?? vesting.garments.length);
   const has = (id: GarmentId) => shown.some((g) => g.id === id);
@@ -612,13 +754,17 @@ export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, step,
     cassock: () => <Cassock bishop={vesting.order === 'archbishop'} />,
     zucchetto: () => null,
     amice: () => <Amice apparel={apparel} color={vesting.color} ids={ids} />,
-    alb: () => <Alb style={design.albStyle} ids={ids} />,
+    alb: () => (
+      <Alb
+        style={design.albStyle}
+        underlay={design.laceUnderlay === 'color' ? FABRIC[vesting.color] : design.laceUnderlay === 'red' ? '#b0183a' : null}
+        ids={ids}
+      />
+    ),
     cincture: () => <Cincture kind={design.cincture} color={vesting.color} />,
     'pectoral-cross': () => <PectoralCross kind={design.pectoralCross} />,
-    stole: () => <Stole color={colorOf('stole')} deacon={deacon} shape={design.stoleShape} fabric={design.fabric} ids={ids} />,
-    dalmatic: () => (
-      <Dalmatic color={colorOf('dalmatic')} cut={design.dalmaticCut} fabric={design.fabric} work={design.embroidery} ids={ids} />
-    ),
+    stole: () => <Stole color={colorOf('stole')} deacon={deacon} d={design} ids={ids} />,
+    dalmatic: () => <Dalmatic color={colorOf('dalmatic')} d={design} ids={ids} />,
     chasuble: () => <Chasuble color={colorOf('chasuble')} d={design} ids={ids} />,
     pallium: () => <Pallium />,
     mitre: () => null,
@@ -641,14 +787,14 @@ export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, step,
           {g.id === outer && apparel && has('amice') && <Apparel color={vesting.color} ids={ids} />}
         </g>
       ))}
-      <Head />
+      <Head look={look} />
       {has('zucchetto') && !has('mitre') && (
         <g className={highlight === 'zucchetto' ? 'garment highlighted' : 'garment'}><Zucchetto /></g>
       )}
       {has('mitre') && vesting.mitre && (
         <g className={highlight === 'mitre' ? 'garment highlighted' : 'garment'}><Mitre kind={vesting.mitre} style={design.mitreStyle} /></g>
       )}
-      <Hands ring={has('ring') ? design.ring : null} />
+      <Hands ring={has('ring') ? design.ring : null} look={look} />
     </svg>
   );
 }

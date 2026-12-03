@@ -1,4 +1,6 @@
 import type {
+  Appearance,
+  AppearanceKey,
   ClericalOrder,
   ColorKey,
   CommissionItem,
@@ -12,7 +14,7 @@ import type {
   Sacristy,
   VestmentDesign,
 } from '../types';
-import { DEFAULT_DESIGN, option, SLOTS } from '../data/vestments/options';
+import { APPEARANCE, COLOR_MOOD, DEFAULT_APPEARANCE, DEFAULT_DESIGN, option, SLOTS, type VestOption } from '../data/vestments/options';
 import { addLog, clamp, formatMoney } from './log';
 import { diminishing } from './actions';
 import { COLOR_INFO } from './liturgicalCalendar';
@@ -25,8 +27,10 @@ export const ORDERS: ClericalOrder[] = ['deacon', 'priest', 'archbishop'];
 export const ALL_COLORS: LiturgicalColor[] = ['white', 'red', 'green', 'violet', 'rose', 'black', 'gold'];
 export const ORDER_NAME: Record<ClericalOrder, string> = { deacon: 'deacon', priest: 'priest', archbishop: 'archbishop' };
 
-export const COLORED_KEYS: DesignKey[] = ['chasubleCut', 'dalmaticCut', 'stoleShape', 'fabric', 'orphrey', 'symbol', 'embroidery'];
-export const LINEN_KEYS: DesignKey[] = ['albStyle', 'amice', 'cincture'];
+export const COLORED_KEYS: DesignKey[] = [
+  'chasubleCut', 'dalmaticCut', 'stoleShape', 'stoleEnds', 'fabric', 'orphrey', 'orphreyColor', 'edging', 'symbol', 'embroidery',
+];
+export const LINEN_KEYS: DesignKey[] = ['albStyle', 'laceUnderlay', 'amice', 'cincture'];
 export const INSIGNIA_KEYS: DesignKey[] = ['mitreStyle', 'crosier', 'pectoralCross', 'ring'];
 
 export const colorKey = (order: ClericalOrder, color: LiturgicalColor): ColorKey => `${order}:${color}`;
@@ -67,12 +71,13 @@ export function ownedColors(sacristy: Sacristy, order: ClericalOrder): Liturgica
 export function slotsFor(order: ClericalOrder, garment: GarmentId): DesignKey[] {
   switch (garment) {
     case 'amice': return ['amice'];
-    case 'alb': return ['albStyle'];
+    case 'alb': return ['albStyle', 'laceUnderlay'];
     case 'cincture': return ['cincture'];
     case 'pectoral-cross': return ['pectoralCross'];
-    case 'stole': return ['stoleShape'];
-    case 'dalmatic': return order === 'deacon' ? ['dalmaticCut', 'fabric', 'embroidery'] : ['dalmaticCut'];
-    case 'chasuble': return ['chasubleCut', 'fabric', 'orphrey', 'symbol', 'embroidery'];
+    case 'stole': return ['stoleShape', 'stoleEnds'];
+    case 'dalmatic':
+      return order === 'deacon' ? ['dalmaticCut', 'fabric', 'orphreyColor', 'embroidery', 'edging'] : ['dalmaticCut'];
+    case 'chasuble': return ['chasubleCut', 'fabric', 'orphrey', 'orphreyColor', 'symbol', 'embroidery', 'edging'];
     case 'mitre': return ['mitreStyle'];
     case 'crosier': return ['crosier'];
     case 'ring': return ['ring'];
@@ -101,10 +106,22 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 const CLAVI_COST = 300;
 
 /**
+ * How fitting an option is for vestments of this color, 0-10: its quality, less a penalty when it is
+ * too splendid for a penitential color or too plain for a festive one. Options without a mood
+ * (linens, insignia) are scored on quality alone.
+ */
+export function fitFor(opt: VestOption, color: LiturgicalColor): number {
+  if (opt.mood === undefined) return opt.beauty;
+  const gap = Math.max(0, Math.abs(opt.mood - (COLOR_MOOD[color] ?? 0)) - 0.5);
+  return round1(Math.max(1, opt.beauty - 0.8 * gap));
+}
+
+/**
  * One cleric's colored vestments in one color. Deacon: dalmatic and stole. Priest: chasuble and stole.
  * Archbishop: chasuble, dalmatic (worn beneath it at solemn Masses), and stole.
+ * Beauty here is fit for the color: different designs suit different seasons.
  */
-export function vestmentStats(order: ClericalOrder, d: VestmentDesign): Stats {
+export function vestmentStats(order: ClericalOrder, d: VestmentDesign, color: LiturgicalColor): Stats {
   const fabric = option('fabric', d);
   const chasuble = option('chasubleCut', d);
   const dalmatic = option('dalmaticCut', d);
@@ -112,19 +129,33 @@ export function vestmentStats(order: ClericalOrder, d: VestmentDesign): Stats {
   const orphrey = option('orphrey', d);
   const symbol = option('symbol', d);
   const work = option('embroidery', d);
-  const durability = round1(0.5 * fabric.durability + 0.3 * (order === 'deacon' ? dalmatic : chasuble).durability + 0.2 * work.durability);
+  const ends = option('stoleEnds', d);
+  const bandColor = option('orphreyColor', d);
+  const edging = option('edging', d);
+  const f = (o: VestOption) => fitFor(o, color);
+  const pieces = order === 'archbishop' ? 3 : 2;
+  const trimCost = edging.cost * pieces + ends.cost + bandColor.cost * (pieces - 1);
+  const durability = round1(
+    0.45 * fabric.durability + 0.25 * (order === 'deacon' ? dalmatic : chasuble).durability + 0.15 * work.durability +
+      0.1 * edging.durability + 0.05 * ends.durability,
+  );
   if (order === 'deacon') {
     return {
-      cost: Math.round(((dalmatic.cost + stole.cost) * fabric.cost + CLAVI_COST * work.cost) / 10) * 10,
-      beauty: round1(0.3 * dalmatic.beauty + 0.1 * stole.beauty + 0.35 * fabric.beauty + 0.25 * work.beauty),
+      cost: Math.round(((dalmatic.cost + stole.cost) * fabric.cost + CLAVI_COST * work.cost + trimCost) / 10) * 10,
+      beauty: round1(
+        0.2 * f(dalmatic) + 0.05 * f(stole) + 0.05 * f(ends) + 0.35 * f(fabric) + 0.2 * f(work) + 0.075 * f(bandColor) + 0.075 * f(edging),
+      ),
       durability,
     };
   }
   const garments = (chasuble.cost + stole.cost + (order === 'archbishop' ? dalmatic.cost : 0)) * fabric.cost;
   const decoration = (orphrey.cost + symbol.cost + (order === 'archbishop' ? CLAVI_COST : 0)) * work.cost;
   return {
-    cost: Math.round((garments + decoration) / 10) * 10,
-    beauty: round1(0.25 * chasuble.beauty + 0.35 * fabric.beauty + 0.2 * ((orphrey.beauty + symbol.beauty) / 2) + 0.2 * work.beauty),
+    cost: Math.round((garments + decoration + trimCost) / 10) * 10,
+    beauty: round1(
+      0.15 * f(chasuble) + 0.05 * f(stole) + 0.05 * f(ends) + 0.3 * f(fabric) +
+        0.25 * ((f(orphrey) + f(symbol) + f(bandColor) + f(edging)) / 4) + 0.2 * f(work),
+    ),
     durability,
   };
 }
@@ -139,11 +170,15 @@ function combine(keys: DesignKey[], weights: number[], d: VestmentDesign): Stats
   };
 }
 
-export const linenStats = (d: VestmentDesign) => combine(LINEN_KEYS, [3, 1, 1], d);
+export function linenStats(d: VestmentDesign): Stats {
+  // The lining only matters, and only costs anything, under a lace alb.
+  const lace = d.albStyle === 'lace' || d.albStyle === 'deep-lace';
+  return lace ? combine(LINEN_KEYS, [3, 1, 1, 1], d) : combine(['albStyle', 'amice', 'cincture'], [3, 1, 1], d);
+}
 export const insigniaStats = (d: VestmentDesign) => combine(INSIGNIA_KEYS, [3, 2, 1, 1], d);
 
-export function statsFor(item: CommissionItem, order: ClericalOrder, d: VestmentDesign): Stats {
-  return item === 'vestments' ? vestmentStats(order, d) : item === 'linens' ? linenStats(d) : insigniaStats(d);
+export function statsFor(item: CommissionItem, order: ClericalOrder, d: VestmentDesign, color: LiturgicalColor = 'white'): Stats {
+  return item === 'vestments' ? vestmentStats(order, d, color) : item === 'linens' ? linenStats(d) : insigniaStats(d);
 }
 
 /** Roughly how many years of regular use before the item needs replacing. */
@@ -184,8 +219,8 @@ export function itemName(item: CommissionItem, order: ClericalOrder, color?: Lit
   return `${who} ${COLOR_INFO[color!].name.toLowerCase()} vestments`;
 }
 
-function initial(item: CommissionItem, order: ClericalOrder, label: string): OwnedVestments {
-  const stats = statsFor(item, order, DEFAULT_DESIGN);
+function initial(item: CommissionItem, order: ClericalOrder, label: string, color: LiturgicalColor = 'white'): OwnedVestments {
+  const stats = statsFor(item, order, DEFAULT_DESIGN, color);
   return { label, design: pick(DEFAULT_DESIGN, KEYS_OF[item]), beauty: stats.beauty, durability: stats.durability, acquired: null };
 }
 
@@ -195,7 +230,7 @@ export function startingSacristy(): Sacristy {
   const linens: Sacristy['linens'] = {};
   for (const order of ORDERS) {
     for (const c of ['white', 'red', 'green', 'violet'] as const) {
-      colored[colorKey(order, c)] = initial('vestments', order, 'Older polyester vestments');
+      colored[colorKey(order, c)] = initial('vestments', order, 'Older polyester vestments', c);
     }
     linens[order] = initial('linens', order, 'Plain polyester-blend alb');
   }
@@ -245,7 +280,7 @@ export function commissionBlockedReason(state: GameState, item: CommissionItem, 
   const pending = pendingFor(state, item, order, color);
   if (pending) return `Already on order, due the week of ${shortDate(pending.due)}.`;
   const d = designFor(state.designs, order, color ?? 'white');
-  if (statsFor(item, order, d).cost > state.resources.treasury) return 'Not enough money in the treasury.';
+  if (statsFor(item, order, d, color).cost > state.resources.treasury) return 'Not enough money in the treasury.';
   return null;
 }
 
@@ -253,7 +288,7 @@ export function commissionBlockedReason(state: GameState, item: CommissionItem, 
 export function commission(state: GameState, item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor): GameState {
   if (commissionBlockedReason(state, item, order, color)) return state;
   const d = designFor(state.designs, order, color ?? 'white');
-  const stats = statsFor(item, order, d);
+  const stats = statsFor(item, order, d, color);
   const weeks = leadWeeks(item, order, d);
   const p: PendingCommission = {
     id: state.sacristy.nextId,
@@ -307,7 +342,7 @@ export function deliverCommissions(state: GameState): GameState {
 }
 
 export function setDesign(state: GameState, order: ClericalOrder, color: LiturgicalColor, key: DesignKey, value: string): GameState {
-  if (!SLOTS[key]?.options.some((o) => o.id === value)) return state;
+  if (!SLOTS[key] || !optionsFor(order, key).some((o) => o.id === value)) return state;
   const book = state.designs;
   const group = groupOf(key);
   if (group === 'insignia') return { ...state, designs: { ...book, insignia: { ...book.insignia, [key]: value } } };
@@ -316,6 +351,22 @@ export function setDesign(state: GameState, order: ClericalOrder, color: Liturgi
   }
   const ck = colorKey(order, color);
   return { ...state, designs: { ...book, colored: { ...book.colored, [ck]: { ...book.colored[ck], [key]: value } } } };
+}
+
+export function appearanceFor(book: DesignBook, order: ClericalOrder): Appearance {
+  return { ...DEFAULT_APPEARANCE[order], ...book.appearance?.[order] };
+}
+
+export function setAppearance(state: GameState, order: ClericalOrder, key: AppearanceKey, value: string): GameState {
+  if (!APPEARANCE[key]?.options.some((o) => o.id === value)) return state;
+  const book = state.designs;
+  const appearance = { ...book.appearance, [order]: { ...book.appearance?.[order], [key]: value } };
+  return { ...state, designs: { ...book, appearance } };
+}
+
+/** Options a cleric may choose: some are reserved to prelates. */
+export function optionsFor(order: ClericalOrder, key: DesignKey) {
+  return SLOTS[key].options.filter((o) => !o.onlyFor || o.onlyFor.includes(order));
 }
 
 /** Copies one cleric's design in one color to his other colors, or to the other clerics in the same color. */

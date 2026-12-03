@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState, type Dispatch } from 'react';
-import type { ChasubleStyle, ClericalOrder, CommissionItem, DesignKey, GameAction, GameState, LiturgicalColor } from '../types';
+import type { AppearanceKey, ChasubleStyle, ClericalOrder, CommissionItem, DesignKey, GameAction, GameState, LiturgicalColor } from '../types';
 import { liturgicalDay } from '../engine/calendar';
 import { dn, toYMD, WEEKDAY_NAMES } from '../engine/calendar/dates';
 import { COLOR_INFO } from '../engine/liturgicalCalendar';
 import { defaultSolemn, permittedColors, vestFor } from '../engine/vestments';
 import {
   ALL_COLORS,
+  appearanceFor,
+  fitFor,
+  optionsFor,
   colorKey,
   commissionBlockedReason,
   deliveryEffects,
@@ -27,7 +30,7 @@ import {
   type Stats,
 } from '../engine/vestmentDesign';
 import { GARMENTS, PRAYER_SOURCE } from '../data/vestments/garments';
-import { SLOTS, type VestOption } from '../data/vestments/options';
+import { APPEARANCE, COLOR_MOOD, MOOD_WORD, SLOTS, type VestOption } from '../data/vestments/options';
 import { longDate, shortDate } from '../engine/time';
 import { formatMoney } from '../engine/log';
 import VestmentFigure from './VestmentFigure';
@@ -43,6 +46,24 @@ const GROUP_NOTE: Record<CommissionItem, string> = {
 };
 
 type Mode = 'design' | 'sacristy';
+
+/** When each color is worn, and what suits it. */
+const SEASON: Record<LiturgicalColor, { when: string; tip: string }> = {
+  white: { when: 'Christmas, Easter, feasts', tip: 'White is worn at Christmas, Easter, and feasts of the Lord, Our Lady, and saints who were not martyrs. Splendor suits it: silk brocade, gold orphreys, hand goldwork, fringe, a rich symbol.' },
+  gold: { when: 'Christmas, Easter, solemnities', tip: 'Gold may replace white, red, or green on the most solemn days in the United States. It calls for the richest work: brocade, goldwork, fringe.' },
+  red: { when: 'Pentecost, Passion, martyrs', tip: 'Red is worn on Palm Sunday, Good Friday, Pentecost, and feasts of apostles and martyrs. Rich but not the most lavish: damask or moiré, gold bands, galloon.' },
+  rose: { when: 'Gaudete and Laetare Sundays', tip: 'Rose marks a pause for joy within Advent and Lent, two Sundays a year. Moderate choices suit it: damask, simple bands, a modest symbol.' },
+  green: { when: 'Ordinary Time', tip: 'Green is worn for most of the year (about 33 weeks), so dignity and durability count: damask or wool, versatile bands, cord or galloon. Avoid both extremes.' },
+  violet: { when: 'Advent and Lent', tip: 'Advent asks for moderation and Lent for sobriety (GIRM 305, 313). Restraint suits violet: wool, a simple column or no orphreys, tone-on-tone bands, no fringe, no symbol or a plain cross.' },
+  black: { when: 'Masses for the dead', tip: 'Black may be used for funerals and All Souls (GIRM 346e). The plainest choices suit it: wool, tone-on-tone or silver bands, no fringe, no symbol.' },
+  none: { when: '', tip: '' },
+};
+
+/** Colors an option suits best (no penalty). */
+function suits(mood: number): string {
+  const cs = ALL_COLORS.filter((c) => Math.abs(mood - COLOR_MOOD[c]) <= 0.5);
+  return cs.map((c) => COLOR_INFO[c].name.toLowerCase()).join(', ');
+}
 
 function toInput(n: number): string {
   const d = toYMD(n);
@@ -61,13 +82,19 @@ function Pips({ value, label }: { value: number; label: string }) {
   );
 }
 
-function OptionCard({ slot, opt, selected, onPick }: { slot: DesignKey; opt: VestOption; selected: boolean; onPick: () => void }) {
+function OptionCard({ slot, opt, color, selected, onPick }: { slot: DesignKey; opt: VestOption; color: LiturgicalColor; selected: boolean; onPick: () => void }) {
   const cost = MULTIPLIER_SLOTS.includes(slot) ? `×${opt.cost} cost` : opt.cost === 0 ? 'No cost' : formatMoney(opt.cost);
+  const seasonal = opt.mood !== undefined;
   return (
     <button className={`option-card ${selected ? 'active' : ''}`} onClick={onPick} aria-pressed={selected}>
       <span className="option-name">{opt.label}</span>
       <span className="option-cost">{cost}</span>
-      <Pips value={opt.beauty} label="Beauty" />
+      {seasonal && (
+        <span className={`option-mood mood-${MOOD_WORD(opt.mood!).toLowerCase()}`}>
+          {MOOD_WORD(opt.mood!)}{opt.beauty >= 6 && suits(opt.mood!) ? ` · best for ${suits(opt.mood!)}` : ''}
+        </span>
+      )}
+      <Pips value={fitFor(opt, color)} label={seasonal ? `Fit: ${COLOR_INFO[color].name}` : 'Beauty'} />
       <Pips value={opt.durability} label="Durability" />
       <span className="option-desc">{opt.description}</span>
       {opt.note && <span className="option-note">{opt.note}</span>}
@@ -75,11 +102,11 @@ function OptionCard({ slot, opt, selected, onPick }: { slot: DesignKey; opt: Ves
   );
 }
 
-function StatLine({ name, stats }: { name: string; stats: Stats }) {
+function StatLine({ name, stats, label = 'Beauty' }: { name: string; stats: Stats; label?: string }) {
   return (
     <div className="stat-line">
       <strong>{name}</strong>
-      <Pips value={stats.beauty} label="Beauty" />
+      <Pips value={stats.beauty} label={label} />
       <span className="muted">{formatMoney(stats.cost)} &middot; lasts ~{lifespanYears(stats.durability)} yrs</span>
     </div>
   );
@@ -211,7 +238,7 @@ export default function VestmentsPanel({ state, dispatch }: Props) {
       <div className="vest-workspace">
         <aside className="vest-stage">
           <div className="vest-stage-figure">
-            <VestmentFigure vesting={vesting} design={design} step={Math.min(s, total)} highlight={current?.id ?? null} />
+            <VestmentFigure vesting={vesting} design={design} appearance={appearanceFor(state.designs, order)} step={Math.min(s, total)} highlight={current?.id ?? null} />
           </div>
           <div className="vest-stage-stats">
             <div className="stage-caption">
@@ -220,7 +247,7 @@ export default function VestmentsPanel({ state, dispatch }: Props) {
                 {' '}&middot; {s === 0 ? 'clerical dress' : current ? `step ${s} of ${total}: ${GARMENTS[current.id].name}` : 'fully vested'}
               </span>
             </div>
-            <StatLine name={`${colorName} vestments`} stats={vestmentStats(order, design)} />
+            <StatLine name={`${colorName} vestments`} label="Fit" stats={vestmentStats(order, design, vesting.color)} />
             <StatLine name="Alb and linens" stats={linenStats(design)} />
             {order === 'archbishop' && <StatLine name="Insignia" stats={insigniaStats(design)} />}
           </div>
@@ -260,6 +287,25 @@ export default function VestmentsPanel({ state, dispatch }: Props) {
               {[...sacristyNote, ...vesting.notes].length > 0 && (
                 <ul className="day-notes">{[...sacristyNote, ...vesting.notes].map((n) => <li key={n}>{n}</li>)}</ul>
               )}
+              {mode === 'design' && (
+                <div className="appearance">
+                  <h4>Appearance <span className="slot-scope">the {order === 'archbishop' ? 'archbishop (you)' : order}</span></h4>
+                  {(Object.keys(APPEARANCE) as AppearanceKey[]).map((k) => (
+                    <div key={k} className="appearance-row">
+                      <span className="muted">{APPEARANCE[k].label}:</span>
+                      {APPEARANCE[k].options.map((o) => (
+                        <button
+                          key={o.id}
+                          className={appearanceFor(state.designs, order)[k] === o.id ? 'active' : ''}
+                          onClick={() => dispatch({ type: 'SET_APPEARANCE', order, key: k, value: o.id })}
+                        >
+                          {o.swatch && <span className="swatch" style={{ background: o.swatch }} />} {o.label}
+                        </button>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              )}
               <p className="muted">
                 {mode === 'design'
                   ? 'Press Begin vesting. Steps marked with a dot have design choices.'
@@ -288,6 +334,16 @@ export default function VestmentsPanel({ state, dispatch }: Props) {
                 );
               })()}
 
+              {mode === 'design' && slotsFor(order, current.id).some((k) => groupOf(k) === 'vestments') && (
+                <div className="season-tip">
+                  <strong>Designing for {colorName.toLowerCase()}</strong> <span className="muted">({SEASON[vesting.color].when})</span>
+                  <div>{SEASON[vesting.color].tip}</div>
+                  <div className="muted small">
+                    Fit is scored for this color: the same choice can suit one season and not another. Cuts are a matter of taste;
+                    only cheap polyester scores poorly everywhere.
+                  </div>
+                </div>
+              )}
               {mode === 'design' &&
                 slotsFor(order, current.id).map((key) => {
                   const slot = SLOTS[key];
@@ -296,10 +352,11 @@ export default function VestmentsPanel({ state, dispatch }: Props) {
                       <h4>{slot.label} <span className="slot-scope">{GROUP_NOTE[groupOf(key)]}</span></h4>
                       <div className="muted slot-help">{slot.help}</div>
                       <div className="option-grid">
-                        {slot.options.map((opt) => (
+                        {optionsFor(order, key).map((opt) => (
                           <OptionCard
                             key={opt.id}
                             slot={key}
+                            color={vesting.color}
                             opt={opt}
                             selected={design[key] === opt.id}
                             onPick={() => dispatch({ type: 'SET_DESIGN', order, color: vesting.color, key, value: opt.id })}
@@ -358,7 +415,7 @@ function CommissionPanel({ state, dispatch, order, color }: Props & { order: Cle
       <div className="commission-list">
         {items.map((item) => {
           const c = item === 'vestments' ? color : undefined;
-          const stats = statsFor(item, order, design);
+          const stats = statsFor(item, order, design, color);
           const owned = ownedFor(state.sacristy, item, order, c);
           const fx = deliveryEffects(state, item, order, c, stats.beauty);
           const blocked = commissionBlockedReason(state, item, order, c);
