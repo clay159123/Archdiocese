@@ -196,7 +196,11 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
   const permitted = permittedColors(day);
   const owned = ownedColors(state.sacristy, order);
   const sacristyColors = permitted.filter((c) => owned.includes(c));
-  const pickable = mode === 'design' ? ALL_COLORS : sacristyColors.length ? sacristyColors : permitted;
+  // Benediction is always in white, with the lavish set.
+  const benediction = rite === 'benediction' && view === 'vesting';
+  const pickable: LiturgicalColor[] = benediction
+    ? ['white']
+    : mode === 'design' ? ALL_COLORS : sacristyColors.length ? sacristyColors : permitted;
   const wanted = color && pickable.includes(color) ? color : pickable.includes(permitted[0]) ? permitted[0] : pickable[0];
 
   // The altar is always shown as for Mass; Benediction is always in white.
@@ -205,7 +209,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
   const shownColor: LiturgicalColor = shownRite === 'benediction' ? 'white' : wanted;
   // The set the day calls for; in Design you can switch to another set to work on it.
   const dayTier = tierFor(day, shownRite);
-  const shownTier: Tier = mode === 'design' ? pickedTier ?? dayTier : dayTier;
+  const shownTier: Tier = shownRite === 'benediction' ? 'lavish' : mode === 'design' ? pickedTier ?? dayTier : dayTier;
   const design =
     mode === 'design'
       ? designFor(state.designs, order, shownColor, shownTier)
@@ -312,7 +316,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
       <div className="vest-controls tier-row">
         <span>
           Set:{' '}
-          {TIERS.map((t) => (
+          {(benediction ? (['lavish'] as Tier[]) : TIERS).map((t) => (
             <button
               key={t}
               disabled={mode === 'sacristy'}
@@ -325,9 +329,13 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
           ))}
         </span>
         <span className="muted small">
-          ★ This day calls for the <strong>{TIER_NAME[dayTier].toLowerCase()}</strong> set ({TIER_WHEN[dayTier]}).
+          {benediction ? (
+            <>Benediction always uses the lavish white set, whatever the day, to honor the Blessed Sacrament.</>
+          ) : (
+            <>★ This day calls for the <strong>{TIER_NAME[dayTier].toLowerCase()}</strong> set ({TIER_WHEN[dayTier]}).</>
+          )}
           {mode === 'sacristy' && usedTier && usedTier !== dayTier && ` The sacristy has no ${TIER_NAME[dayTier].toLowerCase()} set in this color, so the ${TIER_NAME[usedTier].toLowerCase()} one is used.`}
-          {mode === 'design' && ' Each color has three sets; the game picks one by the rank of the day.'}
+          {mode === 'design' && !benediction && ' Each color has three sets; the game picks one by the rank of the day.'}
         </span>
       </div>
       <div className="preview-note muted">
@@ -526,7 +534,10 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
                 </div>
               )}
               {mode === 'design' &&
-                slotsFor(order, current.id).map((key) => {
+                slotsFor(order, current.id)
+                  // The lining only matters under a lace alb.
+                  .filter((key) => key !== 'laceUnderlay' || design.albStyle === 'lace' || design.albStyle === 'deep-lace')
+                  .map((key) => {
                   const slot = SLOTS[key];
                   return (
                     <div key={key} className="choice-slot">
