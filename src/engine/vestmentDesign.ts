@@ -541,7 +541,10 @@ export const COLOR_USE: Record<LiturgicalColor, number> = {
 };
 
 function weight(item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor, tier: Tier = 'standard'): number {
-  const use = COLOR_USE[color ?? 'none'] * (color && color !== 'none' ? tierShare(color, tier) : 0);
+  // How much a set is seen: its days a year, with Sundays counting four times (most people attend then),
+  // relative to a set worn about 150 such days (e.g. plain green, 125 weekdays).
+  const u = color && color !== 'none' ? tierUsage(color)[tier] : { days: 0, sundays: 0 };
+  const use = Math.min(1.2, (u.days + 3 * u.sundays) / 150);
   switch (item) {
     case 'vestments': return ORDER_WEIGHT[order] * use;
     case 'cope': return 0.15 * use;

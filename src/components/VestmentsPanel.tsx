@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type Dispatch } from 'react';
-import type { AppearanceKey, ChasubleStyle, DesignScope, SetPiece, LiturgicalDay, PresetId, OwnedVestments, PendingCommission, Rite, Tier, ClericalOrder, CommissionItem, DesignKey, GameAction, GameState, LiturgicalColor } from '../types';
+import type { GarmentId, AppearanceKey, ChasubleStyle, DesignScope, SetPiece, LiturgicalDay, PresetId, OwnedVestments, PendingCommission, Rite, Tier, ClericalOrder, CommissionItem, DesignKey, GameAction, GameState, LiturgicalColor } from '../types';
 import { liturgicalDay } from '../engine/calendar';
 import { dn, toYMD, WEEKDAY_NAMES } from '../engine/calendar/dates';
 import { COLOR_INFO } from '../engine/liturgicalCalendar';
@@ -56,6 +56,7 @@ import { APPEARANCE, MOOD_WORD, SLOTS, type VestOption } from '../data/vestments
 import { longDate, shortDate } from '../engine/time';
 import { formatMoney } from '../engine/log';
 import VestmentFigure from './VestmentFigure';
+import SacristyPlanner from './SacristyPlanner';
 import AltarFigure from './AltarFigure';
 
 const ORDER_LABEL: Record<ClericalOrder, string> = { deacon: 'Deacon', priest: 'Priest', archbishop: 'You (Archbishop)' };
@@ -197,7 +198,9 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
   const [order, setOrder] = useState<ClericalOrder>('archbishop');
   const [step, setStep] = useState<number | null>(null);
   const [rite, setRite] = useState<Rite>('mass');
-  const [view, setView] = useState<'vesting' | 'altar'>('vesting');
+  const [view, setView] = useState<'vesting' | 'altar' | 'planner'>('vesting');
+  // The planner's "Customize" opens the designer at this garment's step.
+  const [jumpTo, setJumpTo] = useState<GarmentId | null>(null);
   const [pickedTier, setTier] = useState<Tier | undefined>();
   const [scope, setScope] = useState<DesignScope>('style');
 
@@ -266,6 +269,12 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
   const s = step === null ? total + 1 : Math.min(step, total + 1);
   const current = s >= 1 && s <= total ? garments[s - 1] : null;
   const go = (n: number) => setStep(Math.max(0, Math.min(total + 1, n)));
+  useEffect(() => {
+    if (!jumpTo) return;
+    const i = garments.findIndex((g) => g.id === jumpTo);
+    if (i >= 0) setStep(i + 1);
+    setJumpTo(null);
+  }, [jumpTo, garments]);
   const colorName = `${TIER_NAME[shownTier]} ${COLOR_INFO[vesting.color].name.toLowerCase()}`;
 
   return (
@@ -310,6 +319,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
             <button key={o} className={o === order && view === 'vesting' ? 'active' : ''} onClick={() => { setOrder(o); setView('vesting'); }}>{ORDER_LABEL[o]}</button>
           ))}
           <button className={view === 'altar' ? 'active' : ''} onClick={() => setView('altar')}>The altar</button>
+          <button className={`planner-btn ${view === 'planner' ? 'active' : ''}`} onClick={() => setView('planner')}>Sacristy planner</button>
         </span>
         {view === 'vesting' && (
           <span>
@@ -322,6 +332,22 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
           </span>
         )}
       </div>
+      {view === 'planner' ? (
+        <SacristyPlanner
+          state={state}
+          dispatch={dispatch}
+          testMode={testMode}
+          onCustomize={(c, t) => {
+            setMode('design');
+            setView('vesting');
+            setRite('mass');
+            setColor(c);
+            setTier(t);
+            setJumpTo(order === 'deacon' ? 'dalmatic' : 'chasuble');
+          }}
+        />
+      ) : (
+      <>
       <div className="vest-controls">
         <span>
           {mode === 'design' ? 'Designing in:' : 'Color:'}{' '}
@@ -661,6 +687,8 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
           )}
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 }

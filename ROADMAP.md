@@ -40,7 +40,9 @@ the rank of the day, with the nearest set used when one is missing; tips show wh
 with optional changes for one color or one cleric; grandeur by rank (archbishop richer, deacon simpler); style presets
 (Gothic Revival, Roman, Simple, Recommended for each season).
 Order a whole set at once: every cleric's vestments and cope and the altar, one price, arriving together.
-**Next (streamlining):** the sacristy planner; vestment makers and unlocks in release mode.
+The sacristy planner: every color and set on one screen with what's owned, missing, and on order; suggested next
+purchases; ordering all improvements up to a budget; linens, insignia, and the humeral veil.
+**Next (streamlining):** vestment makers and unlocks in release mode.
 **Later:** wear and retirement, blessing, parish sacristies, choir and street dress.
 **Later:** scheduling the cathedral's liturgies (e.g. weekly Vespers or Benediction), with effects on Faith.
 
