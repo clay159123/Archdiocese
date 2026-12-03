@@ -5,7 +5,10 @@
 
 export type CathedralStyle = 'gothic' | 'romanesque' | 'renaissance' | 'baroque' | 'neoclassical' | 'mission' | 'byzantine' | 'modern';
 
+import { SANCTUARY_SLOTS, type SanctuaryKey } from './sanctuary';
+
 export type CathedralKey =
+  | SanctuaryKey
   | 'site'
   | 'architect'
   | 'style'
@@ -32,6 +35,10 @@ export interface CathedralOption {
   /** The styles this choice belongs to; outside them it is unusual and lowers harmony. */
   suits?: CathedralStyle[];
   note?: string;
+  /** Styles in which this choice does not exist at all; it is hidden there. */
+  excludes?: CathedralStyle[];
+  /** For the sanctuary: LAW (a required item, in a permitted form), CUSTOM, or US (United States practice). */
+  rule?: 'LAW' | 'CUSTOM' | 'US';
 }
 
 export interface CathedralSlot {
@@ -59,6 +66,7 @@ export const STYLE_NAMES: Record<CathedralStyle, string> = {
 };
 
 export const CATHEDRAL_SLOTS: Record<CathedralKey, CathedralSlot> = {
+  ...SANCTUARY_SLOTS,
   site: {
     key: 'site',
     label: 'Site',
@@ -198,6 +206,33 @@ export const CATHEDRAL_SLOTS: Record<CathedralKey, CathedralSlot> = {
     ],
   },
 };
+
+/** Choices that do not exist in some styles at all. They are hidden when such a style is chosen. */
+const EXCLUDES: Partial<Record<CathedralKey, Record<string, CathedralStyle[]>>> = {
+  rose: { yes: ['baroque', 'neoclassical', 'modern', 'mission'] },
+  plan: {
+    fan: ['gothic', 'romanesque', 'renaissance', 'baroque', 'neoclassical', 'mission', 'byzantine'],
+    centralized: ['gothic', 'mission'],
+  },
+  towers: { spire: ['byzantine', 'mission', 'neoclassical'], dome: ['mission'] },
+  portal: { rich: ['modern', 'mission'] },
+  statues: { many: ['modern'] },
+  ceiling: { rib: ['byzantine', 'renaissance', 'baroque', 'neoclassical', 'mission', 'modern'], painted: ['modern'] },
+  canopy: { baldacchino: ['modern'] },
+  reredos: { screen: ['modern', 'neoclassical'], retablo: ['modern'] },
+  crucifix: { rood: ['modern', 'baroque', 'neoclassical'] },
+  floor: { cosmati: ['modern'] },
+};
+for (const [key, byId] of Object.entries(EXCLUDES)) {
+  for (const opt of CATHEDRAL_SLOTS[key as CathedralKey].options) {
+    if (byId![opt.id]) opt.excludes = byId![opt.id];
+  }
+}
+
+/** The options a style allows in a list. */
+export function allowedIn(key: CathedralKey, style: string): CathedralOption[] {
+  return CATHEDRAL_SLOTS[key].options.filter((o) => !o.excludes?.includes(style as CathedralStyle));
+}
 
 /** The title of the cathedral. A church's title must be the Most Holy Trinity; Our Lord Jesus Christ, by a mystery of his life or a title already used in the liturgy; the Holy Spirit; the Blessed Virgin Mary, likewise; the holy angels; or a saint in the Roman Martyrology. A Blessed needs an indult from the Holy See. It cannot be changed after dedication (c. 1218; Rite of Dedication of a Church, ch. 2, 4). */
 export const TITLES: { id: string; name: string; group: string }[] = [

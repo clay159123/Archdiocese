@@ -31,7 +31,9 @@ export function loadGame(): GameState | null {
       designs: { ...designs, colored: withTier(designs.colored) },
       arms: { ...DEFAULT_ARMS, ...parsed.arms },
       // Saves from before the new cathedral: the old cathedral becomes the pro-cathedral.
-      cathedral: parsed.cathedral ?? { stage: 'design', design: { ...DEFAULT_CATHEDRAL } },
+      cathedral: parsed.cathedral
+        ? { ...parsed.cathedral, design: { ...DEFAULT_CATHEDRAL, ...parsed.cathedral.design } }
+        : { stage: 'design', design: { ...DEFAULT_CATHEDRAL } },
       parishes: parsed.parishes.map((p) =>
         p.id === 'cathedral' && p.name === 'Cathedral of the Immaculate Conception' ? { ...p, name: 'Pro-Cathedral of the Immaculate Conception' } : p,
       ),

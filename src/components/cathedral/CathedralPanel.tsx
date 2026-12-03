@@ -1,6 +1,6 @@
 import { useState, type Dispatch } from 'react';
 import type { GameAction, GameState } from '../../types';
-import { CATHEDRAL_SLOTS, NAMINGS, STYLE_NAMES, TITLES, type CathedralKey, type CathedralStyle } from '../../data/cathedral/options';
+import { allowedIn, CATHEDRAL_SLOTS, NAMINGS, STYLE_NAMES, TITLES, type CathedralKey, type CathedralStyle } from '../../data/cathedral/options';
 import { cathedralName, estimate, suitsStyle } from '../../engine/cathedral';
 import { formatMoney } from '../../engine/log';
 import FacadeFigure from './FacadeFigure';
@@ -77,7 +77,7 @@ export default function CathedralPanel({ state, dispatch }: { state: GameState; 
         <label>
           Architect{' '}
           <select value={d.architect} onChange={(e) => set('architect', e.target.value)}>
-            {byCost(CATHEDRAL_SLOTS.architect.options).map((o) => (
+            {byCost(allowedIn('architect', style)).map((o) => (
               <option key={o.id} value={o.id}>
                 {o.label} ({Math.round(o.cost * 100)}% fee){suitsStyle(o, style) ? '' : ' (unusual for this style)'}
               </option>
@@ -155,7 +155,7 @@ export default function CathedralPanel({ state, dispatch }: { state: GameState; 
                   <h4>{slot.label}</h4>
                   <div className="muted slot-help">{slot.help}</div>
                   <div className="option-grid">
-                    {byCost(slot.options).map((o) => {
+                    {byCost(allowedIn(key, style)).map((o) => {
                       const fits = key === 'style' || key === 'site' || key === 'size' || key === 'ornament' || suitsStyle(o, style);
                       const cost =
                         key === 'style' || key === 'material' || key === 'plan' || key === 'ornament'

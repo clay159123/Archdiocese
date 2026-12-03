@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { createStartingState } from '../data/startingState';
 import { gameReducer } from './reducer';
 import { cathedralName, estimate } from './cathedral';
-import { type CathedralDesign } from '../data/cathedral/options';
+import { DEFAULT_CATHEDRAL, type CathedralDesign } from '../data/cathedral/options';
 
 /** A full Gothic design, for testing estimates. */
 const GOTHIC: CathedralDesign = {
+  ...DEFAULT_CATHEDRAL,
+  altar: 'marble', altarForm: 'carved', canopy: 'ciborium', reredos: 'screen', crucifix: 'rood', candles: 'gilt',
+  cathedra: 'stone', cathedraPlace: 'apse', ambo: 'stone', tabernacle: 'chapel', rail: 'wood', floor: 'stone', ceiling: 'rib',
   title: 'immaculate-conception', naming: 'metropolitan', site: 'downtown', architect: 'traditional', style: 'gothic',
   ornament: 'rich', plan: 'latin-cross', size: '1500', towers: 'twin', material: 'limestone', roof: 'slate', rose: 'yes',
   portal: 'simple', statues: 'few',
@@ -43,6 +46,18 @@ describe('the new cathedral', () => {
     expect(odd.harmony).toBeLessThan(10);
     expect(odd.unusual.length).toBeGreaterThan(0);
     expect(estimate({ ...GOTHIC, site: 'pro-cathedral', size: '2500' }).problems).toHaveLength(1);
+  });
+
+  it('hides choices a style rules out, and resets them when the style changes', () => {
+    let s = gameReducer(createStartingState(1), { type: 'SET_CATHEDRAL', key: 'style', value: 'gothic' });
+    s = gameReducer(s, { type: 'SET_CATHEDRAL', key: 'rose', value: 'yes' });
+    expect(s.cathedral.design.rose).toBe('yes');
+    s = gameReducer(s, { type: 'SET_CATHEDRAL', key: 'style', value: 'baroque' });
+    expect(s.cathedral.design.rose).toBe('no');
+    expect(gameReducer(s, { type: 'SET_CATHEDRAL', key: 'rose', value: 'yes' })).toBe(s);
+    // The default (cheapest) Mission design has a fan plan, which Gothic rules out.
+    const g = gameReducer(createStartingState(1), { type: 'SET_CATHEDRAL', key: 'style', value: 'gothic' });
+    expect(g.cathedral.design.plan).not.toBe('fan');
   });
 
   it('changes the design, and refuses titles the Church does not allow', () => {

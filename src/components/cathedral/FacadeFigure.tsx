@@ -452,15 +452,18 @@ export default function FacadeFigure({ d, age = 0 }: { d: CathedralDesign; age?:
         <path d={`M194,${eave + 22} V${eave - 6} ${portalShape === 'pointed' ? 'Q194,' + (eave - 18) + ' 200,' + (eave - 22) + ' Q206,' + (eave - 18) + ' 206,' + (eave - 6) : 'A6,6 0 0 1 206,' + (eave - 6)} V${eave + 22} Z`} fill={geo.glass} stroke="#5a4a30" strokeWidth="0.6" />
       ) : null}
 
+      <OrnamentFront g={geo} />
+
       {/* Statues in niches on the solid wall between the doors (never across a window): one tier for a few,
           two for a gallery of saints. A Neoclassical front sets them on the portico instead. */}
       {statueTiers > 0 && (
         <g>
           {style === 'neoclassical'
-            ? [x0 + W * 0.1, 200, x1 - W * 0.1].slice(0, statueTiers === 1 ? 3 : 3).map((sx, i) => (
+            ? (statueTiers === 1 ? [x0 + W * 0.1, 200, x1 - W * 0.1] : [x0 + W * 0.1, x0 + W * 0.25, 200, x1 - W * 0.25, x1 - W * 0.1]).map((sx, i) => (
                 <g key={i}>
                   <ellipse cx={sx} cy={(sx === 200 ? eave - 26 * hs : eave + 8) - 9} rx="2.8" ry="8.5" fill="#e2d5b6" stroke="#6f6047" strokeWidth="0.45" />
                   <circle cx={sx} cy={(sx === 200 ? eave - 26 * hs : eave + 8) - 19} r="2.3" fill="#e2d5b6" stroke="#6f6047" strokeWidth="0.45" />
+                  {/* On the sloping pediment, the statues between corner and apex stand on its line */}
                 </g>
               ))
             : Array.from({ length: statueTiers }, (_, t) => t).flatMap((t) =>
@@ -480,7 +483,6 @@ export default function FacadeFigure({ d, age = 0 }: { d: CathedralDesign; age?:
         </g>
       )}
 
-      <OrnamentFront g={geo} />
 
       {/* Doors */}
       <Portal x={200} w={doorW * 1.25} h={doorH} shape={portalShape} sculpture={d.portal} />

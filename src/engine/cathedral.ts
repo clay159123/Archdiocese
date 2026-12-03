@@ -1,5 +1,7 @@
 import type { GameState } from '../types';
+import { SANCTUARY_SLOTS } from '../data/cathedral/sanctuary';
 import {
+  allowedIn,
   CATHEDRAL_SLOTS,
   NAMINGS,
   STYLE_NAMES,
@@ -30,7 +32,13 @@ export function suitsStyle(opt: CathedralOption, style: string): boolean {
 }
 
 /** Choices whose fit with the style matters (not the site, the size, or the style itself). */
-const STYLED: CathedralKey[] = ['architect', 'plan', 'towers', 'material', 'roof', 'rose', 'portal', 'statues'];
+const STYLED: CathedralKey[] = [
+  'architect', 'plan', 'towers', 'material', 'roof', 'rose', 'portal', 'statues',
+  ...(Object.keys(SANCTUARY_SLOTS) as CathedralKey[]),
+];
+const SANCTUARY_KEYS = Object.keys(SANCTUARY_SLOTS) as CathedralKey[];
+/** Floor and ceiling are priced for 1,500 seats and scale with the building. */
+const SCALED: CathedralKey[] = ['floor', 'ceiling'];
 
 export interface CostLine {
   label: string;
@@ -78,13 +86,18 @@ export function estimate(d: CathedralDesign): CathedralEstimate {
   const roofCost = Math.round(seats * 2_000 * roof.cost);
   const towerCost = Math.round(towers.cost * material.cost);
   const facade = cathOption('rose', d).cost + cathOption('portal', d).cost + cathOption('statues', d).cost;
-  const construction = building + roofCost + towerCost + facade;
+  const sanctuary = SANCTUARY_KEYS.reduce(
+    (sum, k) => sum + Math.round(cathOption(k, d).cost * (SCALED.includes(k) ? seats / 1500 : 1)),
+    0,
+  );
+  const construction = building + roofCost + towerCost + facade + sanctuary;
   const fee = Math.round(construction * architect.cost);
   const lines: CostLine[] = [
     { label: `Building (${seats.toLocaleString('en-US')} seats, ${STYLE_NAMES[style]}, ${ornament.label.toLowerCase()}, ${material.label.toLowerCase()})`, amount: building },
     { label: `Roof (${roof.label.toLowerCase()})`, amount: roofCost },
     { label: towers.label, amount: towerCost },
     { label: 'Facade: doors, sculpture, rose window, statues', amount: facade },
+    { label: 'Sanctuary and interior: altar, cathedra, ambo, tabernacle, floor, ceiling', amount: sanctuary },
     { label: `Architect’s fee (${Math.round(architect.cost * 100)}%)`, amount: fee },
     { label: `Site: ${site.label.toLowerCase()}`, amount: site.cost },
   ];
@@ -98,12 +111,17 @@ export function estimate(d: CathedralDesign): CathedralEstimate {
     (k) => `${CATHEDRAL_SLOTS[k].label}: ${cathOption(k, d).label.toLowerCase()} is unusual for ${STYLE_NAMES[style]}`,
   );
   const harmony = Math.max(0, 10 - 1.5 * unusual.length);
-  const keys: CathedralKey[] = ['site', 'architect', 'style', 'ornament', 'plan', 'size', 'towers', 'material', 'roof', 'rose', 'portal', 'statues'];
+  const keys: CathedralKey[] = [
+    'site', 'architect', 'style', 'ornament', 'plan', 'size', 'towers', 'material', 'roof', 'rose', 'portal', 'statues', ...SANCTUARY_KEYS,
+  ];
   const quality = keys.reduce((sum, k) => sum + cathOption(k, d).beauty, 0) / keys.length;
   const beauty = Math.round((0.7 * quality + 0.3 * harmony) * 10) / 10;
 
   const problems: string[] = [];
   if (d.site === 'pro-cathedral' && seats > 1500) problems.push('The site beside the pro-cathedral has room for no more than 1,500 seats.');
+  if (d.tabernacle === 'center' && d.cathedraPlace === 'apse') {
+    problems.push('The tabernacle and the cathedra cannot both stand at the center of the apse: move one of them.');
+  }
   if (d.site === 'downtown' && seats > 6000) problems.push('No downtown block is large enough for 10,000 seats; choose the donated land or the hill.');
 
   return { seats, cost, lines, years, beauty, harmony: Math.round(harmony * 10) / 10, unusual, problems };
@@ -116,5 +134,14 @@ export function setCathedral(state: GameState, key: CathedralKey | 'title' | 'na
         : CATHEDRAL_SLOTS[key]?.options.some((x) => x.id === value);
   if (!valid) return state;
   if (state.cathedral.stage !== 'design') return state;
-  return { ...state, cathedral: { ...state.cathedral, design: { ...state.cathedral.design, [key]: value } } };
+  const design = { ...state.cathedral.design, [key]: value } as CathedralDesign;
+  if (key !== 'title' && key !== 'naming' && !allowedIn(key, design.style).some((o) => o.id === value)) return state;
+  // A new style may rule out earlier choices: those fall back to the cheapest option the style allows.
+  if (key === 'style') {
+    for (const k of Object.keys(CATHEDRAL_SLOTS) as CathedralKey[]) {
+      const allowed = allowedIn(k, value);
+      if (!allowed.some((o) => o.id === design[k])) design[k] = allowed.reduce((a, b) => (b.cost < a.cost ? b : a)).id;
+    }
+  }
+  return { ...state, cathedral: { ...state.cathedral, design } };
 }
