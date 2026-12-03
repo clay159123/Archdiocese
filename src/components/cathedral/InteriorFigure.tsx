@@ -80,7 +80,54 @@ function Figure({ x, y, s, fill }: { x: number; y: number; s: number; fill: stri
   );
 }
 
-export default function InteriorFigure({ d }: { d: CathedralDesign }) {
+/**
+ * The insignia of a minor basilica: the umbraculum, a half-open canopy in the papal colors of red and gold, and
+ * the tintinnabulum, a small bell in a frame on a pole, once rung to herald the Pope (Domus Ecclesiae, 1989).
+ */
+function Umbraculum({ x, base, s = 1 }: { x: number; base: number; s?: number }) {
+  const top = base - 86 * s;
+  const rim = base - 62 * s;
+  const half = 16 * s;
+  const gores = 6;
+  return (
+    <g>
+      <rect x={x - 0.9 * s} y={top + 4 * s} width={1.8 * s} height={base - top - 4 * s} fill={GOLD} stroke={GOLD_DARK} strokeWidth="0.3" />
+      {Array.from({ length: gores }, (_, i) => {
+        const a = x - half + (i * 2 * half) / gores;
+        const b = x - half + ((i + 1) * 2 * half) / gores;
+        return <path key={i} d={`M${x},${top} L${a},${rim} L${b},${rim} Z`} fill={i % 2 ? GOLD : '#a3191c'} stroke={GOLD_DARK} strokeWidth="0.3" />;
+      })}
+      {/* The scalloped valance, its lappets alternating in the two colors */}
+      {Array.from({ length: gores }, (_, i) => {
+        const a = x - half + (i * 2 * half) / gores;
+        const w = (2 * half) / gores;
+        return <path key={`v${i}`} d={`M${a},${rim} h${w} v${3 * s} a${w / 2},${w / 2} 0 0 1 ${-w},0 Z`} fill={i % 2 ? '#a3191c' : GOLD} stroke={GOLD_DARK} strokeWidth="0.3" />;
+      })}
+      <circle cx={x} cy={top - 1.5 * s} r={2 * s} fill={GOLD} stroke={GOLD_DARK} strokeWidth="0.3" />
+      <path d={`M${x},${top - 9 * s} v${6 * s} M${x - 2 * s},${top - 7 * s} h${4 * s}`} stroke={GOLD} strokeWidth={0.9 * s} />
+      <rect x={x - 4 * s} y={base - 2 * s} width={8 * s} height={2 * s} fill={GOLD_DARK} />
+    </g>
+  );
+}
+
+function Tintinnabulum({ x, base, s = 1 }: { x: number; base: number; s?: number }) {
+  const top = base - 80 * s;
+  return (
+    <g>
+      <rect x={x - 0.9 * s} y={top + 18 * s} width={1.8 * s} height={base - top - 18 * s} fill={GOLD} stroke={GOLD_DARK} strokeWidth="0.3" />
+      {/* The frame, the bell hanging in it, and the cross above */}
+      <path d={`M${x - 7 * s},${top + 19 * s} V${top + 6 * s} A${7 * s},${6 * s} 0 0 1 ${x + 7 * s},${top + 6 * s} V${top + 19 * s} Z`} fill="none" stroke={GOLD} strokeWidth={1.4 * s} />
+      <path d={`M${x - 1.5 * s},${top + 7 * s} Q${x - 2 * s},${top + 12 * s} ${x - 4 * s},${top + 15 * s} H${x + 4 * s} Q${x + 2 * s},${top + 12 * s} ${x + 1.5 * s},${top + 7 * s} Z`} fill={GOLD_DARK} stroke="#5a4410" strokeWidth="0.3" />
+      <path d={`M${x},${top - 6 * s} v${7 * s} M${x - 2.4 * s},${top - 3.5 * s} h${4.8 * s}`} stroke={GOLD} strokeWidth={0.9 * s} />
+      {/* The papal keys on a small shield below */}
+      <path d={`M${x - 4 * s},${top + 22 * s} h${8 * s} v${5 * s} q0,${4 * s} ${-4 * s},${5 * s} q${-4 * s},${-1 * s} ${-4 * s},${-5 * s} Z`} fill="#a3191c" stroke={GOLD_DARK} strokeWidth="0.3" />
+      <path d={`M${x - 2.4 * s},${top + 24 * s} L${x + 2.4 * s},${top + 29 * s} M${x + 2.4 * s},${top + 24 * s} L${x - 2.4 * s},${top + 29 * s}`} stroke={GOLD} strokeWidth={0.7 * s} />
+      <rect x={x - 4 * s} y={base - 2 * s} width={8 * s} height={2 * s} fill={GOLD_DARK} />
+    </g>
+  );
+}
+
+export default function InteriorFigure({ d, basilica = false }: { d: CathedralDesign; basilica?: boolean }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const style = d.style as CathedralStyle;
   const stone = STONE[d.material] ?? STONE.limestone;
@@ -476,6 +523,14 @@ export default function InteriorFigure({ d }: { d: CathedralDesign }) {
           <Crucifix x={cx} y={FAR.top - 6} s={1.7} />
           <Figure x={cx - 30} y={FAR.top + 34} s={1.5} fill="#2f4f8a" />
           <Figure x={cx + 30} y={FAR.top + 34} s={1.5} fill="#a3191c" />
+        </g>
+      )}
+
+      {/* A minor basilica: its umbraculum and tintinnabulum stand at the head of the nave */}
+      {basilica && (
+        <g>
+          <Umbraculum x={wallX(0.84, -1) + 18} base={floorY(0.84)} />
+          <Tintinnabulum x={wallX(0.84, 1) - 18} base={floorY(0.84)} />
         </g>
       )}
 

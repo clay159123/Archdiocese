@@ -169,7 +169,7 @@ export default function ProjectPanel({ state, dispatch, testMode = false }: { st
           {p.dedicationWeek !== undefined && <p>The dedication is set for <strong>{weekDays(p.dedicationWeek)[0].title}, {shortDate(p.dedicationWeek)}</strong>.</p>}
           {p.stage === 'dedicated' && (
             p.basilica ? (
-              <p>The cathedral is a minor basilica. The umbraculum (a canopy of red and gold) and the tintinnabulum (a bell on a pole) stand in the sanctuary.</p>
+              <p>The cathedral is a minor basilica. The umbraculum (a canopy of red and gold) and the tintinnabulum (a bell on a pole) stand at the head of the nave, by the sanctuary (see the Sanctuary interior view).</p>
             ) : (
               <>
                 <p className="muted small">

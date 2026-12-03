@@ -572,7 +572,7 @@ export function advanceProject(state: GameState): GameState {
     if (s.resources.faith >= 50) {
       s = renameCathedralParish(withProject(s, { basilica: true, basilicaWeek: undefined }));
       syncCalendar(s);
-      s = log(s, `The Holy See grants the cathedral the title of minor basilica: it is now the ${cathedralName(p().design, true)}. The umbraculum and the tintinnabulum will stand in the sanctuary, and the papal keys may appear in its arms.`, 'good');
+      s = log(s, `The Holy See grants the cathedral the title of minor basilica: it is now the ${cathedralName(p().design, true)}. The umbraculum and the tintinnabulum will stand at the head of the nave, by the sanctuary, and the papal keys may appear in its arms.`, 'good');
       s = { ...s, resources: { ...s.resources, faith: clamp(s.resources.faith + 3, 0, 100) } };
     } else {
       s = withProject(s, { basilicaWeek: undefined, basilicaRefusal: 'The Dicastery asks that the liturgical life of the cathedral be strengthened before the petition is renewed.' });

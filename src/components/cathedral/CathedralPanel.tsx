@@ -127,7 +127,7 @@ export default function CathedralPanel({ state, dispatch, testMode = false }: { 
           {view === 'plan' ? (
             <FloorPlanFigure d={d} />
           ) : view === 'sanctuary' ? (
-            <InteriorFigure d={d} />
+            <InteriorFigure d={d} basilica={state.cathedral.basilica} />
           ) : view === 'windows' ? (
             <WindowsFigure d={d} />
           ) : view === 'music' ? (
