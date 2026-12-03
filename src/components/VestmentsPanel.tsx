@@ -550,6 +550,8 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
                 slotsFor(order, current.id)
                   // The lining only matters under a lace alb.
                   .filter((key) => key !== 'laceUnderlay' || design.albStyle === 'lace' || design.albStyle === 'deep-lace')
+                  // On the chasuble, the trim color has nothing to color without orphreys, a symbol, or edging.
+                  .filter((key) => !(key === 'orphreyColor' && current.id === 'chasuble' && design.orphrey === 'none' && design.symbol === 'none' && design.edging === 'none'))
                   .map((key) => {
                   const slot = SLOTS[key];
                   return (

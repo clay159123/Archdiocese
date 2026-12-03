@@ -214,9 +214,10 @@ export function slotsFor(order: ClericalOrder, garment: GarmentId): DesignKey[] 
     case 'pectoral-cross': return ['pectoralCross'];
     case 'stole': return ['stoleShape', 'stoleEnds'];
     case 'dalmatic':
-      return order === 'deacon' ? ['dalmaticCut', 'fabric', 'orphreyColor', 'embroidery', 'edging'] : ['dalmaticCut'];
-    case 'chasuble': return ['chasubleCut', 'fabric', 'orphrey', 'orphreyColor', 'symbol', 'embroidery', 'edging'];
-    case 'cope': return ['copeHood', 'morse', 'fabric', 'orphreyColor', 'embroidery', 'edging'];
+      return order === 'deacon' ? ['dalmaticCut', 'fabric', 'edging', 'orphreyColor', 'embroidery'] : ['dalmaticCut'];
+    // Trim color comes after the things it colors.
+    case 'chasuble': return ['chasubleCut', 'fabric', 'orphrey', 'symbol', 'edging', 'orphreyColor', 'embroidery'];
+    case 'cope': return ['copeHood', 'morse', 'fabric', 'edging', 'orphreyColor', 'embroidery'];
     case 'humeral-veil': return ['veilStyle'];
     case 'mitre': return ['mitreStyle'];
     case 'crosier': return ['crosier'];

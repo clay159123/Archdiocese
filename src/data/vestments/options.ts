@@ -185,8 +185,8 @@ export const SLOTS: Record<DesignKey, ChoiceSlot> = {
   },
   orphreyColor: {
     key: 'orphreyColor',
-    label: 'Orphrey color',
-    help: 'The color of the bands and edging. Gold is traditional; a contrasting color or a darker tone of the same color is also common.',
+    label: 'Trim color',
+    help: 'The color of the orphreys, edging, embroidered symbol, and stole crosses. Gold is traditional; a contrasting color or a darker tone of the same color is also common.',
     options: [
       o('gold', 'Gold', 0, 7, 7, 'Gold bands, the most traditional.'),
       o('silver', 'Silver', 0, 7, 7, 'Silver bands, cooler and quieter. Common on white and violet.'),
