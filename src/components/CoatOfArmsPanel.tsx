@@ -92,7 +92,13 @@ export default function CoatOfArmsPanel({ state, dispatch }: { state: GameState;
         ) : (
           <p className="good small">These arms keep the rule of tincture.</p>
         )}
-        <p className="muted small">Your arms can be embroidered on your chasuble and on the hood of your cope (Vestments tab).</p>
+        <h4>Where your arms appear</h4>
+        <ul className="arms-uses">
+          <li>Beside the name of the archdiocese, at the top of the game</li>
+          <li>If you choose them in the Vestments tab: the front of your chasuble, the hood of your cope, the ends of your stole,
+            your ring (engraved), and the cathedral&rsquo;s altar frontal</li>
+          <li className="muted">Coming with the cathedral: above your cathedra and on banners</li>
+        </ul>
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
-import type { LiturgicalColor, VestmentDesign } from '../types';
+import type { Arms, LiturgicalColor, VestmentDesign } from '../types';
+import { Shield } from './ArmsSvg';
 import { FABRIC, trimFor } from './VestmentFigure';
 
 // The cathedral altar as dressed for Mass in a given color: the white altar cloth (GIRM 304),
@@ -24,9 +25,11 @@ interface Props {
   color: LiturgicalColor;
   design: VestmentDesign;
   candles: number;
+  arms?: Arms;
 }
 
-export default function AltarFigure({ color, design, candles }: Props) {
+export default function AltarFigure({ color, design, candles, arms }: Props) {
+  const rich = design.frontal === 'embroidered' || design.frontal === 'arms';
   const fabric = FABRIC[color];
   const trim = trimFor(color);
   const top = 150;
@@ -68,15 +71,23 @@ export default function AltarFigure({ color, design, candles }: Props) {
       {design.frontal !== 'none' && (
         <g>
           <rect x="46" y={top + 10} width="178" height="72" fill={fabric} stroke="#00000033" />
-          <rect x="46" y={top + 10} width="178" height="72" fill="none" stroke={design.frontal === 'embroidered' ? GOLD : trim} strokeWidth={design.frontal === 'embroidered' ? 6 : 3} />
+          <rect x="46" y={top + 10} width="178" height="72" fill="none" stroke={rich ? GOLD : trim} strokeWidth={rich ? 6 : 3} />
           <path d={`M44,${top + 3} L226,${top + 3} L226,${top + 13} L44,${top + 13} Z`} fill={LINEN} stroke="#d6cfbd" />
-          {design.frontal === 'embroidered' && <path d={`M44,${top + 13} h182`} stroke={GOLD} strokeWidth="3" strokeDasharray="1 1.5" />}
+          {rich && <path d={`M44,${top + 13} h182`} stroke={GOLD} strokeWidth="3" strokeDasharray="1 1.5" />}
         </g>
       )}
       {design.frontal === 'paneled' && (
         <g stroke={trim} strokeWidth="7">
           <path d={`M105,${top + 13} V${top + 82} M165,${top + 13} V${top + 82}`} />
           <path d={`M135,${top + 30} v34 M122,${top + 42} h26`} strokeWidth="5" />
+        </g>
+      )}
+      {design.frontal === 'arms' && arms && (
+        <g>
+          <path d={`M60,${top + 22} q8,-6 16,0 q8,6 16,0 M178,${top + 22} q8,-6 16,0 q8,6 16,0 M60,${top + 72} q8,-6 16,0 q8,6 16,0 M178,${top + 72} q8,-6 16,0 q8,6 16,0`} stroke={GOLD} strokeWidth="1.6" fill="none" />
+          <g transform={`translate(118,${top + 20}) scale(0.34)`}>
+            <Shield arms={arms} />
+          </g>
         </g>
       )}
       {design.frontal === 'embroidered' && (

@@ -274,6 +274,7 @@ export type DesignKey =
   | 'orphreyColor'
   | 'edging'
   | 'stoleEnds'
+  | 'stoleEmblem'
   | 'laceUnderlay'
   | 'copeHood'
   | 'morse'

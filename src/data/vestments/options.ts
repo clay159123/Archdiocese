@@ -215,6 +215,19 @@ export const SLOTS: Record<DesignKey, ChoiceSlot> = {
       o('plain', 'Plain', 0, 7, 8, 'A plain hem.'),
     ],
   },
+  stoleEmblem: {
+    key: 'stoleEmblem',
+    label: 'Near the ends',
+    help: 'What is embroidered near the ends of the stole. A cross is usual; a bishop may have his arms.',
+    options: [
+      o('cross', 'Crosses', 0, 7, 7, 'A small cross near each end, the usual choice.'),
+      o('none', 'Nothing', 0, 7, 7, 'Plain ends.'),
+      {
+        ...o('arms', 'Your coat of arms', 400, 7, 7, 'Your arms embroidered near each end, as many bishops have. A custom, not a rule.'),
+        onlyFor: ['archbishop'],
+      },
+    ],
+  },
   laceUnderlay: {
     key: 'laceUnderlay',
     label: 'Lining under the lace',
@@ -265,6 +278,7 @@ export const SLOTS: Record<DesignKey, ChoiceSlot> = {
       o('plain', 'Plain frontal', 900, 7, 7, 'A frontal in the color of the day, edged with a simple band.'),
       o('paneled', 'Paneled frontal', 1800, 7, 7, 'Divided into panels by orphreys, with a cross at the center.'),
       o('embroidered', 'Embroidered frontal', 5200, 8, 8, 'Richly embroidered in goldwork with a central symbol.'),
+      o('arms', 'Frontal with your arms', 5600, 8, 8, 'Embroidered in goldwork with your coat of arms at the center, as in many cathedrals.'),
     ],
   },
   chaliceVeil: {
@@ -294,6 +308,7 @@ export const SLOTS: Record<DesignKey, ChoiceSlot> = {
       o('silver', 'Silver', 400, 6, 8, 'Plain silver.'),
       o('gold', 'Gold', 800, 7, 9, 'Plain gold, often with an engraved image or coat of arms.'),
       o('amethyst', 'Gold with amethyst', 1500, 8, 9, 'Gold set with an amethyst, the traditional bishop’s stone.'),
+      o('arms', 'Gold, engraved with your arms', 1200, 8, 9, 'A gold signet ring engraved with your coat of arms.'),
     ],
   },
 };
@@ -314,7 +329,8 @@ const MOOD: Partial<Record<DesignKey, Record<string, number>>> = {
   // A shield embroidered with the archbishop's arms is the most splendid hood.
   copeHood: { shield: 0.5, round: 1, hood: -1.5, arms: 1.75 },
   morse: { cloth: -1, silver: 0, gilt: 1.5 },
-  frontal: { none: -2, plain: -0.5, paneled: 0.5, embroidered: 2 },
+  frontal: { none: -2, plain: -0.5, paneled: 0.5, embroidered: 2, arms: 1.75 },
+  stoleEmblem: { cross: 0, none: -1.5, arms: 1 },
   chaliceVeil: { color: 0, white: 0, lace: 1.5 },
   burse: { none: -1, matching: 0.5 },
 };
@@ -346,6 +362,7 @@ export const DEFAULT_DESIGN: VestmentDesign = {
   orphreyColor: 'gold',
   edging: 'none',
   stoleEnds: 'fringe',
+  stoleEmblem: 'cross',
   laceUnderlay: 'none',
   copeHood: 'shield',
   morse: 'cloth',

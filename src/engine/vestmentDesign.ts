@@ -36,7 +36,7 @@ export const ORDER_NAME: Record<ClericalOrder, string> = { deacon: 'deacon', pri
 
 /** Designed per cleric and color (the matching set and its cope). */
 export const COLORED_KEYS: DesignKey[] = [
-  'chasubleCut', 'dalmaticCut', 'stoleShape', 'stoleEnds', 'fabric', 'orphrey', 'orphreyColor', 'edging', 'symbol', 'embroidery',
+  'chasubleCut', 'dalmaticCut', 'stoleShape', 'stoleEnds', 'stoleEmblem', 'fabric', 'orphrey', 'orphreyColor', 'edging', 'symbol', 'embroidery',
   'copeHood', 'morse',
 ];
 export const LINEN_KEYS: DesignKey[] = ['albStyle', 'laceUnderlay', 'amice', 'cincture'];
@@ -212,7 +212,7 @@ export function slotsFor(order: ClericalOrder, garment: GarmentId): DesignKey[] 
     case 'alb': return ['albStyle', 'laceUnderlay'];
     case 'cincture': return ['cincture'];
     case 'pectoral-cross': return ['pectoralCross'];
-    case 'stole': return ['stoleShape', 'stoleEnds'];
+    case 'stole': return ['stoleShape', 'stoleEnds', 'stoleEmblem'];
     case 'dalmatic':
       return order === 'deacon' ? ['dalmaticCut', 'fabric', 'edging', 'orphreyColor', 'embroidery'] : ['dalmaticCut'];
     // Trim color comes after the things it colors.
@@ -278,11 +278,12 @@ export function vestmentStats(order: ClericalOrder, d: VestmentDesign, color: Li
   const symbol = option('symbol', d);
   const work = option('embroidery', d);
   const ends = option('stoleEnds', d);
+  const emblem = option('stoleEmblem', d);
   const bandColor = option('orphreyColor', d);
   const edging = option('edging', d);
   const f = (o: VestOption) => fitFor(o, color, tier);
   const pieces = order === 'archbishop' ? 3 : 2;
-  const trimCost = edging.cost * pieces + ends.cost + bandColor.cost * (pieces - 1);
+  const trimCost = edging.cost * pieces + ends.cost + emblem.cost + bandColor.cost * (pieces - 1);
   const durability = round1(
     0.45 * fabric.durability + 0.25 * (order === 'deacon' ? dalmatic : chasuble).durability + 0.15 * work.durability +
       0.1 * edging.durability + 0.05 * ends.durability,
@@ -291,7 +292,7 @@ export function vestmentStats(order: ClericalOrder, d: VestmentDesign, color: Li
     return {
       cost: Math.round(((dalmatic.cost + stole.cost) * fabric.cost + CLAVI_COST * work.cost + trimCost) / 10) * 10,
       beauty: round1(
-        0.2 * f(dalmatic) + 0.05 * f(stole) + 0.05 * f(ends) + 0.35 * f(fabric) + 0.2 * f(work) + 0.075 * f(bandColor) + 0.075 * f(edging),
+        0.2 * f(dalmatic) + 0.05 * ((f(stole) + f(emblem)) / 2) + 0.05 * f(ends) + 0.35 * f(fabric) + 0.2 * f(work) + 0.075 * f(bandColor) + 0.075 * f(edging),
       ),
       durability,
     };
@@ -301,7 +302,7 @@ export function vestmentStats(order: ClericalOrder, d: VestmentDesign, color: Li
   return {
     cost: Math.round((garments + decoration + trimCost) / 10) * 10,
     beauty: round1(
-      0.15 * f(chasuble) + 0.05 * f(stole) + 0.05 * f(ends) + 0.3 * f(fabric) +
+      0.15 * f(chasuble) + 0.05 * ((f(stole) + f(emblem)) / 2) + 0.05 * f(ends) + 0.3 * f(fabric) +
         0.25 * ((f(orphrey) + f(symbol) + f(bandColor) + f(edging)) / 4) + 0.2 * f(work),
     ),
     durability,

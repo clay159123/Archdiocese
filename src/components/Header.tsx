@@ -1,6 +1,7 @@
 import type { GameState } from '../types';
 import { COLOR_INFO } from '../engine/liturgicalCalendar';
 import { longDate, notableDays, weekDays } from '../engine/time';
+import { Shield } from './ArmsSvg';
 
 interface Props {
   state: GameState;
@@ -20,7 +21,12 @@ export default function Header({ state, onSave, onLoad, onNewGame, canLoad, test
   return (
     <header className="header">
       <div>
-        <h1>{state.archdioceseName}</h1>
+        <h1 className="title-with-arms">
+          <svg viewBox="-2 -2 104 124" className="header-arms" aria-label="Your coat of arms">
+            <Shield arms={state.arms} />
+          </svg>
+          {state.archdioceseName}
+        </h1>
         <div className="date-line">
           <strong>Week of {longDate(state.weekStart)}</strong>
           <span className="season">

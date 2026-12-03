@@ -402,7 +402,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
         <aside className="vest-stage">
           <div className="vest-stage-figure">
             {view === 'altar' ? (
-              <AltarFigure color={vesting.color} design={design} candles={candlesFor(day, order, 'mass').n} />
+              <AltarFigure color={vesting.color} design={design} arms={state.arms} candles={candlesFor(day, order, 'mass').n} />
             ) : (
               <VestmentFigure
                 vesting={vesting}

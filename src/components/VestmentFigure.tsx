@@ -420,7 +420,8 @@ function StoleEnd({ x1, y1, x2, y2, kind, band }: { x1: number; y1: number; x2: 
   return <path d={lines} stroke={band.fill} strokeWidth="1" />;
 }
 
-function Stole({ color, deacon, d: design, ids }: { color: LiturgicalColor; deacon: boolean; d: VestmentDesign; ids: Ids }) {
+function Stole({ color, deacon, d: design, ids, arms }: { color: LiturgicalColor; deacon: boolean; d: VestmentDesign; ids: Ids; arms?: Arms }) {
+  const emblem = design.stoleEmblem;
   const band = bandFor(color, design.orphreyColor);
   const spade = design.stoleShape === 'spade';
   const edge = design.edging === 'none' ? band.fill : band.metal === 'silver' ? SILVER : band.metal ? GOLD : band.fill;
@@ -435,8 +436,8 @@ function Stole({ color, deacon, d: design, ids }: { color: LiturgicalColor; deac
       <g>
         <Cloth d={`${strip} ${tails}`} color={color} fabric={design.fabric} ids={ids} />
         <path d={`${strip} ${tails}`} fill="none" stroke={edge} strokeWidth={design.edging === 'none' ? 1 : 1.8} />
-        <path d="M100,160 v10 M95,165 h10" stroke={band.fill} strokeWidth="2" />
-        {spade && <path d="M66,272 v10 M61,277 h10 M89,274 v10 M84,279 h10" stroke={band.fill} strokeWidth="1.8" />}
+        {emblem !== 'none' && <path d="M100,160 v10 M95,165 h10" stroke={band.fill} strokeWidth="2" />}
+        {spade && emblem !== 'none' && <path d="M66,272 v10 M61,277 h10 M89,274 v10 M84,279 h10" stroke={band.fill} strokeWidth="1.8" />}
         {bottoms.map(([a, b, c, e]) => <StoleEnd key={a} x1={a} y1={b} x2={c} y2={e} kind={ends} band={band} />)}
       </g>
     );
@@ -450,7 +451,14 @@ function Stole({ color, deacon, d: design, ids }: { color: LiturgicalColor; deac
     <g>
       <Cloth d={d} color={color} fabric={design.fabric} ids={ids} />
       <path d={d} fill="none" stroke={edge} strokeWidth={design.edging === 'none' ? 1 : 1.8} />
-      <path d={`M87.5,${crossY - 7} v14 M81,${crossY} h13 M112.5,${crossY - 7} v14 M106,${crossY} h13`} stroke={band.fill} strokeWidth="2" />
+      {emblem === 'cross' && (
+        <path d={`M87.5,${crossY - 7} v14 M81,${crossY} h13 M112.5,${crossY - 7} v14 M106,${crossY} h13`} stroke={band.fill} strokeWidth="2" />
+      )}
+      {emblem === 'arms' && [88.5, 111.5].map((x) => (
+        <g key={x} transform={`translate(${x - 5.5},${crossY - 9}) scale(0.11)`}>
+          <Shield arms={arms ?? DEFAULT_ARMS} />
+        </g>
+      ))}
       {bottoms.map(([a, b, c, e]) => <StoleEnd key={a} x1={a} y1={b} x2={c} y2={e} kind={ends} band={band} />)}
     </g>
   );
@@ -956,7 +964,7 @@ export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, appea
     ),
     cincture: () => <Cincture kind={design.cincture} color={vesting.color} />,
     'pectoral-cross': () => <PectoralCross kind={design.pectoralCross} low={vesting.garments.some((g) => g.id === 'cope')} />,
-    stole: () => <Stole color={colorOf('stole')} deacon={deacon} d={design} ids={ids} />,
+    stole: () => <Stole color={colorOf('stole')} deacon={deacon} d={design} ids={ids} arms={arms} />,
     dalmatic: () => <Dalmatic color={colorOf('dalmatic')} d={design} ids={ids} />,
     chasuble: () => <Chasuble color={colorOf('chasuble')} d={design} ids={ids} arms={arms} />,
     cope: () => <Cope color={colorOf('cope')} d={copeDesign ?? design} ids={ids} />,

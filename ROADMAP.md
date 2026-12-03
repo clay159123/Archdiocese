@@ -77,6 +77,15 @@ Finance Council, Presbyteral Council, College of Consultors, Pastoral Council; s
 and your duties as Metropolitan; schools, hospitals, cemeteries, Catholic Charities; founding and
 merging parishes; parish assessments (c. 1263); *ad limina* visits; diocesan synod.
 
+## Stage 9b: The red hat (cardinal)
+A chance to be created a cardinal by the Pope at a consistory (c. 351). It can't be sought, and it depends on the
+importance of the see and your record, never guaranteed. A titular church in Rome; taking part in a conclave if
+under 80 (Universi Dominici gregis). The vestment designer gains cardinal's dress (Ut sive sollicite, 1969):
+- Choir dress in scarlet: cassock (or simar), sash, mozzetta, rochet, zucchetto, biretta
+- The cardinal's ring, given by the Pope
+- Arms: red galero with fifteen tassels on each side
+- Scarlet for the cardinal's own garments, distinct from liturgical red
+
 ## Stage 10: Polish
 Art pass on the figures (bodies, faces, hands, drapery); tutorial; scenarios; achievements; end-of-tenure summary at 75; balance.
 
