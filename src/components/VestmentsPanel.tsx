@@ -1,11 +1,34 @@
-import { useEffect, useMemo, useState } from 'react';
-import type { ChasubleStyle, ClericalOrder, GarmentId, LiturgicalColor } from '../types';
+import { useEffect, useMemo, useState, type Dispatch } from 'react';
+import type {
+  ChasubleStyle,
+  ClericalOrder,
+  CommissionItem,
+  DesignKey,
+  GameAction,
+  GameState,
+  LiturgicalColor,
+} from '../types';
 import { liturgicalDay } from '../engine/calendar';
 import { dn, toYMD, WEEKDAY_NAMES } from '../engine/calendar/dates';
 import { COLOR_INFO } from '../engine/liturgicalCalendar';
 import { defaultSolemn, vestFor } from '../engine/vestments';
+import {
+  commissionBlockedReason,
+  commissionEffects,
+  insigniaStats,
+  lifespanYears,
+  linenStats,
+  NO_CHOICE,
+  ownedFor,
+  setStats,
+  slotsFor,
+  statsFor,
+  type Stats,
+} from '../engine/vestmentDesign';
 import { GARMENTS, PRAYER_SOURCE } from '../data/vestments/garments';
+import { SLOTS, type VestOption } from '../data/vestments/options';
 import { longDate } from '../engine/time';
+import { formatMoney } from '../engine/log';
 import VestmentFigure from './VestmentFigure';
 
 const ORDERS: { id: ClericalOrder; label: string }[] = [
@@ -15,40 +38,85 @@ const ORDERS: { id: ClericalOrder; label: string }[] = [
 ];
 
 const RULE_LABEL = { LAW: 'Required', CUSTOM: 'Custom', REGIONAL: 'Regional' } as const;
+const ALL_COLORS: LiturgicalColor[] = ['white', 'red', 'green', 'violet', 'rose', 'black', 'gold'];
+/** Fabric and embroidery multiply the cost of what they're used on. */
+const MULTIPLIER_SLOTS: DesignKey[] = ['fabric', 'embroidery'];
 
 function toInput(n: number): string {
   const d = toYMD(n);
   return `${d.year}-${String(d.month + 1).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`;
 }
 
-export default function VestmentsPanel({ weekStart }: { weekStart: number }) {
+function Pips({ value, label }: { value: number; label: string }) {
+  return (
+    <span className="pips" title={`${label}: ${value} of 10`}>
+      <span className="pips-label">{label}</span>
+      <span className="pips-track">
+        <span className="pips-fill" style={{ width: `${value * 10}%` }} />
+      </span>
+      <span className="pips-value">{value}</span>
+    </span>
+  );
+}
+
+function OptionCard({ slot, opt, selected, onPick }: { slot: DesignKey; opt: VestOption; selected: boolean; onPick: () => void }) {
+  const cost = MULTIPLIER_SLOTS.includes(slot) ? `×${opt.cost} cost` : opt.cost === 0 ? 'No cost' : formatMoney(opt.cost);
+  return (
+    <button className={`option-card ${selected ? 'active' : ''}`} onClick={onPick} aria-pressed={selected}>
+      <span className="option-name">{opt.label}</span>
+      <span className="option-cost">{cost}</span>
+      <Pips value={opt.beauty} label="Beauty" />
+      <Pips value={opt.durability} label="Durability" />
+      <span className="option-desc">{opt.description}</span>
+      {opt.note && <span className="option-note">{opt.note}</span>}
+    </button>
+  );
+}
+
+function StatLine({ name, stats }: { name: string; stats: Stats }) {
+  return (
+    <div className="stat-line">
+      <strong>{name}</strong>
+      <Pips value={stats.beauty} label="Beauty" />
+      <span className="muted">{formatMoney(stats.cost)} &middot; lasts ~{lifespanYears(stats.durability)} yrs</span>
+    </div>
+  );
+}
+
+interface Props {
+  state: GameState;
+  dispatch: Dispatch<GameAction>;
+}
+
+export default function VestmentsPanel({ state, dispatch }: Props) {
+  const { weekStart, vestmentDesign: design } = state;
   const [date, setDate] = useState(weekStart);
   const ymd = toYMD(date);
   const day = liturgicalDay(ymd.year, ymd.month, ymd.day);
 
   const [color, setColor] = useState<LiturgicalColor | undefined>();
-  const [style, setStyle] = useState<ChasubleStyle>('gothic');
   const [solemn, setSolemn] = useState(defaultSolemn(day));
   const [order, setOrder] = useState<ClericalOrder>('archbishop');
   const [step, setStep] = useState<number | null>(null);
-  const [highlight, setHighlight] = useState<GarmentId | null>(null);
 
   useEffect(() => setDate(weekStart), [weekStart]);
   useEffect(() => {
     setColor(undefined);
     setSolemn(defaultSolemn(day));
-    setStep(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [date]);
 
-  const opts = { color, chasubleStyle: style, solemn };
-  const vestings = useMemo(
-    () => Object.fromEntries(ORDERS.map((o) => [o.id, vestFor(o.id, day, opts)])) as Record<ClericalOrder, ReturnType<typeof vestFor>>,
+  const vesting = useMemo(
+    () => vestFor(order, day, { color, solemn, chasubleStyle: design.chasubleCut as ChasubleStyle }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [date, color, style, solemn],
+    [date, color, solemn, order, design.chasubleCut],
   );
-  const selected = vestings[order];
-  const total = selected.garments.length;
+  const garments = vesting.garments;
+  const total = garments.length;
+  // Step 0 is clerical dress, 1..total are the garments in vesting order, total + 1 is the finished design.
+  const s = step === null ? total + 1 : Math.min(step, total + 1);
+  const current = s >= 1 && s <= total ? garments[s - 1] : null;
+  const go = (n: number) => setStep(Math.max(0, Math.min(total + 1, n)));
 
   return (
     <div className="vestments">
@@ -77,85 +145,194 @@ export default function VestmentsPanel({ weekStart }: { weekStart: number }) {
       </div>
 
       <h2>{day.title}</h2>
-      <div className="muted">{longDate(date)} &middot; {selected.occasion} &middot; {day.season}</div>
+      <div className="muted">{longDate(date)} &middot; {vesting.occasion} &middot; {day.season}</div>
 
       <div className="vest-controls">
         <span>
-          Color:{' '}
-          {selected.colorOptions.map((c) => (
-            <button key={c} className={c === selected.color ? 'active' : ''} onClick={() => setColor(c)}>
-              <span className="swatch" style={{ background: COLOR_INFO[c].css }} /> {COLOR_INFO[c].name}
-            </button>
+          {ORDERS.map((o) => (
+            <button key={o.id} className={o.id === order ? 'active' : ''} onClick={() => setOrder(o.id)}>{o.label}</button>
           ))}
         </span>
         <span>
-          Chasuble:{' '}
-          <button className={style === 'gothic' ? 'active' : ''} onClick={() => setStyle('gothic')}>Gothic</button>
-          <button className={style === 'roman' ? 'active' : ''} onClick={() => setStyle('roman')}>Roman (fiddleback)</button>
+          Color:{' '}
+          {vesting.colorOptions.map((c) => (
+            <button key={c} className={c === vesting.color ? 'active' : ''} onClick={() => setColor(c)}>
+              <span className="swatch" style={{ background: COLOR_INFO[c].css }} /> {COLOR_INFO[c].name}
+            </button>
+          ))}
         </span>
         <label>
           <input type="checkbox" checked={solemn} onChange={(e) => setSolemn(e.target.checked)} /> Solemn (stational) Mass
         </label>
       </div>
 
-      <div className="vest-figures">
-        {ORDERS.map((o) => (
-          <button key={o.id} className={`vest-figure-card ${o.id === order ? 'active' : ''}`} onClick={() => { setOrder(o.id); setStep(null); }}>
-            <VestmentFigure
-              vesting={vestings[o.id]}
-              style={style}
-              step={o.id === order && step !== null ? step : undefined}
-              highlight={o.id === order ? highlight : null}
-            />
-            <span>{o.label}</span>
+      <div className="vest-workspace">
+        <aside className="vest-stage">
+          <div className="vest-stage-figure">
+            <VestmentFigure vesting={vesting} design={design} step={Math.min(s, total)} highlight={current?.id ?? null} />
+          </div>
+          <div className="vest-stage-stats">
+            <div className="muted stage-caption">
+              {s === 0 ? 'Clerical dress, before vesting' : current ? `Step ${s} of ${total}: ${GARMENTS[current.id].name}` : 'Fully vested'}
+            </div>
+            <StatLine name={`${COLOR_INFO[vesting.color].name} set`} stats={setStats(design)} />
+            <StatLine name="Albs and linens" stats={linenStats(design)} />
+            {order === 'archbishop' && <StatLine name="Insignia" stats={insigniaStats(design)} />}
+          </div>
+        </aside>
+
+        <div className="vest-steps">
+          <div className="step-chips">
+            <button className={s === 0 ? 'active' : ''} onClick={() => go(0)}>Clerical dress</button>
+            {garments.map((g, i) => (
+              <button key={g.id} className={`${s === i + 1 ? 'active' : ''} ${slotsFor(order, g.id).length ? 'has-choices' : ''}`} onClick={() => go(i + 1)}>
+                {i + 1}. {GARMENTS[g.id].name}
+              </button>
+            ))}
+            <button className={s === total + 1 ? 'active' : ''} onClick={() => go(total + 1)}>Finished: commission</button>
+          </div>
+
+          <div className="step-nav">
+            <button disabled={s === 0} onClick={() => go(s - 1)}>&larr; Back</button>
+            <button disabled={s === total + 1} onClick={() => go(s + 1)} className="primary">
+              {s === 0 ? 'Begin vesting' : s === total ? 'Finish' : 'Next'} &rarr;
+            </button>
+          </div>
+
+          {s === 0 && (
+            <div className="step-panel">
+              <h3>Before vesting</h3>
+              <p>
+                {order === 'archbishop' ? 'You arrive' : `The ${order} arrives`} in clerical dress: black clerical shirt with the Roman
+                collar and black trousers. In the sacristy, the vestments for the day have been laid out in the order they are put on.
+              </p>
+              {vesting.notes.length > 0 && <ul className="day-notes">{vesting.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+              <p className="muted">Press <strong>Begin vesting</strong>. Steps marked with a dot have design choices.</p>
+            </div>
+          )}
+
+          {current && (
+            <div className="step-panel">
+              <div className="garment-head">
+                <h3>{GARMENTS[current.id].name}</h3>
+                {current.color && <span className="swatch" style={{ background: COLOR_INFO[current.color].css }} title={COLOR_INFO[current.color].name} />}
+                <span className={`rule rule-${current.rule.toLowerCase()}`}>{RULE_LABEL[current.rule]}</span>
+                {current.hidden && <span className="muted">(worn underneath)</span>}
+              </div>
+              <p>{current.note}</p>
+
+              {slotsFor(order, current.id).map((key) => {
+                const slot = SLOTS[key];
+                return (
+                  <div key={key} className="choice-slot">
+                    <h4>{slot.label}</h4>
+                    <div className="muted slot-help">
+                      {slot.help}
+                      {key === 'fabric' && order === 'deacon' && ' Chosen here for the deacon’s dalmatic; it applies to the whole set.'}
+                    </div>
+                    <div className="option-grid">
+                      {slot.options.map((opt) => (
+                        <OptionCard
+                          key={opt.id}
+                          slot={key}
+                          opt={opt}
+                          selected={design[key] === opt.id}
+                          onPick={() => dispatch({ type: 'SET_DESIGN', key, value: opt.id })}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+              {slotsFor(order, current.id).length === 0 && (
+                <p className="no-choice">{NO_CHOICE[current.id] ?? 'No design choices for this item.'}</p>
+              )}
+
+              <details>
+                <summary>About the {GARMENTS[current.id].name.toLowerCase()}</summary>
+                <p>{GARMENTS[current.id].description}</p>
+                {GARMENTS[current.id].meaning && <p><em>Meaning:</em> {GARMENTS[current.id].meaning}</p>}
+                {GARMENTS[current.id].prayer && (
+                  <p className="prayer">&ldquo;{GARMENTS[current.id].prayer}&rdquo;<br /><span className="muted">{PRAYER_SOURCE}</span></p>
+                )}
+                <p className="source">Source: {GARMENTS[current.id].source}</p>
+              </details>
+            </div>
+          )}
+
+          {s === total + 1 && <CommissionPanel state={state} dispatch={dispatch} dayColor={vesting.color} order={order} />}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CommissionPanel({ state, dispatch, dayColor, order }: Props & { dayColor: LiturgicalColor; order: ClericalOrder }) {
+  const [color, setColor] = useState<LiturgicalColor>(dayColor);
+  useEffect(() => setColor(dayColor), [dayColor]);
+  const items: { item: CommissionItem; title: string; color?: LiturgicalColor }[] = [
+    { item: 'set', title: `${COLOR_INFO[color].name} vestment set`, color },
+    { item: 'linens', title: 'Albs and linens' },
+    { item: 'insignia', title: 'Your pontifical insignia' },
+  ];
+  return (
+    <div className="step-panel">
+      <h3>Commission for the cathedral</h3>
+      <p>
+        Have the design made for the cathedral sacristy. A <strong>set</strong> is a chasuble, two dalmatics (for the deacon and
+        for you at solemn Masses), and two stoles, in one color. Commissioning doesn&rsquo;t use your weekly decision. More
+        beautiful vestments than what the sacristy already has raise Faith and cathedral attendance.
+      </p>
+      <div className="commission-colors">
+        Set color:{' '}
+        {ALL_COLORS.map((c) => (
+          <button key={c} className={c === color ? 'active' : ''} onClick={() => setColor(c)}>
+            <span className="swatch" style={{ background: COLOR_INFO[c].css }} /> {COLOR_INFO[c].name}
           </button>
         ))}
       </div>
-
-      <div className="vest-detail">
-        <div className="vest-stepper">
-          <strong>{order === 'archbishop' ? 'Vest yourself' : `Vest the ${order}`} step by step:</strong>
-          <button onClick={() => setStep(0)}>Start</button>
-          <button disabled={step === null || step <= 0} onClick={() => setStep((s) => Math.max(0, (s ?? total) - 1))}>&larr;</button>
-          <span className="muted">{step === null ? 'fully vested' : `${step} of ${total}`}</span>
-          <button disabled={step === null} onClick={() => setStep((s) => (s === null || s + 1 >= total ? null : s + 1))}>&rarr;</button>
-        </div>
-
-        {selected.notes.length > 0 && <ul className="day-notes">{selected.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
-
-        <ol className="garment-list">
-          {selected.garments.map((g, i) => {
-            const def = GARMENTS[g.id];
-            const current = step !== null && i === step - 1;
-            const later = step !== null && i >= step;
-            return (
-              <li
-                key={g.id}
-                className={`${current ? 'current' : ''} ${later ? 'later' : ''}`}
-                onMouseEnter={() => setHighlight(g.id)}
-                onMouseLeave={() => setHighlight(null)}
-              >
-                <div className="garment-head">
-                  <strong>{def.name}</strong>
-                  {g.color && <span className="swatch" style={{ background: COLOR_INFO[g.color].css }} title={COLOR_INFO[g.color].name} />}
-                  <span className={`rule rule-${g.rule.toLowerCase()}`}>{RULE_LABEL[g.rule]}</span>
-                  {g.hidden && <span className="muted">(worn underneath)</span>}
-                </div>
-                <div>{g.note}</div>
-                {(current || step === null) && (
-                  <details open={current}>
-                    <summary className="muted">About the {def.name.toLowerCase()}</summary>
-                    <p>{def.description}</p>
-                    {def.meaning && <p><em>Meaning:</em> {def.meaning}</p>}
-                    {def.prayer && <p className="prayer">&ldquo;{def.prayer}&rdquo;<br /><span className="muted">{PRAYER_SOURCE}</span></p>}
-                    <p className="source">Source: {def.source}</p>
-                  </details>
+      <div className="commission-list">
+        {items.map(({ item, title, color: c }) => {
+          const stats = statsFor(item, state.vestmentDesign);
+          const owned = ownedFor(state.sacristy, item, c);
+          const fx = commissionEffects(state, item, c);
+          const blocked = commissionBlockedReason(state, item, c);
+          return (
+            <div key={item} className="commission-card">
+              <strong>{title}</strong>
+              <div className="muted">Now: {owned ? `${owned.label} (beauty ${owned.beauty})` : 'none in the sacristy'}</div>
+              <div>New: beauty {stats.beauty}, lasts ~{lifespanYears(stats.durability)} years</div>
+              <div>
+                {fx.faith > 0 ? (
+                  <span className="good">Faith +{fx.faith}, cathedral attendance +{fx.attendance}%</span>
+                ) : (
+                  <span className="muted">No more beautiful than what you have: no effect.</span>
                 )}
-              </li>
-            );
-          })}
-        </ol>
+              </div>
+              <button disabled={!!blocked} title={blocked ?? ''} onClick={() => dispatch({ type: 'COMMISSION', item, color: c })}>
+                Commission for {formatMoney(stats.cost)}
+              </button>
+              {blocked && <em className="blocked">{blocked}</em>}
+            </div>
+          );
+        })}
       </div>
+      {order !== 'archbishop' && <p className="muted">Your insignia are designed on the Archbishop&rsquo;s figure.</p>}
+
+      <h4>The cathedral sacristy</h4>
+      <ul className="sacristy-list">
+        {ALL_COLORS.map((c) => {
+          const o = state.sacristy.sets[c];
+          return (
+            <li key={c}>
+              <span className="swatch" style={{ background: COLOR_INFO[c].css }} /> {COLOR_INFO[c].name}:{' '}
+              {o ? <>{o.label} <span className="muted">(beauty {o.beauty})</span></> : <span className="muted">none</span>}
+            </li>
+          );
+        })}
+        <li>Linens: {state.sacristy.linens.label} <span className="muted">(beauty {state.sacristy.linens.beauty})</span></li>
+        <li>Insignia: {state.sacristy.insignia.label} <span className="muted">(beauty {state.sacristy.insignia.beauty})</span></li>
+      </ul>
     </div>
   );
 }

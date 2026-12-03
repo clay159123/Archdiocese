@@ -156,25 +156,71 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .vestments h2 { margin-top: 0.25rem; margin-bottom: 0.1rem; }
 .vest-controls { display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: center; margin: 0.75rem 0; }
 .vest-controls > span { display: inline-flex; gap: 0.3rem; align-items: center; flex-wrap: wrap; }
-.vest-figures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
-.vest-figure-card { display: flex; flex-direction: column; align-items: center; padding: 0.5rem; background: linear-gradient(#fffdf8, #f1e8d6); }
-.vest-figure-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
-.vestment-figure { width: 100%; max-width: 220px; height: auto; }
-.garment.highlighted { filter: drop-shadow(0 0 4px #e0a800) drop-shadow(0 0 2px #e0a800); }
-.vest-detail { margin-top: 1rem; border-top: 3px double var(--gold); padding-top: 0.75rem; }
-.vest-stepper { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.5rem; }
-.garment-list { padding-left: 1.4rem; }
-.garment-list li { padding: 0.45rem 0.4rem; border-bottom: 1px solid var(--border); }
-.garment-list li.current { background: #fbf3df; }
-.garment-list li.later { opacity: 0.45; }
+.vestment-figure { width: 100%; height: auto; display: block; }
+.garment.highlighted { filter: drop-shadow(0 0 1.5px rgba(224, 168, 0, 0.8)); }
 .garment-head { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
 .rule { font-size: 0.7rem; border-radius: 3px; padding: 0 4px; color: white; }
 .rule-law { background: var(--accent); }
 .rule-custom { background: #7a6a58; }
 .rule-regional { background: #2f5f8a; }
-.garment-list details p { margin: 0.3rem 0; }
 .prayer { font-style: italic; }
+
+/* Vestment designer: figure stays in view beside (or above) the choices. */
+.vest-workspace { display: grid; grid-template-columns: minmax(240px, 340px) 1fr; gap: 1.25rem; align-items: start; margin-top: 0.75rem; }
+.vest-stage {
+  position: sticky; top: 0.5rem; background: linear-gradient(#fffdf8, #f1e8d6); border: 1px solid var(--border);
+  border-radius: 8px; padding: 0.5rem; display: flex; flex-direction: column; gap: 0.4rem;
+}
+.vest-stage-figure { max-height: 62vh; display: flex; justify-content: center; }
+.vest-stage-figure .vestment-figure { max-height: 62vh; width: auto; max-width: 100%; }
+.vest-stage-stats { font-size: 0.8rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.stage-caption { font-style: italic; }
+.stat-line { display: grid; grid-template-columns: 1fr; gap: 1px; border-top: 1px solid var(--border); padding-top: 0.25rem; }
+.vest-steps { min-width: 0; }
+.step-chips { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+.step-chips button { font-size: 0.8rem; padding: 0.25rem 0.5rem; }
+.step-chips button.has-choices::after { content: ' \2022'; color: var(--gold); font-weight: bold; }
+.step-chips button.active { background: var(--accent); color: white; border-color: var(--accent); }
+.step-nav { display: flex; justify-content: space-between; margin: 0.6rem 0; }
+.step-nav .primary { background: var(--accent); color: white; border-color: var(--accent); font-weight: bold; }
+.step-panel { border-top: 3px double var(--gold); padding-top: 0.5rem; }
+.step-panel h3 { margin: 0.2rem 0; color: var(--accent); }
+.step-panel h4 { margin: 0.9rem 0 0.15rem; }
+.slot-help { font-size: 0.85rem; margin-bottom: 0.4rem; }
+.no-choice { font-style: italic; background: #fbf3df; padding: 0.5rem; border-radius: 6px; }
+.option-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0.5rem; }
+.option-card { display: flex; flex-direction: column; align-items: stretch; text-align: left; gap: 0.2rem; padding: 0.5rem; }
+.option-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; background: #fbf3df; }
+.option-name { font-weight: bold; }
+.option-cost { font-size: 0.8rem; color: var(--accent); }
+.option-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.25; }
+.option-note { font-size: 0.75rem; font-style: italic; color: var(--bad); }
+.pips { display: grid; grid-template-columns: 4.8rem 1fr 1.6rem; align-items: center; gap: 0.3rem; font-size: 0.75rem; }
+.pips-label { color: var(--muted); }
+.pips-track { height: 6px; background: #eadfcb; border-radius: 3px; overflow: hidden; }
+.pips-fill { display: block; height: 100%; background: var(--gold); }
+.pips-value { text-align: right; }
+.commission-colors { display: flex; gap: 0.3rem; flex-wrap: wrap; align-items: center; margin: 0.5rem 0; }
+.commission-colors button { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.8rem; padding: 0.25rem 0.5rem; }
+.commission-colors button.active { border-color: var(--accent); background: #fbf3df; font-weight: bold; }
+.commission-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.6rem; }
+.commission-card { border: 1px solid var(--border); border-radius: 6px; padding: 0.6rem; display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.9rem; }
+.commission-card .good { color: var(--good); }
+.commission-card .blocked { color: var(--bad); font-size: 0.8rem; }
+.sacristy-list { list-style: none; padding: 0; font-size: 0.9rem; }
+.sacristy-list li { padding: 0.15rem 0; }
+.sacristy-list .swatch { vertical-align: middle; width: 0.8rem; height: 0.8rem; }
+
 @media (max-width: 800px) {
-  .vest-figures { gap: 0.3rem; }
-  .vest-figure-card { padding: 0.2rem; font-size: 0.75rem; }
+  .vest-workspace { grid-template-columns: 1fr; gap: 0.5rem; }
+  .vest-stage { top: 0; z-index: 5; flex-direction: row; align-items: center; border-radius: 0 0 8px 8px; box-shadow: 0 4px 8px #0002; }
+  .vest-stage-figure { flex: 0 0 auto; }
+  .vest-stage-figure .vestment-figure { height: 34vh; max-height: 34vh; }
+  .vest-stage-stats { flex: 1; min-width: 0; font-size: 0.72rem; }
+  .pips { grid-template-columns: 3.8rem 1fr 1.4rem; }
+  .step-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.3rem; }
+  .step-chips button { flex: 0 0 auto; }
+  .option-grid { grid-template-columns: 1fr 1fr; }
+  .option-desc { display: none; }
+  .option-card.active .option-desc { display: block; }
 }

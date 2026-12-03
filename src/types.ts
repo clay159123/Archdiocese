@@ -145,6 +145,10 @@ export interface GameState {
   log: LogEntry[];
   nextLogId: number;
   rngSeed: number;
+  /** The archdiocese's vestment design, edited in the Vestments tab. */
+  vestmentDesign: VestmentDesign;
+  /** What the cathedral sacristy owns. */
+  sacristy: Sacristy;
 }
 
 /** week: one week. month: up to 4 weeks. feast: up to 26 weeks. Skips stop at a week with a major celebration. */
@@ -154,6 +158,8 @@ export type GameAction =
   | { type: 'ADVANCE'; mode: AdvanceMode }
   | { type: 'TAKE_ACTION'; action: ActionType; parishId?: string }
   | { type: 'LOAD'; state: GameState }
+  | { type: 'SET_DESIGN'; key: DesignKey; value: string }
+  | { type: 'COMMISSION'; item: CommissionItem; color?: LiturgicalColor }
   | { type: 'NEW_GAME' };
 
 // TODO: clergy (priests, deacons, bishops), assignments, ordinations.
@@ -194,7 +200,7 @@ export interface GarmentDef {
   source: string;
 }
 
-export type ChasubleStyle = 'gothic' | 'roman';
+export type ChasubleStyle = 'gothic' | 'roman' | 'borromean' | 'spanish' | 'monastic';
 export type MitreKind = 'simplex' | 'auriphrygiata' | 'pretiosa';
 
 /** One garment as worn on a given day. */
@@ -225,4 +231,42 @@ export interface Vesting {
   garments: VestedGarment[];
   mitre?: MitreKind;
   notes: string[];
+}
+
+// ---------- Vestment design and the sacristy ----------
+
+export type DesignKey =
+  | 'chasubleCut'
+  | 'dalmaticCut'
+  | 'stoleShape'
+  | 'fabric'
+  | 'orphrey'
+  | 'symbol'
+  | 'embroidery'
+  | 'albStyle'
+  | 'amice'
+  | 'cincture'
+  | 'mitreStyle'
+  | 'crosier'
+  | 'pectoralCross'
+  | 'ring';
+
+export type VestmentDesign = Record<DesignKey, string>;
+
+/** set: chasuble, dalmatics, and stoles in one color. linens: alb, amice, cincture. insignia: the archbishop's. */
+export type CommissionItem = 'set' | 'linens' | 'insignia';
+
+export interface OwnedVestments {
+  /** Short description, e.g. "Gothic, silk brocade, hand goldwork". */
+  label: string;
+  beauty: number;
+  durability: number;
+  /** Week (day number of its Sunday) it was acquired; null for what the cathedral already had. */
+  acquired: number | null;
+}
+
+export interface Sacristy {
+  sets: Partial<Record<LiturgicalColor, OwnedVestments>>;
+  linens: OwnedVestments;
+  insignia: OwnedVestments;
 }

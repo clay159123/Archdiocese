@@ -1,3 +1,4 @@
+import { SLOTS } from '../data/vestments/options';
 import type {
   ClericalOrder,
   LiturgicalColor,
@@ -81,7 +82,7 @@ export function vestFor(order: ClericalOrder, day: LiturgicalDay, opts: VestingO
     }
     g.push({
       id: 'chasuble', color, rule: 'LAW',
-      note: `${opts.chasubleStyle === 'gothic' ? 'Gothic (full) cut' : 'Roman (fiddleback) cut'}; both are permitted. Proper to the celebrant at Mass (GIRM 337).`,
+      note: `${SLOTS.chasubleCut.options.find((o) => o.id === opts.chasubleStyle)?.label ?? 'Gothic'} cut; every historical cut is permitted. Proper to the celebrant at Mass (GIRM 337).`,
     });
   }
 

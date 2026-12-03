@@ -22,7 +22,11 @@ See [calendar design](docs/design/calendar.md).
 **Done (3a):** Vestments tab; deacon, priest, and archbishop figures vested for any day; color options
 (rose, gold, black where permitted); Gothic or Roman chasuble; solemn Mass (dalmatic and pallium);
 mitre by custom; step-by-step vesting with each garment's rule, meaning, source, and traditional prayer.
-**Next:** the customizer (fabric, orphreys, symbols, lace), sacristy inventories, choir and street dress.
+**Done (3b):** the designer. Every vesting step has choices (cut, fabric, orphreys, symbol, embroidery, lace,
+cincture, amice apparel, mitre shape, crosier, pectoral cross, ring), each drawn differently and rated for cost,
+beauty, and durability; commission sets in any color, linens, and insignia for the cathedral sacristy, raising
+Faith and cathedral attendance when they improve on what you own.
+**Next:** wear and retirement, blessing, parish sacristies, choir and street dress.
 
 Paper-doll figures; every Ordinary Form vestment and bishop's insignia; correct colors by day;
 the vestment customizer (cut, fabric, orphreys, embroidery, lace); sacristy inventories,

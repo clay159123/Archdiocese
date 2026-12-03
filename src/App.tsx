@@ -53,7 +53,7 @@ export default function App() {
       </nav>
       {tab === 'vestments' && (
         <section className="panel">
-          <VestmentsPanel weekStart={state.weekStart} />
+          <VestmentsPanel state={state} dispatch={dispatch} />
         </section>
       )}
       {tab === 'calendar' && (
