@@ -8,7 +8,6 @@ import {
   ALL_COLORS,
   appearanceFor,
   fitFor,
-  targetMood,
   tierFor,
   resolveTier,
   TIERS,
@@ -84,11 +83,6 @@ const SEASON: Record<LiturgicalColor, { when: string; tip: string }> = {
   none: { when: '', tip: '' },
 };
 
-/** For each color, the sets (lavish, standard, plain) an option suits perfectly. */
-function goodFor(mood: number): { color: LiturgicalColor; tiers: Tier[] }[] {
-  return ALL_COLORS.map((c) => ({ color: c, tiers: TIERS.filter((t) => Math.abs(mood - targetMood(c, t)) <= 0.5) })).filter((x) => x.tiers.length);
-}
-
 /** The best choice in each slot for one color and set, as a tip. */
 function bestChoices(color: LiturgicalColor, tier: Tier): string {
   const keys: DesignKey[] = ['fabric', 'orphrey', 'orphreyColor', 'symbol', 'embroidery', 'edging'];
@@ -118,7 +112,7 @@ function Pips({ value, label }: { value: number; label: string }) {
   );
 }
 
-function OptionCard({ slot, opt, color, tier = 'standard', selected, onPick }: { slot: DesignKey; opt: VestOption; color: LiturgicalColor; tier?: Tier; selected: boolean; onPick: () => void }) {
+function OptionCard({ slot, opt, color, tier = 'standard', order = 'archbishop', selected, onPick }: { slot: DesignKey; opt: VestOption; color: LiturgicalColor; tier?: Tier; order?: ClericalOrder; selected: boolean; onPick: () => void }) {
   const cost = MULTIPLIER_SLOTS.includes(slot) ? `×${opt.cost} cost` : opt.cost === 0 ? 'No cost' : formatMoney(opt.cost);
   const seasonal = opt.mood !== undefined;
   return (
@@ -128,19 +122,23 @@ function OptionCard({ slot, opt, color, tier = 'standard', selected, onPick }: {
       {seasonal && (
         <span className={`option-mood mood-${MOOD_WORD(opt.mood!).toLowerCase()}`}>{MOOD_WORD(opt.mood!)}</span>
       )}
-      {seasonal && opt.beauty >= 6 && (
-        <span className="good-for" title="Colors and sets (Lavish, Standard, Plain) this choice suits perfectly">
-          Best for:{' '}
-          {goodFor(opt.mood!).map(({ color: c, tiers }) => (
-            <span key={c} className={`good-chip ${c === color ? 'current' : ''}`}>
-              <span className="swatch" style={{ background: COLOR_INFO[c].css }} />
-              {tiers.map((t) => (
-                <span key={t} className={c === color && t === tier ? 'here' : ''}>{TIER_NAME[t][0]}</span>
-              ))}
-            </span>
-          ))}
-        </span>
-      )}
+      {seasonal && (() => {
+        // Only the color being designed: which of its sets (Lavish, Standard, Plain) this suits best.
+        // A set counts when this option scores at or near the top of its group for that set.
+        const rivals = SLOTS[slot].options.filter((o) => !o.onlyFor || o.onlyFor.includes(order));
+        const tiers = TIERS.filter((t) => fitFor(opt, color, t) >= Math.max(...rivals.map((o) => fitFor(o, color, t))) - 0.3);
+        const name = COLOR_INFO[color].name.toLowerCase();
+        return tiers.length ? (
+          <span className="good-for" title="Lavish, Standard, Plain">
+            Best for {name}:{' '}
+            {tiers.map((t) => (
+              <span key={t} className={`tier-mark ${t === tier ? 'here' : ''}`}>{TIER_NAME[t]}</span>
+            ))}
+          </span>
+        ) : (
+          <span className="good-for not-ideal">Not ideal for any {name} set</span>
+        );
+      })()}
       <Pips value={fitFor(opt, color, tier)} label={seasonal ? `Fit: ${TIER_NAME[tier]} ${COLOR_INFO[color].name.toLowerCase()}` : 'Beauty'} />
       <Pips value={opt.durability} label="Durability" />
       <span className="option-desc">{opt.description}</span>
@@ -528,8 +526,8 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
                   </ul>
                   <div className="muted small">
                     Fit is scored for this color and set: the same choice can suit one season or set and not another. Cuts are a
-                    matter of taste; only cheap polyester scores poorly everywhere. On each option, the letters show the colors and
-                    sets (Lavish, Standard, Plain) it suits best.
+                    matter of taste; only cheap polyester scores poorly everywhere. Each option shows which of this color&rsquo;s sets it
+                    suits best.
                   </div>
                 </div>
               )}
@@ -550,6 +548,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
                             slot={key}
                             color={vesting.color}
                             tier={shownTier}
+                            order={order}
                             opt={opt}
                             selected={design[key] === opt.id}
                             onPick={() => dispatch({ type: 'SET_DESIGN', order, color: vesting.color, tier: shownTier, key, value: opt.id })}
