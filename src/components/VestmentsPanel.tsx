@@ -716,10 +716,11 @@ function CommissionPanel({ state, dispatch, testMode, order, color, tier, items,
 }
 
 /** One cell of the sacristy table: the lavish, standard, and plain sets in one color. */
-function TierCell({ get, pending }: { get: (t: Tier) => OwnedVestments | undefined; pending: (t: Tier) => PendingCommission | undefined }) {
+function TierCell({ color, get, pending }: { color: LiturgicalColor; get: (t: Tier) => OwnedVestments | undefined; pending: (t: Tier) => PendingCommission | undefined }) {
+  const used = TIERS.filter((t) => tierUsage(color)[t].days > 0);
   return (
     <td className="tier-cell">
-      {TIERS.map((t) => {
+      {used.map((t) => {
         const v = get(t);
         const p = pending(t);
         return (
@@ -756,7 +757,7 @@ function SacristyOverview({ state, dispatch, testMode }: Props) {
               <tr key={o}>
                 <th>{ORDER_LABEL[o]}</th>
                 {ALL_COLORS.map((c) => (
-                  <TierCell key={c} get={(t) => sacristy.colored[colorKey(o, c, t)]} pending={pend('vestments', o, c)} />
+                  <TierCell key={c} color={c} get={(t) => sacristy.colored[colorKey(o, c, t)]} pending={pend('vestments', o, c)} />
                 ))}
                 <td title={sacristy.linens[o]?.label}>{sacristy.linens[o]?.beauty ?? '–'}</td>
               </tr>
@@ -765,7 +766,7 @@ function SacristyOverview({ state, dispatch, testMode }: Props) {
               <tr key={`cope-${o}`} className="cope-row">
                 <th>{ORDER_LABEL[o].replace('You (Archbishop)', 'Your')} cope</th>
                 {ALL_COLORS.map((c) => (
-                  <TierCell key={c} get={(t) => sacristy.copes[colorKey(o, c, t)]} pending={pend('cope', o, c)} />
+                  <TierCell key={c} color={c} get={(t) => sacristy.copes[colorKey(o, c, t)]} pending={pend('cope', o, c)} />
                 ))}
                 <td />
               </tr>
@@ -773,14 +774,14 @@ function SacristyOverview({ state, dispatch, testMode }: Props) {
             <tr className="altar-row">
               <th>Altar</th>
               {ALL_COLORS.map((c) => (
-                <TierCell key={c} get={(t) => sacristy.altar[altarKey(c, t)]} pending={pend('altar', null, c)} />
+                <TierCell key={c} color={c} get={(t) => sacristy.altar[altarKey(c, t)]} pending={pend('altar', null, c)} />
               ))}
               <td />
             </tr>
           </tbody>
         </table>
       </div>
-      <div className="muted small">L, S, P: the lavish, standard, and plain sets. Numbers are beauty or fit, out of 10; – means none (the nearest set is used). ⏳ = on order.</div>
+      <div className="muted small">L, S, P: the lavish, standard, and plain sets (only those the color uses). Numbers are beauty or fit, out of 10; – means none (the nearest set is used). ⏳ = on order.</div>
       <p>
         Your insignia: {sacristy.insignia.label} <span className="muted">(beauty {sacristy.insignia.beauty})</span>
         <br />

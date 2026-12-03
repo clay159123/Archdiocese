@@ -418,9 +418,15 @@ function initial(item: CommissionItem, order: ClericalOrder, label: string, colo
   return { label, design: pick(DEFAULT_DESIGN, KEYS_OF[item]), beauty: stats.beauty, durability: stats.durability, acquired: null };
 }
 
+/** Where a color's single starting set is filed: standard if the color uses it, else its most used set. */
+export function starterTier(color: LiturgicalColor): Tier {
+  const u = tierUsage(color);
+  return u.standard.days > 0 ? 'standard' : TIERS.reduce((a, b) => (u[b].days > u[a].days ? b : a));
+}
+
 /**
- * The cathedral starts with one serviceable, unremarkable set in each of the four main colors (counted as the
- * standard set and used every day), and nothing in rose, gold, or black.
+ * The cathedral starts with one serviceable, unremarkable set in each of the four main colors (filed under a
+ * set the color uses, and used every day until others are bought), and nothing in rose, gold, or black.
  */
 export function startingSacristy(): Sacristy {
   const colored: Sacristy['colored'] = {};
@@ -428,11 +434,11 @@ export function startingSacristy(): Sacristy {
   const copes: Sacristy['copes'] = {};
   const altar: Sacristy['altar'] = {};
   for (const c of ['white', 'red', 'green', 'violet'] as const) {
-    altar[altarKey(c)] = initial('altar', 'archbishop', 'White cloth; polyester chalice veil', c);
+    altar[altarKey(c, starterTier(c))] = initial('altar', 'archbishop', 'White cloth; polyester chalice veil', c);
   }
   for (const order of ORDERS) {
     for (const c of ['white', 'red', 'green', 'violet'] as const) {
-      colored[colorKey(order, c)] = initial('vestments', order, 'Older polyester vestments', c);
+      colored[colorKey(order, c, starterTier(c))] = initial('vestments', order, 'Older polyester vestments', c);
     }
     // A white cope for Benediction, and nothing else.
     copes[colorKey(order, 'white')] = initial('cope', order, 'Older polyester cope', 'white');

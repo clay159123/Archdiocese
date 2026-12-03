@@ -1,6 +1,6 @@
-import type { ClericalOrder, ColorKey, GameState, OwnedVestments, Sacristy, VestmentDesign } from './types';
+import type { ClericalOrder, ColorKey, GameState, LiturgicalColor, OwnedVestments, Sacristy, Tier, VestmentDesign } from './types';
 import { DEFAULT_DESIGN } from './data/vestments/options';
-import { bookFrom, startingSacristy } from './engine/vestmentDesign';
+import { bookFrom, startingSacristy, tierUsage } from './engine/vestmentDesign';
 import { DEFAULT_ARMS } from './data/heraldry';
 
 // Saves from version 1 (monthly turns) are not compatible with weekly turns.
@@ -49,9 +49,47 @@ function withTier<T>(record: Partial<Record<string, T>> | undefined): Partial<Re
   );
 }
 
+/**
+ * Moves sets filed under a set their color never uses (e.g. the starting violet set, once filed as
+ * standard) to the color's most used set, if that one is empty; starting sets there are dropped,
+ * since the fresh starting sacristy supplies them.
+ */
+function fixUnusedTiers(record: Partial<Record<string, OwnedVestments>>): Partial<Record<string, OwnedVestments>> {
+  const out: Partial<Record<string, OwnedVestments>> = {};
+  const entries = Object.entries(record).filter(([, v]) => v) as [string, OwnedVestments][];
+  for (const [k, v] of entries) {
+    const parts = k.split(':');
+    const tier = parts[parts.length - 1] as Tier;
+    const color = parts[parts.length - 2] as LiturgicalColor;
+    const u = tierUsage(color);
+    if (u[tier].days > 0) { out[k] = out[k] ?? v; continue; }
+    if (v.acquired === null) continue;
+    const best = (['lavish', 'standard', 'plain'] as Tier[]).reduce((a, b) => (u[b].days > u[a].days ? b : a));
+    const moved = [...parts.slice(0, -1), best].join(':');
+    if (!record[moved]) out[moved] = v;
+  }
+  return out;
+}
+
 /** The vestments the cathedral started with are re-scored if the scoring has changed since the save. */
 function refreshStarter(sacristy: Sacristy): Sacristy {
   const fresh = startingSacristy();
+  sacristy = {
+    ...sacristy,
+    colored: fixUnusedTiers(sacristy.colored) as Sacristy['colored'],
+    copes: fixUnusedTiers(sacristy.copes ?? {}) as Sacristy['copes'],
+    altar: fixUnusedTiers(sacristy.altar ?? {}) as Sacristy['altar'],
+  };
+  // A starting set dropped above is replaced by the fresh one, filed in the right set.
+  for (const [k, v] of Object.entries(fresh.colored)) {
+    const [o, c] = k.split(':');
+    const hasColor = Object.keys(sacristy.colored).some((x) => x.startsWith(`${o}:${c}:`));
+    if (!hasColor) sacristy.colored = { ...sacristy.colored, [k]: v };
+  }
+  for (const [k, v] of Object.entries(fresh.altar)) {
+    const [c] = k.split(':');
+    if (!Object.keys(sacristy.altar).some((x) => x.startsWith(`${c}:`))) sacristy.altar = { ...sacristy.altar, [k]: v };
+  }
   const colored = { ...sacristy.colored };
   for (const [k, v] of Object.entries(colored) as [ColorKey, OwnedVestments][]) {
     if (v.acquired === null && fresh.colored[k]) colored[k] = fresh.colored[k];

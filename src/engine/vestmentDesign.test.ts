@@ -242,3 +242,14 @@ describe('how often each set is used', () => {
     expect(gameReducer(s, { type: 'COMMISSION', item: 'vestments', order: 'priest', color: 'violet', tier: 'standard' })).toBe(s);
   });
 });
+
+describe('starting sets', () => {
+  it('files each color’s starting set under a set the color uses', () => {
+    const s = createStartingState(1);
+    expect(s.sacristy.colored[colorKey('priest', 'violet', 'standard')]).toBeUndefined();
+    expect(s.sacristy.colored[colorKey('priest', 'violet', 'plain')]).toBeDefined();
+    expect(s.sacristy.colored[colorKey('priest', 'green', 'standard')]).toBeDefined();
+    // Still used on violet Sundays until a lavish set is bought.
+    expect(resolveTier(s.sacristy, 'vestments', 'priest', 'violet', 'lavish')).toBe('plain');
+  });
+});
