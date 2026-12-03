@@ -454,20 +454,39 @@ function Chasuble({ color, d: design, ids }: { color: LiturgicalColor; d: Vestme
   );
 }
 
+const WOOL = '#f8f6f0';
+const WOOL_EDGE = '#cfc9bb';
+
+/** The back of the pallium's ring, resting on the shoulders behind the neck. Drawn beneath the collar and head. */
+function PalliumBack() {
+  return (
+    <g fill="none">
+      <path d="M66,94 Q100,72 134,94" stroke={WOOL_EDGE} strokeWidth="8" />
+      <path d="M66,94 Q100,72 134,94" stroke={WOOL} strokeWidth="6.5" />
+    </g>
+  );
+}
+
+/** The front of the ring, across the chest, and the pendant hanging down the front (CE 62). */
 function Pallium() {
-  const cross = (x: number, y: number, s = 5) => (
-    <path key={`${x}-${y}`} d={`M${x},${y - s} v${2 * s} M${x - s},${y} h${2 * s}`} stroke="#111" strokeWidth="2.2" />
+  const cross = (x: number, y: number, s = 4.5) => (
+    <path key={`${x}-${y}`} d={`M${x},${y - s} v${2 * s} M${x - s},${y} h${2 * s}`} stroke="#111" strokeWidth="2" />
   );
   return (
     <g>
-      <ellipse cx="100" cy="96" rx="32" ry="13" stroke="#f8f6f0" strokeWidth="7" fill="none" />
-      <rect x="96" y="106" width="8" height="96" fill="#f8f6f0" />
-      <rect x="96" y="198" width="8" height="8" fill="#111" />
-      {cross(100, 128)}
-      {cross(100, 170)}
-      {cross(72, 98, 3.5)}
-      {cross(128, 98, 3.5)}
-      <circle cx="100" cy="110" r="2" fill={GOLD} />
+      <g fill="none">
+        <path d="M66,94 Q100,128 134,94" stroke={WOOL_EDGE} strokeWidth="8" />
+        <path d="M66,94 Q100,128 134,94" stroke={WOOL} strokeWidth="6.5" />
+      </g>
+      <rect x="95.5" y="110" width="9" height="94" fill={WOOL} stroke={WOOL_EDGE} strokeWidth="0.8" />
+      <rect x="95.5" y="198" width="9" height="8" fill="#111" />
+      {cross(100, 140)}
+      {cross(100, 178)}
+      {cross(76, 104, 3)}
+      {cross(124, 104, 3)}
+      {/* Pins at the front and on the left shoulder (the viewer's right); the third is at the back. */}
+      <circle cx="100" cy="114" r="1.6" fill={GOLD} stroke={GOLD_DARK} strokeWidth="0.4" />
+      <circle cx="124" cy="108" r="1.6" fill={GOLD} stroke={GOLD_DARK} strokeWidth="0.4" />
     </g>
   );
 }
@@ -618,6 +637,7 @@ export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, step,
       {shown.map((g) => (
         <g key={g.id} className={highlight === g.id ? 'garment highlighted' : 'garment'}>
           {layer[g.id]()}
+          {g.id === outer && has('pallium') && <PalliumBack />}
           {g.id === outer && apparel && has('amice') && <Apparel color={vesting.color} ids={ids} />}
         </g>
       ))}

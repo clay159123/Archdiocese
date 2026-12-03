@@ -145,8 +145,8 @@ export interface GameState {
   log: LogEntry[];
   nextLogId: number;
   rngSeed: number;
-  /** The archdiocese's vestment design, edited in the Vestments tab. */
-  vestmentDesign: VestmentDesign;
+  /** Vestment designs, edited in the Vestments tab. */
+  designs: DesignBook;
   /** What the cathedral sacristy owns. */
   sacristy: Sacristy;
 }
@@ -158,8 +158,9 @@ export type GameAction =
   | { type: 'ADVANCE'; mode: AdvanceMode }
   | { type: 'TAKE_ACTION'; action: ActionType; parishId?: string }
   | { type: 'LOAD'; state: GameState }
-  | { type: 'SET_DESIGN'; key: DesignKey; value: string }
-  | { type: 'COMMISSION'; item: CommissionItem; color?: LiturgicalColor }
+  | { type: 'SET_DESIGN'; order: ClericalOrder; color: LiturgicalColor; key: DesignKey; value: string }
+  | { type: 'COPY_DESIGN'; order: ClericalOrder; color: LiturgicalColor; to: 'colors' | 'clerics' }
+  | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor }
   | { type: 'NEW_GAME' };
 
 // TODO: clergy (priests, deacons, bishops), assignments, ordinations.
@@ -218,6 +219,8 @@ export interface VestedGarment {
 export interface VestingOptions {
   /** Use an alternate permitted color (rose, gold, black...). */
   color?: LiturgicalColor;
+  /** Show the color even if it isn't permitted on this day (for designing). */
+  anyColor?: boolean;
   chasubleStyle: ChasubleStyle;
   /** A stational or more solemn Mass (dalmatic under the chasuble and pallium for the archbishop). */
   solemn: boolean;
@@ -253,20 +256,48 @@ export type DesignKey =
 
 export type VestmentDesign = Record<DesignKey, string>;
 
-/** set: chasuble, dalmatics, and stoles in one color. linens: alb, amice, cincture. insignia: the archbishop's. */
-export type CommissionItem = 'set' | 'linens' | 'insignia';
+/** vestments: the colored vestments of one cleric in one color. linens: alb, amice, cincture. insignia: the archbishop's. */
+export type CommissionItem = 'vestments' | 'linens' | 'insignia';
+
+/** Key for one cleric's vestments in one color, e.g. "priest:violet". */
+export type ColorKey = `${ClericalOrder}:${LiturgicalColor}`;
+
+/**
+ * Designs are kept separately for each cleric and, for colored vestments, each color.
+ * Each holds only the choices for its own group of keys.
+ */
+export interface DesignBook {
+  colored: Partial<Record<ColorKey, Partial<VestmentDesign>>>;
+  linens: Partial<Record<ClericalOrder, Partial<VestmentDesign>>>;
+  insignia: Partial<VestmentDesign>;
+}
 
 export interface OwnedVestments {
-  /** Short description, e.g. "Gothic, silk brocade, hand goldwork". */
+  /** Short description, e.g. "Gothic cut, silk brocade, hand goldwork". */
   label: string;
+  /** The choices it was made with (only its own group of keys). */
+  design: Partial<VestmentDesign>;
   beauty: number;
   durability: number;
   /** Week (day number of its Sunday) it was acquired; null for what the cathedral already had. */
   acquired: number | null;
 }
 
+export interface PendingCommission extends OwnedVestments {
+  id: number;
+  item: CommissionItem;
+  order: ClericalOrder;
+  color?: LiturgicalColor;
+  cost: number;
+  /** Week it was ordered and week it will be delivered (day numbers of Sundays). */
+  ordered: number;
+  due: number;
+}
+
 export interface Sacristy {
-  sets: Partial<Record<LiturgicalColor, OwnedVestments>>;
-  linens: OwnedVestments;
+  colored: Partial<Record<ColorKey, OwnedVestments>>;
+  linens: Partial<Record<ClericalOrder, OwnedVestments>>;
   insignia: OwnedVestments;
+  pending: PendingCommission[];
+  nextId: number;
 }

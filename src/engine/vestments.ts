@@ -51,7 +51,7 @@ export const MITRE_NAMES: Record<MitreKind, string> = {
 
 export function vestFor(order: ClericalOrder, day: LiturgicalDay, opts: VestingOptions): Vesting {
   const colorOptions = permittedColors(day);
-  const color = opts.color && colorOptions.includes(opts.color) ? opts.color : colorOptions[0];
+  const color = opts.color && (opts.anyColor || colorOptions.includes(opts.color)) ? opts.color : colorOptions[0];
   const isBishop = order === 'archbishop';
   const notes: string[] = [];
   const g: VestedGarment[] = [];
@@ -97,6 +97,7 @@ export function vestFor(order: ClericalOrder, day: LiturgicalDay, opts: VestingO
     g.push({ id: 'ring', rule: 'LAW', note: 'Always worn (CE 58).' });
   }
 
+  if (!colorOptions.includes(color)) notes.push(`Shown in ${color} for designing; ${color} is not used on this day.`);
   if (color === 'rose') notes.push('Rose is permitted on Gaudete and Laetare Sundays (GIRM 346f).');
   if (color === 'gold') notes.push('Gold may be used on more solemn days in the dioceses of the United States in place of white, red, or green.');
   if (color === 'black') notes.push('Black is permitted for the dead (GIRM 346e).');

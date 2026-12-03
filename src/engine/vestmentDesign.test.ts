@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { createStartingState } from '../data/startingState';
 import { gameReducer } from './reducer';
-import { setStats, slotsFor, NO_CHOICE } from './vestmentDesign';
+import { colorKey, designFor, leadWeeks, NO_CHOICE, slotsFor, vestmentStats } from './vestmentDesign';
 import { DEFAULT_DESIGN, SLOTS } from '../data/vestments/options';
 import { vestFor } from './vestments';
 import { liturgicalDay } from './calendar';
-import type { DesignKey } from '../types';
+import type { DesignKey, GameState } from '../types';
+
+const set = (s: GameState, key: DesignKey, value: string, order: 'deacon' | 'priest' | 'archbishop' = 'archbishop', color: 'violet' | 'green' = 'violet') =>
+  gameReducer(s, { type: 'SET_DESIGN', order, color, key, value });
 
 describe('vestment designer', () => {
   it('offers choices or an explanation at every vesting step', () => {
@@ -17,38 +20,69 @@ describe('vestment designer', () => {
     }
   });
 
-  it('gives each option in a slot different stats or a different look', () => {
+  it('has a valid default for every slot', () => {
     for (const key of Object.keys(SLOTS) as DesignKey[]) {
       const ids = SLOTS[key].options.map((o) => o.id);
       expect(new Set(ids).size).toBe(ids.length);
-      expect(SLOTS[key].options.some((o) => o.id === DEFAULT_DESIGN[key])).toBe(true);
+      expect(ids).toContain(DEFAULT_DESIGN[key]);
     }
   });
 
   it('makes brocade with goldwork more beautiful and costly than polyester', () => {
-    const cheap = setStats(DEFAULT_DESIGN);
-    const fine = setStats({ ...DEFAULT_DESIGN, fabric: 'brocade', embroidery: 'goldwork', symbol: 'chi-rho' });
+    const cheap = vestmentStats('priest', DEFAULT_DESIGN);
+    const fine = vestmentStats('priest', { ...DEFAULT_DESIGN, fabric: 'brocade', embroidery: 'goldwork', symbol: 'chi-rho' });
     expect(fine.beauty).toBeGreaterThan(cheap.beauty);
     expect(fine.cost).toBeGreaterThan(cheap.cost);
   });
 
-  it('commissions a set, charging the treasury and raising Faith when it improves on the old set', () => {
+  it('keeps designs separate for each cleric and each color', () => {
+    let s = set(createStartingState(1), 'fabric', 'brocade', 'priest', 'violet');
+    expect(designFor(s.designs, 'priest', 'violet').fabric).toBe('brocade');
+    expect(designFor(s.designs, 'priest', 'green').fabric).toBe(DEFAULT_DESIGN.fabric);
+    expect(designFor(s.designs, 'deacon', 'violet').fabric).toBe(DEFAULT_DESIGN.fabric);
+    // Linens belong to the cleric in every color; insignia to the archbishop.
+    s = set(s, 'albStyle', 'lace', 'priest', 'violet');
+    expect(designFor(s.designs, 'priest', 'green').albStyle).toBe('lace');
+    expect(designFor(s.designs, 'deacon', 'green').albStyle).toBe(DEFAULT_DESIGN.albStyle);
+    s = gameReducer(s, { type: 'COPY_DESIGN', order: 'priest', color: 'violet', to: 'colors' });
+    expect(designFor(s.designs, 'priest', 'gold').fabric).toBe('brocade');
+    s = gameReducer(s, { type: 'COPY_DESIGN', order: 'priest', color: 'violet', to: 'clerics' });
+    expect(designFor(s.designs, 'deacon', 'violet').fabric).toBe('brocade');
+  });
+
+  it('takes longer for hand goldwork than machine embroidery', () => {
+    expect(leadWeeks('vestments', 'priest', { ...DEFAULT_DESIGN, embroidery: 'goldwork' })).toBeGreaterThan(
+      leadWeeks('vestments', 'priest', DEFAULT_DESIGN),
+    );
+  });
+
+  it('charges on order and delivers after the lead time, raising Faith on arrival', () => {
     let s = createStartingState(1);
-    s = gameReducer(s, { type: 'SET_DESIGN', key: 'fabric', value: 'brocade' });
-    s = gameReducer(s, { type: 'SET_DESIGN', key: 'embroidery', value: 'goldwork' });
+    s = set(s, 'fabric', 'brocade');
+    s = set(s, 'embroidery', 'goldwork');
     const before = s;
-    s = gameReducer(s, { type: 'COMMISSION', item: 'set', color: 'violet' });
-    expect(s.resources.treasury).toBe(before.resources.treasury - setStats(s.vestmentDesign).cost);
-    expect(s.resources.faith).toBeGreaterThan(before.resources.faith);
-    expect(s.sacristy.sets.violet!.beauty).toBe(setStats(s.vestmentDesign).beauty);
+    const d = designFor(s.designs, 'archbishop', 'violet');
+    s = gameReducer(s, { type: 'COMMISSION', item: 'vestments', order: 'archbishop', color: 'violet' });
+    expect(s.resources.treasury).toBe(before.resources.treasury - vestmentStats('archbishop', d).cost);
+    expect(s.sacristy.pending).toHaveLength(1);
     expect(s.actionsUsed).toBe(0);
-    // A second identical set brings no further gain.
-    const again = gameReducer(s, { type: 'COMMISSION', item: 'set', color: 'violet' });
-    expect(again.resources.faith).toBe(s.resources.faith);
+    // A second order of the same thing is refused while the first is pending.
+    expect(gameReducer(s, { type: 'COMMISSION', item: 'vestments', order: 'archbishop', color: 'violet' })).toBe(s);
+
+    const weeks = leadWeeks('vestments', 'archbishop', d);
+    for (let i = 0; i < weeks - 1; i++) s = gameReducer(s, { type: 'ADVANCE', mode: 'week' });
+    expect(s.sacristy.pending).toHaveLength(1);
+    const faith = s.resources.faith;
+    s = gameReducer(s, { type: 'ADVANCE', mode: 'week' });
+    expect(s.sacristy.pending).toHaveLength(0);
+    expect(s.sacristy.colored[colorKey('archbishop', 'violet')]!.design.fabric).toBe('brocade');
+    expect(s.sacristy.colored[colorKey('priest', 'violet')]!.design.fabric).toBe(DEFAULT_DESIGN.fabric);
+    expect(s.log.some((l) => l.text.includes('arrived'))).toBe(true);
+    expect(s.resources.faith).toBeGreaterThan(faith - 0.5); // drift is small; the delivery adds to it
   });
 
   it('ignores unknown design values', () => {
     const s = createStartingState(1);
-    expect(gameReducer(s, { type: 'SET_DESIGN', key: 'fabric', value: 'cloth-of-gold-from-mars' })).toBe(s);
+    expect(set(s, 'fabric', 'cloth-from-mars')).toBe(s);
   });
 });

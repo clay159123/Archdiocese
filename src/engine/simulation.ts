@@ -2,6 +2,7 @@ import type { AdvanceMode, GameState, Parish, WeekReport } from '../types';
 import { randomRange } from './rng';
 import { addLog, clamp } from './log';
 import { notableDays, weekDays, weekHasNotableDay } from './time';
+import { deliverCommissions } from './vestmentDesign';
 
 // Tuning constants. The treasury is the consolidated finances of the archdiocese and its parishes.
 export const WEEKS_PER_MONTH = 4.33;
@@ -83,6 +84,8 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
   }
 
   next = { ...next, parishes, resources, weekStart: state.weekStart + 7, actionsUsed: 0, rngSeed: seed };
+
+  next = deliverCommissions(next);
 
   const notable = notableDays(next.weekStart);
   const sunday = weekDays(next.weekStart)[0];

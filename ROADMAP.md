@@ -24,8 +24,10 @@ See [calendar design](docs/design/calendar.md).
 mitre by custom; step-by-step vesting with each garment's rule, meaning, source, and traditional prayer.
 **Done (3b):** the designer. Every vesting step has choices (cut, fabric, orphreys, symbol, embroidery, lace,
 cincture, amice apparel, mitre shape, crosier, pectoral cross, ring), each drawn differently and rated for cost,
-beauty, and durability; commission sets in any color, linens, and insignia for the cathedral sacristy, raising
-Faith and cathedral attendance when they improve on what you own.
+beauty, and durability. Separate designs for the deacon, priest, and archbishop, and for each color. Orders
+to a vestment maker take realistic lead times (weeks for machine work, months for goldwork) and, on delivery,
+raise Faith and cathedral attendance when they improve on what the sacristy owns (weighted by how often the
+color is worn). A sacristy view shows what is actually worn on any day.
 **Next:** wear and retirement, blessing, parish sacristies, choir and street dress.
 
 Paper-doll figures; every Ordinary Form vestment and bishop's insignia; correct colors by day;

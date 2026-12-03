@@ -1,6 +1,5 @@
 import type { GameState, Parish } from '../types';
 import { dn } from '../engine/calendar/dates';
-import { DEFAULT_DESIGN } from './vestments/options';
 import { startingSacristy } from '../engine/vestmentDesign';
 
 export const ACTIONS_PER_WEEK = 1;
@@ -37,7 +36,7 @@ export function createStartingState(seed: number = Date.now()): GameState {
     ],
     nextLogId: 1,
     rngSeed: seed >>> 0,
-    vestmentDesign: { ...DEFAULT_DESIGN },
+    designs: { colored: {}, linens: {}, insignia: {} },
     sacristy: startingSacristy(),
   };
 }
