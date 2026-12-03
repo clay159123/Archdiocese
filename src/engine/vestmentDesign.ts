@@ -199,8 +199,25 @@ export function rankAdjusted(d: VestmentDesign, order: ClericalOrder): VestmentD
   return d;
 }
 
-/** How much richer than the set each rank is expected to be, for scoring fit. */
-export const RANK_SHIFT: Record<ClericalOrder, number> = { archbishop: 0.5, priest: 0, deacon: -0.5 };
+/** How many steps rank moves a choice: the archbishop's embroidery and edging up one, the deacon's edging down one. */
+export function rankStep(order: ClericalOrder, key: DesignKey): number {
+  if (order === 'archbishop' && (key === 'embroidery' || key === 'edging')) return 1;
+  if (order === 'deacon' && key === 'edging') return -1;
+  return 0;
+}
+
+/**
+ * Fit of an option for one cleric. Where rank moves a choice a step, the option is judged as the set-level
+ * choice it corresponds to, so the archbishop's richer embroidery is not marked down for being richer.
+ * Everything else is judged the same for every cleric.
+ */
+export function rankFit(order: ClericalOrder, key: DesignKey, opt: VestOption, color: LiturgicalColor, tier: Tier): number {
+  const by = rankStep(order, key);
+  if (!by) return fitFor(opt, color, tier);
+  const steps = key === 'embroidery' ? EMBROIDERY_STEPS : EDGING_STEPS;
+  const base = SLOTS[key].options.find((o) => o.id === step(steps, opt.id, -by)) ?? opt;
+  return fitFor(base, color, tier);
+}
 
 /** Which layer a choice comes from, for showing and resetting overrides. */
 export function sourceOf(book: DesignBook, order: ClericalOrder, color: LiturgicalColor, tier: Tier, key: DesignKey): 'default' | 'rank' | DesignScope {
@@ -296,7 +313,6 @@ export function targetMood(color: LiturgicalColor, tier: Tier = 'standard', shif
   return clamp((COLOR_MOOD[color] ?? 0) + TIER_SHIFT[tier] + shift, -2, 2);
 }
 
-/** `shift` makes the target richer or simpler, e.g. for the archbishop's own vestments (RANK_SHIFT). */
 export function fitFor(opt: VestOption, color: LiturgicalColor, tier: Tier = 'standard', shift = 0): number {
   if (opt.mood === undefined) return opt.beauty;
   const gap = Math.max(0, Math.abs(opt.mood - targetMood(color, tier, shift)) - 0.5);
@@ -320,7 +336,8 @@ export function vestmentStats(order: ClericalOrder, d: VestmentDesign, color: Li
   const emblem = option('stoleEmblem', d);
   const bandColor = option('orphreyColor', d);
   const edging = option('edging', d);
-  const f = (o: VestOption) => fitFor(o, color, tier, RANK_SHIFT[order]);
+  const f = (o: VestOption) => fitFor(o, color, tier);
+  const rf = (k: DesignKey, o: VestOption) => rankFit(order, k, o, color, tier);
   const pieces = order === 'archbishop' ? 3 : 2;
   const trimCost = edging.cost * pieces + ends.cost + emblem.cost + bandColor.cost * (pieces - 1);
   const durability = round1(
@@ -331,7 +348,7 @@ export function vestmentStats(order: ClericalOrder, d: VestmentDesign, color: Li
     return {
       cost: Math.round(((dalmatic.cost + stole.cost) * fabric.cost + CLAVI_COST * work.cost + trimCost) / 10) * 10,
       beauty: round1(
-        0.2 * f(dalmatic) + 0.05 * ((f(stole) + f(emblem)) / 2) + 0.05 * f(ends) + 0.35 * f(fabric) + 0.2 * f(work) + 0.075 * f(bandColor) + 0.075 * f(edging),
+        0.2 * f(dalmatic) + 0.05 * ((f(stole) + f(emblem)) / 2) + 0.05 * f(ends) + 0.35 * f(fabric) + 0.2 * rf('embroidery', work) + 0.075 * f(bandColor) + 0.075 * rf('edging', edging),
       ),
       durability,
     };
@@ -342,7 +359,7 @@ export function vestmentStats(order: ClericalOrder, d: VestmentDesign, color: Li
     cost: Math.round((garments + decoration + trimCost) / 10) * 10,
     beauty: round1(
       0.15 * f(chasuble) + 0.05 * ((f(stole) + f(emblem)) / 2) + 0.05 * f(ends) + 0.3 * f(fabric) +
-        0.25 * ((f(orphrey) + f(symbol) + f(bandColor) + f(edging)) / 4) + 0.2 * f(work),
+        0.25 * ((f(orphrey) + f(symbol) + f(bandColor) + rf('edging', edging)) / 4) + 0.2 * rf('embroidery', work),
     ),
     durability,
   };
@@ -366,12 +383,12 @@ export function linenStats(d: VestmentDesign): Stats {
 export const insigniaStats = (d: VestmentDesign) => combine(INSIGNIA_KEYS, [3, 2, 1, 1], d);
 
 /** A cope in one color: a large semicircle of fabric, front orphreys, hood, and clasp. */
-export function copeStats(d: VestmentDesign, color: LiturgicalColor, tier: Tier = 'standard', shift = 0): Stats {
+export function copeStats(d: VestmentDesign, color: LiturgicalColor, tier: Tier = 'standard', order: ClericalOrder = 'priest'): Stats {
   const [fabric, hood, morse, work, band, edging] = (['fabric', 'copeHood', 'morse', 'embroidery', 'orphreyColor', 'edging'] as DesignKey[]).map((k) => option(k, d));
-  const f = (o: VestOption) => fitFor(o, color, tier, shift);
+  const f = (o: VestOption) => fitFor(o, color, tier);
   return {
     cost: Math.round((2200 * fabric.cost + (500 + hood.cost) * work.cost + morse.cost + edging.cost * 1.5 + band.cost) / 10) * 10,
-    beauty: round1(0.3 * f(fabric) + 0.2 * f(work) + 0.15 * f(hood) + 0.1 * f(morse) + 0.1 * f(band) + 0.15 * f(edging)),
+    beauty: round1(0.3 * f(fabric) + 0.2 * rankFit(order, 'embroidery', work, color, tier) + 0.15 * f(hood) + 0.1 * f(morse) + 0.1 * f(band) + 0.15 * rankFit(order, 'edging', edging, color, tier)),
     durability: round1(0.5 * fabric.durability + 0.2 * work.durability + 0.15 * morse.durability + 0.15 * edging.durability),
   };
 }
@@ -392,7 +409,7 @@ export const veilStats = (d: VestmentDesign) => combine(VEIL_KEYS, [1], d);
 export function statsFor(item: CommissionItem, order: ClericalOrder, d: VestmentDesign, color: LiturgicalColor = 'white', tier: Tier = 'standard'): Stats {
   switch (item) {
     case 'vestments': return vestmentStats(order, d, color, tier);
-    case 'cope': return copeStats(d, color, tier, RANK_SHIFT[order]);
+    case 'cope': return copeStats(d, color, tier, order);
     case 'linens': return linenStats(d);
     case 'insignia': return insigniaStats(d);
     case 'veil': return veilStats(d);
@@ -896,7 +913,25 @@ export function applyPreset(state: GameState, preset: PresetId): GameState {
       if (Object.keys(diff).length) colorOverrides[altarKey(c, tier)] = diff;
     }
   }
-  return { ...state, designs: { ...book, styles, colorOverrides, layout: 2 } };
+  // Where an option only the archbishop may use (his arms) is best for his own vestments, add it for him,
+  // unless he has already chosen something himself.
+  const colored = { ...book.colored };
+  const draft: DesignBook = { ...book, styles, colorOverrides, colored, layout: 2 };
+  for (const tier of TIERS) {
+    for (const c of ALL_COLORS.filter((x) => tierUsage(x)[tier].days > 0)) {
+      const key = colorKey('archbishop', c, tier);
+      for (const k of FIT_KEYS) {
+        if (storageOf(k) !== 'colored' || book.colored[key]?.[k] !== undefined) continue;
+        const opts = optionsFor('archbishop', k);
+        const best = opts.reduce((x, y) => (rankFit('archbishop', k, y, c, tier) > rankFit('archbishop', k, x, c, tier) ? y : x));
+        const current = SLOTS[k].options.find((o) => o.id === designFor(draft, 'archbishop', c, tier)[k])!;
+        if (best.onlyFor && rankFit('archbishop', k, best, c, tier) > rankFit('archbishop', k, current, c, tier) + 0.05) {
+          colored[key] = { ...colored[key], [k]: best.id };
+        }
+      }
+    }
+  }
+  return { ...state, designs: draft };
 }
 
 

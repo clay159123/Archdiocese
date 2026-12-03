@@ -14,7 +14,7 @@ import {
   pieceName,
   quoteSet,
   PRESETS,
-  RANK_SHIFT,
+  rankFit,
   sourceOf,
   overrideCount,
   tierUsage,
@@ -100,10 +100,10 @@ function bestChoices(color: LiturgicalColor, tier: Tier, keys: DesignKey[], orde
     .filter((k) => !TASTE.includes(k) && SLOTS[k].options.some((o) => o.mood !== undefined))
     .map((k) => {
       const opts = SLOTS[k].options.filter((o) => !o.onlyFor || o.onlyFor.includes(order));
-      const shift = storageOf(k) === 'colored' ? RANK_SHIFT[order] : 0;
-      const top = Math.max(...opts.map((o) => fitFor(o, color, tier, shift)));
-      // Ties are all listed.
-      const best = opts.filter((o) => fitFor(o, color, tier, shift) >= top - 0.05).map((o) => o.label.toLowerCase());
+      const fit = (o: VestOption) => (storageOf(k) === 'colored' ? rankFit(order, k, o, color, tier) : fitFor(o, color, tier));
+      const top = Math.max(...opts.map(fit));
+      // Ties are all listed; where rank moves a choice, the richer (archbishop) or simpler (deacon) one is shown.
+      const best = opts.filter((o) => fit(o) >= top - 0.05).map((o) => o.label.toLowerCase());
       return `${SLOTS[k].label.replace(/ \(.*\)/, '')}: ${best.join(' or ')}`;
     })
     .join(' · ');
@@ -127,8 +127,9 @@ function Pips({ value, label }: { value: number; label: string }) {
 }
 
 function OptionCard({ slot, opt, color, tier = 'standard', order = 'archbishop', selected, onPick }: { slot: DesignKey; opt: VestOption; color: LiturgicalColor; tier?: Tier; order?: ClericalOrder; selected: boolean; onPick: () => void }) {
-  // The archbishop's own vestments are expected to be a little richer, the deacon's a little simpler.
-  const shift = storageOf(slot) === 'colored' ? RANK_SHIFT[order] : 0;
+  // Where rank moves this choice a step (the archbishop's embroidery and edging, the deacon's edging),
+  // options are judged as the set-level choice they correspond to.
+  const fit = (o: VestOption, t: Tier) => (storageOf(slot) === 'colored' ? rankFit(order, slot, o, color, t) : fitFor(o, color, t));
   const cost = MULTIPLIER_SLOTS.includes(slot) ? `×${opt.cost} cost` : opt.cost === 0 ? 'No cost' : formatMoney(opt.cost);
   const seasonal = opt.mood !== undefined;
   return (
@@ -142,7 +143,7 @@ function OptionCard({ slot, opt, color, tier = 'standard', order = 'archbishop',
         // Only the color being designed: which of its sets (Lavish, Standard, Plain) this suits best.
         // A set counts when this option scores at or near the top of its group for that set.
         const rivals = SLOTS[slot].options.filter((o) => !o.onlyFor || o.onlyFor.includes(order));
-        const tiers = TIERS.filter((t) => fitFor(opt, color, t, shift) >= Math.max(...rivals.map((o) => fitFor(o, color, t, shift))) - 0.3);
+        const tiers = TIERS.filter((t) => fit(opt, t) >= Math.max(...rivals.map((o) => fit(o, t))) - 0.3);
         const name = COLOR_INFO[color].name.toLowerCase();
         return tiers.length ? (
           <span className="good-for" title="Lavish, Standard, Plain">
@@ -155,7 +156,7 @@ function OptionCard({ slot, opt, color, tier = 'standard', order = 'archbishop',
           <span className="good-for not-ideal">Not ideal for any {name} set</span>
         );
       })()}
-      <Pips value={fitFor(opt, color, tier, shift)} label={seasonal ? `Fit: ${TIER_NAME[tier]} ${COLOR_INFO[color].name.toLowerCase()}` : 'Beauty'} />
+      <Pips value={fit(opt, tier)} label={seasonal ? `Fit: ${TIER_NAME[tier]} ${COLOR_INFO[color].name.toLowerCase()}` : 'Beauty'} />
       <Pips value={opt.durability} label="Durability" />
       <span className="option-desc">{opt.description}</span>
       {opt.note && <span className="option-note">{opt.note}</span>}

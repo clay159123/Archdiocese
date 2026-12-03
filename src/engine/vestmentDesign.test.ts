@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createStartingState } from '../data/startingState';
 import { gameReducer } from './reducer';
-import { colorKey, designFor, leadWeeks, NO_CHOICE, ownedDesignFor, quoteSet, resolveTier, setPieces, slotsFor, sourceOf, tierFor, tierUsage, vestmentStats } from './vestmentDesign';
+import { colorKey, designFor, leadWeeks, NO_CHOICE, ownedDesignFor, quoteSet, rankFit, resolveTier, setPieces, slotsFor, sourceOf, tierFor, tierUsage, vestmentStats } from './vestmentDesign';
 import { DEFAULT_DESIGN, SLOTS } from '../data/vestments/options';
 import { vestFor } from './vestments';
 import { liturgicalDay } from './calendar';
@@ -322,5 +322,27 @@ describe('ordering whole sets', () => {
     s = gameReducer(s, { type: 'ORDER_SET', color: 'violet', tier: 'lavish', pieces: setPieces('violet'), rush: true });
     expect(s.sacristy.pending).toHaveLength(0);
     expect(s.sacristy.colored[colorKey('priest', 'violet', 'lavish')]).toBeDefined();
+  });
+});
+
+describe('tips and the recommended style agree', () => {
+  it('gives every cleric, in every color and set, a top-scoring choice wherever the tips recommend one', () => {
+    let s = gameReducer(createStartingState(1), { type: 'APPLY_PRESET', preset: 'roman' });
+    s = gameReducer(s, { type: 'APPLY_PRESET', preset: 'recommended' });
+    const keys: DesignKey[] = ['fabric', 'orphrey', 'symbol', 'edging', 'orphreyColor', 'embroidery', 'stoleEnds', 'stoleEmblem', 'copeHood', 'morse'];
+    for (const order of ['deacon', 'priest', 'archbishop'] as const) {
+      for (const color of ['white', 'red', 'green', 'violet', 'rose', 'gold', 'black'] as const) {
+        for (const tier of ['lavish', 'standard', 'plain'] as const) {
+          if (tierUsage(color)[tier].days === 0) continue;
+          const d = designFor(s.designs, order, color, tier);
+          for (const k of keys) {
+            const opts = SLOTS[k].options.filter((o) => !o.onlyFor || o.onlyFor.includes(order));
+            const top = Math.max(...opts.map((o) => rankFit(order, k, o, color, tier)));
+            const chosen = SLOTS[k].options.find((o) => o.id === d[k])!;
+            expect(rankFit(order, k, chosen, color, tier), `${order} ${color} ${tier} ${k}=${d[k]}`).toBeGreaterThanOrEqual(top - 0.05);
+          }
+        }
+      }
+    }
   });
 });
