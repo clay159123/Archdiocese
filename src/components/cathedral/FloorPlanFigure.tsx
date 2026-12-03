@@ -30,7 +30,8 @@ function Sanctuary({ x, y, s, cathedraSide }: { x: number; y: number; s: number;
       <path d={`M${cx - 4 * s},${cy} h${8 * s} v${7 * s} h${-8 * s} Z M${cx - 5 * s},${cy - 2 * s} h${10 * s}`} fill="#8b1a1a" stroke="#8b1a1a" />
       <rect x={x + 20 * s} y={y + 6 * s} width={6 * s} height={6 * s} fill="#fff" stroke={WALL} />
       <Label x={x} y={y + 18 * s} size={6}>altar</Label>
-      <Label x={cx} y={cy - 4 * s} size={6}>cathedra</Label>
+      {/* Beside the chair, inside the walls: to the right in the apse, to the left at the side. */}
+      <Label x={cathedraSide ? cx - 6 * s : cx + 6 * s} y={cy + 4 * s} size={6} anchor={cathedraSide ? 'end' : 'start'}>cathedra</Label>
       <Label x={x + 23 * s} y={y + 19 * s} size={5}>ambo</Label>
     </g>
   );
@@ -207,8 +208,8 @@ export default function FloorPlanFigure({ d }: { d: CathedralDesign }) {
         { x: cx + outer, y: naveTop + len * 0.45, dx: 1, dy: 0 },
       ];
       edge = { left: cx - tw, right: cx + tw, top: choirTop - nw / 2 };
-      parts.push(<Label key="lt" x={cx - tw + 14 * s} y={naveTop - 4}>transept</Label>);
-      parts.push(<Label key="rt" x={cx + tw - 14 * s} y={naveTop - 4}>transept</Label>);
+      parts.push(<Label key="lt" x={cx - tw + 4} y={naveTop - 4} anchor="start">transept</Label>);
+      parts.push(<Label key="rt" x={cx + tw - 4} y={naveTop - 4} anchor="end">transept</Label>);
     } else {
       parts.push(<path key="apse" d={`M${cx - nw / 2},${naveTop} A${nw / 2},${nw / 2} 0 0 1 ${cx + nw / 2},${naveTop}`} fill={SANCTUARY} stroke={WALL} strokeWidth="3" />);
       parts.push(<rect key="sanct" x={cx - nw / 2 + 1.5} y={naveTop + 1.5} width={nw - 3} height={50 * s} fill={SANCTUARY} />);
@@ -231,8 +232,8 @@ export default function FloorPlanFigure({ d }: { d: CathedralDesign }) {
     }
     parts.push(<Pews key="pews" x={cx} y0={(d.plan === 'latin-cross' ? naveTop : naveTop + 64 * s) + 10} y1={front - 30} w={nw - 8} />);
     parts.push(<Label key="nave" x={cx} y={front - 70 * s}>nave</Label>);
-    parts.push(<Label key="al" x={cx - nw / 2 - aw / 2} y={front - 120 * s}>aisle</Label>);
-    parts.push(<Label key="ar" x={cx + nw / 2 + aw / 2} y={front - 120 * s}>aisle</Label>);
+    parts.push(<Label key="al" x={cx - nw / 2 - aw / 2} y={naveTop + len * 0.24} size={6}>aisle</Label>);
+    parts.push(<Label key="ar" x={cx + nw / 2 + aw / 2} y={naveTop + len * 0.24} size={6}>aisle</Label>);
     body = <g>{parts}</g>;
   }
 
@@ -261,10 +262,10 @@ export default function FloorPlanFigure({ d }: { d: CathedralDesign }) {
     const { x0, x1, y0, y1 } = chancel;
     extra.push(
       <g key="stalls" stroke="#8a6d4a" strokeWidth="1.6">
-        {[x0 + 2, x0 + 6, x1 - 6, x1 - 2].map((x) => <line key={x} x1={x} x2={x} y1={y0} y2={y1} />)}
+        {[x0 + 10, x0 + 14, x1 - 6, x1 - 2].map((x) => <line key={x} x1={x} x2={x} y1={y0} y2={y1} />)}
       </g>,
-      <rect key="organ" x={x0 - 12} y={y0} width="9" height={Math.max(8, (y1 - y0) * 0.7)} fill="#b8892b" stroke={WALL} />,
-      <Label key="ol" x={x0 - 8} y={y0 - 3} size={5}>organ</Label>,
+      <rect key="organ" x={x0} y={y0} width="7" height={Math.max(8, (y1 - y0) * 0.7)} fill="#b8892b" stroke={WALL} />,
+      <Label key="ol" x={x0 + 1} y={y0 - 2} size={4.5} anchor="start">organ</Label>,
       <Label key="cl" x={(x0 + x1) / 2} y={y1 - 1} size={5}>choir</Label>,
     );
   }
@@ -288,10 +289,12 @@ export default function FloorPlanFigure({ d }: { d: CathedralDesign }) {
     <rect key="sac" x={sacristy.x} y={sacristy.y} width={sacristy.w} height={sacristy.h} fill={ROOM} stroke={WALL} strokeWidth="2" />,
     <Label key="sacl" x={sacristy.x + sacristy.w / 2} y={sacristy.y + sacristy.h / 2 + 2} size={6}>sacristy</Label>,
   );
+  const treasuryH = d.plan === 'latin-cross' ? sacristy.h - 18 * s : sacristy.h;
   if (d.sacristy === 'large') {
     extra.push(
-      <rect key="tre" x={sacristy.x + sacristy.w} y={sacristy.y} width={sacristy.w * 0.8} height={sacristy.h} fill="#efe0b8" stroke={WALL} strokeWidth="2" />,
-      <Label key="trel" x={sacristy.x + sacristy.w * 1.4} y={sacristy.y + sacristy.h / 2 + 2} size={6}>treasury</Label>,
+      // Kept clear of the chapel on the east side of a transept, which opens just below it.
+      <rect key="tre" x={sacristy.x + sacristy.w} y={sacristy.y} width={sacristy.w * 0.8} height={treasuryH} fill="#efe0b8" stroke={WALL} strokeWidth="2" />,
+      <Label key="trel" x={sacristy.x + sacristy.w * 1.4} y={sacristy.y + treasuryH / 2 + 2} size={6}>treasury</Label>,
     );
   }
 

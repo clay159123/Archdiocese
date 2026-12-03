@@ -9,6 +9,7 @@ const GOLD = '#d4af37';
 const LEAD = '#2b2622';
 const STONE = '#cfc6b0';
 const STONE_DARK = '#9d9378';
+const GOLD_DARK = '#8a6d1a';
 const INK = '#5b4a33';
 
 type Palette = { blue: string; red: string; gold: string; green: string; purple: string; white: string; ground: string[] };
@@ -22,11 +23,29 @@ const PALETTES: Record<string, Palette> = {
 
 const label = (key: keyof typeof WINDOWS_SLOTS, id: string) => WINDOWS_SLOTS[key].options.find((x) => x.id === id)?.label ?? '';
 
-function Caption({ x, y, title, sub }: { x: number; y: number; title: string; sub: string }) {
+/** Splits text into lines of about `max` characters, at spaces. */
+function wrap(text: string, max: number): string[] {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of text.split(' ')) {
+    if (line && (line + ' ' + word).length > max) {
+      lines.push(line);
+      line = word;
+    } else line = line ? `${line} ${word}` : word;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/** A title and its choice beneath a drawing, wrapped to the space it has. */
+function Caption({ x, y, title, sub, width = 76 }: { x: number; y: number; title: string; sub: string; width?: number }) {
+  const lines = wrap(sub, Math.floor(width / 3.1));
   return (
     <g fontFamily="Georgia, serif" textAnchor="middle">
       <text x={x} y={y} fontSize="7" fill={INK} fontWeight="bold">{title}</text>
-      <text x={x} y={y + 8} fontSize="6" fill="#7a6a50" fontStyle="italic">{sub}</text>
+      {lines.map((l, i) => (
+        <text key={i} x={x} y={y + 8 + i * 7} fontSize="6" fill="#7a6a50" fontStyle="italic">{l}</text>
+      ))}
     </g>
   );
 }
@@ -94,75 +113,111 @@ function Ground({ x, y, w, h, glass, p, grisaille }: { x: number; y: number; w: 
   );
 }
 
-/** What a window shows, drawn inside its outline. */
+/** What a window shows, drawn inside its outline and sized to fit below the arch. */
 function Subject({ subject, x, y, w, h, p, d }: { subject: string; x: number; y: number; w: number; h: number; p: Palette; d: CathedralDesign }) {
   const cx = x + w / 2;
-  const s = Math.min(w / 16, h / 40);
+  // The usable field: below where the arch begins to curve, inside a margin.
+  const top = y + (d.style === 'modern' ? 5 : w * 0.45);
+  const bottom = y + h - 4;
+  const avail = bottom - top;
+  /** The scale of a standing figure (about 21 units tall and `wide` wide at scale 1) to fit a space. */
+  const fit = (space: number, wide = 9, room = w - 8) => Math.min(space / 22, room / wide);
   // Under colored glass without painting, the subjects are symbols, not figures.
   const symbolic = d.glass === 'tinted' || d.glass === 'dalle';
+  const crossSymbol = (cy: number, size: number) => (
+    <path d={`M${cx - size * 0.12},${cy - size / 2} h${size * 0.24} v${size} h${-size * 0.24} Z M${cx - size * 0.4},${cy - size * 0.22} h${size * 0.8} v${size * 0.22} h${-size * 0.8} Z`} fill={p.gold} stroke={LEAD} strokeWidth="0.6" />
+  );
+  const medallions = (n: number, fills: string[], xs = [cx]) => {
+    const r = Math.min((w - 10) / (2 * xs.length) - 1, avail / (2 * n) - 1.5);
+    return xs.flatMap((mx, j) =>
+      Array.from({ length: n }, (_, i) => <Medallion key={`${j}-${i}`} x={mx} y={top + (avail * (i + 0.5)) / n} r={r} p={p} fill={fills[(i + j) % fills.length]} />),
+    );
+  };
   switch (subject) {
     case 'saints':
     case 'apostles':
-    case 'doctors':
-    case 'titular':
-      if (symbolic) return <path d={`M${cx - 1.2 * s},${y + h * 0.3} h${2.4 * s} v${h * 0.4} h${-2.4 * s} Z M${cx - 5 * s},${y + h * 0.4} h${10 * s} v${2.4 * s} h${-10 * s} Z`} fill={p.gold} stroke={LEAD} strokeWidth="0.6" />;
-      if (subject === 'titular' && d.title && /immaculate|assumption|mother|guadalupe|queen|star/.test(d.title)) {
-        return <Saint x={cx} y={y + h * 0.85} s={s * 1.8} p={p} robe={p.white} mantle={p.blue} veil />;
+    case 'doctors': {
+      if (symbolic) return crossSymbol(top + avail / 2, Math.min(w * 0.6, avail * 0.4));
+      const two = avail > w * 1.8;
+      const space = two ? avail / 2 : avail;
+      const k = fit(space - 2);
+      const robe = subject === 'doctors' ? p.red : p.white;
+      const mantle = subject === 'doctors' ? p.white : p.red;
+      return (
+        <g>
+          <Saint x={cx} y={top + space} s={k} p={p} robe={robe} mantle={mantle} />
+          {two && <Saint x={cx} y={bottom} s={k} p={p} robe={p.green} mantle={p.purple} veil={subject === 'saints'} />}
+        </g>
+      );
+    }
+    case 'titular': {
+      if (symbolic) return crossSymbol(top + avail / 2, Math.min(w * 0.6, avail * 0.4));
+      const marian = /immaculate|assumption|mother|guadalupe|queen|star/.test(d.title);
+      return <Saint x={cx} y={bottom} s={fit(avail - 2)} p={p} robe={marian ? p.white : p.red} mantle={marian ? p.blue : p.gold} veil={marian} />;
+    }
+    case 'angels': {
+      if (symbolic) {
+        const k = Math.min(w, avail) * 0.3;
+        return <path d={`M${cx},${top + avail * 0.5} q${-k},${-k * 0.7} ${-k * 0.8},${k * 0.7} M${cx},${top + avail * 0.5} q${k},${-k * 0.7} ${k * 0.8},${k * 0.7}`} stroke={p.gold} strokeWidth="2.5" fill="none" />;
       }
-      return (
-        <g>
-          <Saint x={cx} y={y + h * 0.46} s={s * (subject === 'saints' ? 1.1 : 1.4)} p={p} robe={subject === 'doctors' ? p.red : p.white} mantle={subject === 'doctors' ? p.white : p.red} />
-          {h > 70 && <Saint x={cx} y={y + h * 0.92} s={s * 1.1} p={p} robe={p.green} mantle={p.purple} veil={subject === 'saints'} />}
-        </g>
-      );
-    case 'angels':
-      return symbolic ? (
-        <path d={`M${cx},${y + h * 0.45} q${-8 * s},${-6 * s} ${-6 * s},${6 * s} M${cx},${y + h * 0.45} q${8 * s},${-6 * s} ${6 * s},${6 * s}`} stroke={p.gold} strokeWidth={2 * s} fill="none" />
-      ) : (
-        <Saint x={cx} y={y + h * 0.7} s={s * 1.4} p={p} robe={p.white} mantle={p.gold} wings />
-      );
+      return <Saint x={cx} y={bottom} s={fit(avail - 2, 19)} p={p} robe={p.white} mantle={p.gold} wings />;
+    }
     case 'rosary':
-      return <g>{[0.15, 0.32, 0.49, 0.66, 0.83].map((f, i) => <Medallion key={f} x={cx} y={y + h * f} r={Math.min(w * 0.3, h * 0.07)} p={p} fill={[p.blue, p.white, p.red, p.gold, p.blue][i]} />)}</g>;
+      return <g>{medallions(5, [p.blue, p.white, p.red, p.gold])}</g>;
     case 'life':
-      return <g>{[0.2, 0.47, 0.74].map((f, i) => <Medallion key={f} x={cx} y={y + h * f} r={Math.min(w * 0.38, h * 0.11)} p={p} fill={[p.red, p.blue, p.green][i]} />)}</g>;
+      return <g>{medallions(3, [p.red, p.blue, p.green])}</g>;
     case 'typology':
+      return <g>{medallions(3, [p.green, p.red, p.purple, p.blue], [x + w * 0.28, x + w * 0.72])}</g>;
+    case 'crucifixion': {
+      const crossTop = top + 2;
+      const crossH = avail * (symbolic ? 0.9 : 0.62);
+      const arm = Math.min(w * 0.36, crossH * 0.45);
+      const k = fit(avail * 0.4, 9, w * 0.42);
       return (
         <g>
-          {[0.2, 0.47, 0.74].flatMap((f, i) => [
-            <Medallion key={`l${f}`} x={x + w * 0.28} y={y + h * f} r={Math.min(w * 0.2, h * 0.09)} p={p} fill={[p.green, p.purple, p.green][i]} />,
-            <Medallion key={`r${f}`} x={x + w * 0.72} y={y + h * f} r={Math.min(w * 0.2, h * 0.09)} p={p} fill={[p.red, p.blue, p.red][i]} />,
-          ])}
+          <path d={`M${cx - 1.6},${crossTop} h3.2 v${crossH} h-3.2 Z M${cx - arm},${crossTop + crossH * 0.18} h${arm * 2} v3 h${-arm * 2} Z`} fill={symbolic ? p.gold : '#6b3f1f'} stroke={LEAD} strokeWidth="0.6" />
+          {!symbolic && (
+            <g stroke="#e9c9a8" fill="none" strokeLinecap="round">
+              <path d={`M${cx - arm * 0.85},${crossTop + crossH * 0.2} Q${cx},${crossTop + crossH * 0.24} ${cx + arm * 0.85},${crossTop + crossH * 0.2}`} strokeWidth="1.6" />
+              <path d={`M${cx},${crossTop + crossH * 0.22} V${crossTop + crossH * 0.6}`} strokeWidth="2.4" />
+              <circle cx={cx} cy={crossTop + crossH * 0.16} r="2" fill="#e9c9a8" stroke="none" />
+            </g>
+          )}
+          {!symbolic && <Saint x={cx - w * 0.25} y={bottom} s={k} p={p} robe={p.white} mantle={p.blue} veil />}
+          {!symbolic && <Saint x={cx + w * 0.25} y={bottom} s={k} p={p} robe={p.green} mantle={p.red} />}
         </g>
       );
-    case 'crucifixion':
+    }
+    case 'pentecost': {
+      const doveY = top + 6;
+      const k = fit(avail * 0.42, 9, w / 3 - 2);
       return (
         <g>
-          <path d={`M${cx - 1.5 * s},${y + h * 0.18} h${3 * s} v${h * 0.6} h${-3 * s} Z M${cx - 9 * s},${y + h * 0.3} h${18 * s} v${3 * s} h${-18 * s} Z`} fill={symbolic ? p.gold : '#6b3f1f'} stroke={LEAD} strokeWidth="0.6" />
-          {!symbolic && <path d={`M${cx},${y + h * 0.31} q-1.5,${h * 0.12} 0,${h * 0.2} q1.5,${-h * 0.08} 0,${-h * 0.2} M${cx - 8 * s},${y + h * 0.31} Q${cx},${y + h * 0.33} ${cx + 8 * s},${y + h * 0.31}`} stroke="#e9c9a8" strokeWidth={1.6 * s} fill="none" />}
-          {!symbolic && <Saint x={cx - 9 * s} y={y + h * 0.9} s={s * 1.2} p={p} robe={p.white} mantle={p.blue} veil />}
-          {!symbolic && <Saint x={cx + 9 * s} y={y + h * 0.9} s={s * 1.2} p={p} robe={p.green} mantle={p.red} />}
-        </g>
-      );
-    case 'pentecost':
-      return (
-        <g>
-          <path d={`M${cx},${y + h * 0.14} l${-7 * s},${-3 * s} l${7 * s},${7 * s} l${7 * s},${-7 * s} Z`} fill={p.white} stroke={LEAD} strokeWidth="0.6" />
           {Array.from({ length: 9 }, (_, i) => {
             const a = Math.PI * (0.2 + (0.6 * i) / 8);
-            return <line key={i} x1={cx} y1={y + h * 0.16} x2={cx + Math.cos(a) * w * 0.45} y2={y + h * 0.16 + Math.sin(a) * h * 0.5} stroke={p.gold} strokeWidth="1.2" />;
+            return <line key={i} x1={cx} y1={doveY} x2={cx + Math.cos(a) * w * 0.45} y2={doveY + Math.sin(a) * avail * 0.45} stroke={p.gold} strokeWidth="1.2" />;
           })}
-          {[-0.3, -0.1, 0.1, 0.3].map((f) => <path key={f} d={`M${cx + w * f},${y + h * 0.62} q2,3 0,6 q-2,-3 0,-6`} fill="#f0752a" />)}
-          {!symbolic && [-0.3, 0, 0.3].map((f, i) => <Saint key={f} x={cx + w * f} y={y + h * 0.92} s={s * 0.9} p={p} robe={[p.red, p.white, p.green][i]} mantle={[p.green, p.blue, p.red][i]} veil={i === 1} />)}
+          <path d={`M${cx},${doveY + 3} l${-7},${-4} l${4},${0} l${3},${-3} l${3},${3} l${4},${0} Z`} fill={p.white} stroke={LEAD} strokeWidth="0.6" />
+          {[-0.3, 0, 0.3].map((f) => <path key={f} d={`M${cx + w * f},${top + avail * 0.48} q2.4,3.4 0,6.4 q-2.4,-3 0,-6.4`} fill="#f0752a" stroke={LEAD} strokeWidth="0.3" />)}
+          {!symbolic && [-0.3, 0, 0.3].map((f, i) => <Saint key={f} x={cx + w * f} y={bottom} s={k} p={p} robe={[p.red, p.white, p.green][i]} mantle={[p.green, p.blue, p.red][i]} veil={i === 1} />)}
         </g>
       );
-    case 'majesty':
+    }
+    case 'majesty': {
+      const ey = top + avail * 0.5;
+      const ry = avail * 0.36;
+      const rx = Math.min(w * 0.3, ry * 0.68);
+      const er = Math.min(w * 0.1, avail * 0.07);
       return (
         <g>
-          <ellipse cx={cx} cy={y + h * 0.5} rx={w * 0.34} ry={h * 0.3} fill={p.gold} stroke={LEAD} strokeWidth="0.8" />
-          {!symbolic && <Saint x={cx} y={y + h * 0.7} s={s * 1.4} p={p} robe={p.white} mantle={p.red} />}
-          {[[0.16, 0.14], [0.84, 0.14], [0.16, 0.86], [0.84, 0.86]].map(([fx, fy]) => <circle key={`${fx}${fy}`} cx={x + w * fx} cy={y + h * fy} r={w * 0.09} fill={p.white} stroke={LEAD} strokeWidth="0.5" />)}
+          <ellipse cx={cx} cy={ey} rx={rx} ry={ry} fill={p.gold} stroke={LEAD} strokeWidth="0.8" />
+          {symbolic ? crossSymbol(ey, ry) : <Saint x={cx} y={ey + ry * 0.85} s={fit(ry * 1.7, 9, rx * 2 - 2)} p={p} robe={p.white} mantle={p.red} />}
+          {[[x + er + 4, top + er + 2], [x + w - er - 4, top + er + 2], [x + er + 4, bottom - er], [x + w - er - 4, bottom - er]].map(([ex, ey2]) => (
+            <circle key={`${ex}${ey2}`} cx={ex} cy={ey2} r={er} fill={p.white} stroke={LEAD} strokeWidth="0.5" />
+          ))}
         </g>
       );
+    }
     case 'light':
       return <rect x={x} y={y + h * 0.15} width={w} height={h * 0.85} fill={`url(#lightfade)`} opacity="0.8" />;
     default:
@@ -183,7 +238,6 @@ function Window({ x, y, w, h, subject, d, uid, grisaille }: { x: number; y: numb
       <g clipPath={`url(#${id})`}>
         <Ground x={x} y={y} w={w} h={h} glass={d.glass} p={p} grisaille={grisaille} />
         <Subject subject={subject} x={x} y={y} w={w} h={h} p={p} d={d} />
-        {d.style === 'gothic' && w > 40 && <path d={`M${x + w / 2},${y + w * 0.4} V${y + h}`} stroke={STONE} strokeWidth="3" />}
       </g>
       <path d={path} fill="none" stroke={STONE_DARK} strokeWidth="1" />
     </g>
@@ -238,63 +292,110 @@ function statueColors(material: string, robe: string, mantle: string) {
   }
 }
 
+/** A small figure for reliefs and statues, colored for its material. */
+function Person({ x, y, s, robe, mantle, skin, veil }: { x: number; y: number; s: number; robe: string; mantle: string; skin: string; veil?: boolean }) {
+  return (
+    <g stroke="#0003" strokeWidth="0.4">
+      <path d={`M${x - 3 * s},${y} L${x - 2.3 * s},${y - 10 * s} Q${x},${y - 11.5 * s} ${x + 2.3 * s},${y - 10 * s} L${x + 3 * s},${y} Z`} fill={robe} />
+      <path d={`M${x - 2.6 * s},${y - 10 * s} Q${x - 4 * s},${y - 4 * s} ${x - 3 * s},${y} L${x - 0.6 * s},${y} Q${x - 1.4 * s},${y - 6 * s} ${x + 2 * s},${y - 9.6 * s} Z`} fill={mantle} />
+      <circle cx={x} cy={y - 12.6 * s} r={2 * s} fill={skin} />
+      {veil && <path d={`M${x - 2.4 * s},${y - 11 * s} Q${x - 2.6 * s},${y - 15.4 * s} ${x},${y - 15.2 * s} Q${x + 2.6 * s},${y - 15.4 * s} ${x + 2.4 * s},${y - 11 * s}`} fill={mantle} />}
+    </g>
+  );
+}
+
 function MarianShrine({ x, y, d }: { x: number; y: number; d: CathedralDesign }) {
   const icon = d.statuary === 'icons' || d.marian === 'perpetual';
-  const niche = `M${x - 26},${y} V${y - 58} A26,26 0 0 1 ${x + 26},${y - 58} V${y} Z`;
-  if (icon) {
-    return (
-      <g>
-        <path d={niche} fill="#efe4c8" stroke={STONE_DARK} />
-        <rect x={x - 17} y={y - 72} width="34" height="46" fill={GOLD} stroke="#8a6d1a" strokeWidth="1.5" />
-        <circle cx={x - 3} cy={y - 58} r="4" fill="#e1b98b" />
-        <path d={`M${x - 13},${y - 28} Q${x - 14},${y - 58} ${x - 3},${y - 64} Q${x + 10},${y - 58} ${x + 9},${y - 28} Z`} fill={d.marian === 'perpetual' ? '#5b2a2a' : '#1d3f8f'} />
-        <circle cx={x - 3} cy={y - 58} r="3.6" fill="#c9966b" />
-        <circle cx={x + 5} cy={y - 47} r="2.6" fill="#c9966b" />
-        <path d={`M${x + 2},${y - 44} q4,6 6,12 l-6,0 Z`} fill="#3f6a3a" />
-        <rect x={x - 22} y={y - 14} width="44" height="12" fill="#d8ccb0" stroke={STONE_DARK} />
-      </g>
-    );
-  }
   const blue = '#1d3f8f';
+  const back = d.marian === 'guadalupe' ? '#e7d8a8' : '#c9d6ea';
   let figure: JSX.Element;
-  if (d.marian === 'sorrows') {
-    const c = statueColors(d.statuary, '#5a2a5a', blue);
+  if (icon) {
     figure = (
       <g>
-        <path d={`M${x - 14},${y - 14} Q${x - 16},${y - 44} ${x - 2},${y - 48} Q${x + 12},${y - 44} ${x + 12},${y - 14} Z`} fill={c.mantle} stroke="#0003" />
-        <circle cx={x - 2} cy={y - 50} r="5" fill={c.skin} />
-        <path d={`M${x - 18},${y - 26} Q${x - 4},${y - 22} ${x + 16},${y - 30} l1,4 Q${x - 4},${y - 16} ${x - 18},${y - 22} Z`} fill={c.skin} stroke="#0003" />
-        <circle cx={x - 19} cy={y - 26} r="3.5" fill={c.skin} />
+        <rect x={x - 16} y={y - 74} width="32" height="42" fill={GOLD} stroke="#8a6d1a" strokeWidth="1.5" />
+        <rect x={x - 13} y={y - 71} width="26" height="36" fill="#c9a43a" />
+        <path d={`M${x - 11},${y - 35} Q${x - 12},${y - 60} ${x - 2},${y - 64} Q${x + 9},${y - 60} ${x + 8},${y - 35} Z`} fill={d.marian === 'perpetual' ? '#4a1f2a' : blue} />
+        <circle cx={x - 2} cy={y - 60} r="3.6" fill="#c9966b" />
+        <path d={`M${x - 6},${y - 61} Q${x - 2},${y - 67} ${x + 2},${y - 61}`} fill="none" stroke="#4a1f2a" strokeWidth="2" />
+        <circle cx={x + 4} cy={y - 51} r="2.6" fill="#c9966b" />
+        <path d={`M${x + 1},${y - 48} q4,5 5,11 h-6 Z`} fill="#2f5a3a" />
+        <circle cx={x - 2} cy={y - 60} r="5.4" fill="none" stroke="#fff0b0" strokeWidth="0.8" />
+        <path d={`M${x - 14},${y - 70} l4,4 M${x + 14},${y - 70} l-4,4`} stroke="#8a6d1a" strokeWidth="0.8" />
+      </g>
+    );
+  } else if (d.marian === 'sorrows') {
+    const c = statueColors(d.statuary, '#5a2a5a', blue);
+    figure = (
+      <g stroke="#0003" strokeWidth="0.5">
+        <path d={`M${x - 15},${y - 22} Q${x - 17},${y - 50} ${x - 2},${y - 55} Q${x + 13},${y - 50} ${x + 13},${y - 22} Z`} fill={c.mantle} />
+        <circle cx={x - 2} cy={y - 56} r="4.6" fill={c.skin} />
+        <path d={`M${x - 7},${y - 57} Q${x - 2},${y - 64} ${x + 3},${y - 57} L${x + 4},${y - 50} L${x - 8},${y - 50} Z`} fill={c.mantle} />
+        {/* Her Son across her knees */}
+        <path d={`M${x - 20},${y - 33} Q${x - 4},${y - 28} ${x + 16},${y - 38} l1,4 Q${x - 4},${y - 22} ${x - 20},${y - 28} Z`} fill={c.skin} />
+        <path d={`M${x - 8},${y - 31} h10 l-1,4 h-8 Z`} fill={d.statuary === 'marble' ? '#e9e4d8' : '#f3eee4'} />
+        <circle cx={x - 21} cy={y - 31} r="3.4" fill={c.skin} />
+        <rect x={x - 16} y={y - 22} width="30" height="6" fill={c.trim} opacity="0.7" />
       </g>
     );
   } else {
     const guad = d.marian === 'guadalupe';
-    const c = statueColors(d.statuary, guad ? '#d9877f' : d.marian === 'rosary' ? '#f2ece0' : '#f2ece0', guad ? '#2e7f74' : blue);
+    const c = statueColors(d.statuary, guad ? '#d9877f' : '#f2ece0', guad ? '#2e7f74' : blue);
     figure = (
       <g>
-        {guad && Array.from({ length: 16 }, (_, i) => {
-          const a = -Math.PI / 2 + ((i - 7.5) / 8) * Math.PI * 0.95;
-          return <line key={i} x1={x} y1={y - 36} x2={x + Math.cos(a) * 30} y2={y - 36 + Math.sin(a) * 34} stroke={GOLD} strokeWidth="1.2" />;
+        {guad && Array.from({ length: 18 }, (_, i) => {
+          const a = -Math.PI / 2 + ((i - 8.5) / 9) * Math.PI * 0.95;
+          return <line key={i} x1={x} y1={y - 42} x2={x + Math.cos(a) * 26} y2={y - 42 + Math.sin(a) * 34} stroke={GOLD} strokeWidth="1.2" />;
         })}
-        <path d={`M${x - 9},${y - 12} L${x - 6},${y - 52} Q${x},${y - 56} ${x + 6},${y - 52} L${x + 9},${y - 12} Z`} fill={c.robe} stroke="#0003" />
-        <path d={`M${x - 7},${y - 54} Q${x - 13},${y - 30} ${x - 10},${y - 12} L${x - 4},${y - 12} Q${x - 4},${y - 34} ${x + 6},${y - 52} Z`} fill={c.mantle} stroke="#0003" />
-        <circle cx={x} cy={y - 58} r="4.5" fill={c.skin} />
-        <path d={`M${x - 5},${y - 58} Q${x},${y - 66} ${x + 5},${y - 58} L${x + 5},${y - 52} L${x - 5},${y - 52} Z`} fill={c.mantle} opacity="0.9" />
-        {d.marian === 'immaculate' && <path d={`M${x - 11},${y - 11} Q${x},${y - 4} ${x + 11},${y - 11} Q${x},${y - 8} ${x - 11},${y - 11}`} fill={c.trim} stroke={c.trim} />}
-        {d.marian === 'immaculate' && Array.from({ length: 7 }, (_, i) => <circle key={i} cx={x - 9 + i * 3} cy={y - 66 - Math.sin((i / 6) * Math.PI) * 3} r="0.9" fill={GOLD} />)}
-        {d.marian === 'rosary' && <g><circle cx={x + 3} cy={y - 40} r="3" fill={c.skin} /><path d={`M${x - 3},${y - 30} q3,10 6,0`} fill="none" stroke="#6b4e2e" strokeWidth="0.8" strokeDasharray="0.8 0.8" /></g>}
+        <g stroke="#0003" strokeWidth="0.5">
+          <path d={`M${x - 9},${y - 20} L${x - 6},${y - 58} Q${x},${y - 62} ${x + 6},${y - 58} L${x + 9},${y - 20} Z`} fill={c.robe} />
+          <path d={`M${x - 7},${y - 60} Q${x - 13},${y - 38} ${x - 10},${y - 20} L${x - 4},${y - 20} Q${x - 4},${y - 40} ${x + 6},${y - 58} Z`} fill={c.mantle} />
+          <path d={`M${x - 3},${y - 48} l3,-4 l3,4`} fill="none" stroke={c.skin} strokeWidth="1.5" />
+          <circle cx={x} cy={y - 63} r="4.4" fill={c.skin} />
+          <path d={`M${x - 5},${y - 63} Q${x},${y - 71} ${x + 5},${y - 63} L${x + 6},${y - 56} L${x - 6},${y - 56} Z`} fill={c.mantle} opacity="0.95" />
+        </g>
+        {guad && Array.from({ length: 6 }, (_, i) => <circle key={i} cx={x - 7 + (i % 3) * 3} cy={y - 50 + Math.floor(i / 3) * 10} r="0.8" fill={GOLD} />)}
+        {d.marian === 'immaculate' && (
+          <g>
+            <path d={`M${x - 12},${y - 21} Q${x},${y - 13} ${x + 12},${y - 21} Q${x},${y - 17} ${x - 12},${y - 21}`} fill={c.trim} stroke={GOLD_DARK} strokeWidth="0.4" />
+            {Array.from({ length: 12 }, (_, i) => {
+              const a = Math.PI * (1.1 + (0.8 * i) / 11);
+              return <circle key={i} cx={x + Math.cos(a) * 9} cy={y - 64 + Math.sin(a) * 8} r="0.9" fill={GOLD} />;
+            })}
+          </g>
+        )}
+        {d.marian === 'rosary' && (
+          <g>
+            <circle cx={x + 3} cy={y - 47} r="3" fill={c.skin} stroke="#0003" strokeWidth="0.4" />
+            <path d={`M${x - 1},${y - 44} q2,10 5,14`} fill="none" stroke="#6b4e2e" strokeWidth="0.9" strokeDasharray="0.9 0.9" />
+            <path d={`M${x + 3},${y - 30} v3 M${x + 1.6},${y - 29} h2.8`} stroke="#6b4e2e" strokeWidth="0.6" />
+          </g>
+        )}
       </g>
     );
   }
   return (
     <g>
-      <path d={niche} fill={d.statuary === 'bronze' ? '#e8dfcc' : '#cdd9ea'} stroke={STONE_DARK} />
+      {/* Niche with a molded frame and keystone */}
+      <path d={`M${x - 30},${y - 6} V${y - 62} A30,30 0 0 1 ${x + 30},${y - 62} V${y - 6} Z`} fill="#e2d8c2" stroke={STONE_DARK} />
+      <path d={`M${x - 25},${y - 14} V${y - 62} A25,25 0 0 1 ${x + 25},${y - 62} V${y - 14} Z`} fill={back} stroke={STONE_DARK} strokeWidth="0.6" />
+      <path d={`M${x - 3},${y - 92} h6 l-1,6 h-4 Z`} fill="#d8ccb0" stroke={STONE_DARK} strokeWidth="0.6" />
       {figure}
-      <rect x={x - 22} y={y - 12} width="44" height="12" fill="#d8ccb0" stroke={STONE_DARK} />
-      {[-17, -11, 11, 17].map((dx) => (
-        <g key={dx}>
-          <rect x={x + dx - 1} y={y - 20} width="2" height="8" fill="#fffdf2" stroke="#0002" strokeWidth="0.3" />
-          <path d={`M${x + dx},${y - 24} q1.5,2 0,4 q-1.5,-2 0,-4`} fill="#f6b73c" />
+      {/* Pedestal and the stand of votive candles before it */}
+      <rect x={x - 12} y={y - 22} width="24" height="8" fill="#d8ccb0" stroke={STONE_DARK} />
+      <rect x={x - 26} y={y - 10} width="52" height="10" fill="#4a3424" stroke="#2b1d12" />
+      {[0, 1].map((row) =>
+        Array.from({ length: 7 }, (_, i) => (
+          <g key={`${row}-${i}`}>
+            <rect x={x - 23 + i * 7 + row * 2} y={y - 14 + row * 5} width="4.4" height="4.6" fill={i % 3 === 1 ? '#3f6fb5' : '#a3171b'} stroke="#2b1d12" strokeWidth="0.3" />
+            <path d={`M${x - 20.8 + i * 7 + row * 2},${y - 17 + row * 5} q1,1.3 0,2.4 q-1,-1.1 0,-2.4`} fill="#ffcf6b" />
+          </g>
+        )),
+      )}
+      {/* Flowers on either side */}
+      {[-1, 1].map((sd) => (
+        <g key={sd}>
+          <path d={`M${x + sd * 20},${y - 22} l-2,-6 h4 Z`} fill="#c9b48c" stroke={STONE_DARK} strokeWidth="0.4" />
+          {[-2, 0, 2].map((dx) => <circle key={dx} cx={x + sd * 20 + dx} cy={y - 30 - Math.abs(dx)} r="1.8" fill={dx === 0 ? '#f4f1ea' : '#e58aa0'} />)}
         </g>
       ))}
     </g>
@@ -302,154 +403,259 @@ function MarianShrine({ x, y, d }: { x: number; y: number; d: CathedralDesign })
 }
 
 function Station({ x, y, d }: { x: number; y: number; d: CathedralDesign }) {
-  const plaque: Record<string, { fill: string; stroke: string } | null> = {
-    crosses: null,
-    plaster: { fill: '#efe8da', stroke: '#c9bea0' },
-    paintings: { fill: '#7a4b2a', stroke: GOLD },
-    wood: { fill: '#9a6a3c', stroke: '#6b4523' },
-    bronze: { fill: '#6b4e2e', stroke: GOLD },
-    mosaic: { fill: GOLD, stroke: '#8a6d1a' },
+  const kinds: Record<string, { frame: string; ground: string; robe: string; mantle: string; skin: string; wood: string }> = {
+    plaster: { frame: '#d8ccb0', ground: '#efe8da', robe: '#f3ede4', mantle: '#a9c3e3', skin: '#f2d6c0', wood: '#b79a6e' },
+    paintings: { frame: GOLD, ground: '#3a4d6a', robe: '#efe6cc', mantle: '#1d3f8f', skin: '#e9c9a8', wood: '#5a3a1f' },
+    wood: { frame: '#6b4523', ground: '#a8794a', robe: '#c79a64', mantle: '#8a5a32', skin: '#d8b088', wood: '#6b4523' },
+    bronze: { frame: GOLD, ground: '#5a4126', robe: '#8a6a3a', mantle: '#7a5a30', skin: '#a07a4a', wood: '#4a3420' },
+    mosaic: { frame: '#8a6d1a', ground: GOLD, robe: '#efe6cc', mantle: '#1d3f8f', skin: '#e9c9a8', wood: '#5a3a1f' },
   };
-  const pl = plaque[d.stations];
+  const k = kinds[d.stations];
   return (
     <g>
-      <path d={`M${x - 2},${y - 72} h4 v14 h-4 Z M${x - 7},${y - 68} h14 v3 h-14 Z`} fill="#6b4523" />
-      {pl && (
+      {/* The wooden cross that makes the station */}
+      <path d={`M${x - 2},${y - 92} h4 v16 h-4 Z M${x - 7},${y - 88} h14 v3.5 h-14 Z`} fill="#6b4523" stroke="#3b2614" strokeWidth="0.4" />
+      {k ? (
         <g>
-          <rect x={x - 18} y={y - 54} width="36" height="40" rx={d.stations === 'mosaic' ? 0 : 2} fill={pl.fill} stroke={pl.stroke} strokeWidth="2" />
-          <path d={`M${x - 10},${y - 18} L${x + 8},${y - 44} l3,2 L${x - 7},${y - 16} Z`} fill={d.stations === 'bronze' ? '#a07a4a' : '#5a3a1f'} />
-          <circle cx={x - 6} cy={y - 34} r="3" fill={d.stations === 'bronze' ? '#a07a4a' : d.stations === 'plaster' ? '#d9a88a' : '#e9c9a8'} />
-          <path d={`M${x - 9},${y - 18} L${x - 8},${y - 30} L${x - 3},${y - 30} L${x - 2},${y - 18} Z`} fill={d.stations === 'bronze' ? '#8a6a3a' : '#a3171b'} />
-          <circle cx={x + 8} cy={y - 26} r="2.4" fill={d.stations === 'bronze' ? '#a07a4a' : '#e9c9a8'} />
-          <path d={`M${x + 5},${y - 16} l1.5,-8 h3 l1.5,8 Z`} fill={d.stations === 'bronze' ? '#8a6a3a' : '#1d3f8f'} />
+          <rect x={x - 24} y={y - 72} width="48" height="54" rx={d.stations === 'mosaic' ? 0 : 1.5} fill={k.frame} stroke="#0004" />
+          <rect x={x - 20} y={y - 68} width="40" height="46" fill={k.ground} />
+          {d.stations === 'mosaic' && <path d={`M${x - 20},${y - 60} h40 M${x - 20},${y - 50} h40 M${x - 20},${y - 40} h40 M${x - 20},${y - 30} h40`} stroke="#b8932a" strokeWidth="0.3" />}
+          {/* Station XII: Jesus dies on the Cross, with Mary and John */}
+          <path d={`M${x - 1.4},${y - 66} h2.8 v40 h-2.8 Z M${x - 11},${y - 60} h22 v2.6 h-22 Z`} fill={k.wood} />
+          <path d={`M${x - 10},${y - 58.6} Q${x},${y - 57} ${x + 10},${y - 58.6}`} stroke={k.skin} strokeWidth="1.5" fill="none" />
+          <path d={`M${x},${y - 58} V${y - 40}`} stroke={k.skin} strokeWidth="2.2" />
+          <circle cx={x} cy={y - 61} r="1.8" fill={k.skin} />
+          <path d={`M${x - 2},${y - 49} h4 v3 h-4 Z`} fill={d.stations === 'bronze' ? k.robe : '#f3eee4'} />
+          <Person x={x - 12} y={y - 23} s={1.5} robe={k.robe} mantle={k.mantle} skin={k.skin} veil />
+          <Person x={x + 12} y={y - 23} s={1.5} robe={d.stations === 'bronze' || d.stations === 'wood' ? k.robe : '#3f7a3f'} mantle={d.stations === 'bronze' || d.stations === 'wood' ? k.mantle : '#a3171b'} skin={k.skin} />
+          <rect x={x - 20} y={y - 23} width="40" height="1.5" fill="#0002" />
         </g>
-      )}
-      <text x={x} y={pl ? y - 4 : y - 48} textAnchor="middle" fontSize="6" fill={INK} fontFamily="Georgia, serif">XII</text>
+      ) : null}
+      <rect x={x - 9} y={y - (k ? 16 : 72)} width="18" height="8" fill="#efe8da" stroke={STONE_DARK} strokeWidth="0.6" />
+      <text x={x} y={y - (k ? 10 : 66)} textAnchor="middle" fontSize="6" fill={INK} fontFamily="Georgia, serif">XII</text>
+    </g>
+  );
+}
+
+function PaschalCandle({ x, y }: { x: number; y: number }) {
+  return (
+    <g>
+      <path d={`M${x - 6},${y} L${x - 2},${y - 5} H${x + 2} L${x + 6},${y} Z`} fill={GOLD} stroke={GOLD_DARK} strokeWidth="0.5" />
+      <rect x={x - 1.5} y={y - 38} width="3" height="33" fill={GOLD} stroke={GOLD_DARK} strokeWidth="0.5" />
+      <rect x={x - 5} y={y - 40} width="10" height="2.4" fill={GOLD} stroke={GOLD_DARK} strokeWidth="0.4" />
+      <rect x={x - 3} y={y - 70} width="6" height="30" fill="#fff8e4" stroke="#9c8a62" strokeWidth="0.6" />
+      <path d={`M${x},${y - 66} v9 M${x - 2.2},${y - 63} h4.4`} stroke="#a3171b" strokeWidth="1" />
+      <text x={x} y={y - 51} textAnchor="middle" fontSize="2.6" fill="#a3171b">A Ω</text>
+      <circle cx={x} cy={y - 74} r="4" fill="#ffd36b" opacity="0.3" />
+      <path d={`M${x},${y - 78} q2.4,3.4 0,6 q-2.4,-2.6 0,-6`} fill="#f5a623" />
     </g>
   );
 }
 
 function Font({ x, y, d }: { x: number; y: number; d: CathedralDesign }) {
   const water = '#9cc3de';
+  const stone = '#e2d8c2';
+  let font: JSX.Element;
   if (d.font === 'pedestal') {
-    return (
-      <g>
-        <path d={`M${x - 16},${y - 40} Q${x},${y - 22} ${x + 16},${y - 40} Z`} fill="#e7ddc6" stroke={STONE_DARK} />
-        <ellipse cx={x} cy={y - 40} rx="16" ry="3" fill={water} stroke={STONE_DARK} />
-        <rect x={x - 3} y={y - 30} width="6" height="24" fill="#e7ddc6" stroke={STONE_DARK} />
-        <rect x={x - 10} y={y - 6} width="20" height="6" fill="#e7ddc6" stroke={STONE_DARK} />
+    font = (
+      <g stroke={STONE_DARK} strokeWidth="0.7">
+        <path d={`M${x - 16},${y - 44} Q${x - 14},${y - 28} ${x},${y - 27} Q${x + 14},${y - 28} ${x + 16},${y - 44} Z`} fill={stone} />
+        <path d={`M${x - 15},${y - 38} Q${x},${y - 33} ${x + 15},${y - 38}`} fill="none" />
+        <ellipse cx={x} cy={y - 44} rx="16" ry="3.2" fill={water} />
+        <path d={`M${x - 3},${y - 27} h6 l1,18 h-8 Z`} fill={stone} />
+        <rect x={x - 11} y={y - 9} width="22" height="4" fill={stone} />
+        <rect x={x - 13} y={y - 5} width="26" height="5" fill={stone} />
       </g>
     );
-  }
-  if (d.font === 'infant') {
-    return (
-      <g>
-        <path d={`M${x - 14},${y - 44} h28 v14 h-28 Z`} fill="#ddd3bb" stroke={STONE_DARK} />
-        <ellipse cx={x} cy={y - 44} rx="14" ry="3" fill={water} stroke={STONE_DARK} />
-        <path d={`M${x + 14},${y - 38} q5,2 6,16`} stroke={water} strokeWidth="2" fill="none" />
-        <path d={`M${x - 26},${y - 16} h52 v14 h-52 Z`} fill="#ddd3bb" stroke={STONE_DARK} />
-        <ellipse cx={x} cy={y - 16} rx="26" ry="4" fill={water} stroke={STONE_DARK} />
-        <rect x={x - 5} y={y - 30} width="10" height="14" fill="#ddd3bb" stroke={STONE_DARK} />
+  } else if (d.font === 'infant') {
+    font = (
+      <g stroke={STONE_DARK} strokeWidth="0.7">
+        {/* Upper octagonal bowl on a column, overflowing into a lower basin */}
+        <path d={`M${x - 14},${y - 52} h28 v14 l-4,3 h-20 l-4,-3 Z`} fill={stone} />
+        <path d={`M${x - 7},${y - 52} v17 M${x + 7},${y - 52} v17`} />
+        <ellipse cx={x} cy={y - 52} rx="14" ry="3" fill={water} />
+        <path d={`M${x + 14},${y - 49} q6,2 6,18`} stroke={water} strokeWidth="2" fill="none" />
+        <rect x={x - 5} y={y - 35} width="10" height="14" fill={stone} />
+        <path d={`M${x - 28},${y - 21} h56 v15 l-4,4 h-48 l-4,-4 Z`} fill={stone} />
+        <path d={`M${x - 14},${y - 21} v19 M${x + 14},${y - 21} v19`} />
+        <ellipse cx={x} cy={y - 21} rx="28" ry="4" fill={water} />
+        <path d={`M${x - 8},${y - 21} q4,-1.5 8,0 q4,1.5 8,0`} stroke="#ffffffaa" fill="none" />
+      </g>
+    );
+  } else {
+    font = (
+      <g stroke={STONE_DARK} strokeWidth="0.7">
+        {/* Upper basin pouring into a cruciform pool with steps */}
+        <path d={`M${x - 9},${y - 60} h18 v9 l-3,2 h-12 l-3,-2 Z`} fill={stone} />
+        <ellipse cx={x} cy={y - 60} rx="9" ry="2.2" fill={water} />
+        <rect x={x - 3} y={y - 49} width="6" height="20" fill={stone} />
+        <path d={`M${x + 9},${y - 56} q5,3 4,22`} stroke={water} strokeWidth="2.4" fill="none" />
+        <path d={`M${x - 36},${y - 22} h72 l-6,18 h-60 Z`} fill="#cfc4aa" />
+        <path d={`M${x - 31},${y - 20} h62 l-4,12 h-54 Z`} fill={water} />
+        <path d={`M${x - 31},${y - 20} l3,4 h8 l2,4 h8 M${x + 31},${y - 20} l-3,4 h-8 l-2,4 h-8`} fill="none" />
+        <path d={`M${x - 4},${y - 20} v12 M${x + 4},${y - 20} v12 M${x - 12},${y - 16} h24`} stroke="#ffffffaa" strokeWidth="1.4" />
       </g>
     );
   }
   return (
     <g>
-      <path d={`M${x - 8},${y - 52} h16 v8 h-16 Z`} fill="#ddd3bb" stroke={STONE_DARK} />
-      <ellipse cx={x} cy={y - 52} rx="8" ry="2" fill={water} stroke={STONE_DARK} />
-      <path d={`M${x},${y - 44} v18`} stroke={water} strokeWidth="2.5" />
-      <path d={`M${x - 34},${y - 18} h68 l-8,12 h-52 Z`} fill="#cfc4aa" stroke={STONE_DARK} />
-      <path d={`M${x - 30},${y - 17} h60 l-6,9 h-48 Z`} fill={water} />
-      <path d={`M${x - 26},${y - 12} h10 M${x + 16},${y - 12} h10`} stroke={STONE_DARK} />
-      <path d={`M${x - 3},${y - 18} v10 M${x + 3},${y - 18} v10 M${x - 8},${y - 15} h16`} stroke="#ffffffaa" strokeWidth="1.5" />
+      {font}
+      {/* Outside Easter time the Paschal candle stands by the font. */}
+      <PaschalCandle x={x - (d.font === 'pool' ? 44 : 30)} y={y} />
     </g>
   );
 }
 
 function Ambry({ x, y, d }: { x: number; y: number; d: CathedralDesign }) {
-  const vessel = d.ambry === 'bronze' ? '#cfd3d6' : '#d8c27a';
+  const silver = '#d7dadd';
+  const vessels = (
+    <g>
+      {['OS', 'SC', 'OI'].map((t, i) => {
+        const vx = x - 11 + i * 11;
+        return (
+          <g key={t}>
+            <path d={`M${vx - 4},${y - 24} q0,-9 1.5,-11 h5 q1.5,2 1.5,11 Z`} fill={silver} stroke="#6f7478" strokeWidth="0.5" />
+            <rect x={vx - 1.6} y={y - 38} width="3.2" height="3" fill={silver} stroke="#6f7478" strokeWidth="0.4" />
+            <path d={`M${vx},${y - 41} v3 M${vx - 1.2},${y - 40} h2.4`} stroke="#6f7478" strokeWidth="0.5" />
+            <rect x={vx - 3.4} y={y - 31} width="6.8" height="4" fill="#fff" stroke="#6f7478" strokeWidth="0.3" />
+            <text x={vx} y={y - 28.2} textAnchor="middle" fontSize="3" fill="#3b2f1e">{t}</text>
+          </g>
+        );
+      })}
+      <rect x={x - 17} y={y - 24} width="34" height="2" fill="#9b8b70" />
+    </g>
+  );
+  if (d.ambry === 'cabinet') {
+    return (
+      <g>
+        <path d={`M${x - 20},${y - 54} h40 v38 h-40 Z`} fill="#6b4523" stroke="#3b2614" />
+        <path d={`M${x - 22},${y - 58} h44 l-3,4 h-38 Z`} fill="#8a5a32" stroke="#3b2614" />
+        <path d={`M${x},${y - 66} v8 M${x - 3},${y - 63} h6`} stroke={GOLD} strokeWidth="1.4" />
+        <rect x={x - 17} y={y - 50} width="34" height="30" fill="#efe4c8" />
+        <g transform={`translate(0,${-4})`}>{vessels}</g>
+        {/* Open doors, painted with the symbols of the oils */}
+        {[-1, 1].map((sd) => (
+          <g key={sd}>
+            <path d={`M${x + sd * 20},${y - 54} l${sd * 10},3 v32 l${-sd * 10},3 Z`} fill="#8a5a32" stroke="#3b2614" />
+            <circle cx={x + sd * 25} cy={y - 36} r="3" fill={GOLD} />
+          </g>
+        ))}
+        <rect x={x - 21} y={y - 16} width="42" height="4" fill="#8a5a32" stroke="#3b2614" />
+      </g>
+    );
+  }
+  if (d.ambry === 'bronze') {
+    return (
+      <g>
+        <rect x={x - 26} y={y - 70} width="52" height="66" fill="#ddd2bb" stroke={STONE_DARK} />
+        <path d={`M${x - 20},${y - 18} V${y - 48} A20,14 0 0 1 ${x + 20},${y - 48} V${y - 18} Z`} fill="#6b4e2e" stroke={GOLD} strokeWidth="1.6" />
+        <path d={`M${x - 17},${y - 20} V${y - 47} A17,11 0 0 1 ${x + 17},${y - 47} V${y - 20} Z`} fill="#3a2a1a" />
+        <g transform={`translate(0,${-2})`}>{vessels}</g>
+        <path d={`M${x - 17},${y - 20} V${y - 47} A17,11 0 0 1 ${x + 17},${y - 47} V${y - 20}`} fill="none" stroke={GOLD} strokeDasharray="1 2" strokeWidth="0.6" />
+        <text x={x} y={y - 8} textAnchor="middle" fontSize="4" fill="#6b4e2e" fontFamily="Georgia, serif">OLEA SANCTA</text>
+      </g>
+    );
+  }
   return (
     <g>
-      {d.ambry === 'niche' && <path d={`M${x - 16},${y - 10} V${y - 40} A16,16 0 0 1 ${x + 16},${y - 40} V${y - 10} Z`} fill="#e3dccb" stroke={STONE_DARK} />}
-      {d.ambry === 'cabinet' && <rect x={x - 18} y={y - 56} width="36" height="46" fill="#8a5a32" stroke="#5a3a1f" strokeWidth="1.5" />}
-      {d.ambry === 'bronze' && (
-        <g>
-          <rect x={x - 22} y={y - 60} width="44" height="52" fill="#d8ccb0" stroke={STONE_DARK} />
-          <path d={`M${x - 16},${y - 14} V${y - 42} A16,12 0 0 1 ${x + 16},${y - 42} V${y - 14} Z`} fill="#6b4e2e" stroke={GOLD} strokeWidth="1.5" />
-        </g>
-      )}
-      {['OS', 'SC', 'OI'].map((t, i) => (
-        <g key={t}>
-          <path d={`M${x - 11 + i * 11 - 3.5},${y - 14} v-10 q3.5,-4 7,0 v10 Z`} fill={vessel} stroke="#0004" strokeWidth="0.5" />
-          <text x={x - 11 + i * 11} y={y - 17} textAnchor="middle" fontSize="3.4" fill="#3b2f1e">{t}</text>
-        </g>
-      ))}
-      {d.ambry === 'cabinet' && <path d={`M${x - 18},${y - 56} h18 v46 h-18 Z`} fill="#8a5a3266" stroke="#5a3a1f" />}
-      {d.ambry === 'niche' && <path d={`M${x - 14},${y - 10} V${y - 40} A14,14 0 0 1 ${x + 14},${y - 40} V${y - 10} Z`} fill="#ffffff33" stroke="#9aa" />}
+      <path d={`M${x - 20},${y - 14} V${y - 46} A20,16 0 0 1 ${x + 20},${y - 46} V${y - 14} Z`} fill="#ddd2bb" stroke={STONE_DARK} />
+      <path d={`M${x - 17},${y - 17} V${y - 45} A17,13 0 0 1 ${x + 17},${y - 45} V${y - 17} Z`} fill="#efe4c8" stroke={STONE_DARK} strokeWidth="0.6" />
+      <g transform={`translate(0,${4})`}>{vessels}</g>
+      {/* The glass door with its lock */}
+      <path d={`M${x - 17},${y - 17} V${y - 45} A17,13 0 0 1 ${x + 17},${y - 45} V${y - 17} Z`} fill="#bcd3e833" stroke="#8a9aa8" />
+      <rect x={x + 13} y={y - 32} width="2" height="4" fill="#8a6d1a" />
+      <rect x={x - 22} y={y - 14} width="44" height="4" fill="#d8ccb0" stroke={STONE_DARK} />
     </g>
   );
 }
 
 function Confessional({ x, y, d }: { x: number; y: number; d: CathedralDesign }) {
   if (d.confessionals === 'rooms' || d.confessionals === 'chapel') {
-    const doors = d.confessionals === 'chapel' ? [-24, -8, 8, 24] : [-12, 12];
+    const chapel = d.confessionals === 'chapel';
+    const doors = chapel ? [-24, -8, 8, 24] : [-14, 14];
     return (
       <g>
-        <rect x={x - 34} y={y - 52} width="68" height="52" fill="#e9e1cf" stroke={STONE_DARK} />
-        {d.confessionals === 'chapel' && <path d={`M${x - 34},${y - 52} L${x},${y - 66} L${x + 34},${y - 52} Z`} fill="#ddd3bb" stroke={STONE_DARK} />}
+        <rect x={x - 36} y={y - 58} width="72" height="58" fill="#e9e1cf" stroke={STONE_DARK} />
+        {chapel && <path d={`M${x - 38},${y - 58} L${x},${y - 74} L${x + 38},${y - 58} Z`} fill="#ddd3bb" stroke={STONE_DARK} />}
+        {chapel && <path d={`M${x},${y - 72} v-8 M${x - 3},${y - 77} h6`} stroke={GOLD} strokeWidth="1.2" />}
         {doors.map((dx, i) => (
           <g key={dx}>
-            <rect x={x + dx - 6} y={y - 34} width="12" height="34" fill="#8a5a32" stroke="#5a3a1f" />
-            <circle cx={x + dx} cy={y - 40} r="2" fill={i % 2 ? '#c84b3a' : '#5aa05a'} />
+            <rect x={x + dx - 6.5} y={y - 38} width="13" height="38" fill="#8a5a32" stroke="#5a3a1f" />
+            <rect x={x + dx - 4} y={y - 35} width="8" height="12" fill="#bcd3e8" stroke="#5a3a1f" strokeWidth="0.5" />
+            <path d={`M${x + dx - 4},${y - 29} h8 M${x + dx},${y - 35} v12`} stroke="#5a3a1f" strokeWidth="0.4" />
+            <circle cx={x + dx + 4} cy={y - 18} r="0.9" fill={GOLD} />
+            {/* The light shows whether the room is free */}
+            <circle cx={x + dx} cy={y - 43} r="2" fill={i % 2 ? '#c84b3a' : '#5aa05a'} stroke="#0004" strokeWidth="0.4" />
+            <rect x={x + dx - 5} y={y - 50} width="10" height="3.6" fill="#fff" stroke="#5a3a1f" strokeWidth="0.3" />
+            <text x={x + dx} y={y - 47.4} textAnchor="middle" fontSize="2.4" fill="#3b2f1e">Fr. —</text>
           </g>
         ))}
+        {!chapel && <text x={x} y={y - 52} textAnchor="middle" fontSize="3.6" fill="#5b4a33" fontFamily="Georgia, serif">grille or face to face</text>}
       </g>
     );
   }
   const carved = d.confessionals === 'carved';
   const wood = carved ? '#5a3a1f' : '#8a5a32';
+  const trim = carved ? GOLD : '#5a3a1f';
   return (
     <g>
-      <rect x={x - 30} y={y - 46} width="60" height="46" fill={wood} stroke="#3b2614" />
-      {carved && <path d={`M${x - 32},${y - 46} Q${x},${y - 70} ${x + 32},${y - 46} Z`} fill={wood} stroke={GOLD} />}
-      {carved && <path d={`M${x - 4},${y - 60} h8 M${x},${y - 64} v8`} stroke={GOLD} strokeWidth="1.5" />}
-      <rect x={x - 9} y={y - 40} width="18" height="40" fill="#6b4523" stroke={carved ? GOLD : '#3b2614'} />
-      {[-21, 21].map((dx) => (
+      <rect x={x - 34} y={y - 52} width="68" height="52" fill={wood} stroke="#3b2614" />
+      {/* Cornice and, if carved, a crowning pediment with a cross */}
+      <rect x={x - 37} y={y - 56} width="74" height="5" fill={wood} stroke={trim} strokeWidth="0.8" />
+      {carved && (
+        <g>
+          <path d={`M${x - 26},${y - 56} Q${x - 14},${y - 74} ${x},${y - 70} Q${x + 14},${y - 74} ${x + 26},${y - 56} Z`} fill={wood} stroke={GOLD} />
+          <path d={`M${x},${y - 82} v12 M${x - 4},${y - 78} h8`} stroke={GOLD} strokeWidth="1.6" />
+          {[-30, 30].map((dx) => <circle key={dx} cx={x + dx} cy={y - 60} r="2.6" fill={GOLD} />)}
+        </g>
+      )}
+      {/* The priest's door in the middle, with a grille window and his name */}
+      <path d={`M${x - 10},${y} V${y - 40} A10,8 0 0 1 ${x + 10},${y - 40} V${y} Z`} fill="#6b4523" stroke={trim} />
+      <rect x={x - 5} y={y - 38} width="10" height="9" fill="#2b1d12" />
+      <path d={`M${x - 5},${y - 35} h10 M${x - 5},${y - 32} h10 M${x - 2.5},${y - 38} v9 M${x + 2.5},${y - 38} v9`} stroke={trim} strokeWidth="0.5" />
+      <rect x={x - 6} y={y - 24} width="12" height="3.4" fill="#efe8da" />
+      <text x={x} y={y - 21.6} textAnchor="middle" fontSize="2.4" fill="#3b2f1e">Fr. —</text>
+      <circle cx={x} cy={y - 48} r="1.8" fill="#5aa05a" stroke="#0004" strokeWidth="0.4" />
+      {/* The penitents' sides: curtains, with the grille between */}
+      {[-22, 22].map((dx) => (
         <g key={dx}>
-          <rect x={x + dx - 8} y={y - 40} width="16" height="40" fill="#7a1f1f" />
-          <path d={`M${x + dx - 8},${y - 40} q4,20 0,40 M${x + dx},${y - 40} q3,20 0,40`} stroke="#5a1414" fill="none" />
+          <rect x={x + dx - 10} y={y - 44} width="20" height="44" fill="#7a1f1f" />
+          <path d={`M${x + dx - 10},${y - 44} q3,22 0,44 M${x + dx - 4},${y - 44} q3,22 0,44 M${x + dx + 3},${y - 44} q3,22 0,44`} stroke="#4a1010" fill="none" strokeWidth="0.7" />
+          <rect x={x + dx - 11} y={y - 46} width="22" height="2" fill={trim} />
+          <rect x={x + dx - 10} y={y - 4} width="20" height="4" fill="#5a3a1f" />
         </g>
       ))}
-      <rect x={x - 4} y={y - 34} width="8" height="10" fill="none" stroke={carved ? GOLD : '#c9b48c'} strokeDasharray="1 1" />
+      {carved && [-34, -10, 10, 34].map((dx) => <rect key={dx} x={x + dx - 1.2} y={y - 52} width="2.4" height="52" fill={GOLD} opacity="0.8" />)}
     </g>
   );
 }
 
 export default function WindowsFigure({ d }: { d: CathedralDesign }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
-  const place: Record<string, string> = { entrance: 'by the entrance', aisle: 'at the head of the aisle', chapel: 'in a baptistery chapel', separate: 'in its own baptistery' };
+  const place: Record<string, string> = { entrance: 'By the entrance', aisle: 'At the head of the aisle', chapel: 'In a baptistery chapel', separate: 'In its own baptistery' };
+  const base = 302;
   return (
-    <svg viewBox="0 0 400 340" className="cathedral-figure" role="img" aria-label="The windows and chapels of the new cathedral">
+    <svg viewBox="0 0 400 360" className="cathedral-figure" role="img" aria-label="The windows and chapels of the new cathedral">
       <defs>
         <linearGradient id="lightfade" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
           <stop offset="1" stopColor="#ffe9a8" stopOpacity="0.9" />
         </linearGradient>
       </defs>
-      <rect width="400" height="340" fill="#f3eee2" />
-      <rect y="170" width="400" height="170" fill="#ebe4d3" />
+      <rect width="400" height="360" fill="#f3eee2" />
+      <rect y="184" width="400" height="176" fill="#ebe4d3" />
 
-      <Window x={24} y={34} w={42} h={110} subject={d.aisleWindows} d={d} uid={uid} />
-      <Caption x={45} y={156} title="Aisles" sub={label('aisleWindows', d.aisleWindows)} />
-      <Window x={104} y={20} w={52} h={70} subject={d.clerestory} d={d} uid={uid} grisaille={d.clerestory === 'grisaille'} />
-      <Window x={112} y={98} w={36} h={46} subject={d.clerestory} d={d} uid={`${uid}b`} grisaille={d.clerestory === 'grisaille'} />
-      <Caption x={130} y={156} title="Clerestory" sub={label('clerestory', d.clerestory)} />
-      <Window x={190} y={14} w={66} h={130} subject={d.eastWindow} d={d} uid={uid} />
-      <Caption x={223} y={156} title="Over the sanctuary" sub={label('eastWindow', d.eastWindow)} />
+      <Window x={24} y={30} w={42} h={112} subject={d.aisleWindows} d={d} uid={uid} />
+      <Caption x={45} y={156} title="Aisles" sub={label('aisleWindows', d.aisleWindows)} width={78} />
+      <Window x={104} y={16} w={52} h={74} subject={d.clerestory} d={d} uid={uid} grisaille={d.clerestory === 'grisaille'} />
+      <Window x={110} y={98} w={40} h={44} subject={d.clerestory} d={d} uid={`${uid}b`} grisaille={d.clerestory === 'grisaille'} />
+      <Caption x={130} y={156} title="Clerestory" sub={label('clerestory', d.clerestory)} width={78} />
+      <Window x={190} y={12} w={66} h={130} subject={d.eastWindow} d={d} uid={uid} />
+      <Caption x={223} y={156} title="Over the sanctuary" sub={label('eastWindow', d.eastWindow)} width={84} />
       {d.rose === 'yes' ? (
         <>
-          <Rose cx={330} cy={82} r={54} d={d} uid={uid} />
-          <Caption x={330} y={156} title="Rose window" sub={label('roseSubject', d.roseSubject)} />
+          <Rose cx={330} cy={80} r={56} d={d} uid={uid} />
+          <Caption x={330} y={156} title="Rose window" sub={label('roseSubject', d.roseSubject)} width={100} />
         </>
       ) : (
         <g>
@@ -458,16 +664,16 @@ export default function WindowsFigure({ d }: { d: CathedralDesign }) {
         </g>
       )}
 
-      <MarianShrine x={42} y={300} d={d} />
-      <Caption x={42} y={315} title={d.chapels === 'none' ? 'Marian shrine' : 'Lady Chapel'} sub={label('marian', d.marian)} />
-      <Station x={118} y={300} d={d} />
-      <Caption x={118} y={315} title="Stations" sub={label('stations', d.stations)} />
-      <Font x={196} y={300} d={d} />
-      <Caption x={196} y={315} title="Font" sub={place[d.fontPlace] ?? ''} />
-      <Ambry x={268} y={300} d={d} />
-      <Caption x={268} y={315} title="Ambry" sub={label('ambry', d.ambry)} />
-      <Confessional x={350} y={300} d={d} />
-      <Caption x={350} y={315} title="Confession" sub={label('confessionals', d.confessionals)} />
+      <MarianShrine x={42} y={base} d={d} />
+      <Caption x={42} y={base + 14} title={d.chapels === 'none' ? 'Marian shrine' : 'Lady Chapel'} sub={label('marian', d.marian)} width={78} />
+      <Station x={120} y={base} d={d} />
+      <Caption x={120} y={base + 14} title="Stations" sub={label('stations', d.stations)} width={70} />
+      <Font x={204} y={base} d={d} />
+      <Caption x={196} y={base + 14} title="Font" sub={`${label('font', d.font)}. ${place[d.fontPlace] ?? ''}`} width={90} />
+      <Ambry x={280} y={base} d={d} />
+      <Caption x={280} y={base + 14} title="Ambry" sub={label('ambry', d.ambry)} width={66} />
+      <Confessional x={354} y={base} d={d} />
+      <Caption x={354} y={base + 14} title="Confession" sub={label('confessionals', d.confessionals)} width={74} />
     </svg>
   );
 }

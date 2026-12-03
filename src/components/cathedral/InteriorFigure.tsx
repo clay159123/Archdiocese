@@ -17,7 +17,9 @@ const STONE: Record<string, { wall: string; line: string }> = {
   stucco: { wall: '#f6efe2', line: '#ddd0b8' },
   concrete: { wall: '#dcdad4', line: '#b2b0aa' },
 };
-const ALTAR_STONE: Record<string, string> = { wood: '#8a5a32', limestone: '#e7ddc6', granite: '#a9a7a2', marble: '#f7f4ee' };
+const ALTAR_STONE: Record<string, string> = { wood: '#8a5a32', limestone: '#e7ddc6', granite: '#a9a7a2', marble: 'MARBLE' };
+/** Furnishings in marble are veined and outlined darker, so they stand out from a pale wall behind them. */
+const EDGE = '#6f6656';
 
 // Depth of each column along the nave, from the near end (0) to the sanctuary arch (1).
 const DEPTHS = [0.05, 0.42, 0.63, 0.76, 0.85, 0.91, 0.955];
@@ -27,11 +29,33 @@ const ceilY = (f: number) => FAR.top * f;
 const floorY = (f: number) => 330 - (330 - FAR.floor) * f;
 
 function Candle({ x, y, h, gilt }: { x: number; y: number; h: number; gilt: boolean }) {
+  const metal = gilt ? GOLD : '#a88a3c';
+  const stick = h * 0.45;
   return (
     <g>
-      <rect x={x - 1.5} y={y - h * 0.45} width="3" height={h * 0.45} fill={gilt ? GOLD : '#b9a46a'} />
-      <rect x={x - 1} y={y - h} width="2" height={h * 0.55} fill="#fffdf2" />
-      <path d={`M${x},${y - h - 5} q2,3 0,5 q-2,-2 0,-5`} fill="#f6b73c" />
+      {/* Brass candlestick: foot, shaft with a knop, and drip pan */}
+      <path d={`M${x - 4},${y} L${x - 1.6},${y - 3} H${x + 1.6} L${x + 4},${y} Z`} fill={metal} stroke={GOLD_DARK} strokeWidth="0.5" />
+      <rect x={x - 1.3} y={y - stick} width="2.6" height={stick - 2} fill={metal} stroke={GOLD_DARK} strokeWidth="0.5" />
+      <ellipse cx={x} cy={y - stick * 0.55} rx="2.2" ry="1.2" fill={metal} stroke={GOLD_DARK} strokeWidth="0.4" />
+      <rect x={x - 3.2} y={y - stick - 1.2} width="6.4" height="1.6" fill={metal} stroke={GOLD_DARK} strokeWidth="0.4" />
+      {/* The candle: ivory beeswax, outlined so it shows against pale stone */}
+      <rect x={x - 1.6} y={y - h} width="3.2" height={h - stick - 1} fill="#fff8e4" stroke="#9c8a62" strokeWidth="0.6" />
+      <circle cx={x} cy={y - h - 3.5} r="4.5" fill="#ffd36b" opacity="0.28" />
+      <path d={`M${x},${y - h - 7} q2.6,3.6 0,6.4 q-2.6,-2.8 0,-6.4`} fill="#f5a623" stroke="#d9771a" strokeWidth="0.4" />
+      <path d={`M${x},${y - h - 4.5} q1,1.6 0,3 q-1,-1.4 0,-3`} fill="#fff2b0" />
+    </g>
+  );
+}
+
+/** The sanctuary lamp: a brass lamp on three chains, a red glass, and a small flame inside. */
+function SanctuaryLamp({ x, top, y, s = 1 }: { x: number; top: number; y: number; s?: number }) {
+  return (
+    <g>
+      <path d={`M${x},${top} V${y - 8 * s} M${x},${y - 8 * s} L${x - 4 * s},${y} M${x},${y - 8 * s} L${x + 4 * s},${y}`} stroke="#6b5a3a" strokeWidth={0.5} fill="none" />
+      <path d={`M${x - 5 * s},${y} H${x + 5 * s} Q${x + 4 * s},${y + 6 * s} ${x},${y + 8 * s} Q${x - 4 * s},${y + 6 * s} ${x - 5 * s},${y} Z`} fill={GOLD} stroke={GOLD_DARK} strokeWidth="0.5" />
+      <path d={`M${x - 2.6 * s},${y - 0.5} h${5.2 * s} l${-0.6 * s},${-4 * s} h${-4 * s} Z`} fill="#9e1b24" stroke="#5a0f14" strokeWidth="0.4" />
+      <path d={`M${x},${y - 6.5 * s} q${0.9 * s},${1.3 * s} 0,${2.4 * s} q${-0.9 * s},${-1.1 * s} 0,${-2.4 * s}`} fill="#ffcf6b" />
+      <circle cx={x} cy={y + 8 * s} r={1 * s} fill={GOLD_DARK} />
     </g>
   );
 }
@@ -63,7 +87,8 @@ export default function InteriorFigure({ d }: { d: CathedralDesign }) {
   const level = d.ornament === 'magnificent' ? 2 : d.ornament === 'plain' ? 0 : 1;
   const glass = level >= 1 ? `url(#${uid}-glass)` : '#c7d3e0';
   const arch: 'pointed' | 'round' | 'flat' = style === 'gothic' ? 'pointed' : style === 'neoclassical' || style === 'modern' ? 'flat' : 'round';
-  const altarColor = ALTAR_STONE[d.altar] ?? ALTAR_STONE.marble;
+  const marble = `url(#${uid}-marble)`;
+  const altarColor = (ALTAR_STONE[d.altar] ?? 'MARBLE') === 'MARBLE' ? marble : ALTAR_STONE[d.altar];
   const cx = 200;
 
   // ---- Side walls with their arcades and clerestory windows ----
@@ -164,6 +189,14 @@ export default function InteriorFigure({ d }: { d: CathedralDesign }) {
   return (
     <svg viewBox="0 0 400 330" className="cathedral-figure" role="img" aria-label="Looking up the nave to the sanctuary">
       <defs>
+        <pattern id={`${uid}-marble`} width="30" height="20" patternUnits="userSpaceOnUse">
+          <rect width="30" height="20" fill="#fbfaf7" />
+          <path d="M0,6 Q8,2 14,8 T30,5 M4,20 Q10,13 20,16 T30,12" stroke="#b7b2a8" strokeWidth="0.6" fill="none" />
+        </pattern>
+        <linearGradient id={`${uid}-apseShade`} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#3b2f1e" stopOpacity="0.04" />
+          <stop offset="1" stopColor="#3b2f1e" stopOpacity="0.2" />
+        </linearGradient>
         <pattern id={`${uid}-glass`} width="6" height="8" patternUnits="userSpaceOnUse">
           <rect width="6" height="8" fill="#23407a" />
           <rect width="3" height="4" fill="#a3191c" />
@@ -189,6 +222,7 @@ export default function InteriorFigure({ d }: { d: CathedralDesign }) {
       {/* The apse: back wall of the sanctuary */}
       <rect x={FAR.x0} y={FAR.top - 6} width={FAR.x1 - FAR.x0} height={FAR.floor - FAR.top + 6} fill={stone.wall} />
       <path d={`M${apseX0},${step} V100 Q${cx},60 ${apseX1},100 V${step} Z`} fill={stone.wall} stroke={stone.line} />
+      <path d={`M${apseX0},${step} V100 Q${cx},60 ${apseX1},100 V${step} Z`} fill={`url(#${uid}-apseShade)`} />
       {/* What fills the apse */}
       {d.reredos === 'window' && (
         <path d={`M${cx - 20},175 V95 ${arch === 'pointed' ? `Q${cx - 20},78 ${cx},72 Q${cx + 20},78 ${cx + 20},95` : `A20,20 0 0 1 ${cx + 20},95`} V175 Z`} fill={glass} stroke={stone.line} strokeWidth="1.2" />
@@ -240,13 +274,13 @@ export default function InteriorFigure({ d }: { d: CathedralDesign }) {
 
       {/* Cathedra */}
       {(() => {
-        const color = d.cathedra === 'wood' ? WOOD : d.cathedra === 'marble' ? '#f2eee6' : '#d9d0bb';
+        const color = d.cathedra === 'wood' ? WOOD : d.cathedra === 'marble' ? marble : '#d9d0bb';
         const [x, y, w] = cathedraApse ? [cx, 196, 20] : [152, 216, 14];
         return (
           <g>
             <rect x={x - w * 0.7} y={y + 2} width={w * 1.4} height="5" fill={stone.line} />
-            <path d={`M${x - w / 2},${y} V${y - w * 1.6} Q${x},${y - w * 2} ${x + w / 2},${y - w * 1.6} V${y} Z`} fill={color} stroke="#00000055" />
-            <rect x={x - w / 2 - 2} y={y - w * 0.6} width={w + 4} height={w * 0.6} fill={color} stroke="#00000055" />
+            <path d={`M${x - w / 2},${y} V${y - w * 1.6} Q${x},${y - w * 2} ${x + w / 2},${y - w * 1.6} V${y} Z`} fill={color} stroke={EDGE} strokeWidth="0.9" />
+            <rect x={x - w / 2 - 2} y={y - w * 0.6} width={w + 4} height={w * 0.6} fill={color} stroke={EDGE} strokeWidth="0.9" />
             <rect x={x - 2.5} y={y - w * 1.45} width="5" height="6" fill="#8b1a1a" />
           </g>
         );
@@ -272,11 +306,7 @@ export default function InteriorFigure({ d }: { d: CathedralDesign }) {
       {d.tabernacle !== 'chapel' && (() => {
         const lx = tabCenter ? cx + 26 : 264;
         return (
-          <g>
-            <line x1={lx} y1={FAR.top} x2={lx} y2={148} stroke="#555" strokeWidth="0.6" />
-            <path d={`M${lx - 4},148 h8 l-2,7 h-4 Z`} fill="#b3202a" stroke={GOLD_DARK} strokeWidth="0.5" />
-            <circle cx={lx} cy={152} r="6" fill="#ff6b4a" opacity="0.25" />
-          </g>
+          <SanctuaryLamp x={lx} top={FAR.top} y={146} />
         );
       })()}
 
@@ -287,7 +317,9 @@ export default function InteriorFigure({ d }: { d: CathedralDesign }) {
 
       {/* The altar */}
       <g>
-        <rect x={altar.x0} y={altar.top} width={altar.x1 - altar.x0} height={altar.bottom - altar.top} fill={altarColor} stroke="#00000055" />
+        <ellipse cx={cx} cy={altar.bottom + 1} rx={(altar.x1 - altar.x0) * 0.62} ry="3" fill="#00000030" />
+        <rect x={altar.x0} y={altar.top} width={altar.x1 - altar.x0} height={altar.bottom - altar.top} fill={altarColor} stroke={EDGE} strokeWidth="0.9" />
+        <rect x={altar.x0} y={altar.top} width="4" height={altar.bottom - altar.top} fill="#00000018" />
         {d.altarForm === 'columns' && [-0.8, -0.27, 0.27, 0.8].map((k) => (
           <rect key={k} x={cx + k * 24 - 2} y={altar.top + 4} width="4" height={altar.bottom - altar.top - 4} fill="#00000025" />
         ))}
@@ -360,9 +392,9 @@ export default function InteriorFigure({ d }: { d: CathedralDesign }) {
 
       {/* Ambo */}
       {(() => {
-        const color = d.ambo === 'wood' ? WOOD : d.ambo === 'marble' ? '#f2eee6' : '#d9d0bb';
+        const color = d.ambo === 'wood' ? WOOD : d.ambo === 'marble' ? marble : '#d9d0bb';
         return (
-          <g stroke="#00000055" strokeWidth="0.6">
+          <g stroke={EDGE} strokeWidth="0.8">
             {/* Steps up behind, the base, the body with its carved front, the ledge, and the slanted reading desk. */}
             <path d={`M150,${step + 6} h8 v-4 h-4 v-4 h-4 Z`} fill={color} />
             <rect x={128} y={step + 2} width="26" height="4" fill={color} />
@@ -464,8 +496,7 @@ export default function InteriorFigure({ d }: { d: CathedralDesign }) {
       {d.tabernacle === 'chapel' && (
         <g>
           <path d={`M${wallX(0.66, 1)},${floorY(0.66)} V${floorY(0.66) - 40} Q${wallX(0.72, 1)},${floorY(0.7) - 56} ${wallX(0.76, 1)},${floorY(0.76) - 38} V${floorY(0.76)} Z`} fill="#3a2418" />
-          <circle cx={wallX(0.71, 1)} cy={floorY(0.71) - 28} r="7" fill="#ff6b4a" opacity="0.35" />
-          <circle cx={wallX(0.71, 1)} cy={floorY(0.71) - 28} r="2" fill="#ff3b2a" />
+          <SanctuaryLamp x={wallX(0.71, 1)} top={floorY(0.71) - 48} y={floorY(0.71) - 30} s={0.7} />
         </g>
       )}
 
