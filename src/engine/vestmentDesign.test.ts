@@ -302,7 +302,7 @@ describe('ordering whole sets', () => {
     let s = gameReducer(createStartingState(1), { type: 'APPLY_PRESET', preset: 'recommended' });
     const pieces = setPieces('white', 'lavish');
     expect(pieces).toHaveLength(8); // three vestments, three copes (white), the altar, the humeral veil
-    expect(setPieces('white', 'standard')).toHaveLength(7);
+    expect(setPieces('white', 'standard')).toHaveLength(6); // no deacon's cope outside the lavish white set
     // A new humeral veil design, so the veil is not identical to the one the cathedral has.
     s = gameReducer(s, { type: 'SET_DESIGN', tier: 'lavish', order: 'priest', color: 'white', key: 'veilStyle', value: 'goldwork' });
     const quote = quoteSet(s, 'white', 'lavish', pieces);
@@ -320,7 +320,8 @@ describe('ordering whole sets', () => {
   });
 
   it('leaves out the deacon’s cope except in white, and can be rushed in test mode', () => {
-    expect(setPieces('violet').some((p) => p.item === 'cope' && p.order === 'deacon')).toBe(false);
+    expect(setPieces('violet', 'lavish').some((p) => p.item === 'cope' && p.order === 'deacon')).toBe(false);
+    expect(gameReducer(createStartingState(1), { type: 'COMMISSION', item: 'cope', order: 'deacon', color: 'green', tier: 'standard' }).sacristy.pending).toHaveLength(0);
     let s = gameReducer(createStartingState(1), { type: 'APPLY_PRESET', preset: 'recommended' });
     s = gameReducer(s, { type: 'ORDER_SET', color: 'violet', tier: 'lavish', pieces: setPieces('violet'), rush: true });
     expect(s.sacristy.pending).toHaveLength(0);

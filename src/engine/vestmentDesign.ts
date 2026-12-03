@@ -579,6 +579,7 @@ export function commissionBlockedReason(
   state: GameState, item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor, tier: Tier = 'standard', ignoreFunds = false,
 ): string | null {
   if (PER_COLOR.includes(item) && (!color || color === 'none')) return 'Choose a color.';
+  if (item === 'cope' && color && !wearsCope(order, color, tier)) return 'A deacon wears a cope only for Benediction (lavish white).';
   if (PER_COLOR.includes(item) && color && tierUsage(color)[tier].days === 0) {
     return `No day of the year calls for a ${TIER_NAME[tier].toLowerCase()} ${COLOR_INFO[color].name.toLowerCase()} set.`;
   }
@@ -624,13 +625,18 @@ function makePending(state: GameState, id: number, item: CommissionItem, order: 
  */
 export function setPieces(color: LiturgicalColor, tier: Tier = 'standard'): SetPiece[] {
   const pieces: SetPiece[] = ORDERS.map((order) => ({ item: 'vestments', order }));
-  for (const order of ORDERS) {
-    // The deacon wears a cope only for Benediction, which is always in white.
-    if (order !== 'deacon' || color === 'white') pieces.push({ item: 'cope', order });
-  }
+  for (const order of ORDERS) if (wearsCope(order, color, tier)) pieces.push({ item: 'cope', order });
   pieces.push({ item: 'altar', order: 'archbishop' });
   if (color === 'white' && tier === 'lavish') pieces.push({ item: 'veil', order: 'archbishop' });
   return pieces;
+}
+
+/**
+ * Whether a cleric has use for a cope in this color and set. Priests and bishops wear it at Vespers and in
+ * processions; a deacon only to give Benediction (c. 943), which is always in white with the lavish set.
+ */
+export function wearsCope(order: ClericalOrder, color: LiturgicalColor, tier: Tier): boolean {
+  return order !== 'deacon' || (color === 'white' && tier === 'lavish');
 }
 
 export function pieceName(piece: SetPiece): string {

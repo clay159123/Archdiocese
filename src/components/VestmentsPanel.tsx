@@ -11,6 +11,7 @@ import {
   tierFor,
   resolveTier,
   setPieces,
+  wearsCope,
   pieceName,
   quoteSet,
   PRESETS,
@@ -651,7 +652,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
                   <SetOrderPanel key={`${vesting.color}:${shownTier}`} state={state} dispatch={dispatch} testMode={testMode} color={vesting.color} tier={shownTier} />
                   <details className="separate-orders">
                     <summary>Or order {order === 'archbishop' ? 'your' : `the ${order}’s`} pieces separately (also linens, insignia, and the humeral veil)</summary>
-                    <CommissionPanel state={state} dispatch={dispatch} testMode={testMode} order={order} color={vesting.color} tier={shownTier} items={commissionItems(order)} intro={false} />
+                    <CommissionPanel state={state} dispatch={dispatch} testMode={testMode} order={order} color={vesting.color} tier={shownTier} items={commissionItems(order, vesting.color, shownTier)} intro={false} />
                   </details>
                 </>
               )}
@@ -700,8 +701,11 @@ function SolemnTip({ day, solemn, order }: { day: LiturgicalDay; solemn: boolean
   );
 }
 
-function commissionItems(order: ClericalOrder): CommissionItem[] {
-  return order === 'archbishop' ? ['vestments', 'cope', 'linens', 'insignia', 'veil'] : ['vestments', 'cope', 'linens', 'veil'];
+function commissionItems(order: ClericalOrder, color: LiturgicalColor, tier: Tier): CommissionItem[] {
+  const cope = wearsCope(order, color, tier) ? (['cope'] as CommissionItem[]) : [];
+  return order === 'archbishop'
+    ? ['vestments', ...cope, 'linens', 'insignia', 'veil']
+    : ['vestments', ...cope, 'linens', 'veil'];
 }
 
 /** Where a choice comes from (the set style, a color change, rank, or a cleric change), with a way to reset. */
@@ -898,9 +902,14 @@ function SacristyOverview({ state, dispatch, testMode }: Props) {
             {ORDER_IDS.map((o) => (
               <tr key={`cope-${o}`} className="cope-row">
                 <th>{ORDER_LABEL[o].replace('You (Archbishop)', 'Your')} cope</th>
-                {ALL_COLORS.map((c) => (
-                  <TierCell key={c} color={c} get={(t) => sacristy.copes[colorKey(o, c, t)]} pending={pend('cope', o, c)} />
-                ))}
+                {ALL_COLORS.map((c) =>
+                  // A deacon wears a cope only for Benediction, in white.
+                  o === 'deacon' && c !== 'white' ? (
+                    <td key={c} />
+                  ) : (
+                    <TierCell key={c} color={c} get={(t) => sacristy.copes[colorKey(o, c, t)]} pending={pend('cope', o, c)} />
+                  ),
+                )}
                 <td />
               </tr>
             ))}
