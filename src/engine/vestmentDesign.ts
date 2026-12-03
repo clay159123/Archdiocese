@@ -618,19 +618,24 @@ function makePending(state: GameState, id: number, item: CommissionItem, order: 
 
 // ---------- Whole sets ----------
 
-/** The pieces of a matching set in one color: each cleric's vestments and cope, and the altar. */
-export function setPieces(color: LiturgicalColor): SetPiece[] {
+/**
+ * The pieces of a matching set in one color and tier: each cleric's vestments and cope, and the altar;
+ * with the lavish white set, the humeral veil, since that set is the one used for Benediction.
+ */
+export function setPieces(color: LiturgicalColor, tier: Tier = 'standard'): SetPiece[] {
   const pieces: SetPiece[] = ORDERS.map((order) => ({ item: 'vestments', order }));
   for (const order of ORDERS) {
     // The deacon wears a cope only for Benediction, which is always in white.
     if (order !== 'deacon' || color === 'white') pieces.push({ item: 'cope', order });
   }
   pieces.push({ item: 'altar', order: 'archbishop' });
+  if (color === 'white' && tier === 'lavish') pieces.push({ item: 'veil', order: 'archbishop' });
   return pieces;
 }
 
 export function pieceName(piece: SetPiece): string {
   if (piece.item === 'altar') return 'Altar frontal, chalice veil, and burse';
+  if (piece.item === 'veil') return 'Humeral veil (for Benediction)';
   const who = piece.order === 'archbishop' ? 'Your' : `The ${piece.order}’s`;
   return piece.item === 'cope' ? `${who} cope` : `${who} vestments`;
 }

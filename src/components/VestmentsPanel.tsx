@@ -724,7 +724,7 @@ function SourceTag({ state, dispatch, order, color, tier, k }: Props & { order: 
 
 /** Orders a whole matching set at once: every cleric's vestments and cope, and the altar, arriving together. */
 function SetOrderPanel({ state, dispatch, testMode, color, tier }: Props & { color: LiturgicalColor; tier: Tier }) {
-  const all = setPieces(color);
+  const all = setPieces(color, tier);
   const full = quoteSet(state, color, tier, all);
   const [chosen, setChosen] = useState<boolean[]>(() => full.pieces.map((x) => !x.blocked));
   const picked: SetPiece[] = all.filter((_, i) => chosen[i]);

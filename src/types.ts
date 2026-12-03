@@ -249,7 +249,7 @@ export type DeaconKind = 'permanent' | 'transitional';
 
 /** One piece of a matching set: a cleric's vestments or cope, or the altar. */
 export interface SetPiece {
-  item: 'vestments' | 'cope' | 'altar';
+  item: 'vestments' | 'cope' | 'altar' | 'veil';
   order: ClericalOrder;
 }
 

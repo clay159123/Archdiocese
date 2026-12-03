@@ -300,11 +300,14 @@ describe('set styles, overrides, rank, and presets', () => {
 describe('ordering whole sets', () => {
   it('orders every piece together, delivers them together, and logs one arrival', () => {
     let s = gameReducer(createStartingState(1), { type: 'APPLY_PRESET', preset: 'recommended' });
-    const pieces = setPieces('white');
-    expect(pieces).toHaveLength(7); // three vestments, three copes (white), the altar
+    const pieces = setPieces('white', 'lavish');
+    expect(pieces).toHaveLength(8); // three vestments, three copes (white), the altar, the humeral veil
+    expect(setPieces('white', 'standard')).toHaveLength(7);
+    // A new humeral veil design, so the veil is not identical to the one the cathedral has.
+    s = gameReducer(s, { type: 'SET_DESIGN', tier: 'lavish', order: 'priest', color: 'white', key: 'veilStyle', value: 'goldwork' });
     const quote = quoteSet(s, 'white', 'lavish', pieces);
     s = gameReducer(s, { type: 'ORDER_SET', color: 'white', tier: 'lavish', pieces });
-    expect(s.sacristy.pending).toHaveLength(7);
+    expect(s.sacristy.pending).toHaveLength(8);
     expect(new Set(s.sacristy.pending.map((p) => p.due)).size).toBe(1);
     expect(new Set(s.sacristy.pending.map((p) => p.batch)).size).toBe(1);
     expect(s.resources.treasury).toBe(250_000 - quote.cost);
