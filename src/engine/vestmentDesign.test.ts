@@ -174,10 +174,25 @@ describe('test mode', () => {
     expect(s.sacristy.pending).toHaveLength(0);
     expect(s.sacristy.colored[colorKey('priest', 'green')]!.design.fabric).toBe('brocade');
 
+    s = set(s, 'albStyle', 'pleated', 'deacon');
     s = gameReducer(s, { type: 'COMMISSION', item: 'linens', order: 'deacon' });
     const id = s.sacristy.pending[0].id;
     s = gameReducer(s, { type: 'DELIVER_NOW', id });
     expect(s.sacristy.pending).toHaveLength(0);
     expect(s.sacristy.linens.deacon!.acquired).toBe(s.weekStart);
+  });
+});
+
+describe('ordering what you already have', () => {
+  it('refuses an order identical to what the sacristy owns, until the design changes', () => {
+    let s = createStartingState(1);
+    // The starting violet vestments are made to the default design.
+    expect(gameReducer(s, { type: 'COMMISSION', item: 'vestments', order: 'priest', color: 'violet' })).toBe(s);
+    expect(gameReducer(s, { type: 'RUSH_ORDER', item: 'vestments', order: 'priest', color: 'violet' })).toBe(s);
+    s = set(s, 'fabric', 'wool', 'priest', 'violet');
+    const ordered = gameReducer(s, { type: 'RUSH_ORDER', item: 'vestments', order: 'priest', color: 'violet' });
+    expect(ordered).not.toBe(s);
+    // Now the wool set is owned; ordering it again is refused.
+    expect(gameReducer(ordered, { type: 'COMMISSION', item: 'vestments', order: 'priest', color: 'violet' })).toBe(ordered);
   });
 });

@@ -223,7 +223,25 @@ function Edging({ d, kind, band, clip, hemY, ids }: { d: string; kind: string; b
   );
 }
 
-function Base() {
+/** A permanent deacon's ordinary clothes: dark suit, white shirt, tie. */
+function Suit() {
+  return (
+    <g>
+      <path d="M70,200 L130,200 L130,404 L104,404 L100,250 L96,404 L70,404 Z" fill="#33363d" />
+      <path d="M72,90 L128,90 L134,214 L66,214 Z" fill="#3a3e46" />
+      <path d="M72,94 L58,96 L40,252 L56,256 L74,140 Z M128,94 L142,96 L160,252 L144,256 L126,140 Z" fill="#3a3e46" />
+      <path d="M88,86 L100,128 L112,86 Z" fill="#f4f4f2" />
+      <path d="M86,84 L94,92 L100,88 L106,92 L114,84 L112,88 L100,96 L88,88 Z" fill="#f4f4f2" stroke="#c9c9c4" strokeWidth="0.5" />
+      <path d="M98,92 L102,92 L104,124 L100,130 L96,124 Z" fill="#7a1f2b" />
+      <path d="M88,86 L100,128 L84,150 L74,100 Z M112,86 L100,128 L116,150 L126,100 Z" fill="#32353c" stroke="#00000044" strokeWidth="0.6" />
+      <circle cx="100" cy="160" r="1.6" fill="#1f2126" />
+      <circle cx="100" cy="182" r="1.6" fill="#1f2126" />
+    </g>
+  );
+}
+
+function Base({ suit = false }: { suit?: boolean }) {
+  if (suit) return <Suit />;
   // Clerical shirt, collar, and trousers: what a cleric wears before vesting.
   return (
     <g>
@@ -270,6 +288,11 @@ function Amice({ apparel, color, ids }: { apparel: boolean; color: LiturgicalCol
 }
 
 /** The amice's embroidered band, which shows as a stiff collar above the chasuble. */
+/** The amice as seen above the vestments: a white collar around the neck. */
+function AmiceCollar() {
+  return <path d="M84,82 Q100,91 116,82 L118,88 Q100,98 82,88 Z" fill={LINEN} stroke={LINEN_EDGE} />;
+}
+
 function Apparel({ color, ids }: { color: LiturgicalColor; ids: Ids }) {
   const d = 'M78,80 Q100,90 122,80 L124,89 Q100,100 76,89 Z';
   return (
@@ -433,41 +456,54 @@ function Stole({ color, deacon, d: design, ids }: { color: LiturgicalColor; deac
   );
 }
 
-const DALMATIC: Record<string, { d: string; clavi: string; bars: string; cuffs: string; hem: number }> = {
+/** The body and sleeves are drawn separately: the sleeves lie over the body, as the arms do. */
+const DALMATIC: Record<string, { body: string; sleeves: string; clavi: string; bars: string; cuffs: string; hem: number; cuffHem: number }> = {
   gothic: {
-    // Long body; wide sleeves following the arm down to mid-forearm. Every part is drawn clockwise,
-    // so overlaps fill instead of cancelling.
-    d: 'M66,90 Q100,98 134,90 L144,340 L56,340 Z M67,90 L76,134 L70,208 Q53,214 36,206 L55,96 Z M133,90 L145,96 L164,206 Q147,214 130,208 L124,134 Z',
+    // Long body; wide sleeves following the arm down to mid-forearm.
+    body: 'M66,90 Q100,98 134,90 L144,340 L56,340 Z',
+    sleeves: 'M67,90 L76,134 L70,208 Q53,214 36,206 L55,96 Z M133,90 L145,96 L164,206 Q147,214 130,208 L124,134 Z',
     clavi: 'M82,94 L82,340 M118,94 L118,340',
     bars: 'M78,148 L122,148 M78,290 L122,290',
     cuffs: 'M37,199 Q53,207 70,201 M163,199 Q147,207 130,201',
     hem: 326,
+    cuffHem: 196,
   },
   roman: {
     // Shorter, stiffened body; short sleeves to just above the elbow.
-    d: 'M70,90 Q100,98 130,90 L136,300 L64,300 Z M69,90 L76,120 L75,146 Q62,152 50,146 L57,96 Z M131,90 L143,96 L150,146 Q138,152 125,146 L124,120 Z',
+    body: 'M70,90 Q100,98 130,90 L136,300 L64,300 Z',
+    sleeves: 'M69,90 L76,120 L75,146 Q62,152 50,146 L57,96 Z M131,90 L143,96 L150,146 Q138,152 125,146 L124,120 Z',
     clavi: 'M82,94 L82,300 M118,94 L118,300',
     bars: 'M78,140 L122,140 M78,268 L122,268',
     cuffs: 'M51,140 Q62,146 75,140 M149,140 Q138,146 125,140',
     hem: 288,
+    cuffHem: 138,
   },
 };
 
 function Dalmatic({ color, d: design, ids }: { color: LiturgicalColor; d: VestmentDesign; ids: Ids }) {
   const s = DALMATIC[design.dalmaticCut] ?? DALMATIC.gothic;
-  const clip = ids.clip('dalmatic');
+  const bodyClip = ids.clip('dalmatic-body');
+  const sleeveClip = ids.clip('dalmatic-sleeves');
   const band = bandFor(color, design.orphreyColor);
   return (
     <g>
-      <clipPath id={clip}>
-        <path d={s.d} />
+      <clipPath id={bodyClip}>
+        <path d={s.body} />
       </clipPath>
-      <Cloth d={s.d} color={color} fabric={design.fabric} ids={ids} />
-      <g clipPath={url(clip)}>
-        <Bands d={`${s.clavi} ${s.bars} ${s.cuffs}`} width={7} band={band} work={design.embroidery} ids={ids} />
+      <clipPath id={sleeveClip}>
+        <path d={s.sleeves} />
+      </clipPath>
+      <Cloth d={s.body} color={color} fabric={design.fabric} ids={ids} />
+      <g clipPath={url(bodyClip)}>
+        <Bands d={`${s.clavi} ${s.bars}`} width={7} band={band} work={design.embroidery} ids={ids} />
       </g>
-      <Edging d={s.d} kind={design.edging} band={band} clip={clip} hemY={s.hem} ids={ids} />
+      <Edging d={s.body} kind={design.edging} band={band} clip={bodyClip} hemY={s.hem} ids={ids} />
       {design.dalmaticCut === 'roman' && <path d="M64,300 L66,262 M136,300 L134,262" stroke="#000" strokeOpacity="0.35" />}
+      <Cloth d={s.sleeves} color={color} fabric={design.fabric} ids={ids} />
+      <g clipPath={url(sleeveClip)}>
+        <Bands d={s.cuffs} width={7} band={band} work={design.embroidery} ids={ids} />
+      </g>
+      <Edging d={s.sleeves} kind={design.edging} band={band} clip={sleeveClip} hemY={s.cuffHem} ids={ids} />
     </g>
   );
 }
@@ -943,12 +979,15 @@ export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, appea
       <ellipse cx="82" cy="408" rx="15" ry="6" fill="#111" />
       <ellipse cx="118" cy="408" rx="15" ry="6" fill="#111" />
       {has('crosier') && <Crosier kind={design.crosier} />}
-      <Base />
+      <Base suit={deacon && !vesting.garments.some((g) => g.id === 'cassock')} />
       {shown.map((g) => (
         <g key={g.id} className={highlight === g.id ? 'garment highlighted' : 'garment'}>
           {layer[g.id]()}
           {g.id === outer && has('pallium') && <PalliumBack ids={ids} />}
-          {g.id === outer && apparel && has('amice') && <Apparel color={vesting.color} ids={ids} />}
+          {/* Around the neck, above the outer vestment: the amice, with the pallium's ring passing behind it. */}
+          {g.id === outer && has('amice') && (apparel ? <Apparel color={vesting.color} ids={ids} /> : <AmiceCollar />)}
+          {/* The stole is tucked under the cincture, which holds it in place. */}
+          {g.id === 'stole' && has('cincture') && <Cincture kind={design.cincture} color={vesting.color} />}
         </g>
       ))}
       <Head look={look} />

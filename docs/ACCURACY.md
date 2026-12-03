@@ -97,4 +97,8 @@ and it will be fixed and cited.
 - Whether the bishop removes the zucchetto before the Blessed Sacrament exposed (the game removes it)
 - Altar candles in the game: six on Sundays and holy days, four on feasts, two otherwise, seven when the archbishop
   celebrates; GIRM 117 sets only the minimum (two) and the options (four, six, seven)
-
+- Permanent deacons' dress: the game follows c. 288 (exempt from clerical dress) and common US practice (clerical
+  dress only with the bishop's permission); confirm the paragraph in the USCCB *National Directory for the Formation,
+  Ministry, and Life of Permanent Deacons*
+- The cincture is drawn over the stole, as when the stole is tucked under it; the vesting order (cincture, then stole)
+  is unchanged

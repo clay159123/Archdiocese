@@ -166,6 +166,7 @@ export type GameAction =
   | { type: 'TEST_ADD_FUNDS'; amount: number }
   | { type: 'RUSH_ORDER'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor }
   | { type: 'DELIVER_NOW'; id: number }
+  | { type: 'SET_DEACON_KIND'; kind: DeaconKind }
   | { type: 'SET_APPEARANCE'; order: ClericalOrder; key: AppearanceKey; value: string }
   | { type: 'COPY_DESIGN'; order: ClericalOrder; color: LiturgicalColor; to: 'colors' | 'clerics' }
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor }
@@ -231,6 +232,8 @@ export interface VestingOptions {
   color?: LiturgicalColor;
   /** Show the color even if it isn't permitted on this day (for designing). */
   anyColor?: boolean;
+  /** For a deacon: transitional (a cleric preparing for the priesthood) or permanent. */
+  deaconKind?: DeaconKind;
   chasubleStyle: ChasubleStyle;
   /** A stational or more solemn Mass (dalmatic under the chasuble and pallium for the archbishop). */
   solemn: boolean;
@@ -239,6 +242,7 @@ export interface VestingOptions {
 }
 
 export type Rite = 'mass' | 'vespers' | 'benediction';
+export type DeaconKind = 'permanent' | 'transitional';
 
 export interface Vesting {
   order: ClericalOrder;
@@ -298,6 +302,8 @@ export interface DesignBook {
   altar?: Partial<Record<LiturgicalColor, Partial<VestmentDesign>>>;
   /** The humeral veil (always white). */
   veil?: Partial<VestmentDesign>;
+  /** Whether the deacon shown is a permanent or transitional deacon. */
+  deaconKind?: DeaconKind;
   /** How each cleric looks (cosmetic). */
   appearance?: Partial<Record<ClericalOrder, Partial<Appearance>>>;
 }

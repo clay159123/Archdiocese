@@ -401,6 +401,8 @@ export function commissionBlockedReason(state: GameState, item: CommissionItem, 
   const pending = pendingFor(state, item, order, color);
   if (pending) return `Already on order, due the week of ${shortDate(pending.due)}.`;
   const d = designFor(state.designs, order, color ?? 'white');
+  // Until vestments wear out, there is no reason to buy the same thing twice.
+  if (matchesOwned(state, item, order, color, d)) return 'The sacristy already has exactly this design.';
   if (statsFor(item, order, d, color).cost > state.resources.treasury) return 'Not enough money in the treasury.';
   return null;
 }
@@ -441,6 +443,13 @@ export function deliverCommissions(state: GameState): GameState {
   let next = state;
   for (const p of state.sacristy.pending.filter((q) => q.due <= state.weekStart)) next = deliverOne(next, p.id);
   return next;
+}
+
+/** Whether the sacristy already has this item made to this design. */
+export function matchesOwned(state: GameState, item: CommissionItem, order: ClericalOrder, color: LiturgicalColor | undefined, d: VestmentDesign): boolean {
+  const owned = ownedFor(state.sacristy, item, order, color);
+  if (!owned) return false;
+  return KEYS_OF[item].every((k) => (owned.design[k] ?? DEFAULT_DESIGN[k]) === d[k]);
 }
 
 /** Test mode: order and receive at once, at the normal price. */

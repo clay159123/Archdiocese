@@ -24,6 +24,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return rushOrder(state, action.item, action.order, action.color);
     case 'DELIVER_NOW':
       return deliverOne(state, action.id, true);
+    case 'SET_DEACON_KIND':
+      return { ...state, designs: { ...state.designs, deaconKind: action.kind } };
     case 'SET_ARMS':
       return { ...state, arms: { ...state.arms, ...action.arms } };
     case 'SET_APPEARANCE':

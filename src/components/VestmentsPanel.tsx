@@ -170,18 +170,22 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
 
   // The altar is always shown as for Mass; Benediction is always in white.
   const shownRite: Rite = view === 'altar' ? 'mass' : rite;
+  const deaconKind = state.designs.deaconKind ?? 'permanent';
   const shownColor: LiturgicalColor = shownRite === 'benediction' ? 'white' : wanted;
   const design =
     mode === 'design' ? designFor(state.designs, order, shownColor) : ownedDesignFor(state.sacristy, order, shownColor);
   const vesting = useMemo(
     () => {
-      const v = vestFor(order, day, { color: shownColor, anyColor: true, solemn, rite: shownRite, chasubleStyle: design.chasubleCut as ChasubleStyle });
+      const v = vestFor(order, day, {
+        color: shownColor, anyColor: true, solemn, rite: shownRite, deaconKind,
+        chasubleStyle: design.chasubleCut as ChasubleStyle,
+      });
       // From the sacristy: without a cope in this color, the priest presides in alb and stole.
       if (mode === 'sacristy' && !ownedCopeDesign(state.sacristy, order, v.color)) v.garments = v.garments.filter((g) => g.id !== 'cope');
       return v;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [date, shownColor, solemn, order, design.chasubleCut, shownRite, mode, state.sacristy],
+    [date, shownColor, solemn, order, design.chasubleCut, shownRite, mode, state.sacristy, deaconKind],
   );
   const copeDesign = mode === 'sacristy' ? ownedCopeDesign(state.sacristy, order, vesting.color) ?? undefined : undefined;
   const sacristyNote =
@@ -376,9 +380,21 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
           {s === 0 && (
             <div className="step-panel">
               <h3>Before vesting</h3>
+              {order === 'deacon' && (
+                <div className="appearance-row">
+                  <span className="muted">This deacon is:</span>
+                  {(['permanent', 'transitional'] as const).map((k) => (
+                    <button key={k} className={deaconKind === k ? 'active' : ''} onClick={() => dispatch({ type: 'SET_DEACON_KIND', kind: k })}>
+                      {k === 'permanent' ? 'Permanent deacon' : 'Transitional deacon (to be ordained a priest)'}
+                    </button>
+                  ))}
+                </div>
+              )}
               <p>
-                {order === 'archbishop' ? 'You arrive' : `The ${order} arrives`} in clerical dress: black clerical shirt with the Roman
-                collar and black trousers. In the sacristy, the vestments for the day have been laid out in the order they are put on.
+                {order === 'deacon' && deaconKind === 'permanent'
+                  ? 'The permanent deacon arrives in ordinary clothes. Permanent deacons are not bound to clerical dress (c. 288), and in most US dioceses they wear it only if the bishop permits; under the alb a suit is usual, without a cassock.'
+                  : `${order === 'archbishop' ? 'You arrive' : `The ${order} arrives`} in clerical dress: black clerical shirt with the Roman collar and black trousers${order === 'deacon' ? ', as a transitional deacon is a cleric bound to clerical dress (c. 284)' : ''}.`}{' '}
+                In the sacristy, the vestments for the day have been laid out in the order they are put on.
               </p>
               {[...sacristyNote, ...vesting.notes].length > 0 && (
                 <ul className="day-notes">{[...sacristyNote, ...vesting.notes].map((n) => <li key={n}>{n}</li>)}</ul>

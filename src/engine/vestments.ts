@@ -65,12 +65,18 @@ export function vestFor(order: ClericalOrder, day: LiturgicalDay, opts: VestingO
   const notes: string[] = [];
   const g: VestedGarment[] = [];
 
-  g.push({
-    id: 'cassock', rule: 'CUSTOM',
-    note: isBishop
-      ? 'Black with amaranth-red piping and buttons, as for a bishop.'
-      : 'Black. Customary beneath the alb, though not itself a vestment.',
-  });
+  // Permanent deacons are not bound to clerical dress (c. 288); in most US dioceses they wear ordinary
+  // clothes, and no cassock, under the alb. Transitional deacons, priests, and bishops are (c. 284).
+  if (!(order === 'deacon' && (opts.deaconKind ?? 'permanent') === 'permanent')) {
+    g.push({
+      id: 'cassock', rule: 'CUSTOM',
+      note: isBishop
+        ? 'Black with amaranth-red piping and buttons, as for a bishop.'
+        : order === 'deacon'
+          ? 'Black. A transitional deacon is a cleric bound to clerical dress (c. 284); the cassock is customary beneath the alb.'
+          : 'Black. Customary beneath the alb, though not itself a vestment.',
+    });
+  }
   if (isBishop && rite !== 'benediction') {
     g.push({ id: 'zucchetto', rule: 'LAW', note: 'Violet. Worn under the mitre; removed from the Preface until after Communion.' });
   }

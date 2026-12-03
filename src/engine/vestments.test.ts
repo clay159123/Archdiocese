@@ -10,8 +10,10 @@ const ids = (order: ClericalOrder, y: number, m: number, d: number, opts: Partia
 
 describe('vesting rules', () => {
   it('vests a deacon in stole and dalmatic, never a chasuble', () => {
-    const g = ids('deacon', 2027, 1, 17);
+    const g = ids('deacon', 2027, 1, 17, { deaconKind: 'transitional' });
     expect(g).toEqual(['cassock', 'amice', 'alb', 'cincture', 'stole', 'dalmatic']);
+    // A permanent deacon is not bound to clerical dress (c. 288): no cassock.
+    expect(ids('deacon', 2027, 1, 17, { deaconKind: 'permanent' })).toEqual(['amice', 'alb', 'cincture', 'stole', 'dalmatic']);
     expect(g).not.toContain('chasuble');
   });
 
