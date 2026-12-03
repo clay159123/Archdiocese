@@ -65,6 +65,9 @@ export default function App() {
         report={state.lastReport}
         onTreasuryClick={testMode ? () => dispatch({ type: 'TEST_ADD_FUNDS', amount: 500_000 }) : undefined}
       />
+      {state.cathedral.decision && tab !== 'cathedral' && (
+        <button className="cath-alert" onClick={() => setTab('cathedral')}>⚑ The cathedral project needs your decision</button>
+      )}
       <nav className="tabs">
         <button className={tab === 'dashboard' ? 'active' : ''} onClick={() => setTab('dashboard')}>Archdiocese</button>
         <button className={tab === 'calendar' ? 'active' : ''} onClick={() => setTab('calendar')}>Liturgical Calendar</button>
@@ -79,7 +82,7 @@ export default function App() {
       )}
       {tab === 'cathedral' && (
         <section className="panel">
-          <CathedralPanel state={state} dispatch={dispatch} />
+          <CathedralPanel state={state} dispatch={dispatch} testMode={testMode} />
         </section>
       )}
       {tab === 'arms' && (

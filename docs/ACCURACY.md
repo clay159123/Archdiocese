@@ -106,6 +106,14 @@ and it will be fixed and cited.
   Marian and Christological title offered is "already accepted in the liturgy"
 - Pro-cathedral: whether the archdiocese keeps celebrating the dedication anniversary of the old church as the
   cathedral's (the calendar still lists "Dedication of the Cathedral of the Immaculate Conception")
+- Cathedral project (4d), game simplifications to check:
+  - Building a cathedral is treated as an act of extraordinary administration needing the consent of the Finance
+    Council and the College of Consultors (c. 1277); confirm against the USCCB complementary norm defining such acts.
+  - Borrowing above $10 million is sent to the Holy See (c. 1292 §2 via c. 1295). The USCCB's actual maximum for
+    alienation differs and has changed over time; the $10 million figure is the game's.
+  - Campaign yields are deliberately generous (about $5,000 a family at average Faith and Engagement); real diocesan
+    capital campaigns often raise less. Pledges paid over five years, about 7% unfulfilled, about 5% campaign costs.
+  - Groundbreaking at 30% in hand or pledged is a common rule of thumb, not law.
 - Cathedral cost estimates are calibrated to Our Lady of the Angels, Los Angeles (2002) and Christ the Light, Oakland
   (2008), each about $190 million including land and furnishings
 

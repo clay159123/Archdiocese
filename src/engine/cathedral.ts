@@ -142,6 +142,8 @@ export function estimate(d: CathedralDesign): CathedralEstimate {
 }
 
 export function setCathedral(state: GameState, key: CathedralKey | 'title' | 'naming', value: string): GameState {
+  // Once the design goes to the councils it is fixed, until it is reopened (before ground is broken).
+  if (state.cathedral.stage !== 'design') return state;
   const valid =
     key === 'title' ? TITLES.some((t) => t.id === value)
       : key === 'naming' ? NAMINGS.some((n) => n.id === value)

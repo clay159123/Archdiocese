@@ -1,5 +1,5 @@
 import { Forecourt, SideBuildings } from './Grounds';
-import { useId } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { CathedralDesign, CathedralStyle } from '../../data/cathedral/options';
 import { OrnamentBack, OrnamentFront, OrnamentTop, type Geo } from './Ornament';
 
@@ -338,7 +338,19 @@ function Tower({ x, w, top, style, wall, roof, pattern, level = 1, glass = GLASS
 }
 
 /** `age`: years since the cathedral was finished (copper roofs turn green). */
-export default function FacadeFigure({ d, age = 0 }: { d: CathedralDesign; age?: number }) {
+export default function FacadeFigure({ d, age = 0, built }: { d: CathedralDesign; age?: number; built?: number }) {
+  // The top of the finished building, measured once drawn, so construction can rise to it.
+  const contentRef = useRef<SVGGElement>(null);
+  const [topY, setTopY] = useState(-170);
+  useLayoutEffect(() => {
+    const el = contentRef.current;
+    if (!el || built === undefined) return;
+    try {
+      setTopY(el.getBBox().y);
+    } catch {
+      /* not rendered */
+    }
+  });
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const style = d.style as CathedralStyle;
   const wall = WALL[d.material] ?? WALL.limestone;
@@ -408,36 +420,8 @@ export default function FacadeFigure({ d, age = 0 }: { d: CathedralDesign; age?:
   const tallest = -170;
   const vbH = 330 - tallest;
   const vbW = (vbH * 400) / 330;
-  return (
-    <svg viewBox={`${200 - vbW / 2} ${tallest} ${vbW} ${vbH}`} className="cathedral-figure" role="img" aria-label="The west front of the new cathedral">
-      <defs>
-        <linearGradient id={sky} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#bcd3e8" />
-          <stop offset="1" stopColor="#f4efe2" />
-        </linearGradient>
-        {/* Stained glass: small panes of jewel colors */}
-        <pattern id={`${uid}-glass`} width="6" height="8" patternUnits="userSpaceOnUse">
-          <rect width="6" height="8" fill="#23407a" />
-          <rect x="0" y="0" width="3" height="4" fill="#a3191c" />
-          <rect x="3" y="4" width="3" height="4" fill="#d4a017" />
-          <rect x="3" y="0" width="3" height="4" fill="#2f6f9f" />
-          <rect x="0" y="4" width="3" height="4" fill="#2c6a34" opacity="0.8" />
-          <path d="M0,0 H6 V8 H0 Z M3,0 V8 M0,4 H6" stroke="#2a2418" strokeWidth="0.5" fill="none" />
-        </pattern>
-        <pattern id={pattern} width={d.material === 'brick' ? 10 : 18} height={d.material === 'brick' ? 5 : 10} patternUnits="userSpaceOnUse">
-          {d.material === 'concrete' || d.material === 'stucco' ? (
-            <path d="M0,10 H18" stroke={wall.line} strokeOpacity="0.25" strokeWidth="0.4" />
-          ) : d.material === 'marble' ? (
-            <path d="M0,3 Q6,6 12,2 T18,5" stroke={wall.line} strokeOpacity="0.6" strokeWidth="0.4" fill="none" />
-          ) : (
-            <path d={d.material === 'brick' ? 'M0,5 H10 M5,0 V2.5 M0,2.5 H10 M0,2.5 V5' : 'M0,10 H18 M9,0 V5 M0,5 H18 M0,5 V10'} stroke={wall.line} strokeWidth="0.5" fill="none" />
-          )}
-        </pattern>
-      </defs>
-      <rect x={200 - vbW / 2} y={tallest} width={vbW} height={vbH} fill={`url(#${sky})`} />
-      <rect x={200 - vbW / 2} y="300" width={vbW} height="30" fill="#b9ad92" />
-      <rect x={x0 - 30} y="300" width={W + 60} height="8" fill="#d8ccb0" />
-
+  const content = (
+    <g ref={contentRef}>
       {/* Behind the front: a dome or a crossing spire */}
       {d.towers === 'dome' && (
         <g>
@@ -574,6 +558,77 @@ export default function FacadeFigure({ d, age = 0 }: { d: CathedralDesign; age?:
         <Cross s={level >= 2 ? 1.7 : 1.2} x={200} y={style === 'mission' ? eave - 75 * hs : style === 'byzantine' ? eave - W * 0.32 : style === 'modern' ? eave - 80 * hs : apex} color={style === 'modern' ? '#3a3a3a' : GOLD} />
       )}
       {(style === 'renaissance' || style === 'baroque') && <Cross x={200} y={eave - 70 * hs - 28 * hs - (style === 'baroque' ? 10 : 0)} s={1.2} />}
+    </g>
+  );
+  // How high the building stands: nothing above the foundations at first, then the walls, the roof, and
+  // last the towers, up to the top of the drawing measured from the finished design.
+  const shown = built === undefined ? 1 : built < 0.12 ? 0.02 : built < 0.44 ? 0.02 + ((built - 0.12) / 0.32) * 0.53 : built < 0.6 ? 0.55 + ((built - 0.44) / 0.16) * 0.17 : built < 0.72 ? 0.72 + ((built - 0.6) / 0.12) * 0.28 : 1;
+  const buildY = 300 - (300 - topY) * shown;
+  const craneTop = Math.max(tallest + 10, Math.min(buildY - 50, topY - 10));
+  return (
+    <svg viewBox={`${200 - vbW / 2} ${tallest} ${vbW} ${vbH}`} className="cathedral-figure" role="img" aria-label="The west front of the new cathedral">
+      <defs>
+        <linearGradient id={sky} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#bcd3e8" />
+          <stop offset="1" stopColor="#f4efe2" />
+        </linearGradient>
+        {/* Stained glass: small panes of jewel colors */}
+        <pattern id={`${uid}-glass`} width="6" height="8" patternUnits="userSpaceOnUse">
+          <rect width="6" height="8" fill="#23407a" />
+          <rect x="0" y="0" width="3" height="4" fill="#a3191c" />
+          <rect x="3" y="4" width="3" height="4" fill="#d4a017" />
+          <rect x="3" y="0" width="3" height="4" fill="#2f6f9f" />
+          <rect x="0" y="4" width="3" height="4" fill="#2c6a34" opacity="0.8" />
+          <path d="M0,0 H6 V8 H0 Z M3,0 V8 M0,4 H6" stroke="#2a2418" strokeWidth="0.5" fill="none" />
+        </pattern>
+        <pattern id={pattern} width={d.material === 'brick' ? 10 : 18} height={d.material === 'brick' ? 5 : 10} patternUnits="userSpaceOnUse">
+          {d.material === 'concrete' || d.material === 'stucco' ? (
+            <path d="M0,10 H18" stroke={wall.line} strokeOpacity="0.25" strokeWidth="0.4" />
+          ) : d.material === 'marble' ? (
+            <path d="M0,3 Q6,6 12,2 T18,5" stroke={wall.line} strokeOpacity="0.6" strokeWidth="0.4" fill="none" />
+          ) : (
+            <path d={d.material === 'brick' ? 'M0,5 H10 M5,0 V2.5 M0,2.5 H10 M0,2.5 V5' : 'M0,10 H18 M9,0 V5 M0,5 H18 M0,5 V10'} stroke={wall.line} strokeWidth="0.5" fill="none" />
+          )}
+        </pattern>
+      </defs>
+      <rect x={200 - vbW / 2} y={tallest} width={vbW} height={vbH} fill={`url(#${sky})`} />
+      <rect x={200 - vbW / 2} y="300" width={vbW} height="30" fill="#b9ad92" />
+      <rect x={x0 - 30} y="300" width={W + 60} height="8" fill="#d8ccb0" />
+
+      {built === undefined ? (
+        content
+      ) : (
+        <>
+          {/* Under construction: what is built in full, the rest a faint outline, scaffolding at the line */}
+          <g opacity="0.14">{content}</g>
+          <defs>
+            <clipPath id={`${uid}-built`}>
+              <rect x={200 - vbW / 2} y={buildY} width={vbW} height={330 - buildY} />
+            </clipPath>
+          </defs>
+          <g clipPath={`url(#${uid}-built)`}>{content}</g>
+          {built < 0.995 && (
+            <g stroke="#7a6446" strokeWidth="0.8">
+              {Array.from({ length: Math.ceil((W + tw * 1.4) / 9) + 1 }, (_, i) => {
+                const x = x0 - tw * 0.7 + i * 9;
+                return <line key={`v${i}`} x1={x} x2={x} y1={Math.max(buildY - 12, tallest)} y2={300} opacity={0.8} />;
+              })}
+              {Array.from({ length: Math.ceil((300 - buildY + 12) / 9) }, (_, j) => {
+                const y = buildY - 12 + j * 9;
+                return <line key={`h${j}`} x1={x0 - tw * 0.7} x2={x1 + tw * 0.7} y1={y} y2={y} strokeWidth="1.2" />;
+              })}
+              {/* A tower crane */}
+              <g stroke="#c9a227" strokeWidth="2">
+                <line x1={x1 + tw + 26} x2={x1 + tw + 26} y1={300} y2={craneTop} />
+                <line x1={x1 + tw - 60} x2={x1 + tw + 46} y1={craneTop + 4} y2={craneTop + 4} />
+                <line x1={x1 + tw + 26} x2={x1 + tw - 20} y1={craneTop - 10} y2={craneTop + 4} strokeWidth="1" />
+                <line x1={x1 + tw - 40} x2={x1 + tw - 40} y1={craneTop + 4} y2={buildY - 8} strokeWidth="0.6" stroke="#444" />
+                <rect x={x1 + tw + 34} y={craneTop + 2} width="10" height="7" fill="#777" stroke="none" />
+              </g>
+            </g>
+          )}
+        </>
+      )}
     </svg>
   );
 }

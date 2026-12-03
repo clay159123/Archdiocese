@@ -178,7 +178,8 @@ export type GameAction =
   | { type: 'SET_APPEARANCE'; order: ClericalOrder; key: AppearanceKey; value: string }
   | { type: 'COPY_DESIGN'; order: ClericalOrder; color: LiturgicalColor; tier: Tier; to: 'colors' | 'clerics' | 'tiers' }
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
-  | { type: 'NEW_GAME' };
+  | { type: 'NEW_GAME' }
+  | { type: 'CATHEDRAL_PROJECT'; op: 'consents' | 'reopen' | 'campaign' | 'ground' | 'loan' | 'transfer' | 'decide' | 'test-skip'; value?: number; tithe?: boolean };
 
 // TODO: clergy (priests, deacons, bishops), assignments, ordinations.
 export interface Clergy {
@@ -408,7 +409,68 @@ export interface Arms {
  * The old Cathedral of the Immaculate Conception serves as the pro-cathedral while a new cathedral is
  * designed and built. Stages after design (consents, fundraising, construction, dedication) come in part 4d.
  */
+export type ProjectStage = 'design' | 'consents' | 'permits' | 'ready' | 'building' | 'complete';
+
+/** The cathedral building fund, kept apart from the treasury (c. 1267 §3). */
+export interface BuildingFund {
+  /** Cash in hand. */
+  balance: number;
+  /** Campaign pledges still to be paid. */
+  pledged: number;
+  /** Everything received, from all sources. */
+  received: number;
+  /** Borrowed against the pledges, still owed. */
+  loan: number;
+}
+
+export interface CapitalCampaign {
+  /** Week it opened. */
+  started: number;
+  /** Total pledged. */
+  total: number;
+  /** Paid so far. */
+  paid: number;
+  /** A tenth of what is received goes to the poor. */
+  tithe: boolean;
+}
+
+/** An event in the project awaiting the archbishop's decision. */
+export interface ProjectDecision {
+  event: string;
+  amount?: number;
+  name?: string;
+  thing?: string;
+  roll?: number;
+}
+
 export interface CathedralProject {
-  stage: 'design';
+  stage: ProjectStage;
   design: CathedralDesign;
+  /** The cost and years the councils consented to. */
+  budget?: number;
+  years?: number;
+  /** Cost overruns and savings since. */
+  costAdjust: number;
+  consentWeek?: number;
+  permitWeek?: number;
+  /** Why the councils last refused. */
+  refusal?: string;
+  fund: BuildingFund;
+  campaign?: CapitalCampaign;
+  campaignsHeld: number;
+  loanPending?: { amount: number; week: number };
+  /** Index into the phases of construction. */
+  phase: number;
+  phaseSpent: number;
+  spent: number;
+  started?: number;
+  finished?: number;
+  /** Work stopped until this week (a delay). */
+  pausedUntil?: number;
+  stalled?: boolean;
+  decision?: ProjectDecision;
+  eventsSeen: string[];
+  nextEvent: number;
+  /** Parts named for benefactors. */
+  named: string[];
 }

@@ -63,7 +63,7 @@ pro-cathedral. Four views (exterior facade, floor plan, sanctuary interior, wind
   sacristy and treasury, crypt, rectory to cathedral close, plaza, atrium, or cloister.
 - **4c (done):** windows and chapels: stained-glass subjects, the Lady Chapel and other chapels, statues, Stations of the
   Cross, the baptismal font, and the ambry.
-- **4d:** the project: consent of the Finance Council and College of Consultors (c. 1277), permits, capital
+- **4d (done):** the project: consent of the Finance Council and College of Consultors (c. 1277), permits, capital
   campaign, benefactors and naming gifts, construction in phases over years, events; a test-mode skip to the next step.
 - **4e:** the organ (size and stops), bells, burials in the crypt; blessing of the site and laying the cornerstone; the Rite of Dedication and the new
   anniversary in the calendar; petition to become a minor basilica.

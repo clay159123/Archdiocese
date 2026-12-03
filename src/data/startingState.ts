@@ -2,7 +2,7 @@ import type { GameState, Parish } from '../types';
 import { dn } from '../engine/calendar/dates';
 import { startingSacristy } from '../engine/vestmentDesign';
 import { DEFAULT_ARMS } from './heraldry';
-import { DEFAULT_CATHEDRAL } from './cathedral/options';
+import { newProject } from '../engine/cathedralProject';
 
 export const ACTIONS_PER_WEEK = 1;
 export const MAX_LOG_ENTRIES = 15;
@@ -41,6 +41,6 @@ export function createStartingState(seed: number = Date.now()): GameState {
     designs: { colored: {}, linens: {}, insignia: {}, styles: {}, colorOverrides: {}, layout: 2 },
     sacristy: startingSacristy(),
     arms: { ...DEFAULT_ARMS },
-    cathedral: { stage: 'design', design: { ...DEFAULT_CATHEDRAL } },
+    cathedral: newProject(),
   };
 }

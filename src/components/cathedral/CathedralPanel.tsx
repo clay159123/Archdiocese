@@ -8,15 +8,18 @@ import FloorPlanFigure from './FloorPlanFigure';
 import InteriorFigure from './InteriorFigure';
 import WindowsFigure from './WindowsFigure';
 import ZoomFrame from '../ZoomFrame';
+import ProjectPanel, { DecisionCard, ProjectBar } from './ProjectPanel';
+import { progress } from '../../engine/cathedralProject';
 import { RULE_LABEL } from '../../data/cathedral/sanctuary';
 
-type View = 'exterior' | 'plan' | 'sanctuary' | 'windows';
+type View = 'exterior' | 'plan' | 'sanctuary' | 'windows' | 'building';
 
 const VIEWS: { id: View; label: string }[] = [
   { id: 'exterior', label: 'Exterior facade' },
   { id: 'plan', label: 'Floor plan' },
   { id: 'sanctuary', label: 'Sanctuary interior' },
   { id: 'windows', label: 'Windows & chapels' },
+  { id: 'building', label: 'Building project' },
 ];
 
 const VIEW_KEYS: Record<View, CathedralKey[]> = {
@@ -26,6 +29,7 @@ const VIEW_KEYS: Record<View, CathedralKey[]> = {
     'altar', 'altarForm', 'relics', 'canopy', 'reredos', 'crucifix', 'candles', 'cathedra', 'cathedraPlace', 'ambo',
     'tabernacle', 'rail', 'floor', 'ceiling',
   ],
+  building: [],
   windows: ['glass', 'aisleWindows', 'clerestory', 'eastWindow', 'roseSubject', 'marian', 'shrines', 'statuary', 'stations', 'font', 'fontPlace', 'ambry', 'confessionals'],
 };
 
@@ -44,20 +48,23 @@ function Meter({ label, value }: { label: string; value: number }) {
   );
 }
 
-export default function CathedralPanel({ state, dispatch }: { state: GameState; dispatch: Dispatch<GameAction> }) {
+export default function CathedralPanel({ state, dispatch, testMode = false }: { state: GameState; dispatch: Dispatch<GameAction>; testMode?: boolean }) {
   const [view, setView] = useState<View>('exterior');
   const [aged, setAged] = useState(false);
   const d = state.cathedral.design;
   const est = estimate(d);
   const style = d.style as CathedralStyle;
   const set = (key: CathedralKey | 'title' | 'naming', value: string) => dispatch({ type: 'SET_CATHEDRAL', key, value });
+  // Once the design goes to the councils it is fixed, until it is reopened.
+  const locked = state.cathedral.stage !== 'design';
+  const built = progress(state.cathedral);
 
   return (
     <div className="cathedral">
       <div className="cath-head">
         <h2>The new {cathedralName(d)}</h2>
         <div className="muted">
-          Design stage &middot; Until it is dedicated, the old church serves as the <strong>pro-cathedral</strong>, the seat of the
+          {locked ? 'The design is fixed' : 'Design stage'} &middot; Until it is dedicated, the old church serves as the <strong>pro-cathedral</strong>, the seat of the
           archbishop in the meantime.
         </div>
       </div>
@@ -65,7 +72,7 @@ export default function CathedralPanel({ state, dispatch }: { state: GameState; 
       <div className="cath-project">
         <label>
           Title{' '}
-          <select value={d.title} onChange={(e) => set('title', e.target.value)}>
+          <select disabled={locked} value={d.title} onChange={(e) => set('title', e.target.value)}>
             {[...new Set(TITLES.map((t) => t.group))].map((g) => (
               <optgroup key={g} label={g}>
                 {TITLES.filter((t) => t.group === g).map((t) => (
@@ -77,13 +84,13 @@ export default function CathedralPanel({ state, dispatch }: { state: GameState; 
         </label>
         <label>
           Name{' '}
-          <select value={d.naming} onChange={(e) => set('naming', e.target.value)}>
+          <select disabled={locked} value={d.naming} onChange={(e) => set('naming', e.target.value)}>
             {NAMINGS.map((n) => <option key={n.id} value={n.id}>{n.label}</option>)}
           </select>
         </label>
         <label>
           Architect{' '}
-          <select value={d.architect} onChange={(e) => set('architect', e.target.value)}>
+          <select disabled={locked} value={d.architect} onChange={(e) => set('architect', e.target.value)}>
             {byCost(allowedIn('architect', style)).map((o) => (
               <option key={o.id} value={o.id}>
                 {o.label} ({Math.round(o.cost * 100)}% fee){suitsStyle(o, style) ? '' : ' (unusual for this style)'}
@@ -97,6 +104,9 @@ export default function CathedralPanel({ state, dispatch }: { state: GameState; 
           dedicated (c. 1218). {NAMINGS.find((n) => n.id === d.naming)?.note}
         </div>
       </div>
+
+      <ProjectBar state={state} dispatch={dispatch} testMode={testMode} />
+      <DecisionCard state={state} dispatch={dispatch} />
 
       <div className="cath-views">
         {VIEWS.map((v) => (
@@ -114,7 +124,7 @@ export default function CathedralPanel({ state, dispatch }: { state: GameState; 
           ) : view === 'windows' ? (
             <WindowsFigure d={d} />
           ) : (
-            <FacadeFigure d={d} age={aged ? 30 : 0} />
+            <FacadeFigure d={d} age={aged ? 30 : 0} built={state.cathedral.stage === 'building' ? built : undefined} />
           )}
           </ZoomFrame>
           {view === 'exterior' && (
@@ -155,15 +165,8 @@ export default function CathedralPanel({ state, dispatch }: { state: GameState; 
         </aside>
 
         <div className="cath-choices">
-          {VIEW_KEYS[view].length === 0 ? (
-            <div className="step-panel">
-              <h3>{VIEWS.find((v) => v.id === view)!.label}</h3>
-              <p>
-                {view === 'sanctuary'
-                  ? 'Coming in part 4b: the altar, cathedra, ambo, crucifix, candles, tabernacle and its chapel, baldacchino or reredos, communion rail, font, and ambry, each checked against liturgical law.'
-                  : 'Coming in part 4c: the stained-glass windows and their subjects, the Lady Chapel and other chapels, statues, and the Stations of the Cross.'}
-              </p>
-            </div>
+          {view === 'building' ? (
+            <ProjectPanel state={state} dispatch={dispatch} />
           ) : (
             VIEW_KEYS[view].filter((key) => !CATHEDRAL_SLOTS[key].showIf || CATHEDRAL_SLOTS[key].showIf!(d)).map((key) => {
               const slot = CATHEDRAL_SLOTS[key];
@@ -186,7 +189,7 @@ export default function CathedralPanel({ state, dispatch }: { state: GameState; 
                             ? `${Number(o.id).toLocaleString('en-US')} seats`
                             : o.cost === 0 ? 'No cost' : formatMoney(o.cost);
                       return (
-                        <button key={o.id} className={`option-card ${d[key] === o.id ? 'active' : ''}`} onClick={() => set(key, o.id)}>
+                        <button key={o.id} disabled={locked && d[key] !== o.id} className={`option-card ${d[key] === o.id ? 'active' : ''} ${locked ? 'locked' : ''}`} onClick={() => set(key, o.id)}>
                           <span className="option-name">
                             {o.label} {o.rule === 'US' && <span className="rule rule-regional">{RULE_LABEL.US}</span>}
                           </span>
