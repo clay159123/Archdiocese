@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import type { CathedralDesign, CathedralStyle } from '../../data/cathedral/options';
+import { OrnamentBack, OrnamentFront, OrnamentTop, type Geo } from './Ornament';
 
 // The west front of the new cathedral, drawn from the design. viewBox 0 0 400 330; ground at y = 300.
 
@@ -88,8 +89,100 @@ function RoseWindow({ x, y, r }: { x: number; y: number; r: number }) {
   );
 }
 
+/**
+ * The body of the church behind the front, shaped by the plan: transept wings for a Latin cross, side aisles
+ * for a basilica, a round body under a dome for a centralized plan, a wide wedge for a fan. Shaded a little,
+ * since it stands further back.
+ */
+function Massing({ plan, x0, x1, W, eave, hs, wall, roof, style, pattern }: {
+  plan: string; x0: number; x1: number; W: number; eave: number; hs: number; style: CathedralStyle;
+  wall: { fill: string; line: string }; roof: string; pattern: string;
+}) {
+  const block = (d: string, key: string) => (
+    <g key={key}>
+      <path d={d} fill={wall.fill} stroke={wall.line} />
+      <path d={d} fill={`url(#${pattern})`} />
+      <path d={d} fill="#00000022" />
+    </g>
+  );
+  if (plan === 'latin-cross') {
+    // Transept wings reaching out beyond the front on both sides, with their roofs.
+    const reach = W * 0.42;
+    const wy = eave + 22 * hs;
+    const ridge = eave - (style === 'gothic' ? 40 : 18) * hs;
+    return (
+      <g>
+        <path d={`M${x0 - reach},${wy} L200,${ridge} L${x1 + reach},${wy} Z`} fill={roof} stroke="#00000033" />
+        {block(`M${x0 - reach},300 V${wy} H${x1 + reach} V300 Z`, 'wings')}
+        {/* Tall windows in the transept walls */}
+        {[x0 - reach * 0.62, x0 - reach * 0.25, x1 + reach * 0.25, x1 + reach * 0.62].map((wx) => (
+          <path key={wx} d={style === 'gothic'
+            ? `M${wx - 5},${300 - 40 * hs} V${wy + 22} Q${wx - 5},${wy + 12} ${wx},${wy + 9} Q${wx + 5},${wy + 12} ${wx + 5},${wy + 22} V${300 - 40 * hs} Z`
+            : `M${wx - 5},${300 - 40 * hs} V${wy + 20} A5,5 0 0 1 ${wx + 5},${wy + 20} V${300 - 40 * hs} Z`} fill="#2e3f5e" />
+        ))}
+        {style === 'gothic' && [x0 - reach, x0 - reach * 0.44, x1 + reach * 0.44, x1 + reach].map((bx) => (
+          <path key={bx} d={`M${bx - 4},300 V${wy + 4} L${bx},${wy - 14} L${bx + 4},${wy + 4} V300 Z`} fill={wall.fill} stroke={wall.line} />
+        ))}
+      </g>
+    );
+  }
+  if (plan === 'basilica') {
+    // Lower side aisles with lean-to roofs.
+    const aw = W * 0.2;
+    const top = eave + 45 * hs;
+    return (
+      <g>
+        {[-1, 1].map((dir) => {
+          const inner = dir < 0 ? x0 : x1;
+          const outer = inner + dir * aw;
+          return (
+            <g key={dir}>
+              <path d={`M${outer - dir * 2},${top + 6} L${inner},${top - 16 * hs} L${inner},${top} Z`} fill={roof} />
+              {block(`M${outer},300 V${top + 4} L${inner},${top - 10 * hs} V300 Z`, `a${dir}`)}
+              {[0.3, 0.7].map((f) => {
+                const wx = inner + dir * aw * f;
+                return <path key={f} d={`M${wx - 4},${300 - 30 * hs} V${top + 22} A4,4 0 0 1 ${wx + 4},${top + 22} V${300 - 30 * hs} Z`} fill="#2e3f5e" />;
+              })}
+            </g>
+          );
+        })}
+      </g>
+    );
+  }
+  if (plan === 'centralized') {
+    // A wide round body with a low dome, behind the front.
+    const r = W * 0.78;
+    const top = eave - 10 * hs;
+    return (
+      <g>
+        <path d={`M${200 - r},${top} A${r},${r * 0.45} 0 0 1 ${200 + r},${top} Z`} fill={roof} stroke="#00000033" />
+        {block(`M${200 - r},300 V${top} H${200 + r} V300 Z`, 'drum')}
+        {Array.from({ length: 6 }, (_, i) => {
+          const wx = 200 - r + 14 + i * ((2 * r - 28) / 5);
+          return Math.abs(wx - 200) > W / 2 + 6 ? <path key={i} d={`M${wx - 4},${300 - 50 * hs} V${top + 26} A4,4 0 0 1 ${wx + 4},${top + 26} V${300 - 50 * hs} Z`} fill="#2e3f5e" /> : null;
+        })}
+      </g>
+    );
+  }
+  if (plan === 'fan') {
+    // A broad, low wedge spreading out behind the front.
+    const reach = W * 0.55;
+    return (
+      <g>
+        <path d={`M${x0 - reach},${eave + 52 * hs} L200,${eave - 6 * hs} L${x1 + reach},${eave + 52 * hs} L${x1 + reach},${eave + 58 * hs} L200,${eave} L${x0 - reach},${eave + 58 * hs} Z`} fill={roof} />
+        {block(`M${x0 - reach},300 V${eave + 56 * hs} L200,${eave + 2} L${x1 + reach},${eave + 56 * hs} V300 Z`, 'fan')}
+        {[-1, 1].map((dir) => (
+          <rect key={dir} x={dir < 0 ? x0 - reach + 10 : x1 + 10} y={eave + 70 * hs} width={reach - 20} height="8" fill="#2e3f5e" />
+        ))}
+      </g>
+    );
+  }
+  return null;
+}
+
 /** A tower shaft with openings and a cap in the style. */
-function Tower({ x, w, top, style, wall, roof, pattern }: { x: number; w: number; top: number; style: CathedralStyle; wall: { fill: string; line: string }; roof: string; pattern: string }) {
+function Tower({ x, w, top, style, wall, roof, pattern, level = 1, glass = GLASS }: { x: number; w: number; top: number; style: CathedralStyle; wall: { fill: string; line: string }; roof: string; pattern: string; level?: number; glass?: string }) {
+  const spireH = w * (1.7 + 0.4 * level);
   const y = 300;
   const cx = x + w / 2;
   const opening = (oy: number) =>
@@ -103,9 +196,26 @@ function Tower({ x, w, top, style, wall, roof, pattern }: { x: number; w: number
     case 'gothic':
       cap = (
         <g>
-          <path d={`M${x - 2},${top} L${cx},${top - w * 2.1} L${x + w + 2},${top} Z`} fill={roof} stroke="#00000033" />
-          {[x, x + w].map((px) => <path key={px} d={`M${px - 3},${top} L${px},${top - 18} L${px + 3},${top} Z`} fill={wall.fill} stroke={wall.line} />)}
-          <Cross x={cx} y={top - w * 2.1} />
+          <path d={`M${x - 2},${top} L${cx},${top - spireH} L${x + w + 2},${top} Z`} fill={roof} stroke="#00000033" />
+          {level >= 2 && (
+            <g>
+              {/* An openwork spire: tracery bands and crockets climbing the edges */}
+              {[0.2, 0.4, 0.6, 0.8].map((f) => (
+                <path key={f} d={`M${x - 2 + (w / 2 + 2) * f},${top - spireH * f} H${x + w + 2 - (w / 2 + 2) * f}`} stroke="#d9cfb5" strokeWidth="1.2" />
+              ))}
+              {Array.from({ length: 9 }, (_, i) => {
+                const f = (i + 1) / 10;
+                return (
+                  <g key={i} stroke={wall.line} strokeWidth="1.2">
+                    <path d={`M${x - 2 + (w / 2 + 2) * f},${top - spireH * f} l-3,-2`} />
+                    <path d={`M${x + w + 2 - (w / 2 + 2) * f},${top - spireH * f} l3,-2`} />
+                  </g>
+                );
+              })}
+            </g>
+          )}
+          {[x, x + w].map((px) => <path key={px} d={`M${px - 3},${top} L${px},${top - 18 - 8 * level} L${px + 3},${top} Z`} fill={wall.fill} stroke={wall.line} />)}
+          <Cross x={cx} y={top - spireH} s={level >= 2 ? 1.5 : 1} />
         </g>
       );
       break;
@@ -150,7 +260,12 @@ function Tower({ x, w, top, style, wall, roof, pattern }: { x: number; w: number
       <rect x={x} y={top} width={w} height={y - top} fill={wall.fill} stroke={wall.line} />
       <rect x={x} y={top} width={w} height={y - top} fill={`url(#${pattern})`} />
       <path d={opening(top + 14)} fill="#2b2b33" />
-      {style !== 'modern' && <path d={opening(top + 60)} fill={GLASS} />}
+      {style !== 'modern' && <path d={opening(top + 60)} fill={glass} stroke={level >= 1 ? '#5a4a30' : 'none'} strokeWidth="0.8" />}
+      {style !== 'modern' && level >= 1 && <path d={opening(top + 106)} fill={glass} stroke="#5a4a30" strokeWidth="0.8" />}
+      {style === 'gothic' && level >= 2 && [x, x + w].map((gx, i) => (
+        // Gargoyles at the corners of the tower
+        <path key={i} d={`M${gx},${top + 6} l${i ? 9 : -9},2 l${i ? -2 : 2},3 l${i ? -7 : 7},-1 Z`} fill="#6b6253" stroke="#3a3328" strokeWidth="0.5" />
+      ))}
       <rect x={x - 1} y={top} width={w + 2} height="3" fill={wall.line} />
       {cap}
     </g>
@@ -170,7 +285,9 @@ export default function FacadeFigure({ d }: { d: CathedralDesign }) {
   const pattern = `${uid}-wall`;
   const sky = `${uid}-sky`;
   const tw = W * 0.24;
-  const towerTop = eave - 70 * hs;
+  const level = d.ornament === 'magnificent' ? 2 : d.ornament === 'plain' ? 0 : 1;
+  // Grander buildings have taller towers.
+  const towerTop = eave - (52 + 22 * level) * hs;
 
   // The top of the front, by style.
   const apexH: Record<CathedralStyle, number> = { gothic: 85, romanesque: 45, renaissance: 0, baroque: 0, neoclassical: 30, mission: 0, byzantine: 0, modern: 0 };
@@ -217,14 +334,13 @@ export default function FacadeFigure({ d }: { d: CathedralDesign }) {
   const statueCount = d.statues === 'many' ? 7 : d.statues === 'few' ? 3 : 0;
   const statueY = eave - 4;
 
-  // Zoom out so the tallest part (spires, dome, tower) fits, keeping the proportions: a huge cathedral looks huge.
-  const tallest = Math.min(
-    0,
-    d.towers === 'twin' || d.towers === 'single' ? towerTop - (d.towers === 'single' ? 40 * hs : 0) - tw * (style === 'gothic' ? 2.1 : 1.1) - 20 : 0,
-    d.towers === 'dome' ? eave - 95 * hs - W * 0.3 - 40 : 0,
-    d.towers === 'spire' ? apex - 150 * hs - 20 : 0,
-    d.towers === 'campanile' ? towerTop - 30 * hs - tw * 0.8 * (style === 'gothic' ? 2.1 : 1.1) - 20 : 0,
-  );
+  const geo: Geo = {
+    style, level, glass: level >= 1 ? `url(#${uid}-glass)` : GLASS,
+    x0, x1, W, eave, apex, hs, tw, towers: d.towers, towerTop, doorW, doorH, wall, roof,
+  };
+  // One fixed scale for every design, room enough for the largest: a small cathedral looks small, a huge one
+  // towers over the people at its steps.
+  const tallest = -170;
   const vbH = 330 - tallest;
   const vbW = (vbH * 400) / 330;
   return (
@@ -234,6 +350,15 @@ export default function FacadeFigure({ d }: { d: CathedralDesign }) {
           <stop offset="0" stopColor="#bcd3e8" />
           <stop offset="1" stopColor="#f4efe2" />
         </linearGradient>
+        {/* Stained glass: small panes of jewel colors */}
+        <pattern id={`${uid}-glass`} width="6" height="8" patternUnits="userSpaceOnUse">
+          <rect width="6" height="8" fill="#23407a" />
+          <rect x="0" y="0" width="3" height="4" fill="#a3191c" />
+          <rect x="3" y="4" width="3" height="4" fill="#d4a017" />
+          <rect x="3" y="0" width="3" height="4" fill="#2f6f9f" />
+          <rect x="0" y="4" width="3" height="4" fill="#2c6a34" opacity="0.8" />
+          <path d="M0,0 H6 V8 H0 Z M3,0 V8 M0,4 H6" stroke="#2a2418" strokeWidth="0.5" fill="none" />
+        </pattern>
         <pattern id={pattern} width={d.material === 'brick' ? 10 : 18} height={d.material === 'brick' ? 5 : 10} patternUnits="userSpaceOnUse">
           {d.material === 'concrete' || d.material === 'stucco' ? (
             <path d="M0,10 H18" stroke={wall.line} strokeOpacity="0.25" strokeWidth="0.4" />
@@ -270,6 +395,9 @@ export default function FacadeFigure({ d }: { d: CathedralDesign }) {
       {style === 'byzantine' && d.towers !== 'dome' && (
         <path d={`M${200 - W * 0.22},${eave - W * 0.26} A${W * 0.22},${W * 0.2} 0 0 1 ${200 + W * 0.22},${eave - W * 0.26} Z`} fill={roof} />
       )}
+
+      <Massing plan={d.plan} x0={x0} x1={x1} W={W} eave={eave} hs={hs} wall={wall} roof={roof} style={style} pattern={pattern} />
+      <OrnamentBack g={geo} />
 
       {/* The front */}
       <g fill={wall.fill} stroke={wall.line} strokeWidth="1">
@@ -309,7 +437,7 @@ export default function FacadeFigure({ d }: { d: CathedralDesign }) {
       {d.rose === 'yes' ? (
         <RoseWindow x={200} y={style === 'gothic' ? eave - 10 * hs : eave + 8} r={W * (style === 'gothic' ? 0.17 : 0.13)} />
       ) : style !== 'modern' && style !== 'neoclassical' ? (
-        <path d={`M194,${eave + 22} V${eave - 6} ${portalShape === 'pointed' ? 'Q194,' + (eave - 18) + ' 200,' + (eave - 22) + ' Q206,' + (eave - 18) + ' 206,' + (eave - 6) : 'A6,6 0 0 1 206,' + (eave - 6)} V${eave + 22} Z`} fill={GLASS} />
+        <path d={`M194,${eave + 22} V${eave - 6} ${portalShape === 'pointed' ? 'Q194,' + (eave - 18) + ' 200,' + (eave - 22) + ' Q206,' + (eave - 18) + ' 206,' + (eave - 6) : 'A6,6 0 0 1 206,' + (eave - 6)} V${eave + 22} Z`} fill={geo.glass} stroke="#5a4a30" strokeWidth="0.6" />
       ) : null}
 
       {/* Statues in niches */}
@@ -328,6 +456,8 @@ export default function FacadeFigure({ d }: { d: CathedralDesign }) {
         </g>
       )}
 
+      <OrnamentFront g={geo} />
+
       {/* Doors */}
       <Portal x={200} w={doorW * 1.25} h={doorH} shape={portalShape} sculpture={d.portal} />
       <Portal x={200 - W * 0.3} w={doorW} h={doorH * 0.8} shape={portalShape} sculpture={d.portal === 'rich' ? 'simple' : 'plain'} />
@@ -336,12 +466,14 @@ export default function FacadeFigure({ d }: { d: CathedralDesign }) {
       {/* Towers */}
       {d.towers === 'twin' && (
         <>
-          <Tower x={x0 - tw * 0.6} w={tw} top={towerTop} style={style} wall={wall} roof={roof} pattern={pattern} />
-          <Tower x={x1 - tw * 0.4} w={tw} top={towerTop} style={style} wall={wall} roof={roof} pattern={pattern} />
+          <Tower x={x0 - tw * 0.6} w={tw} top={towerTop} style={style} wall={wall} roof={roof} pattern={pattern} level={level} glass={geo.glass} />
+          <Tower x={x1 - tw * 0.4} w={tw} top={towerTop} style={style} wall={wall} roof={roof} pattern={pattern} level={level} glass={geo.glass} />
         </>
       )}
-      {d.towers === 'single' && <Tower x={200 - tw / 2} w={tw} top={towerTop - 40 * hs} style={style} wall={wall} roof={roof} pattern={pattern} />}
-      {d.towers === 'campanile' && <Tower x={x1 + 18} w={tw * 0.8} top={towerTop - 30 * hs} style={style} wall={wall} roof={roof} pattern={pattern} />}
+      {d.towers === 'single' && <Tower x={200 - tw / 2} w={tw} top={towerTop - 40 * hs} style={style} wall={wall} roof={roof} pattern={pattern} level={level} glass={geo.glass} />}
+      {d.towers === 'campanile' && <Tower x={x1 + 18} w={tw * 0.8} top={towerTop - 30 * hs} style={style} wall={wall} roof={roof} pattern={pattern} level={level} glass={geo.glass} />}
+
+      <OrnamentTop g={geo} />
 
       {/* People at the steps, always the same size: they show how big the cathedral is. */}
       <g fill="#3b3a44">
@@ -354,7 +486,7 @@ export default function FacadeFigure({ d }: { d: CathedralDesign }) {
       </g>
       {/* A cross on the front */}
       {style !== 'renaissance' && style !== 'baroque' && d.towers !== 'single' && (
-        <Cross x={200} y={style === 'mission' ? eave - 75 * hs : style === 'byzantine' ? eave - W * 0.32 : style === 'modern' ? eave - 80 * hs : apex} s={1.2} color={style === 'modern' ? '#3a3a3a' : GOLD} />
+        <Cross s={level >= 2 ? 1.7 : 1.2} x={200} y={style === 'mission' ? eave - 75 * hs : style === 'byzantine' ? eave - W * 0.32 : style === 'modern' ? eave - 80 * hs : apex} color={style === 'modern' ? '#3a3a3a' : GOLD} />
       )}
       {(style === 'renaissance' || style === 'baroque') && <Cross x={200} y={eave - 70 * hs - 28 * hs - (style === 'baroque' ? 10 : 0)} s={1.2} />}
     </svg>

@@ -73,14 +73,15 @@ export function estimate(d: CathedralDesign): CathedralEstimate {
   const site = cathOption('site', d);
   const architect = cathOption('architect', d);
 
-  const building = Math.round(seats * 40_000 * styleOpt.cost * material.cost * plan.cost);
+  const ornament = cathOption('ornament', d);
+  const building = Math.round(seats * 40_000 * styleOpt.cost * material.cost * plan.cost * ornament.cost);
   const roofCost = Math.round(seats * 2_000 * roof.cost);
   const towerCost = Math.round(towers.cost * material.cost);
   const facade = cathOption('rose', d).cost + cathOption('portal', d).cost + cathOption('statues', d).cost;
   const construction = building + roofCost + towerCost + facade;
   const fee = Math.round(construction * architect.cost);
   const lines: CostLine[] = [
-    { label: `Building (${seats.toLocaleString('en-US')} seats, ${STYLE_NAMES[style]}, ${material.label.toLowerCase()})`, amount: building },
+    { label: `Building (${seats.toLocaleString('en-US')} seats, ${STYLE_NAMES[style]}, ${ornament.label.toLowerCase()}, ${material.label.toLowerCase()})`, amount: building },
     { label: `Roof (${roof.label.toLowerCase()})`, amount: roofCost },
     { label: towers.label, amount: towerCost },
     { label: 'Facade: doors, sculpture, rose window, statues', amount: facade },
@@ -89,13 +90,15 @@ export function estimate(d: CathedralDesign): CathedralEstimate {
   ];
   const cost = lines.reduce((sum, l) => sum + l.amount, 0);
 
-  const years = Math.round((2 + seats / 800 + COMPLEXITY[style] + (TOWER_YEARS[d.towers] ?? 0) + (d.site === 'hill' ? 0.5 : 0)) * 2) / 2;
+  // Ornament adds years, more so in the styles that carve the most (Gothic above all).
+  const ornamentYears = { plain: -0.5, rich: 0, magnificent: 1.5 + COMPLEXITY[style] * 0.5 }[d.ornament] ?? 0;
+  const years = Math.round((2 + seats / 800 + COMPLEXITY[style] + ornamentYears + (TOWER_YEARS[d.towers] ?? 0) + (d.site === 'hill' ? 0.5 : 0)) * 2) / 2;
 
   const unusual = STYLED.filter((k) => !suitsStyle(cathOption(k, d), style)).map(
     (k) => `${CATHEDRAL_SLOTS[k].label}: ${cathOption(k, d).label.toLowerCase()} is unusual for ${STYLE_NAMES[style]}`,
   );
   const harmony = Math.max(0, 10 - 1.5 * unusual.length);
-  const keys: CathedralKey[] = ['site', 'architect', 'style', 'plan', 'size', 'towers', 'material', 'roof', 'rose', 'portal', 'statues'];
+  const keys: CathedralKey[] = ['site', 'architect', 'style', 'ornament', 'plan', 'size', 'towers', 'material', 'roof', 'rose', 'portal', 'statues'];
   const quality = keys.reduce((sum, k) => sum + cathOption(k, d).beauty, 0) / keys.length;
   const beauty = Math.round((0.7 * quality + 0.3 * harmony) * 10) / 10;
 

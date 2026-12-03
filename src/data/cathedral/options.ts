@@ -9,6 +9,7 @@ export type CathedralKey =
   | 'site'
   | 'architect'
   | 'style'
+  | 'ornament'
   | 'plan'
   | 'size'
   | 'towers'
@@ -93,6 +94,16 @@ export const CATHEDRAL_SLOTS: Record<CathedralKey, CathedralSlot> = {
       o('mission', 'Spanish Mission', 0.9, 7, 'White stucco walls, red tile roofs, arcades, and bell towers, after the missions of California and the Southwest.'),
       o('byzantine', 'Byzantine Revival', 1.3, 8, 'Domes, round arches, striped masonry, and interiors glowing with mosaic.'),
       o('modern', 'Modern', 1.0, 7, 'Contemporary forms in concrete, glass, and wood, shaped by light; often built around the assembly.'),
+    ],
+  },
+  ornament: {
+    key: 'ornament',
+    label: 'Ornament',
+    help: 'How richly the building is carved and decorated, in the manner of its style. Each style grows grander in its own way.',
+    options: [
+      o('plain', 'Plain', 0.9, 5, 'The style in its simplest form: clean walls and few details.'),
+      o('rich', 'Rich', 1.05, 7, 'The style’s characteristic details: buttresses and tracery, arcades, pilasters, bells, or carved bands.'),
+      o('magnificent', 'Magnificent', 1.3, 10, 'The style at its fullest: flying buttresses and a gallery of kings; arcaded galleries; statues along the skyline; gilding, mosaics, or a carved frontispiece. Takes years longer.'),
     ],
   },
   plan: {
@@ -229,6 +240,7 @@ export const DEFAULT_CATHEDRAL: CathedralDesign = {
   site: 'downtown',
   architect: 'traditional',
   style: 'gothic',
+  ornament: 'rich',
   plan: 'latin-cross',
   size: '1500',
   towers: 'twin',

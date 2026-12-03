@@ -16,7 +16,7 @@ const VIEWS: { id: View; label: string }[] = [
 ];
 
 const VIEW_KEYS: Record<View, CathedralKey[]> = {
-  exterior: ['style', 'towers', 'material', 'roof', 'rose', 'portal', 'statues'],
+  exterior: ['style', 'ornament', 'towers', 'material', 'roof', 'rose', 'portal', 'statues'],
   plan: ['plan', 'size', 'site'],
   sanctuary: [],
   windows: [],
@@ -145,9 +145,9 @@ export default function CathedralPanel({ state, dispatch }: { state: GameState; 
                   <div className="muted slot-help">{slot.help}</div>
                   <div className="option-grid">
                     {slot.options.map((o) => {
-                      const fits = key === 'style' || key === 'site' || key === 'size' || suitsStyle(o, style);
+                      const fits = key === 'style' || key === 'site' || key === 'size' || key === 'ornament' || suitsStyle(o, style);
                       const cost =
-                        key === 'style' || key === 'material' || key === 'plan'
+                        key === 'style' || key === 'material' || key === 'plan' || key === 'ornament'
                           ? `×${o.cost} building cost`
                           : key === 'size'
                             ? `${Number(o.id).toLocaleString('en-US')} seats`
@@ -156,7 +156,7 @@ export default function CathedralPanel({ state, dispatch }: { state: GameState; 
                         <button key={o.id} className={`option-card ${d[key] === o.id ? 'active' : ''}`} onClick={() => set(key, o.id)}>
                           <span className="option-name">{o.label}</span>
                           <span className="option-cost">{cost}</span>
-                          {key !== 'style' && key !== 'site' && key !== 'size' && (
+                          {key !== 'style' && key !== 'site' && key !== 'size' && key !== 'ornament' && (
                             <span className={`option-mood ${fits ? 'mood-versatile' : 'mood-rich'}`}>
                               {fits ? `Suits ${STYLE_NAMES[style]}` : `Unusual for ${STYLE_NAMES[style]}`}
                             </span>
