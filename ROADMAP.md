@@ -61,7 +61,7 @@ pro-cathedral. Four views (exterior facade, floor plan, sanctuary interior, wind
   form, relics, canopy, reredos, crucifix, candles, cathedra and its place, ambo, tabernacle (side, center, or its
   own chapel), communion rail, floor, ceiling. On the floor plan: choir and organ, chapels (up to a chevet),
   sacristy and treasury, crypt, rectory to cathedral close, plaza, atrium, or cloister.
-- **4c:** windows and chapels: stained-glass subjects, the Lady Chapel and other chapels, statues, Stations of the
+- **4c (done):** windows and chapels: stained-glass subjects, the Lady Chapel and other chapels, statues, Stations of the
   Cross, the baptismal font, and the ambry.
 - **4d:** the project: consent of the Finance Council and College of Consultors (c. 1277), permits, capital
   campaign, benefactors and naming gifts, construction in phases over years, events; a test-mode skip to the next step.
@@ -119,6 +119,13 @@ Art pass on the figures (bodies, faces, hands, drapery); tutorial; scenarios; ac
   and events (a benefactor funds a goldwork set, an old set found in the attic). Locked options stay visible with
   the reason.
 - Which set the sacristan chooses when gold could replace white (gold is optional in the US).
+
+**Balance pass on cathedral costs** (a maxed 10,000-seat marble Gothic design estimates about $1.6 billion; target
+roughly $0.9-1 billion):
+- Economy of scale: per-seat cost tapering for large churches (10,000 seats at about 70% of the per-seat cost of 1,500).
+- Marble walls: lower the multiplier (×1.5 to about ×1.3) and describe them as marble facing over a structural core.
+- Architect's fee on construction only, not on glass and furnishings.
+- Check against per-square-foot costs of new traditional stone churches (often quoted at $1,000-2,000 per sq ft).
 
 ## Stage 11: Android (Play Store)
 Capacitor packaging; automated .aab builds; Play Console listing and the 12-tester, 14-day closed test.

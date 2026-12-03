@@ -26,10 +26,10 @@ export default function ResourceBar({ resources, report, onTreasuryClick }: Prop
       <div
         className={`resource ${onTreasuryClick ? 'clickable' : ''}`}
         onClick={onTreasuryClick}
-        title={onTreasuryClick ? 'Test mode: click to add $50,000' : undefined}
+        title={onTreasuryClick ? 'Test mode: click to add $500,000' : undefined}
         role={onTreasuryClick ? 'button' : undefined}
       >
-        <div className="resource-label">Treasury{onTreasuryClick && <span className="test-hint"> · click +$50,000</span>}</div>
+        <div className="resource-label">Treasury{onTreasuryClick && <span className="test-hint"> · click +$500,000</span>}</div>
         <div className={`resource-value ${resources.treasury < 0 ? 'negative' : ''}`}>
           {formatMoney(resources.treasury)}
         </div>
