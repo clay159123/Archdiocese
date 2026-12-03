@@ -180,12 +180,6 @@ export default function InteriorFigure({ d }: { d: CathedralDesign }) {
           <rect width="5" height="5" fill="#d9b44a" />
           <rect width="2.5" height="2.5" fill="#e8c860" />
         </pattern>
-        <pattern id={`${uid}-cosmati`} width="24" height="24" patternUnits="userSpaceOnUse">
-          <rect width="24" height="24" fill="#e9e2d0" />
-          <circle cx="12" cy="12" r="8" fill="#7a2a2a" />
-          <circle cx="12" cy="12" r="5" fill="#2c5a3a" />
-          <circle cx="12" cy="12" r="2.5" fill="#d9b44a" />
-        </pattern>
         <radialGradient id={`${uid}-light`} cx="0.5" cy="0.4" r="0.6">
           <stop offset="0" stopColor="#fff6d8" stopOpacity="0.6" />
           <stop offset="1" stopColor="#fff6d8" stopOpacity="0" />
@@ -368,10 +362,20 @@ export default function InteriorFigure({ d }: { d: CathedralDesign }) {
       {(() => {
         const color = d.ambo === 'wood' ? WOOD : d.ambo === 'marble' ? '#f2eee6' : '#d9d0bb';
         return (
-          <g>
-            <path d={`M128,${step + 6} L131,198 H151 L154,${step + 6} Z`} fill={color} stroke="#00000055" />
-            {d.ambo === 'marble' && <rect x={134} y={204} width="14" height="12" fill={`url(#${uid}-gold)`} />}
-            <path d="M129,198 L141,192 L153,198 Z" fill={color} stroke="#00000055" />
+          <g stroke="#00000055" strokeWidth="0.6">
+            {/* Steps up behind, the base, the body with its carved front, the ledge, and the slanted reading desk. */}
+            <path d={`M150,${step + 6} h8 v-4 h-4 v-4 h-4 Z`} fill={color} />
+            <rect x={128} y={step + 2} width="26" height="4" fill={color} />
+            <path d={`M130,${step + 2} V200 H152 V${step + 2} Z`} fill={color} />
+            <rect x={133} y={203} width="16" height={step - 203} fill="none" stroke={d.ambo === 'wood' ? '#4a2f18' : '#00000033'} />
+            {d.ambo === 'marble' ? (
+              <rect x={136} y={205} width="10" height="10" fill={`url(#${uid}-gold)`} stroke="none" />
+            ) : (
+              <path d={`M141,205 v10 M137,209 h8`} stroke={d.ambo === 'wood' ? '#c9a46a' : '#9b917c'} strokeWidth="1.2" />
+            )}
+            <rect x={128} y={198} width="26" height="3" fill={color} />
+            <path d="M131,198 L134,192 H150 L153,198 Z" fill={color} />
+            <path d="M136,194 L141,192.4 L146,194 L141,195.6 Z" fill="#a3171b" stroke="none" />
           </g>
         );
       })()}
@@ -391,8 +395,29 @@ export default function InteriorFigure({ d }: { d: CathedralDesign }) {
       {ceilingLines}
       {sideWall(-1)}
       {sideWall(1)}
-      <path d={floorPath} fill={d.floor === 'cosmati' ? floorFill : floorFill} stroke={stone.line} />
-      {d.floor === 'cosmati' && <path d={`M170,330 L${cx - 14},${FAR.floor} H${cx + 14} L230,330 Z`} fill={`url(#${uid}-cosmati)`} opacity="0.9" />}
+      <path d={floorPath} fill={floorFill} stroke={stone.line} />
+      {d.floor === 'cosmati' && (
+        // Cosmati work down the center aisle: a banded strip with roundels of porphyry, serpentine, and gold,
+        // each drawn whole and in perspective.
+        <g>
+          <path d={`M170,330 L${cx - 14},${FAR.floor} H${cx + 14} L230,330 Z`} fill="#ece4d2" stroke="#7a2a2a" strokeWidth="1.5" />
+          <path d={`M176,330 L${cx - 11},${FAR.floor} M224,330 L${cx + 11},${FAR.floor}`} stroke="#2c5a3a" strokeWidth="1" />
+          {[0.1, 0.36, 0.55, 0.69, 0.79, 0.87].map((f) => {
+            const half = 30 * (1 - f) + 14 * f;
+            const y = floorY(f);
+            const rx = half * 0.62;
+            const ry = rx * (0.42 - f * 0.22);
+            return (
+              <g key={f}>
+                <ellipse cx={cx} cy={y} rx={rx} ry={ry} fill="#7a2a2a" />
+                <ellipse cx={cx} cy={y} rx={rx * 0.72} ry={ry * 0.72} fill="#d9b44a" />
+                <ellipse cx={cx} cy={y} rx={rx * 0.55} ry={ry * 0.55} fill="#2c5a3a" />
+                <ellipse cx={cx} cy={y} rx={rx * 0.25} ry={ry * 0.25} fill="#d9b44a" />
+              </g>
+            );
+          })}
+        </g>
+      )}
       {(d.floor === 'tile' || d.floor === 'stone') && (
         <g stroke="#00000026" strokeWidth="0.7">
           {[0.12, 0.3, 0.5, 0.72].map((f) => <line key={f} x1={wallX(f, -1)} x2={wallX(f, 1)} y1={floorY(f)} y2={floorY(f)} />)}

@@ -57,6 +57,7 @@ import { longDate, shortDate } from '../engine/time';
 import { formatMoney } from '../engine/log';
 import VestmentFigure from './VestmentFigure';
 import SacristyPlanner from './SacristyPlanner';
+import ZoomFrame from './ZoomFrame';
 import AltarFigure from './AltarFigure';
 
 const ORDER_LABEL: Record<ClericalOrder, string> = { deacon: 'Deacon', priest: 'Priest', archbishop: 'You (Archbishop)' };
@@ -462,6 +463,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
 
       <div className="vest-workspace">
         <aside className="vest-stage">
+          <ZoomFrame key={view}>
           <div className="vest-stage-figure">
             {view === 'altar' ? (
               <AltarFigure color={vesting.color} design={design} arms={state.arms} candles={candlesFor(day, order, 'mass').n} />
@@ -477,6 +479,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
               />
             )}
           </div>
+          </ZoomFrame>
           <div className="vest-stage-stats">
             <div className="stage-caption">
               <strong>{mode === 'design' ? 'Your design' : 'From the sacristy'}</strong>

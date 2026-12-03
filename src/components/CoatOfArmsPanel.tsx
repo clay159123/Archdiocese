@@ -1,6 +1,7 @@
 import type { Dispatch } from 'react';
 import type { Arms, Division, GameAction, GameState, Tincture } from '../types';
 import { CHARGES, DIVISIONS, TINCTURES, tinctureProblems } from '../data/heraldry';
+import ZoomFrame from './ZoomFrame';
 import { Achievement, blazon, Charge, Shield } from './ArmsSvg';
 
 const TINCTURE_IDS = Object.keys(TINCTURES) as Tincture[];
@@ -26,7 +27,9 @@ export default function CoatOfArmsPanel({ state, dispatch }: { state: GameState;
   return (
     <div className="arms-panel">
       <div className="arms-stage">
-        <Achievement arms={a} />
+        <ZoomFrame>
+          <Achievement arms={a} />
+        </ZoomFrame>
         <p className="blazon"><em>Blazon:</em> {blazon(a)}</p>
         <p className="muted small">
           Impaled with the arms of the Archdiocese of Port Saint Clare (Azure, a monstrance Or: St. Clare&rsquo;s emblem), on the

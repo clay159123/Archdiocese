@@ -368,3 +368,24 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 .age-toggle { display: flex; gap: 0.3rem; align-items: center; margin-top: 0.3rem; }
 .age-toggle button { font-size: 0.75rem; padding: 0.15rem 0.5rem; }
 .age-toggle button.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+/* Zoomable drawings */
+.zoom-wrap { position: relative; }
+.zoom-frame { position: relative; }
+.zoom-box { overflow: hidden; touch-action: pan-y; border-radius: 6px; }
+.zoom-box.zoomed { touch-action: none; cursor: grab; }
+.zoom-box.zoomed:active { cursor: grabbing; }
+.zoom-content { transform-origin: 0 0; }
+.zoom-controls { display: flex; gap: 3px; justify-content: flex-end; align-items: center; margin-top: 4px; }
+.zoom-hint { flex: 1; order: -1; font-size: 0.75rem; color: #8a7a60; font-style: italic; }
+.zoom-controls button, .zoom-close {
+  width: 26px; height: 26px; padding: 0; border-radius: 5px; border: 1px solid var(--border);
+  background: #fffdf8e6; font-size: 15px; line-height: 1; cursor: pointer; color: #3b2f1e;
+}
+.zoom-controls button:disabled { opacity: 0.4; cursor: default; }
+.zoom-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(20, 16, 10, 0.75); display: flex; align-items: center; justify-content: center; }
+.zoom-overlay-inner { position: relative; width: 96vw; height: 94vh; background: #fbf8f0; border-radius: 8px; padding: 8px; box-sizing: border-box; }
+.zoom-close { position: absolute; right: 10px; top: 10px; z-index: 2; }
+.zoom-tall .zoom-box { height: calc(94vh - 50px); }
+.zoom-tall .zoom-content { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.zoom-tall .zoom-content svg { width: 100% !important; height: 100% !important; max-height: none !important; max-width: none !important; }

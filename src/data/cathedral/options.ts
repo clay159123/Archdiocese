@@ -6,9 +6,11 @@
 export type CathedralStyle = 'gothic' | 'romanesque' | 'renaissance' | 'baroque' | 'neoclassical' | 'mission' | 'byzantine' | 'modern';
 
 import { SANCTUARY_SLOTS, type SanctuaryKey } from './sanctuary';
+import { WINDOWS_SLOTS, type WindowsKey } from './windows';
 
 export type CathedralKey =
   | SanctuaryKey
+  | WindowsKey
   | 'site'
   | 'architect'
   | 'style'
@@ -52,6 +54,8 @@ export interface CathedralSlot {
   label: string;
   help: string;
   options: CathedralOption[];
+  /** Shown only when this holds (the rose window's subject, only with a rose window). */
+  showIf?: (d: CathedralDesign) => boolean;
 }
 
 const o = (
@@ -73,6 +77,7 @@ export const STYLE_NAMES: Record<CathedralStyle, string> = {
 
 export const CATHEDRAL_SLOTS: Record<CathedralKey, CathedralSlot> = {
   ...SANCTUARY_SLOTS,
+  ...WINDOWS_SLOTS,
   site: {
     key: 'site',
     label: 'Site',
@@ -290,6 +295,8 @@ const EXCLUDES: Partial<Record<CathedralKey, Record<string, CathedralStyle[]>>> 
   reredos: { screen: ['modern', 'neoclassical'], retablo: ['modern'] },
   crucifix: { rood: ['modern', 'baroque', 'neoclassical'] },
   floor: { cosmati: ['modern'] },
+  confessionals: { carved: ['modern'] },
+  fontPlace: { separate: ['modern', 'mission'] },
   chapels: { chevet: ['renaissance', 'baroque', 'neoclassical', 'mission', 'byzantine', 'modern'] },
 };
 for (const [key, byId] of Object.entries(EXCLUDES)) {

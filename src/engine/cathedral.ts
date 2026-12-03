@@ -1,5 +1,6 @@
 import type { GameState } from '../types';
 import { SANCTUARY_SLOTS } from '../data/cathedral/sanctuary';
+import { GLASS_SCALED, WINDOWS_SLOTS, windowsSlotShown } from '../data/cathedral/windows';
 import {
   allowedIn,
   CATHEDRAL_SLOTS,
@@ -35,7 +36,9 @@ export function suitsStyle(opt: CathedralOption, style: string): boolean {
 const STYLED: CathedralKey[] = [
   'architect', 'plan', 'choir', 'chapels', 'forecourt', 'towers', 'material', 'roof', 'rose', 'portal', 'statues',
   ...(Object.keys(SANCTUARY_SLOTS) as CathedralKey[]),
+  ...(Object.keys(WINDOWS_SLOTS) as CathedralKey[]),
 ];
+const WINDOWS_KEYS = Object.keys(WINDOWS_SLOTS) as CathedralKey[];
 const SANCTUARY_KEYS = Object.keys(SANCTUARY_SLOTS) as CathedralKey[];
 /** Floor and ceiling are priced for 1,500 seats and scale with the building. */
 const SCALED: CathedralKey[] = ['floor', 'ceiling'];
@@ -92,7 +95,11 @@ export function estimate(d: CathedralDesign): CathedralEstimate {
   );
   const additions = (['choir', 'chapels', 'sacristy', 'crypt'] as CathedralKey[]).reduce((sum, k) => sum + cathOption(k, d).cost, 0);
   const grounds = cathOption('residence', d).cost + cathOption('forecourt', d).cost;
-  const construction = building + roofCost + towerCost + facade + sanctuary + additions + grounds;
+  const windows = WINDOWS_KEYS.filter((k) => windowsSlotShown(k, d)).reduce(
+    (sum, k) => sum + Math.round(cathOption(k, d).cost * ((GLASS_SCALED as string[]).includes(k) ? seats / 1500 : 1)),
+    0,
+  );
+  const construction = building + roofCost + towerCost + facade + sanctuary + additions + grounds + windows;
   const fee = Math.round(construction * architect.cost);
   const lines: CostLine[] = [
     { label: `Building (${seats.toLocaleString('en-US')} seats, ${STYLE_NAMES[style]}, ${ornament.label.toLowerCase()}, ${material.label.toLowerCase()})`, amount: building },
@@ -101,6 +108,7 @@ export function estimate(d: CathedralDesign): CathedralEstimate {
     { label: 'Facade: doors, sculpture, rose window, statues', amount: facade },
     { label: 'Sanctuary and interior: altar, cathedra, ambo, tabernacle, floor, ceiling', amount: sanctuary },
     { label: 'Choir, chapels, sacristy, crypt', amount: additions },
+    { label: 'Stained glass, shrines, statues, Stations, font, ambry, confessionals', amount: windows },
     { label: 'Residence, offices, forecourt, cloister', amount: grounds },
     { label: `Architect’s fee (${Math.round(architect.cost * 100)}%)`, amount: fee },
     { label: `Site: ${site.label.toLowerCase()}`, amount: site.cost },
@@ -112,13 +120,13 @@ export function estimate(d: CathedralDesign): CathedralEstimate {
   const extraYears = (d.chapels === 'chevet' ? 1 : 0) + (d.crypt === 'church' ? 0.5 : 0) + (d.residence === 'close' ? 0.5 : 0);
   const years = Math.round((extraYears + 2 + seats / 800 + COMPLEXITY[style] + ornamentYears + (TOWER_YEARS[d.towers] ?? 0) + (d.site === 'hill' ? 0.5 : 0)) * 2) / 2;
 
-  const unusual = STYLED.filter((k) => !suitsStyle(cathOption(k, d), style)).map(
+  const unusual = STYLED.filter((k) => windowsSlotShown(k, d) && !suitsStyle(cathOption(k, d), style)).map(
     (k) => `${CATHEDRAL_SLOTS[k].label}: ${cathOption(k, d).label.toLowerCase()} is unusual for ${STYLE_NAMES[style]}`,
   );
   const harmony = Math.max(0, 10 - 1.5 * unusual.length);
   const keys: CathedralKey[] = [
     'site', 'architect', 'style', 'ornament', 'plan', 'size', 'towers', 'material', 'roof', 'rose', 'portal', 'statues', ...SANCTUARY_KEYS,
-    'choir', 'chapels', 'sacristy', 'crypt', 'residence', 'forecourt',
+    'choir', 'chapels', 'sacristy', 'crypt', 'residence', 'forecourt', ...WINDOWS_KEYS.filter((k) => windowsSlotShown(k, d)),
   ];
   const quality = keys.reduce((sum, k) => sum + cathOption(k, d).beauty, 0) / keys.length;
   const beauty = Math.round((0.7 * quality + 0.3 * harmony) * 10) / 10;

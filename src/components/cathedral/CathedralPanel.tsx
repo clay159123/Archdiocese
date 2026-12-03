@@ -6,6 +6,8 @@ import { formatMoney } from '../../engine/log';
 import FacadeFigure from './FacadeFigure';
 import FloorPlanFigure from './FloorPlanFigure';
 import InteriorFigure from './InteriorFigure';
+import WindowsFigure from './WindowsFigure';
+import ZoomFrame from '../ZoomFrame';
 import { RULE_LABEL } from '../../data/cathedral/sanctuary';
 
 type View = 'exterior' | 'plan' | 'sanctuary' | 'windows';
@@ -24,7 +26,7 @@ const VIEW_KEYS: Record<View, CathedralKey[]> = {
     'altar', 'altarForm', 'relics', 'canopy', 'reredos', 'crucifix', 'candles', 'cathedra', 'cathedraPlace', 'ambo',
     'tabernacle', 'rail', 'floor', 'ceiling',
   ],
-  windows: [],
+  windows: ['glass', 'aisleWindows', 'clerestory', 'eastWindow', 'roseSubject', 'marian', 'shrines', 'statuary', 'stations', 'font', 'fontPlace', 'ambry', 'confessionals'],
 };
 
 /** Options from cheapest to most expensive (a cost or a multiplier; for size, the number of seats). */
@@ -104,13 +106,17 @@ export default function CathedralPanel({ state, dispatch }: { state: GameState; 
 
       <div className="cath-workspace">
         <aside className="cath-stage">
+          <ZoomFrame key={view}>
           {view === 'plan' ? (
             <FloorPlanFigure d={d} />
           ) : view === 'sanctuary' ? (
             <InteriorFigure d={d} />
+          ) : view === 'windows' ? (
+            <WindowsFigure d={d} />
           ) : (
             <FacadeFigure d={d} age={aged ? 30 : 0} />
           )}
+          </ZoomFrame>
           {view === 'exterior' && (
             <div className="age-toggle">
               <button className={!aged ? 'active' : ''} onClick={() => setAged(false)}>New</button>
@@ -137,7 +143,7 @@ export default function CathedralPanel({ state, dispatch }: { state: GameState; 
                   ))}
                 </tbody>
               </table>
-              <div className="muted small">Furnishings, glass, organ, and bells are added in later parts.</div>
+              <div className="muted small">The organ and the bells are added in part 4e.</div>
             </details>
             {est.problems.map((p) => <div key={p} className="cath-problem">⚠ {p}</div>)}
             {est.unusual.length > 0 && (
@@ -159,13 +165,13 @@ export default function CathedralPanel({ state, dispatch }: { state: GameState; 
               </p>
             </div>
           ) : (
-            VIEW_KEYS[view].map((key) => {
+            VIEW_KEYS[view].filter((key) => !CATHEDRAL_SLOTS[key].showIf || CATHEDRAL_SLOTS[key].showIf!(d)).map((key) => {
               const slot = CATHEDRAL_SLOTS[key];
               return (
                 <div key={key} className="choice-slot">
                   <h4>
                     {slot.label}{' '}
-                    {view === 'sanctuary' && slot.options.every((x) => x.rule === 'LAW') && <span className="rule rule-law">Required</span>}
+                    {(view === 'sanctuary' || view === 'windows') && slot.options.every((x) => x.rule === 'LAW') && <span className="rule rule-law">Required</span>}
                   </h4>
                   <div className="muted slot-help">{slot.help}</div>
                   <div className="option-grid">

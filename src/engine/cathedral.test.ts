@@ -12,6 +12,9 @@ const GOTHIC: CathedralDesign = {
   title: 'immaculate-conception', naming: 'metropolitan', site: 'downtown', architect: 'traditional', style: 'gothic',
   ornament: 'rich', plan: 'latin-cross', size: '1500', towers: 'twin', material: 'limestone', roof: 'slate', rose: 'yes',
   portal: 'simple', statues: 'few',
+  glass: 'antique', aisleWindows: 'life', clerestory: 'apostles', eastWindow: 'majesty', roseSubject: 'virgin',
+  marian: 'immaculate', shrines: 'joseph', statuary: 'wood', stations: 'wood', font: 'infant', fontPlace: 'entrance',
+  ambry: 'cabinet', confessionals: 'booths',
 };
 
 describe('the new cathedral', () => {
@@ -30,6 +33,14 @@ describe('the new cathedral', () => {
     expect(e.cost).toBeLessThan(250_000_000);
     expect(e.years).toBeGreaterThanOrEqual(5);
     expect(e.harmony).toBe(10);
+  });
+
+  it('prices the windows by the size of the church, and drops the rose subject without a rose window', () => {
+    const big = estimate({ ...GOTHIC, size: '4000' });
+    const line = (e: ReturnType<typeof estimate>) => e.lines.find((l) => l.label.startsWith('Stained glass'))!.amount;
+    expect(line(big)).toBeGreaterThan(line(estimate(GOTHIC)) * 2);
+    expect(line(estimate({ ...GOTHIC, rose: 'no' }))).toBe(line(estimate(GOTHIC)) - 150_000);
+    expect(estimate({ ...GOTHIC, aisleWindows: 'geometric' }).unusual.length).toBe(1);
   });
 
   it('adds the cost of chapels, crypt, residence and the rest, each in tiers', () => {

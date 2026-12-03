@@ -1,3 +1,4 @@
+import { Forecourt, SideBuildings } from './Grounds';
 import { useId } from 'react';
 import type { CathedralDesign, CathedralStyle } from '../../data/cathedral/options';
 import { OrnamentBack, OrnamentFront, OrnamentTop, type Geo } from './Ornament';
@@ -408,6 +409,7 @@ export default function FacadeFigure({ d, age = 0 }: { d: CathedralDesign; age?:
         <path d={`M${200 - W * 0.22},${eave - W * 0.26} A${W * 0.22},${W * 0.2} 0 0 1 ${200 + W * 0.22},${eave - W * 0.26} Z`} fill={roof} />
       )}
 
+      <SideBuildings d={d} x0={x0} x1={x1} tw={tw} wall={wall} pattern={pattern} left={200 - vbW / 2} right={200 + vbW / 2} />
       <Massing plan={d.plan} x0={x0} x1={x1} W={W} eave={eave} hs={hs} wall={wall} roof={roof} style={style} pattern={pattern} />
       <OrnamentBack g={geo} />
 
@@ -501,6 +503,8 @@ export default function FacadeFigure({ d, age = 0 }: { d: CathedralDesign; age?:
 
       <OrnamentTop g={geo} />
 
+
+      <Forecourt d={d} x0={x0} x1={x1} doorW={doorW} wall={wall} pattern={pattern} left={200 - vbW / 2} right={200 + vbW / 2} />
 
       {/* People at the steps, always the same size: they show how big the cathedral is. */}
       <g fill="#3b3a44">

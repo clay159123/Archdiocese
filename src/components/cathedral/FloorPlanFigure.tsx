@@ -359,11 +359,26 @@ export default function FloorPlanFigure({ d }: { d: CathedralDesign }) {
   const top = Math.min(140, (apse ? apse.y - apse.r - (d.chapels === 'chevet' ? 50 * s : 0) : edge.top) - 40, sacristy.y - 30);
   const bottom = entrance + (d.forecourt === 'atrium' ? 95 : d.forecourt === 'plaza' ? 65 : 30);
   const baptX = d.plan === 'centralized' ? cx - 118 * s * 0.6 - 22 : cx - frontWidth / 2 - 18;
-  const vb = `-110 ${top} 540 ${bottom - top}`;
+  // Widen the frame, if need be, to hold everything drawn beside the church.
+  const resW = d.residence === 'close' ? 110 : d.residence === 'none' ? 0 : 76;
+  const xs = [
+    -110, 430,
+    edge.left - 40, edge.right + 40, baptX - 30,
+    resW ? rx + resW + 8 : 0,
+    sacristy.x + sacristy.w * (d.sacristy === 'large' ? 1.8 : 1) + 8,
+    d.forecourt === 'cloister' ? edge.left - 92 * s - 30 : 0,
+    d.forecourt === 'plaza' ? cx - frontWidth * 0.8 - 10 : 0,
+    d.forecourt === 'plaza' ? cx + frontWidth * 0.8 + 10 : 0,
+    d.towers === 'campanile' ? cx + frontWidth / 2 + 62 : 0,
+    d.chapels === 'chevet' && apse ? apse.x + apse.r + 16 * s + 80 : 0,
+  ];
+  const vx0 = Math.min(...xs);
+  const vx1 = Math.max(...xs);
+  const vb = `${vx0} ${top} ${vx1 - vx0} ${bottom - top}`;
   return (
     <svg viewBox={vb} className="cathedral-figure" role="img" aria-label="Floor plan of the new cathedral">
-      <rect x="-110" y={top} width="540" height={bottom - top} fill="#fbf8f0" />
-      <g transform={`translate(405,${top + 22})`}>
+      <rect x={vx0} y={top} width={vx1 - vx0} height={bottom - top} fill="#fbf8f0" />
+      <g transform={`translate(${vx1 - 25},${top + 22})`}>
         <path d="M0,-12 L4,2 L0,0 L-4,2 Z" fill="#8b1a1a" />
         <text x="0" y="12" textAnchor="middle" fontSize="7" fill="#6b5a40">E</text>
       </g>
