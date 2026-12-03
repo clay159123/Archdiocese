@@ -57,12 +57,15 @@ pro-cathedral. Four views (exterior facade, floor plan, sanctuary interior, wind
   site; architect; style (eight); plan (Latin cross, basilica, centralized, fan); size; towers or dome; walls;
   roof; rose window; portals and sculpture; facade statues. Drawn facade and floor plan; estimate of cost, years,
   seats, beauty, and harmony (choices unusual for the style).
-- **4b:** the sanctuary interior, checked against liturgical law: altar, cathedra, ambo, crucifix, candles,
-  tabernacle and its chapel, baldacchino or reredos, communion rail, font, ambry.
-- **4c:** windows and chapels: stained-glass subjects, Lady Chapel and other chapels, statues, Stations of the Cross.
+- **4b (done):** the sanctuary interior, checked against liturgical law and drawn in perspective: altar and its
+  form, relics, canopy, reredos, crucifix, candles, cathedra and its place, ambo, tabernacle (side, center, or its
+  own chapel), communion rail, floor, ceiling. On the floor plan: choir and organ, chapels (up to a chevet),
+  sacristy and treasury, crypt, rectory to cathedral close, plaza, atrium, or cloister.
+- **4c:** windows and chapels: stained-glass subjects, the Lady Chapel and other chapels, statues, Stations of the
+  Cross, the baptismal font, and the ambry.
 - **4d:** the project: consent of the Finance Council and College of Consultors (c. 1277), permits, capital
   campaign, benefactors and naming gifts, construction in phases over years, events; a test-mode skip to the next step.
-- **4e:** organ, bells, crypt; blessing of the site and laying the cornerstone; the Rite of Dedication and the new
+- **4e:** the organ (size and stops), bells, burials in the crypt; blessing of the site and laying the cornerstone; the Rite of Dedication and the new
   anniversary in the calendar; petition to become a minor basilica.
 - **4f:** effects (Faith, attendance, pilgrims, donations, vocations) and upkeep.
 - **4g:** growing the cathedral after dedication: new chapels, towers, a crypt church, a cloister, a museum and
