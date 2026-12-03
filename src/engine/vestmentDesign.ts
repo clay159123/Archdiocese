@@ -749,7 +749,7 @@ function bestOption(key: DesignKey, color: LiturgicalColor, tier: Tier): string 
 
 /**
  * Applies a preset to all three set styles, replacing color changes (per-cleric changes stay). The
- * "recommended" preset takes the best choice for each color and set (for the priest; rank adjusts the
+ * "recommended" preset keeps the cuts already chosen and takes the best choice for each color and set (for the priest; rank adjusts the
  * others): the style holds the best for the color the set is used most in, and only colors that differ
  * get overrides.
  */
@@ -764,7 +764,13 @@ export function applyPreset(state: GameState, preset: PresetId): GameState {
     const colors = ALL_COLORS.filter((c) => tierUsage(c)[tier].days > 0);
     if (!colors.length) continue;
     const main = colors.reduce((a, b) => (tierUsage(b)[tier].days > tierUsage(a)[tier].days ? b : a));
-    const style: Partial<VestmentDesign> = { chasubleCut: 'gothic', dalmaticCut: 'gothic', stoleShape: 'straight' };
+    // Cuts are a matter of taste: keep the ones already chosen for this set.
+    const current = book.styles?.[tier] ?? {};
+    const style: Partial<VestmentDesign> = {
+      chasubleCut: current.chasubleCut ?? DEFAULT_DESIGN.chasubleCut,
+      dalmaticCut: current.dalmaticCut ?? DEFAULT_DESIGN.dalmaticCut,
+      stoleShape: current.stoleShape ?? DEFAULT_DESIGN.stoleShape,
+    };
     for (const k of FIT_KEYS) style[k] = bestOption(k, main, tier);
     styles[tier] = style;
     for (const c of colors) {

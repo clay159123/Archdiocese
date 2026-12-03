@@ -288,6 +288,8 @@ describe('set styles, overrides, rank, and presets', () => {
     let s = gameReducer(createStartingState(1), { type: 'APPLY_PRESET', preset: 'roman' });
     expect(designFor(s.designs, 'priest', 'violet', 'plain').chasubleCut).toBe('roman');
     s = gameReducer(s, { type: 'APPLY_PRESET', preset: 'recommended' });
+    // The cuts chosen before (Roman) are kept.
+    expect(designFor(s.designs, 'priest', 'white', 'lavish').chasubleCut).toBe('roman');
     for (const [c, t] of [['violet', 'plain'], ['violet', 'lavish'], ['white', 'lavish'], ['green', 'standard']] as const) {
       const fit = vestmentStats('priest', designFor(s.designs, 'priest', c, t), c, t).beauty;
       expect(fit).toBeGreaterThan(6.5);

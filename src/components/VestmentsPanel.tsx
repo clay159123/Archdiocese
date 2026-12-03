@@ -410,7 +410,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
             {(['gothic', 'roman', 'simple', 'recommended'] as PresetId[]).map((pr) => (
               <button
                 key={pr}
-                title={pr === 'recommended' ? 'The best choice for every color and set' : PRESETS[pr].description}
+                title={pr === 'recommended' ? 'The best choice for every color and set; your cuts are kept' : PRESETS[pr].description}
                 onClick={() => {
                   if (window.confirm('Apply this style to the lavish, standard, and plain sets? Changes you made for single colors are replaced; changes for single clerics stay.')) {
                     dispatch({ type: 'APPLY_PRESET', preset: pr });
