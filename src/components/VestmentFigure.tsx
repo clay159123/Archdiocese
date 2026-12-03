@@ -571,12 +571,22 @@ function Chasuble({ color, d: design, ids, arms }: { color: LiturgicalColor; d: 
 const WOOL = '#f8f6f0';
 const WOOL_EDGE = '#cfc9bb';
 
-/** The back of the pallium's ring, resting on the shoulders behind the neck. Drawn beneath the collar and head. */
-function PalliumBack() {
+/**
+ * The back of the pallium's ring, resting on the shoulders. Seen from the front it disappears behind
+ * the neck and collar, so only the parts over the shoulders are drawn.
+ */
+function PalliumBack({ ids }: { ids: Ids }) {
+  const clip = ids.clip('pallium-back');
   return (
     <g fill="none">
-      <path d="M66,94 Q100,72 134,94" stroke={WOOL_EDGE} strokeWidth="8" />
-      <path d="M66,94 Q100,72 134,94" stroke={WOOL} strokeWidth="6.5" />
+      <clipPath id={clip}>
+        <rect x="0" y="-20" width="94" height="440" />
+        <rect x="106" y="-20" width="94" height="440" />
+      </clipPath>
+      <g clipPath={url(clip)}>
+        <path d="M66,94 Q100,72 134,94" stroke={WOOL_EDGE} strokeWidth="8" />
+        <path d="M66,94 Q100,72 134,94" stroke={WOOL} strokeWidth="6.5" />
+      </g>
     </g>
   );
 }
@@ -936,7 +946,7 @@ export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, appea
       {shown.map((g) => (
         <g key={g.id} className={highlight === g.id ? 'garment highlighted' : 'garment'}>
           {layer[g.id]()}
-          {g.id === outer && has('pallium') && <PalliumBack />}
+          {g.id === outer && has('pallium') && <PalliumBack ids={ids} />}
           {g.id === outer && apparel && has('amice') && <Apparel color={vesting.color} ids={ids} />}
         </g>
       ))}

@@ -76,7 +76,7 @@ and your duties as Metropolitan; schools, hospitals, cemeteries, Catholic Charit
 merging parishes; parish assessments (c. 1263); *ad limina* visits; diocesan synod.
 
 ## Stage 10: Polish
-Tutorial; scenarios; achievements; end-of-tenure summary at 75; balance.
+Art pass on the figures (bodies, faces, hands, drapery); tutorial; scenarios; achievements; end-of-tenure summary at 75; balance.
 
 ## Stage 11: Android (Play Store)
 Capacitor packaging; automated .aab builds; Play Console listing and the 12-tester, 14-day closed test.
