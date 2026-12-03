@@ -423,3 +423,12 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 .cath-building .pips-track { display: block; height: 8px; }
 .option-card.locked:disabled { opacity: 0.45; cursor: default; }
 .cath-alert { display: block; width: 100%; margin: 0.4rem 0; padding: 0.45rem 0.7rem; border: 2px solid #b8892b; background: #fff8e6; color: #6b4a12; font: inherit; font-weight: bold; border-radius: 6px; cursor: pointer; text-align: left; }
+
+.cath-gift { display: inline-flex; gap: 0.3rem; align-items: center; }
+.cath-gift input { font: inherit; width: 10rem; padding: 0.25rem 0.4rem; border: 1px solid #d9b44a; border-radius: 5px; background: #fffbea; }
+.cath-gift input.bad { border-color: #b33; background: #fdeaea; }
+
+.cath-checks { list-style: none; padding: 0; margin: 0.3rem 0 0.5rem; font-size: 0.9rem; }
+.cath-checks li { color: #9b3b3b; }
+.cath-checks li.ok { color: #3f7a3f; }
+.cath-building select { font: inherit; padding: 0.2rem; }

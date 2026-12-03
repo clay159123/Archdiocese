@@ -1,6 +1,9 @@
 import type { CathedralProject, GameState, ProjectDecision } from '../types';
 import { CATHEDRAL_SLOTS, DEFAULT_CATHEDRAL } from '../data/cathedral/options';
-import { estimate } from './cathedral';
+import { cathedralName, estimate } from './cathedral';
+import { setCathedralDedication } from '../data/calendar/archdiocese';
+import { toYMD } from './calendar/dates';
+import { shortDate, weekDays } from './time';
 import { addLog, clamp, formatMoney } from './log';
 import { randomRange } from './rng';
 
@@ -164,7 +167,115 @@ export function breakGround(state: GameState): GameState {
   const p = state.cathedral;
   if (p.stage !== 'ready' || securedShare(p) < GROUNDBREAKING_SHARE) return state;
   const s = withProject(state, { stage: 'building', started: state.weekStart, phase: 0, phaseSpent: 0, nextEvent: state.weekStart + 7 * 8 });
-  return log(s, `Ground is broken for the new ${state.cathedral.design.style === 'gothic' ? 'Gothic ' : ''}cathedral. The work begins: ${PHASES[0].label.toLowerCase()}.`, 'good');
+  const d = p.design;
+  const stone = CATHEDRAL_SLOTS.cornerstone.options.find((o) => o.id === d.cornerstone)?.label.toLowerCase() ?? 'a stone';
+  const words = d.inscription === 'cornerstone' ? '“Ipso summo angulari lapide Christo Iesu”' : d.inscription === 'nisi' ? '“Nisi Dominus aedificaverit domum”' : 'the title, your name, and the year';
+  return log(
+    s,
+    `You bless the site of the new cathedral and lay its foundation stone (Order of the Dedication of a Church, ch. 1): ${stone}, inscribed with ${words}, sprinkled with holy water and set in place${d.capsule === 'capsule' ? ' over a time capsule' : ''}. The work begins: ${PHASES[0].label.toLowerCase()}.`,
+    'good',
+  );
+}
+
+// ---- Dedication ----
+
+/** Sundays on which a church may not be dedicated (Order of the Dedication of a Church, ch. 2, no. 7). */
+const NO_DEDICATION = ['easter', 'pentecost', 'palm-sunday', 'ascension', 'epiphany', 'nativity'];
+/** Weeks the Holy See's decree takes, and the answer to a petition for a minor basilica. */
+const DECREE_WEEKS = 10;
+const BASILICA_WEEKS = 26;
+
+/** The Sundays (weeks) open for the dedication: at least four weeks away, over the next half year. */
+export function dedicationSundays(state: GameState): number[] {
+  const out: number[] = [];
+  for (let w = 4; w <= 30; w++) {
+    const week = state.weekStart + w * 7;
+    const sunday = weekDays(week)[0];
+    if (!NO_DEDICATION.includes(sunday.id) && sunday.kind !== 'TRIDUUM') out.push(week);
+  }
+  return out;
+}
+
+/** Asks the Holy See to make the new church the cathedral of the archdiocese in place of the old. */
+export function requestDecree(state: GameState): GameState {
+  const p = state.cathedral;
+  if (p.stage !== 'complete' || p.decreeWeek !== undefined) return state;
+  const s = withProject(state, { decreeWeek: state.weekStart + DECREE_WEEKS * 7 });
+  return log(s, 'You ask the Holy See to transfer the see’s cathedral to the new church. The Dicastery for Bishops will answer by decree.');
+}
+
+export function scheduleDedication(state: GameState, week: number): GameState {
+  const p = state.cathedral;
+  if (p.stage !== 'complete' || !p.decree || !dedicationSundays(state).includes(week)) return state;
+  const s = withProject(state, { dedicationWeek: week });
+  return log(s, `The dedication of the new cathedral is set for ${weekDays(week)[0].title} (${shortDate(week)}). Invitations go to the bishops of the province, the clergy, and every parish.`);
+}
+
+/** The Rite of Dedication: the new church becomes the cathedral; the old one a parish church again. */
+function dedicate(state: GameState): GameState {
+  const p = state.cathedral;
+  const d = p.design;
+  const name = cathedralName(d);
+  const relics = CATHEDRAL_SLOTS.relics.options.find((o) => o.id === d.relics);
+  const music = CATHEDRAL_SLOTS.dedicationMusic.options.find((o) => o.id === d.dedicationMusic)?.label.toLowerCase();
+  const share = 0.6;
+  const old = state.parishes.find((x) => x.id === 'cathedral');
+  const parishes = old
+    ? [
+        ...state.parishes.map((x) =>
+          x.id === 'cathedral'
+            ? { ...x, name, families: Math.round(x.families * share), condition: 100, attendance: Math.min(60, x.attendance + 6) }
+            : x,
+        ),
+        { id: 'immaculate-conception', name: 'Immaculate Conception Parish', families: Math.round(old.families * (1 - share)), attendance: old.attendance, condition: old.condition },
+      ]
+    : state.parishes;
+  let s: GameState = {
+    ...withProject(state, { stage: 'dedicated', dedicated: state.weekStart, dedicationWeek: undefined }),
+    parishes,
+    resources: { ...state.resources, faith: clamp(state.resources.faith + 5, 0, 100), engagement: clamp(state.resources.engagement + 6, 0, 100) },
+  };
+  syncCalendar(s);
+  s = log(
+    s,
+    `You dedicate the new ${name}. ${relics && relics.id !== 'none' ? `${relics.label} are placed beneath the altar. ` : ''}You anoint the altar and the walls with sacred chrism, incense rises from the altar, the church is lit, and you celebrate the first Mass at the new altar, to ${music}. For the first time you sit in the cathedra of the new cathedral. The old church is again Immaculate Conception Parish.`,
+    'good',
+  );
+  return log(s, `The anniversary of the dedication enters the calendar of the archdiocese: a Solemnity in the cathedral, a Feast in every other church.`);
+}
+
+/** What a minor basilica needs, and whether the cathedral has it (Domus Ecclesiae, 1989). */
+export function basilicaChecks(state: GameState): { label: string; ok: boolean }[] {
+  const p = state.cathedral;
+  const e = estimate(p.design);
+  return [
+    { label: 'Dedicated, and at least a year in use', ok: p.stage === 'dedicated' && !!p.dedicated && state.weekStart - p.dedicated >= 52 * 7 },
+    { label: 'A building of artistic and historic worth (Beauty 7 or more)', ok: e.beauty >= 7 },
+    { label: 'A pipe organ and a choir for the liturgy', ok: p.design.organ !== 'digital' },
+    { label: 'A living liturgical life among the faithful (Faith 55 or more)', ok: state.resources.faith >= 55 },
+  ];
+}
+
+export function petitionBasilica(state: GameState): GameState {
+  const p = state.cathedral;
+  if (p.stage !== 'dedicated' || p.basilica || p.basilicaWeek !== undefined || basilicaChecks(state).some((c) => !c.ok)) return state;
+  const s = withProject(state, { basilicaWeek: state.weekStart + BASILICA_WEEKS * 7, basilicaRefusal: undefined });
+  return log(s, 'With the consent of the bishops’ conference, you petition the Dicastery for Divine Worship to grant the cathedral the title of minor basilica.');
+}
+
+/** The cathedral parish takes the cathedral's name (with "Basilica" once it is one). */
+function renameCathedralParish(s: GameState): GameState {
+  const name = cathedralName(s.cathedral.design, s.cathedral.basilica);
+  return { ...s, parishes: s.parishes.map((x) => (x.id === 'cathedral' ? { ...x, name } : x)) };
+}
+
+/** The archdiocese's calendar follows the cathedral: the anniversary of its dedication. */
+export function syncCalendar(state: GameState): void {
+  const p = state.cathedral;
+  if (p.stage === 'dedicated' && p.dedicated !== undefined) {
+    const { month, day } = toYMD(p.dedicated);
+    setCathedralDedication({ month, day, name: cathedralName(p.design, p.basilica) });
+  } else setCathedralDedication(null);
 }
 
 // ---- Events that need a decision ----
@@ -451,6 +562,24 @@ export function advanceProject(state: GameState): GameState {
     s = log(s, `The Holy See grants permission to borrow ${formatMoney(lp.amount)} for the cathedral.`, 'good');
   }
 
+  // The Holy See's decree, the dedication on its Sunday, and the answer about the basilica.
+  if (p().decreeWeek !== undefined && !p().decree && now >= p().decreeWeek!) {
+    s = withProject(s, { decree: true });
+    s = log(s, `The Dicastery for Bishops decrees that the new church shall be the cathedral of the archdiocese once dedicated. Choose a Sunday for the dedication.`, 'good');
+  }
+  if (p().stage === 'complete' && p().dedicationWeek !== undefined && now >= p().dedicationWeek!) s = dedicate(s);
+  if (p().basilicaWeek !== undefined && !p().basilica && now >= p().basilicaWeek!) {
+    if (s.resources.faith >= 50) {
+      s = renameCathedralParish(withProject(s, { basilica: true, basilicaWeek: undefined }));
+      syncCalendar(s);
+      s = log(s, `The Holy See grants the cathedral the title of minor basilica: it is now the ${cathedralName(p().design, true)}. The umbraculum and the tintinnabulum will stand in the sanctuary, and the papal keys may appear in its arms.`, 'good');
+      s = { ...s, resources: { ...s.resources, faith: clamp(s.resources.faith + 3, 0, 100) } };
+    } else {
+      s = withProject(s, { basilicaWeek: undefined, basilicaRefusal: 'The Dicastery asks that the liturgical life of the cathedral be strengthened before the petition is renewed.' });
+      s = log(s, 'The Holy See defers the petition for a minor basilica.', 'bad');
+    }
+  }
+
   // The work.
   if (p().stage === 'building' && !p().decision && now >= (p().pausedUntil ?? 0)) {
     const plan = phasePlan(p());
@@ -523,6 +652,19 @@ export function testSkip(state: GameState): GameState {
       const s = withProject(state, { phaseSpent: ph.amount, spent: p.spent + need, decision: undefined, pausedUntil: undefined, stalled: false });
       return finishPhase(log(s, `Test mode: ${ph.label.toLowerCase()} finished at once (${formatMoney(need)}).`));
     }
+    case 'complete':
+      if (!p.decree) {
+        const t = withProject(state, { decree: true, decreeWeek: state.weekStart });
+        return log(t, 'Test mode: the Holy See’s decree arrives at once.');
+      }
+      return dedicate(log(state, 'Test mode: the dedication takes place this week.'));
+    case 'dedicated':
+      if (!p.basilica) {
+        const t = renameCathedralParish(withProject(state, { basilica: true, basilicaWeek: undefined, basilicaRefusal: undefined }));
+        syncCalendar(t);
+        return log(t, `Test mode: the cathedral is made a minor basilica: the ${cathedralName(p.design, true)}.`);
+      }
+      return state;
     default:
       return state;
   }

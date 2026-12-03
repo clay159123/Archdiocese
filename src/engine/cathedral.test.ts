@@ -15,6 +15,8 @@ const GOTHIC: CathedralDesign = {
   glass: 'antique', aisleWindows: 'life', clerestory: 'apostles', eastWindow: 'majesty', roseSubject: 'virgin',
   marian: 'immaculate', shrines: 'joseph', statuary: 'wood', stations: 'wood', font: 'infant', fontPlace: 'entrance',
   ambry: 'cabinet', confessionals: 'booths',
+  organ: 'pipe', organSize: 'medium', organCase: 'carved', dedicationMusic: 'chant', bells: 'three', bellName: 'maria',
+  cornerstone: 'carved', inscription: 'cornerstone', capsule: 'none',
 };
 
 describe('the new cathedral', () => {
@@ -41,6 +43,16 @@ describe('the new cathedral', () => {
     expect(line(big)).toBeGreaterThan(line(estimate(GOTHIC)) * 2);
     expect(line(estimate({ ...GOTHIC, rose: 'no' }))).toBe(line(estimate(GOTHIC)) - 150_000);
     expect(estimate({ ...GOTHIC, aisleWindows: 'geometric' }).unusual.length).toBe(1);
+  });
+
+  it('prices the organ and bells, and needs a tower for a carillon', () => {
+    const line = (e: ReturnType<typeof estimate>) => e.lines.find((l) => l.label.startsWith('Organ'))!.amount;
+    expect(line(estimate({ ...GOTHIC, organSize: 'grand' }))).toBeGreaterThan(line(estimate(GOTHIC)) + 5_000_000);
+    // A second organ in the chancel when the choir has two
+    expect(line(estimate({ ...GOTHIC, choir: 'both' }))).toBe(line(estimate(GOTHIC)) + 2_800_000 * 0.4);
+    // Size and case do not apply to a digital organ
+    expect(line(estimate({ ...GOTHIC, organ: 'digital', organSize: 'grand' }))).toBeLessThan(1_000_000);
+    expect(estimate({ ...GOTHIC, bells: 'carillon', towers: 'none' }).problems.some((p) => /tower/.test(p))).toBe(true);
   });
 
   it('adds the cost of chapels, crypt, residence and the rest, each in tiers', () => {

@@ -1,4 +1,4 @@
-import type { CathedralDesign, CathedralOption, CathedralSlot, CathedralStyle } from './options';
+import type { CathedralOption, CathedralSlot, CathedralStyle } from './options';
 
 // Windows, chapels, and the furnishings of devotion and the sacraments. Sources: Sacrosanctum Concilium (SC)
 // 122-125; General Instruction of the Roman Missal (GIRM) 318; Code of Canon Law (c.) 858, 964; Christian
@@ -183,9 +183,3 @@ export const WINDOWS_SLOTS: Record<WindowsKey, CathedralSlot> = {
     ],
   },
 };
-
-/** Whether a choice applies to the design at all (the rose window's subject, only if there is a rose window). */
-export function windowsSlotShown(key: string, d: CathedralDesign): boolean {
-  const slot = (WINDOWS_SLOTS as Record<string, CathedralSlot>)[key];
-  return !slot?.showIf || slot.showIf(d);
-}

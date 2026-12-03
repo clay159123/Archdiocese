@@ -7,10 +7,12 @@ export type CathedralStyle = 'gothic' | 'romanesque' | 'renaissance' | 'baroque'
 
 import { SANCTUARY_SLOTS, type SanctuaryKey } from './sanctuary';
 import { WINDOWS_SLOTS, type WindowsKey } from './windows';
+import { MUSIC_SLOTS, type MusicKey } from './music';
 
 export type CathedralKey =
   | SanctuaryKey
   | WindowsKey
+  | MusicKey
   | 'site'
   | 'architect'
   | 'style'
@@ -78,6 +80,7 @@ export const STYLE_NAMES: Record<CathedralStyle, string> = {
 export const CATHEDRAL_SLOTS: Record<CathedralKey, CathedralSlot> = {
   ...SANCTUARY_SLOTS,
   ...WINDOWS_SLOTS,
+  ...MUSIC_SLOTS,
   site: {
     key: 'site',
     label: 'Site',
@@ -303,6 +306,12 @@ for (const [key, byId] of Object.entries(EXCLUDES)) {
   for (const opt of CATHEDRAL_SLOTS[key as CathedralKey].options) {
     if (byId![opt.id]) opt.excludes = byId![opt.id];
   }
+}
+
+/** Whether a list applies to the design at all (the rose window's subject only with a rose window, and so on). */
+export function slotShown(key: CathedralKey, d: CathedralDesign): boolean {
+  const slot = CATHEDRAL_SLOTS[key];
+  return !slot.showIf || slot.showIf(d);
 }
 
 /** The options a style allows in a list. */

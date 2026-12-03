@@ -7,18 +7,22 @@ import FacadeFigure from './FacadeFigure';
 import FloorPlanFigure from './FloorPlanFigure';
 import InteriorFigure from './InteriorFigure';
 import WindowsFigure from './WindowsFigure';
+import MusicFigure from './MusicFigure';
+import { toYMD } from '../../engine/calendar/dates';
+import { shortDate } from '../../engine/time';
 import ZoomFrame from '../ZoomFrame';
 import ProjectPanel, { DecisionCard, ProjectBar } from './ProjectPanel';
 import { progress } from '../../engine/cathedralProject';
 import { RULE_LABEL } from '../../data/cathedral/sanctuary';
 
-type View = 'exterior' | 'plan' | 'sanctuary' | 'windows' | 'building';
+type View = 'exterior' | 'plan' | 'sanctuary' | 'windows' | 'music' | 'building';
 
 const VIEWS: { id: View; label: string }[] = [
   { id: 'exterior', label: 'Exterior facade' },
   { id: 'plan', label: 'Floor plan' },
   { id: 'sanctuary', label: 'Sanctuary interior' },
   { id: 'windows', label: 'Windows & chapels' },
+  { id: 'music', label: 'Music & bells' },
   { id: 'building', label: 'Building project' },
 ];
 
@@ -30,6 +34,7 @@ const VIEW_KEYS: Record<View, CathedralKey[]> = {
     'tabernacle', 'rail', 'floor', 'ceiling',
   ],
   building: [],
+  music: ['organ', 'organSize', 'organCase', 'bells', 'bellName', 'cornerstone', 'inscription', 'capsule', 'dedicationMusic'],
   windows: ['glass', 'aisleWindows', 'clerestory', 'eastWindow', 'roseSubject', 'marian', 'shrines', 'statuary', 'stations', 'font', 'fontPlace', 'ambry', 'confessionals'],
 };
 
@@ -62,10 +67,12 @@ export default function CathedralPanel({ state, dispatch, testMode = false }: { 
   return (
     <div className="cathedral">
       <div className="cath-head">
-        <h2>The new {cathedralName(d)}</h2>
+        <h2>{state.cathedral.stage === 'dedicated' ? 'The' : 'The new'} {cathedralName(d, state.cathedral.basilica)}</h2>
         <div className="muted">
-          {locked ? 'The design is fixed' : 'Design stage'} &middot; Until it is dedicated, the old church serves as the <strong>pro-cathedral</strong>, the seat of the
-          archbishop in the meantime.
+          {state.cathedral.stage === 'dedicated'
+            ? <>Dedicated {shortDate(state.cathedral.dedicated!)}. The seat of the Archbishop; the old church is again Immaculate Conception Parish.</>
+            : <>{locked ? 'The design is fixed' : 'Design stage'} &middot; Until it is dedicated, the old church serves as the <strong>pro-cathedral</strong>, the seat of the
+          archbishop in the meantime.</>}
         </div>
       </div>
 
@@ -123,6 +130,13 @@ export default function CathedralPanel({ state, dispatch, testMode = false }: { 
             <InteriorFigure d={d} />
           ) : view === 'windows' ? (
             <WindowsFigure d={d} />
+          ) : view === 'music' ? (
+            <MusicFigure
+              d={d}
+              title={TITLES.find((t) => t.id === d.title)?.name.replace(/^the /, '') ?? ''}
+              archbishop={`Archbishop of ${state.archdioceseName.replace(/^Archdiocese of /, '')}`}
+              year={toYMD(state.cathedral.started ?? state.weekStart).year}
+            />
           ) : (
             <FacadeFigure d={d} age={aged ? 30 : 0} built={state.cathedral.stage === 'building' ? built : undefined} />
           )}
@@ -166,7 +180,7 @@ export default function CathedralPanel({ state, dispatch, testMode = false }: { 
 
         <div className="cath-choices">
           {view === 'building' ? (
-            <ProjectPanel state={state} dispatch={dispatch} />
+            <ProjectPanel state={state} dispatch={dispatch} testMode={testMode} />
           ) : (
             VIEW_KEYS[view].filter((key) => !CATHEDRAL_SLOTS[key].showIf || CATHEDRAL_SLOTS[key].showIf!(d)).map((key) => {
               const slot = CATHEDRAL_SLOTS[key];
@@ -174,7 +188,7 @@ export default function CathedralPanel({ state, dispatch, testMode = false }: { 
                 <div key={key} className="choice-slot">
                   <h4>
                     {slot.label}{' '}
-                    {(view === 'sanctuary' || view === 'windows') && slot.options.every((x) => x.rule === 'LAW') && <span className="rule rule-law">Required</span>}
+                    {(view === 'sanctuary' || view === 'windows' || view === 'music') && slot.options.every((x) => x.rule === 'LAW') && <span className="rule rule-law">Required</span>}
                   </h4>
                   <div className="muted slot-help">{slot.help}</div>
                   <div className="option-grid">

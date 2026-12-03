@@ -7,7 +7,7 @@ import type {
 } from '../../types';
 import { GENERAL_ROMAN_CALENDAR } from '../../data/calendar/generalRoman';
 import { UNITED_STATES_CALENDAR, US_REMOVED_IDS } from '../../data/calendar/unitedStates';
-import { ARCHDIOCESE_CALENDAR, ARCHDIOCESE_REPLACED_IDS } from '../../data/calendar/archdiocese';
+import { ARCHDIOCESE_CALENDAR, ARCHDIOCESE_REPLACED_IDS, properVersion } from '../../data/calendar/archdiocese';
 import { type Candidate, fromDef } from './candidate';
 import { dn, formatDate, toYMD, weekday } from './dates';
 import { movableCelebrations } from './movable';
@@ -144,7 +144,7 @@ function transferTarget(sol: Candidate, from: number, days: Map<number, DraftDay
 const cache = new Map<string, LiturgicalDay[]>();
 
 export function liturgicalYear(year: number, settings: CalendarSettings = US_SETTINGS): LiturgicalDay[] {
-  const key = `${year}:${JSON.stringify(settings)}`;
+  const key = `${year}:${JSON.stringify(settings)}:${properVersion}`;
   const cached = cache.get(key);
   if (cached) return cached;
 

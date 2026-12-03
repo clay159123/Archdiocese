@@ -91,3 +91,65 @@ describe('building the cathedral', () => {
     expect(s.resources.treasury).toBe(t - 100_000);
   });
 });
+
+describe('dedicating the cathedral', () => {
+  const built = () => {
+    let s = createStartingState();
+    for (let i = 0; i < 4 + PHASES.length; i++) s = op(s, 'test-skip');
+    return s;
+  };
+
+  it('lays the cornerstone with its inscription at groundbreaking', () => {
+    let s = act(createStartingState(), { type: 'SET_CATHEDRAL', key: 'inscription', value: 'nisi' });
+    for (let i = 0; i < 4; i++) s = op(s, 'test-skip');
+    expect(s.log.some((l) => /foundation stone.*Nisi Dominus/.test(l.text))).toBe(true);
+  });
+
+  it('needs the Holy See’s decree, then a Sunday that is allowed', async () => {
+    let s = built();
+    expect(s.cathedral.stage).toBe('complete');
+    const { dedicationSundays } = await import('./cathedralProject');
+    expect(op(s, 'schedule', s.weekStart + 28).cathedral.dedicationWeek).toBeUndefined(); // no decree yet
+    s = op(s, 'decree');
+    s = weeks(s, 11);
+    expect(s.cathedral.decree).toBe(true);
+    const { weekDays } = await import('./time');
+    const sundays = dedicationSundays(s);
+    expect(sundays.length).toBeGreaterThan(15);
+    for (const w of sundays) expect(['easter', 'pentecost', 'palm-sunday']).not.toContain(weekDays(w)[0].id);
+    s = op(s, 'schedule', sundays[0]);
+    expect(s.cathedral.dedicationWeek).toBe(sundays[0]);
+    s = weeks(s, (sundays[0] - s.weekStart) / 7);
+    expect(s.cathedral.stage).toBe('dedicated');
+  });
+
+  it('makes the new church the cathedral, the old one a parish, and puts the anniversary in the calendar', async () => {
+    let s = op(op(built(), 'test-skip'), 'test-skip');
+    expect(s.cathedral.stage).toBe('dedicated');
+    const cath = s.parishes.find((x) => x.id === 'cathedral')!;
+    expect(cath.name).toBe('Cathedral of the Immaculate Conception');
+    expect(cath.condition).toBe(100);
+    expect(s.parishes.find((x) => x.id === 'immaculate-conception')!.name).toBe('Immaculate Conception Parish');
+    const { toYMD } = await import('./calendar/dates');
+    const { liturgicalDay } = await import('./calendar');
+    const when = toYMD(s.cathedral.dedicated!);
+    const { liturgicalYear } = await import('./calendar');
+    // Over the next years the anniversary falls on the dedication date (it may be displaced by a higher day)
+    const found = [1, 2, 3].flatMap((k) => liturgicalYear(when.year + k).filter((x) => x.title.startsWith('Anniversary of the Dedication')));
+    expect(found.length).toBeGreaterThan(0);
+    expect(found.some((x) => x.month === when.month && x.day === when.day)).toBe(true);
+    expect(found.every((x) => x.title.includes('Cathedral of the Immaculate Conception'))).toBe(true);
+    expect(found.some((x) => x.month === 8 && x.day === 24)).toBe(false); // the old church's date no longer
+    void liturgicalDay;
+  });
+
+  it('becomes a minor basilica only when it qualifies', async () => {
+    let s = op(op(built(), 'test-skip'), 'test-skip');
+    const { basilicaChecks } = await import('./cathedralProject');
+    expect(basilicaChecks(s)[0].ok).toBe(false); // not yet a year
+    expect(op(s, 'basilica').cathedral.basilicaWeek).toBeUndefined();
+    s = op(s, 'test-skip');
+    expect(s.cathedral.basilica).toBe(true);
+    expect(s.parishes.find((x) => x.id === 'cathedral')!.name).toBe('Cathedral Basilica of the Immaculate Conception');
+  });
+});

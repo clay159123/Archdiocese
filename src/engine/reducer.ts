@@ -4,7 +4,7 @@ import { advance } from './simulation';
 import { applyAction } from './actions';
 import { applyPreset, clearOverride, commission, copyDesign, deliverOne, orderSet, rushOrder, setAppearance, setDesign } from './vestmentDesign';
 import { addLog, formatMoney } from './log';
-import { breakGround, decide, launchCampaign, reopenDesign, seekConsents, takeLoan, testSkip, transferToFund } from './cathedralProject';
+import { breakGround, decide, launchCampaign, petitionBasilica, reopenDesign, requestDecree, scheduleDedication, seekConsents, takeLoan, testSkip, transferToFund } from './cathedralProject';
 import { setCathedral } from './cathedral';
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
@@ -66,6 +66,9 @@ function cathedralProject(state: GameState, op: string, value: number, tithe: bo
     case 'transfer': return transferToFund(state, value);
     case 'decide': return decide(state, value);
     case 'test-skip': return testSkip(state);
+    case 'decree': return requestDecree(state);
+    case 'schedule': return scheduleDedication(state, value);
+    case 'basilica': return petitionBasilica(state);
     default: return state;
   }
 }

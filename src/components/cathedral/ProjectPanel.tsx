@@ -1,11 +1,15 @@
 import { useState, type Dispatch } from 'react';
 import type { GameAction, GameState } from '../../types';
 import {
+  basilicaChecks, dedicationSundays,
   GROUNDBREAKING_SHARE, HOLY_SEE_LIMIT, PHASES, campaignPotential, eventFor, fundingCapacity, phasePlan, progress, securedShare,
 } from '../../engine/cathedralProject';
 import { estimate } from '../../engine/cathedral';
 import { formatMoney } from '../../engine/log';
+import { parseMoney } from '../ResourceBar';
 import { toYMD } from '../../engine/calendar/dates';
+import { shortDate, weekDays } from '../../engine/time';
+import { cathedralName } from '../../engine/cathedral';
 
 const STEPS = [
   { id: 'design', label: 'Design' },
@@ -13,7 +17,8 @@ const STEPS = [
   { id: 'permits', label: 'Permits' },
   { id: 'ready', label: 'Groundbreaking' },
   { id: 'building', label: 'Construction' },
-  { id: 'complete', label: 'Finished' },
+  { id: 'complete', label: 'Decree' },
+  { id: 'dedicated', label: 'Dedicated' },
 ] as const;
 
 const M = (n: number) => `$${(n / 1_000_000).toFixed(n >= 100_000_000 ? 0 : 1)}M`;
@@ -74,8 +79,21 @@ export function ProjectBar({ state, dispatch, testMode }: { state: GameState; di
       status = `${Math.round(progress(p) * 100)}% built. Now: ${ph.label.toLowerCase()}.` + (paused ? ` Work delayed ${paused} more week(s).` : '') + (p.stalled ? ' Slowed: the building fund is empty.' : '');
       break;
     }
+    case 'complete':
+      if (p.dedicationWeek !== undefined) {
+        status = `The dedication is set for ${weekDays(p.dedicationWeek)[0].title}, ${shortDate(p.dedicationWeek)}.`;
+      } else if (p.decree) {
+        status = 'The decree has come. Choose a Sunday for the dedication in the Building project view.';
+      } else if (p.decreeWeek !== undefined) {
+        status = `Built. The Holy See’s decree is expected in about ${weeksUntil(state, p.decreeWeek)} weeks.`;
+      } else {
+        status = 'Built. Only the Holy See can make it the cathedral: ask for the decree, then dedicate it.';
+        action = <button className="primary" onClick={() => go('decree')}>Ask the Holy See for the decree</button>;
+      }
+      break;
     default:
-      status = `Finished ${p.finished ? toYMD(p.finished).year : ''}. The cathedral awaits its dedication (part 4e).`;
+      status = `Dedicated ${p.dedicated !== undefined ? shortDate(p.dedicated) : ''}: the ${cathedralName(p.design, p.basilica)}.` +
+        (p.basilica ? '' : p.basilicaWeek !== undefined ? ` The answer about the basilica is expected in about ${weeksUntil(state, p.basilicaWeek)} weeks.` : '');
   }
   return (
     <div className="cath-progress">
@@ -90,7 +108,7 @@ export function ProjectBar({ state, dispatch, testMode }: { state: GameState; di
         {['consents', 'permits', 'ready'].includes(p.stage) && (
           <button onClick={() => window.confirm('Reopen the design? The consents lapse and the permits must be sought again.') && go('reopen')}>Reopen the design</button>
         )}
-        {testMode && p.stage !== 'complete' && !p.decision && (
+        {testMode && !(p.stage === 'dedicated' && p.basilica) && !p.decision && (
           <button className="test-button" onClick={() => go('test-skip')}>Test: skip to the next step</button>
         )}
       </div>
@@ -99,17 +117,79 @@ export function ProjectBar({ state, dispatch, testMode }: { state: GameState; di
 }
 
 /** The building view: the fund, the campaign, borrowing, and the phases of construction. */
-export default function ProjectPanel({ state, dispatch }: { state: GameState; dispatch: Dispatch<GameAction> }) {
+export default function ProjectPanel({ state, dispatch, testMode = false }: { state: GameState; dispatch: Dispatch<GameAction>; testMode?: boolean }) {
   const p = state.cathedral;
   const f = p.fund;
   const go = (op: Op, value?: number, tithe?: boolean) => dispatch({ type: 'CATHEDRAL_PROJECT', op, value, tithe });
   const [tithe, setTithe] = useState(true);
+  const [gift, setGift] = useState('');
+  const giftAmount = parseMoney(gift);
+  const giveTyped = () => {
+    if (giftAmount && giftAmount > 0) {
+      go('transfer', giftAmount);
+      setGift('');
+    }
+  };
   const started = p.stage !== 'design' && p.stage !== 'consents';
   const budget = (p.budget ?? estimate(p.design).cost) + p.costAdjust;
   const loanRoom = Math.max(0, f.pledged - f.loan - (p.loanPending?.amount ?? 0));
   const plan = p.budget ? phasePlan(p) : [];
+  const [sunday, setSunday] = useState<number | ''>('');
+  const sundays = p.stage === 'complete' && p.decree && p.dedicationWeek === undefined ? dedicationSundays(state) : [];
+  const checks = p.stage === 'dedicated' ? basilicaChecks(state) : [];
   return (
     <div className="cath-building">
+      {(p.stage === 'complete' || p.stage === 'dedicated') && (
+        <div className="step-panel">
+          <h3>{p.stage === 'complete' ? 'The dedication' : 'A minor basilica'}</h3>
+          {p.stage === 'complete' && !p.decree && (
+            <p>
+              A bishop cannot make a church his cathedral on his own: the Holy See transfers the see’s cathedral by decree. Then the church is
+              dedicated with the Rite of Dedication: relics placed beneath the altar, the altar and walls anointed with chrism, incense, the
+              lighting of the church, and the first Mass.{' '}
+              {p.decreeWeek === undefined
+                ? <button className="primary" onClick={() => go('decree')}>Ask the Holy See for the decree</button>
+                : <span className="muted">The decree is expected in about {weeksUntil(state, p.decreeWeek)} weeks.</span>}
+            </p>
+          )}
+          {sundays.length > 0 && (
+            <div className="cath-buttons">
+              <span>Dedicate it on</span>
+              <select value={sunday} onChange={(e) => setSunday(e.target.value ? Number(e.target.value) : '')}>
+                <option value="">choose a Sunday…</option>
+                {sundays.map((w) => <option key={w} value={w}>{shortDate(w)}: {weekDays(w)[0].title}</option>)}
+              </select>
+              <button className="primary" disabled={sunday === ''} onClick={() => sunday !== '' && go('schedule', sunday)}>Set the date</button>
+              <div className="muted small" style={{ flexBasis: '100%' }}>
+                A Sunday, when the people can come. Not Easter, Pentecost, Palm Sunday, the Ascension, the Epiphany, or Christmas (Order of the
+                Dedication of a Church, ch. 2).
+              </div>
+            </div>
+          )}
+          {p.dedicationWeek !== undefined && <p>The dedication is set for <strong>{weekDays(p.dedicationWeek)[0].title}, {shortDate(p.dedicationWeek)}</strong>.</p>}
+          {p.stage === 'dedicated' && (
+            p.basilica ? (
+              <p>The cathedral is a minor basilica. The umbraculum (a canopy of red and gold) and the tintinnabulum (a bell on a pole) stand in the sanctuary.</p>
+            ) : (
+              <>
+                <p className="muted small">
+                  The Holy See grants the title of minor basilica to churches notable for their liturgical life, their art, and their place in the
+                  life of the faithful (Domus Ecclesiae, 1989).
+                </p>
+                <ul className="cath-checks">
+                  {checks.map((c) => <li key={c.label} className={c.ok ? 'ok' : ''}>{c.ok ? '✓' : '✗'} {c.label}</li>)}
+                </ul>
+                {p.basilicaRefusal && <p className="cath-problem">{p.basilicaRefusal}</p>}
+                {p.basilicaWeek === undefined ? (
+                  <button className="primary" disabled={checks.some((c) => !c.ok)} onClick={() => go('basilica')}>Petition the Holy See</button>
+                ) : (
+                  <p>Petition sent; the answer is expected in about {weeksUntil(state, p.basilicaWeek)} weeks.</p>
+                )}
+              </>
+            )
+          )}
+        </div>
+      )}
       <div className="step-panel">
         <h3>Building fund</h3>
         <p className="muted small">
@@ -125,13 +205,33 @@ export default function ProjectPanel({ state, dispatch }: { state: GameState; di
             <tr><td>Received to date</td><td>{formatMoney(f.received)}</td></tr>
           </tbody>
         </table>
-        {started && p.stage !== 'complete' && (
+        {started && p.stage !== 'complete' && p.stage !== 'dedicated' && (
+          <>
           <div className="cath-buttons">
             <span className="muted small">From the treasury ({formatMoney(state.resources.treasury)}):</span>
             {[100_000, 500_000, 1_000_000].map((a) => (
               <button key={a} disabled={state.resources.treasury < a} onClick={() => go('transfer', a)}>Give {formatMoney(a)}</button>
             ))}
+            {testMode && (
+              <span className="cath-gift">
+                <input
+                  aria-label="Amount to give (test mode)"
+                  placeholder="any amount, e.g. 25m"
+                  value={gift}
+                  className={gift && giftAmount === null ? 'bad' : ''}
+                  onChange={(e) => setGift(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && giveTyped()}
+                />
+                <button className="test-button" disabled={!giftAmount || giftAmount <= 0 || giftAmount > state.resources.treasury} onClick={giveTyped}>
+                  Give{giftAmount && giftAmount > 0 ? ` ${formatMoney(giftAmount)}` : ''}
+                </button>
+              </span>
+            )}
           </div>
+          {testMode && giftAmount !== null && giftAmount > state.resources.treasury && (
+            <div className="muted small">More than the treasury holds: type a larger treasury above first.</div>
+          )}
+          </>
         )}
         {!started && p.stage === 'design' && (
           <p className="muted small">
@@ -152,7 +252,9 @@ export default function ProjectPanel({ state, dispatch }: { state: GameState; di
             </p>
             <div className="pips-track"><span className="pips-fill" style={{ width: `${(100 * p.campaign.paid) / p.campaign.total}%` }} /></div>
           </>
-        ) : started && p.stage !== 'complete' ? (
+        ) : started && (p.stage === 'complete' || p.stage === 'dedicated') ? (
+          <p className="muted small">No campaign is open. {f.balance > 0 ? `What is left in the fund (${formatMoney(f.balance)}) stays for the cathedral: for its upkeep and for what is added later.` : ''}</p>
+        ) : started ? (
           <>
             <p>
               A campaign in every parish would raise about <strong>{formatMoney(campaignPotential(state))}</strong> in pledges, paid over five

@@ -10,6 +10,7 @@ import EventLog from './components/EventLog';
 import CalendarPanel from './components/CalendarPanel';
 import VestmentsPanel from './components/VestmentsPanel';
 import CoatOfArmsPanel from './components/CoatOfArmsPanel';
+import { syncCalendar } from './engine/cathedralProject';
 import CathedralPanel from './components/cathedral/CathedralPanel';
 
 /** Test mode is a setting of this browser, not part of the saved game. */
@@ -18,6 +19,8 @@ const TEST_MODE_KEY = 'archdiocese-test-mode';
 export default function App() {
   const [state, dispatch] = useReducer(gameReducer, undefined, () => loadGame() ?? createStartingState());
   const [notice, setNotice] = useState<string | null>(null);
+  // The calendar follows the game: the anniversary of the new cathedral's dedication, once there is one.
+  syncCalendar(state);
   const [testMode, setTestMode] = useState(() => localStorage.getItem(TEST_MODE_KEY) === '1');
   const toggleTestMode = () => {
     setTestMode((on) => {

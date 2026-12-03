@@ -65,8 +65,12 @@ pro-cathedral. Four views (exterior facade, floor plan, sanctuary interior, wind
   Cross, the baptismal font, and the ambry.
 - **4d (done):** the project: consent of the Finance Council and College of Consultors (c. 1277), permits, capital
   campaign, benefactors and naming gifts, construction in phases over years, events; a test-mode skip to the next step.
-- **4e:** the organ (size and stops), bells, burials in the crypt; blessing of the site and laying the cornerstone; the Rite of Dedication and the new
-  anniversary in the calendar; petition to become a minor basilica.
+- **4e (done):** Music & bells view: organ (digital, a rebuilt historic organ, or a new pipe organ by size and case),
+  bells (one to a carillon) and the great bell's name, music for the dedication, the cornerstone, its inscription, and
+  a time capsule. Blessing the site and laying the cornerstone at groundbreaking; the Holy See's decree transferring
+  the cathedral; choosing a Sunday for the Rite of Dedication; the new cathedral replaces the pro-cathedral, the old
+  church becomes a parish again, and the anniversary enters the calendar; petition to become a minor basilica.
+  (Burials in the crypt move to 4g.)
 - **4f:** effects (Faith, attendance, pilgrims, donations, vocations) and upkeep.
 - **4g:** growing the cathedral after dedication: new chapels, towers, a crypt church, a cloister, a museum and
   treasury, a pilgrim center, a choir school, and enlargements, each a project of its own.

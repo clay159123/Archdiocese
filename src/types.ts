@@ -180,7 +180,7 @@ export type GameAction =
   | { type: 'COPY_DESIGN'; order: ClericalOrder; color: LiturgicalColor; tier: Tier; to: 'colors' | 'clerics' | 'tiers' }
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
   | { type: 'NEW_GAME' }
-  | { type: 'CATHEDRAL_PROJECT'; op: 'consents' | 'reopen' | 'campaign' | 'ground' | 'loan' | 'transfer' | 'decide' | 'test-skip'; value?: number; tithe?: boolean };
+  | { type: 'CATHEDRAL_PROJECT'; op: 'consents' | 'reopen' | 'campaign' | 'ground' | 'loan' | 'transfer' | 'decide' | 'test-skip' | 'decree' | 'schedule' | 'basilica'; value?: number; tithe?: boolean };
 
 // TODO: clergy (priests, deacons, bishops), assignments, ordinations.
 export interface Clergy {
@@ -410,7 +410,7 @@ export interface Arms {
  * The old Cathedral of the Immaculate Conception serves as the pro-cathedral while a new cathedral is
  * designed and built. Stages after design (consents, fundraising, construction, dedication) come in part 4d.
  */
-export type ProjectStage = 'design' | 'consents' | 'permits' | 'ready' | 'building' | 'complete';
+export type ProjectStage = 'design' | 'consents' | 'permits' | 'ready' | 'building' | 'complete' | 'dedicated';
 
 /** The cathedral building fund, kept apart from the treasury (c. 1267 §3). */
 export interface BuildingFund {
@@ -474,4 +474,14 @@ export interface CathedralProject {
   nextEvent: number;
   /** Parts named for benefactors. */
   named: string[];
+  /** The Holy See's decree making the new church the cathedral: when it is expected, and whether it has come. */
+  decreeWeek?: number;
+  decree?: boolean;
+  /** The Sunday (week) chosen for the dedication, and the week it took place. */
+  dedicationWeek?: number;
+  dedicated?: number;
+  /** The petition to become a minor basilica: when the answer comes, and whether it was granted. */
+  basilicaWeek?: number;
+  basilica?: boolean;
+  basilicaRefusal?: string;
 }
