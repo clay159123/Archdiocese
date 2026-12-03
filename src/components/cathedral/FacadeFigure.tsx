@@ -39,44 +39,96 @@ function Cross({ x, y, s = 1, color = GOLD }: { x: number; y: number; s?: number
 }
 
 /** A doorway: pointed, round, or square-headed. */
-function Portal({ x, w, h, shape, sculpture }: { x: number; w: number; h: number; shape: 'pointed' | 'round' | 'square'; sculpture: string }) {
+/** A carved statue of a saint: robe, mantle falling in a fold, head, and halo. `h` is its height. */
+export function StatueFig({ x, base, h, gilt }: { x: number; base: number; h: number; gilt?: boolean }) {
+  const fill = gilt ? '#d4af37' : '#e8dcc0';
+  const line = gilt ? '#8a6d1a' : '#8f7f62';
+  const w = h * 0.28;
+  return (
+    <g fill={fill} stroke={line} strokeWidth="0.45">
+      <path d={`M${x - w / 2},${base} L${x - w * 0.36},${base - h * 0.72} Q${x},${base - h * 0.8} ${x + w * 0.36},${base - h * 0.72} L${x + w / 2},${base} Z`} />
+      <path d={`M${x - w * 0.36},${base - h * 0.7} Q${x - w * 0.1},${base - h * 0.4} ${x + w * 0.3},${base - h * 0.15}`} fill="none" />
+      <path d={`M${x - w * 0.1},${base} V${base - h * 0.3}`} fill="none" strokeWidth="0.3" />
+      <circle cx={x} cy={base - h * 0.84} r={h * 0.11} fill="none" strokeWidth="0.35" />
+      <circle cx={x} cy={base - h * 0.84} r={h * 0.08} />
+    </g>
+  );
+}
+
+const JAMB_STYLES = ['gothic', 'romanesque'];
+
+/**
+ * A doorway. Sculpture: plain (doors only), simple (a carved tympanum), or rich. Rich portals follow the
+ * style: Gothic and Romanesque doors are deeply recessed, with statues on the jambs and carved bands in the
+ * arch; classical styles frame the door with columns and a pediment; Byzantine sets a mosaic over it.
+ */
+function Portal({ x, w, h, shape, sculpture, style = 'gothic' }: { x: number; w: number; h: number; shape: 'pointed' | 'round' | 'square'; sculpture: string; style?: string }) {
   const y = 300;
   const top = y - h;
-  const d =
+  const outline = (hw: number, t: number) =>
     shape === 'pointed'
-      ? `M${x - w / 2},${y} V${top + w * 0.5} Q${x - w / 2},${top} ${x},${top - w * 0.15} Q${x + w / 2},${top} ${x + w / 2},${top + w * 0.5} V${y} Z`
+      ? `M${x - hw},${y} V${t + hw} Q${x - hw},${t} ${x},${t - hw * 0.3} Q${x + hw},${t} ${x + hw},${t + hw} V${y} Z`
       : shape === 'round'
-        ? `M${x - w / 2},${y} V${top + w / 2} A${w / 2},${w / 2} 0 0 1 ${x + w / 2},${top + w / 2} V${y} Z`
-        : `M${x - w / 2},${y} V${top} H${x + w / 2} V${y} Z`;
+        ? `M${x - hw},${y} V${t + hw} A${hw},${hw} 0 0 1 ${x + hw},${t + hw} V${y} Z`
+        : `M${x - hw},${y} V${t} H${x + hw} V${y} Z`;
+  const d = outline(w / 2, top);
   const tympanumY = shape === 'square' ? top + w * 0.1 : top + w * 0.5;
+  const rich = sculpture === 'rich';
+  const jambs = rich && JAMB_STYLES.includes(style);
+  const classical = rich && !jambs && style !== 'byzantine';
+  // A deep, splayed doorway for jamb statues: the embrasure is wider than the door by `splay` each side.
+  const splay = jambs ? Math.max(7, w * 0.26) : w * 0.09;
   return (
     <g>
-      {/* Recessed frame */}
-      <path d={d} fill="#00000022" transform={`translate(${x}, ${y}) scale(1.18) translate(${-x}, ${-y})`} />
-      <path d={d} fill={DOOR} stroke="#2e1d10" strokeWidth="0.8" />
-      {shape !== 'square' && <path d={`M${x - w / 2},${tympanumY} H${x + w / 2}`} stroke="#2e1d10" strokeWidth="1.2" />}
-      <path d={`M${x},${tympanumY + 2} V${y}`} stroke="#2e1d10" strokeWidth="0.8" />
-      {sculpture !== 'plain' && shape !== 'square' && (
-        <g fill="#e8dcc0" stroke="#a8977a" strokeWidth="0.4">
-          {/* Christ in glory in the tympanum, with figures on either side for richer portals */}
-          <ellipse cx={x} cy={tympanumY - w * 0.18} rx={w * 0.09} ry={w * 0.16} />
-          <circle cx={x} cy={tympanumY - w * 0.37} r={w * 0.05} />
-          {sculpture === 'rich' && (
-            <>
-              <ellipse cx={x - w * 0.25} cy={tympanumY - w * 0.08} rx={w * 0.05} ry={w * 0.09} />
-              <ellipse cx={x + w * 0.25} cy={tympanumY - w * 0.08} rx={w * 0.05} ry={w * 0.09} />
-            </>
+      {/* Recessed frame, with carved bands (archivolts) for a sculpted portal */}
+      <path d={outline(w / 2 + splay, top - splay * 0.6)} fill="#00000026" />
+      {jambs && [0.33, 0.66].map((f) => (
+        <path key={f} d={outline(w / 2 + splay * f, top - splay * 0.6 * f)} fill="none" stroke="#00000030" strokeWidth="0.8" />
+      ))}
+      {jambs &&
+        [-1, 1].map((side) => {
+          const sx = x + side * (w / 2 + splay * 0.5);
+          return (
+            <g key={side}>
+              <rect x={sx - splay * 0.42} y={y - h * 0.2} width={splay * 0.84} height={h * 0.2} fill="#00000018" />
+              <rect x={sx - splay * 0.4} y={y - h * 0.22} width={splay * 0.8} height="1.6" fill="#d8ccb0" />
+              <StatueFig x={sx} base={y - h * 0.22} h={Math.min(h * 0.5, splay * 3.4)} />
+              <path d={`M${sx - splay * 0.4},${y - h * 0.22 - Math.min(h * 0.5, splay * 3.4) - 1} h${splay * 0.8} l${-splay * 0.4},${-splay * 0.5} Z`} fill="#d8ccb0" stroke="#8f7f62" strokeWidth="0.4" />
+            </g>
+          );
+        })}
+      {classical && (
+        <g fill="#efe6d2" stroke="#8f7f62" strokeWidth="0.5">
+          {[-1, 1].map((side) => (
+            <rect key={side} x={x + side * (w / 2 + 3) - 1.8} y={top - 2} width="3.6" height={h + 2} />
+          ))}
+          <rect x={x - w / 2 - 6} y={top - 7} width={w + 12} height="5" />
+          {style === 'baroque' ? (
+            <g>
+              <path d={`M${x - w / 2 - 7},${top - 7} Q${x - w * 0.3},${top - 7 - w * 0.4} ${x - w * 0.14},${top - 7 - w * 0.3} V${top - 7} Z M${x + w / 2 + 7},${top - 7} Q${x + w * 0.3},${top - 7 - w * 0.4} ${x + w * 0.14},${top - 7 - w * 0.3} V${top - 7} Z`} />
+              <ellipse cx={x} cy={top - 7 - w * 0.28} rx={w * 0.13} ry={w * 0.17} fill="#d4af37" stroke="#8a6d1a" />
+              <path d={`M${x},${top - 7 - w * 0.4} v${w * 0.22} M${x - w * 0.06},${top - 7 - w * 0.31} h${w * 0.12}`} stroke="#8a6d1a" strokeWidth="0.8" />
+            </g>
+          ) : (
+            <g>
+              <path d={`M${x - w / 2 - 7},${top - 7} L${x},${top - 7 - w * 0.32} L${x + w / 2 + 7},${top - 7} Z`} />
+              <StatueFig x={x} base={top - 8} h={w * 0.22} />
+            </g>
           )}
         </g>
       )}
-      {sculpture === 'rich' && (
-        <g fill="#e8dcc0" stroke="#a8977a" strokeWidth="0.4">
-          {/* Jamb figures */}
-          {[-1, 1].map((side) =>
-            [0, 1].map((i) => (
-              <rect key={`${side}${i}`} x={x + side * (w / 2 + 2 + i * 5) - 2} y={y - h * 0.62} width="4" height={h * 0.45} rx="2" />
-            )),
-          )}
+      <path d={d} fill={DOOR} stroke="#2e1d10" strokeWidth="0.8" />
+      {shape !== 'square' && <path d={`M${x - w / 2},${tympanumY} H${x + w / 2}`} stroke="#2e1d10" strokeWidth="1.2" />}
+      <path d={`M${x},${tympanumY + 2} V${y}`} stroke="#2e1d10" strokeWidth="0.8" />
+      {rich && style === 'byzantine' && shape !== 'square' && (
+        <path d={`M${x - w / 2 + 1},${tympanumY} V${top + w / 2} A${w / 2 - 1},${w / 2 - 1} 0 0 1 ${x + w / 2 - 1},${top + w / 2} V${tympanumY} Z`} fill="#d4af37" />
+      )}
+      {sculpture !== 'plain' && shape !== 'square' && (
+        <g>
+          {/* Christ in glory in the tympanum, in an almond-shaped mandorla; saints beside him on richer portals */}
+          <path d={`M${x},${tympanumY - w * 0.42} Q${x + w * 0.16},${tympanumY - w * 0.2} ${x},${tympanumY - 1} Q${x - w * 0.16},${tympanumY - w * 0.2} ${x},${tympanumY - w * 0.42} Z`} fill={style === 'byzantine' && rich ? '#7a2a2a' : '#d9ccb0'} stroke="#8f7f62" strokeWidth="0.4" />
+          <StatueFig x={x} base={tympanumY - 2} h={w * 0.34} gilt={style === 'byzantine' && rich} />
+          {rich && [-1, 1].map((side) => <StatueFig key={side} x={x + side * w * 0.26} base={tympanumY - 1} h={w * 0.2} gilt={style === 'byzantine'} />)}
         </g>
       )}
     </g>
@@ -463,21 +515,23 @@ export default function FacadeFigure({ d, age = 0 }: { d: CathedralDesign; age?:
           {style === 'neoclassical'
             ? (statueTiers === 1 ? [x0 + W * 0.1, 200, x1 - W * 0.1] : [x0 + W * 0.1, x0 + W * 0.25, 200, x1 - W * 0.25, x1 - W * 0.1]).map((sx, i) => (
                 <g key={i}>
-                  <ellipse cx={sx} cy={(sx === 200 ? eave - 26 * hs : eave + 8) - 9} rx="2.8" ry="8.5" fill="#e2d5b6" stroke="#6f6047" strokeWidth="0.45" />
-                  <circle cx={sx} cy={(sx === 200 ? eave - 26 * hs : eave + 8) - 19} r="2.3" fill="#e2d5b6" stroke="#6f6047" strokeWidth="0.45" />
+                  <StatueFig x={sx} base={sx === 200 ? eave - 26 * hs : eave + 8} h={22} />
                   {/* On the sloping pediment, the statues between corner and apex stand on its line */}
                 </g>
               ))
             : Array.from({ length: statueTiers }, (_, t) => t).flatMap((t) =>
                 [-0.44, -0.165, 0.165, 0.44].map((f) => {
+                  // A sculpted portal brings its own statues beside the main door; the niches beside it then
+                  // stand higher, clear of them.
                   const sx = 200 + W * f;
-                  const base = 300 - doorH * (t === 0 ? 0.42 : 0.04) - 2;
+                  const lift = d.portal === 'rich' && Math.abs(f) < 0.2 ? doorH * 0.12 : 0;
+                  const base = 300 - doorH * (t === 0 ? 0.42 : 0.04) - 2 - (t === 0 ? lift : 0);
+                  if (t === 1 && lift) return null;
                   return (
                     <g key={`${t}${f}`}>
                       <path d={`M${sx - 5},${base} V${base - 20} A5,5 0 0 1 ${sx + 5},${base - 20} V${base} Z`} fill="#00000030" />
                       <rect x={sx - 5.5} y={base} width="11" height="2.5" fill={wall.line} />
-                      <ellipse cx={sx} cy={base - 9} rx="2.6" ry="8" fill="#e2d5b6" stroke="#6f6047" strokeWidth="0.45" />
-                      <circle cx={sx} cy={base - 19} r="2.2" fill="#e2d5b6" stroke="#6f6047" strokeWidth="0.45" />
+                      <StatueFig x={sx} base={base} h={21} />
                     </g>
                   );
                 }),
@@ -487,9 +541,9 @@ export default function FacadeFigure({ d, age = 0 }: { d: CathedralDesign; age?:
 
 
       {/* Doors */}
-      <Portal x={200} w={doorW * 1.25} h={doorH} shape={portalShape} sculpture={d.portal} />
-      <Portal x={200 - W * 0.3} w={doorW} h={doorH * 0.8} shape={portalShape} sculpture={d.portal === 'rich' ? 'simple' : 'plain'} />
-      <Portal x={200 + W * 0.3} w={doorW} h={doorH * 0.8} shape={portalShape} sculpture={d.portal === 'rich' ? 'simple' : 'plain'} />
+      <Portal x={200} w={doorW * 1.25} h={doorH} shape={portalShape} sculpture={d.portal} style={style} />
+      <Portal x={200 - W * 0.3} w={doorW} h={doorH * 0.8} shape={portalShape} sculpture={d.portal === 'rich' ? 'simple' : 'plain'} style={style} />
+      <Portal x={200 + W * 0.3} w={doorW} h={doorH * 0.8} shape={portalShape} sculpture={d.portal === 'rich' ? 'simple' : 'plain'} style={style} />
 
       {/* Towers */}
       {d.towers === 'twin' && (
