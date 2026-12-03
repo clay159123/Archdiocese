@@ -84,16 +84,19 @@ const SEASON: Record<LiturgicalColor, { when: string; tip: string }> = {
   none: { when: '', tip: '' },
 };
 
-/** The best choice in each slot for one color and set, as a tip. */
-function bestChoices(color: LiturgicalColor, tier: Tier): string {
-  const keys: DesignKey[] = ['fabric', 'orphrey', 'orphreyColor', 'symbol', 'embroidery', 'edging'];
+/** Choices that are a matter of taste, with no best option. */
+const TASTE: DesignKey[] = ['chasubleCut', 'dalmaticCut', 'stoleShape'];
+
+/** The best choice in each of these slots (in the order shown) for one color and set, as a tip. */
+function bestChoices(color: LiturgicalColor, tier: Tier, keys: DesignKey[], order: ClericalOrder): string {
   return keys
+    .filter((k) => !TASTE.includes(k) && SLOTS[k].options.some((o) => o.mood !== undefined))
     .map((k) => {
-      const opts = SLOTS[k].options.filter((o) => !o.onlyFor);
+      const opts = SLOTS[k].options.filter((o) => !o.onlyFor || o.onlyFor.includes(order));
       const best = opts.reduce((a, b) => (fitFor(b, color, tier) > fitFor(a, color, tier) ? b : a));
-      return best.label.replace(/^None$/, `no ${SLOTS[k].label.toLowerCase().replace(/ \(.*\)/, '')}`);
+      return `${SLOTS[k].label.replace(/ \(.*\)/, '')}: ${best.label.toLowerCase()}`;
     })
-    .join(', ');
+    .join(' · ');
 }
 
 function toInput(n: number): string {
@@ -535,7 +538,10 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
                   <ul className="tier-tips">
                     {TIERS.map((t) => (
                       <li key={t} className={t === shownTier ? 'current' : ''}>
-                        <strong>{TIER_NAME[t]}</strong> <span className="muted">({TIER_WHEN[t]})</span>: {bestChoices(vesting.color, t)}.
+                        <strong>{TIER_NAME[t]}</strong> <span className="muted">({TIER_WHEN[t]})</span>:{' '}
+                        {tierUsage(vesting.color)[t].days === 0
+                          ? <span className="muted">never used for {COLOR_INFO[vesting.color].name.toLowerCase()}</span>
+                          : bestChoices(vesting.color, t, slotsFor(order, current.id), order)}
                       </li>
                     ))}
                   </ul>
