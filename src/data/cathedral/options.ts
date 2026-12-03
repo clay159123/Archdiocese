@@ -234,19 +234,14 @@ export const NAMINGS: { id: string; label: string; note: string }[] = [
   { id: 'archcathedral', label: 'Archcathedral of …', note: 'Used for archdiocesan cathedrals in some countries, such as Poland; rare in the United States.' },
 ];
 
+/** A new design starts from the cheapest choice in every list (the first, if two cost the same). */
 export const DEFAULT_CATHEDRAL: CathedralDesign = {
   title: 'immaculate-conception',
-  naming: 'metropolitan',
-  site: 'downtown',
-  architect: 'traditional',
-  style: 'gothic',
-  ornament: 'rich',
-  plan: 'latin-cross',
-  size: '1500',
-  towers: 'twin',
-  material: 'limestone',
-  roof: 'slate',
-  rose: 'yes',
-  portal: 'simple',
-  statues: 'few',
+  naming: 'cathedral',
+  ...(Object.fromEntries(
+    (Object.keys(CATHEDRAL_SLOTS) as CathedralKey[]).map((k) => [
+      k,
+      CATHEDRAL_SLOTS[k].options.reduce((a, b) => (b.cost < a.cost ? b : a)).id,
+    ]),
+  ) as Record<CathedralKey, string>),
 };
