@@ -261,17 +261,27 @@ export default function VestmentsPanel({ state, dispatch }: Props) {
             </button>
           ))}
         </span>
-        <label>
-          <input type="checkbox" checked={solemn} onChange={(e) => setSolemn(e.target.checked)} /> Solemn (stational) Mass
-        </label>
+        {rite === 'mass' && view === 'vesting' && (
+          <label>
+            <input type="checkbox" checked={solemn} onChange={(e) => setSolemn(e.target.checked)} /> Solemn Mass (stational)
+          </label>
+        )}
+      </div>
+      <div className="preview-note muted">
+        {view === 'altar'
+          ? `Preview: the cathedral altar for Mass on ${longDate(date)}.`
+          : `Preview: what ${order === 'archbishop' ? 'you wear' : `the ${order} wears`} for ${RITE_NAMES[rite]} on ${longDate(date)}.`}{' '}
+        Nothing here is scheduled: on every day the clergy wear the sacristy&rsquo;s vestments in that day&rsquo;s color automatically.
+        These controls only let you look at, and design for, any day and rite.
       </div>
       {rite === 'mass' && view === 'vesting' && <SolemnTip day={day} solemn={solemn} order={order} />}
       {rite !== 'mass' && view === 'vesting' && (
         <div className="solemn-tip">
           {rite === 'vespers' ? (
             <>
-              <strong>Solemn Vespers.</strong> The bishop presides in the cope with mitre and crosier (CE 192); a priest may wear the
-              cope over the alb, and a deacon who presides wears the stole (GILOTH 255). Copes are in the color of the day.
+              <strong>Vespers (Evening Prayer).</strong> The bishop presides in the cope with mitre and crosier (CE 192); a priest may
+              wear the cope over the alb, and a deacon who presides wears the stole (GILOTH 255). Copes are in the color of the day,
+              and the mitre follows the rank of the day.
             </>
           ) : (
             <>

@@ -271,3 +271,4 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   .arms-stage { position: static; max-width: 340px; margin: 0 auto; }
   .arms-label { width: 100%; }
 }
+.preview-note { font-size: 0.8rem; font-style: italic; margin: 0.2rem 0 0.4rem; }

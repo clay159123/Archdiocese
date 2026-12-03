@@ -148,3 +148,13 @@ describe('copes, Benediction, the altar, and arms', () => {
     expect(tinctureProblems({ ...DEFAULT_ARMS, field: 'gules', division: 'chief', second: 'azure' }).length).toBeGreaterThan(0);
   });
 });
+
+describe('the solemn-Mass setting', () => {
+  it('does not affect Vespers: the mitre follows the day', () => {
+    const christmas = liturgicalDay(2026, 11, 25);
+    const a = vestFor('archbishop', christmas, { chasubleStyle: 'gothic', solemn: false, rite: 'vespers' });
+    const b = vestFor('archbishop', christmas, { chasubleStyle: 'gothic', solemn: true, rite: 'vespers' });
+    expect(a.mitre).toBe(b.mitre);
+    expect(a.mitre).toBe('pretiosa');
+  });
+});

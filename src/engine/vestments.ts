@@ -52,7 +52,7 @@ export const MITRE_NAMES: Record<MitreKind, string> = {
 
 export const RITE_NAMES: Record<Rite, string> = {
   mass: 'Mass',
-  vespers: 'Solemn Vespers',
+  vespers: 'Vespers (Evening Prayer)',
   benediction: 'Exposition and Benediction',
 };
 
@@ -111,7 +111,7 @@ export function vestFor(order: ClericalOrder, day: LiturgicalDay, opts: VestingO
         note: rite === 'benediction'
           ? 'A white cope is worn to give the blessing with the monstrance (HCWEOM 92).'
           : isBishop
-            ? 'The bishop presides at solemn Vespers in the cope, with mitre and crosier (CE 192).'
+            ? 'The bishop presides at Vespers in the cope, with mitre and crosier (CE 192).'
             : 'A priest presiding at the Liturgy of the Hours may wear a cope over the alb (GILOTH 255).',
       });
     }
@@ -127,7 +127,8 @@ export function vestFor(order: ClericalOrder, day: LiturgicalDay, opts: VestingO
       g.push({ id: 'pallium', rule: 'LAW', note: 'Worn over the chasuble by the Metropolitan Archbishop within his own province at more solemn celebrations (CE 62).' });
     }
     if (rite !== 'benediction') {
-      mitre = mitreFor(day, color, opts.solemn);
+      // The solemn-Mass setting is for Mass only; at Vespers the mitre follows the rank of the day.
+      mitre = mitreFor(day, color, rite === 'mass' ? opts.solemn : defaultSolemn(day));
       g.push({ id: 'mitre', rule: 'CUSTOM', note: `The ${MITRE_NAMES[mitre]}. CE 60 asks only for one mitre, simple or ornate according to the celebration; this choice follows traditional custom.` });
       g.push({ id: 'crosier', rule: 'LAW', note: 'Carried in procession within his own archdiocese (CE 59).' });
     }
