@@ -1,11 +1,14 @@
 import { useId } from 'react';
-import type { Appearance, GarmentId, LiturgicalColor, MitreKind, VestmentDesign, Vesting } from '../types';
+import type { Appearance, Arms, GarmentId, LiturgicalColor, MitreKind, VestmentDesign, Vesting } from '../types';
 import { APPEARANCE, DEFAULT_APPEARANCE, DEFAULT_DESIGN } from '../data/vestments/options';
+import { DEFAULT_ARMS } from '../data/heraldry';
+import { Shield } from './ArmsSvg';
 
 // Layered paper-doll figure, drawn front-on in vesting order. viewBox: 200 x 440 (y from -20).
 // Every design choice changes the drawing: cut, fabric texture, orphreys, symbol, embroidery,
 // lace, mitre shape, crosier, and so on.
 
+export { trimFor };
 export const FABRIC: Record<LiturgicalColor, string> = {
   white: '#f4eedd',
   red: '#a3191c',
@@ -349,13 +352,15 @@ function Cincture({ kind, color }: { kind: string; color: LiturgicalColor }) {
   );
 }
 
-function PectoralCross({ kind }: { kind: string }) {
+function PectoralCross({ kind, low = false }: { kind: string; low?: boolean }) {
   const metal = kind === 'wood' ? '#7a5230' : kind === 'silver' ? SILVER : GOLD;
   const edge = kind === 'wood' ? '#4a3018' : kind === 'silver' ? '#7d8288' : GOLD_DARK;
   const cord = kind === 'wood' ? '#6b2d8a' : metal;
+  // Under a cope it hangs on a longer cord, below the morse.
   return (
     <g>
-      <path d="M86,92 Q100,130 114,92" stroke={cord} strokeWidth={kind === 'wood' ? 2 : 1.5} fill="none" />
+      <path d={low ? 'M86,92 Q100,220 114,92' : 'M86,92 Q100,130 114,92'} stroke={cord} strokeWidth={kind === 'wood' ? 2 : 1.5} fill="none" />
+      <g transform={low ? 'translate(0,30)' : undefined}>
       <path d="M97,128 h6 v8 h8 v6 h-8 v16 h-6 v-16 h-8 v-6 h8 Z" fill={metal} stroke={edge} strokeWidth="0.8" />
       {kind === 'jeweled' && (
         <g fill="#7b3fa0" stroke="#3d1552" strokeWidth="0.4">
@@ -366,6 +371,7 @@ function PectoralCross({ kind }: { kind: string }) {
           <circle cx="108.5" cy="139" r="1.3" />
         </g>
       )}
+      </g>
     </g>
   );
 }
@@ -488,7 +494,7 @@ const ORPHREY: Record<string, { d: string; width: number }> = {
 /** Where the symbol sits: on the column, below the orphrey crossing. */
 const SYMBOL_Y = 228;
 
-function Symbol({ kind, color, band, work, ids }: { kind: string; color: LiturgicalColor; band: Band; work: string; ids: Ids }) {
+function Symbol({ kind, color, band, work, ids, arms }: { kind: string; color: LiturgicalColor; band: Band; work: string; ids: Ids; arms?: Arms }) {
   if (kind === 'none') return null;
   const ink = work === 'goldwork' && band.metal ? url(band.metal === 'silver' ? ids.silver : ids.gold) : band.fill;
   const edge = work === 'applique' ? '#4a3608' : work === 'goldwork' ? GOLD_DARK : 'none';
@@ -497,6 +503,11 @@ function Symbol({ kind, color, band, work, ids }: { kind: string; color: Liturgi
     <g>
       <circle cx="100" cy={y} r="17" fill={FABRIC[color]} stroke={ink} strokeWidth="2" />
       {work !== 'machine' && <circle cx="100" cy={y} r="19" fill="none" stroke={edge} strokeWidth="1" />}
+      {kind === 'arms' && (
+        <g transform={`translate(89.5,${y - 12.5}) scale(0.21)`}>
+          <Shield arms={arms ?? DEFAULT_ARMS} />
+        </g>
+      )}
       {kind === 'ihs' && (
         <g>
           <text x="100" y={y + 5} textAnchor="middle" fontFamily="Georgia, serif" fontWeight="bold" fontSize="13" fill={ink} stroke={edge} strokeWidth="0.4">IHS</text>
@@ -533,7 +544,7 @@ function Symbol({ kind, color, band, work, ids }: { kind: string; color: Liturgi
   );
 }
 
-function Chasuble({ color, d: design, ids }: { color: LiturgicalColor; d: VestmentDesign; ids: Ids }) {
+function Chasuble({ color, d: design, ids, arms }: { color: LiturgicalColor; d: VestmentDesign; ids: Ids; arms?: Arms }) {
   const d = CHASUBLE[design.chasubleCut] ?? CHASUBLE.gothic;
   const o = ORPHREY[design.orphrey] ?? ORPHREY['y-cross'];
   const clip = ids.clip('chasuble');
@@ -552,7 +563,7 @@ function Chasuble({ color, d: design, ids }: { color: LiturgicalColor; d: Vestme
         <Bands d={o.d} width={o.width} band={band} work={design.embroidery} ids={ids} />
       </g>
       <Edging d={d} kind={design.edging} band={band} clip={clip} hemY={CHASUBLE_HEM[design.chasubleCut] ?? 320} ids={ids} />
-      <Symbol kind={design.symbol} color={color} band={band} work={design.embroidery} ids={ids} />
+      <Symbol kind={design.symbol} color={color} band={band} work={design.embroidery} ids={ids} arms={arms} />
     </g>
   );
 }
@@ -590,6 +601,133 @@ function Pallium() {
       {/* Pins at the front and on the left shoulder (the viewer's right); the third is at the back. */}
       <circle cx="100" cy="114" r="1.6" fill={GOLD} stroke={GOLD_DARK} strokeWidth="0.4" />
       <circle cx="124" cy="108" r="1.6" fill={GOLD} stroke={GOLD_DARK} strokeWidth="0.4" />
+    </g>
+  );
+}
+
+const COPE = 'M98,84 Q66,84 46,108 Q28,134 26,200 L24,398 Q52,404 80,400 L88,150 Q90,110 98,92 Z ' +
+  'M102,84 Q134,84 154,108 Q172,134 174,200 L176,398 Q148,404 120,400 L112,150 Q110,110 102,92 Z';
+const COPE_BANDS = 'M54,104 Q74,88 95,90 Q88,112 85,150 L77,402 M146,104 Q126,88 105,90 Q112,112 115,150 L123,402';
+
+function Cope({ color, d: design, ids }: { color: LiturgicalColor; d: VestmentDesign; ids: Ids }) {
+  const clip = ids.clip('cope');
+  const band = bandFor(color, design.orphreyColor);
+  const metal = design.morse === 'silver' ? SILVER : GOLD;
+  return (
+    <g>
+      <clipPath id={clip}>
+        <path d={COPE} />
+      </clipPath>
+      <Cloth d={COPE} color={color} fabric={design.fabric} ids={ids} />
+      <g clipPath={url(clip)}>
+        <path d="M44,150 Q40,280 44,396 M156,150 Q160,280 156,396 M62,130 Q60,260 60,398 M138,130 Q140,260 140,398" stroke="#000" strokeOpacity="0.12" strokeWidth="2" fill="none" />
+        <Bands d={COPE_BANDS} width={13} band={band} work={design.embroidery} ids={ids} />
+      </g>
+      <Edging d={COPE} kind={design.edging} band={band} clip={clip} hemY={384} ids={ids} />
+      {/* Morse */}
+      {design.morse === 'cloth' && <rect x="84" y="120" width="32" height="10" rx="2" fill={band.fill} stroke="#00000055" />}
+      {design.morse !== 'cloth' && (
+        <g>
+          <rect x="82" y="116" width="36" height="17" rx="5" fill={metal} stroke={design.morse === 'silver' ? '#6d737a' : GOLD_DARK} />
+          {design.morse === 'silver' && <path d="M88,124.5 h24 M100,119 v11" stroke="#6d737a" strokeWidth="1.2" />}
+          {design.morse === 'gilt' && (
+            <g>
+              <path d="M100,117 q6,0 6,7.5 q0,7.5 -6,7.5 q-6,0 -6,-7.5 q0,-7.5 6,-7.5 Z" fill="#2c4f9a" stroke={GOLD_DARK} />
+              <circle cx="100" cy="124.5" r="3" fill="#a3191c" />
+              <circle cx="87" cy="124.5" r="2" fill="#2c6a34" />
+              <circle cx="113" cy="124.5" r="2" fill="#2c6a34" />
+            </g>
+          )}
+        </g>
+      )}
+    </g>
+  );
+}
+
+/** The back of the cope, with its hood or shield, as a small inset. */
+function CopeBack({ color, d: design, arms }: { color: LiturgicalColor; d: VestmentDesign; arms?: Arms }) {
+  const band = bandFor(color, design.orphreyColor);
+  const hood: Record<string, JSX.Element> = {
+    shield: <path d="M14,6 H46 V20 Q46,34 30,42 Q14,34 14,20 Z" />,
+    round: <path d="M12,6 H48 Q48,36 30,40 Q12,36 12,6 Z" />,
+    hood: <path d="M16,6 Q30,2 44,6 Q46,24 30,32 Q14,24 16,6 Z" />,
+    arms: <path d="M14,6 H46 V20 Q46,34 30,42 Q14,34 14,20 Z" />,
+  };
+  const shape = hood[design.copeHood] ?? hood.shield;
+  return (
+    <g transform="translate(2,-16) scale(0.95)">
+      <rect x="0" y="-2" width="60" height="70" rx="5" fill="#fffdf8" stroke="#d6c79f" />
+      <text x="30" y="64" textAnchor="middle" fontSize="7" fill="#7a6a58" fontFamily="Georgia, serif">back</text>
+      <path d="M8,4 Q30,0 52,4 L56,54 Q30,60 4,54 Z" fill={FABRIC[color]} stroke={OUTLINE} />
+      <path d="M8,4 Q30,0 52,4" stroke={band.fill} strokeWidth="4" fill="none" />
+      <g fill={FABRIC[color]} stroke={band.fill} strokeWidth="2">{shape}</g>
+      {design.copeHood === 'arms' && (
+        <g transform="translate(22,9) scale(0.16)">
+          <Shield arms={arms ?? DEFAULT_ARMS} />
+        </g>
+      )}
+      {design.copeHood !== 'arms' && design.copeHood !== 'hood' && (
+        <path d="M30,12 v16 M24,18 h12" stroke={band.fill} strokeWidth="2" />
+      )}
+      {design.copeHood === 'round' && design.edging === 'fringe' && <path d="M12,6 Q12,36 30,40 Q48,36 48,6" stroke={band.fill} strokeWidth="3" strokeDasharray="0.8 1.2" fill="none" />}
+    </g>
+  );
+}
+
+const VEIL = 'M56,98 Q100,114 144,98 L148,172 Q132,236 108,242 L92,242 Q68,236 52,172 Z';
+
+function HumeralVeil({ style, ids }: { style: string; ids: Ids }) {
+  const gold = style === 'goldwork';
+  const clip = ids.clip('veil');
+  const motif = (x: number) => {
+    if (style === 'ihs') {
+      return <text x={x} y="214" textAnchor="middle" fontFamily="Georgia, serif" fontWeight="bold" fontSize="8" fill={GOLD}>IHS</text>;
+    }
+    if (gold) {
+      return (
+        <g>
+          {Array.from({ length: 12 }, (_, i) => {
+            const a = (Math.PI * 2 * i) / 12;
+            return <line key={i} x1={x + 4 * Math.cos(a)} y1={210 + 4 * Math.sin(a)} x2={x + 9 * Math.cos(a)} y2={210 + 9 * Math.sin(a)} stroke={url(ids.gold)} strokeWidth="1.6" />;
+          })}
+          <circle cx={x} cy="210" r="3.5" fill={url(ids.gold)} />
+        </g>
+      );
+    }
+    return <path d={`M${x},204 v12 M${x - 4},208 h8`} stroke={GOLD} strokeWidth="1.4" />;
+  };
+  return (
+    <g>
+      <clipPath id={clip}>
+        <path d={VEIL} />
+      </clipPath>
+      <path d={VEIL} fill="#fbf8ef" stroke={LINEN_EDGE} />
+      <path d={VEIL} fill={url(ids.fabric)} opacity="0.5" />
+      <g clipPath={url(clip)} fill="none">
+        <path d={VEIL} stroke={gold ? url(ids.gold) : GOLD} strokeWidth={gold ? 9 : style === 'ihs' ? 5 : 3} />
+        <path d="M70,120 Q74,170 80,236 M130,120 Q126,170 120,236" stroke="#000" strokeOpacity="0.08" strokeWidth="2" />
+      </g>
+      {motif(76)}
+      {motif(124)}
+    </g>
+  );
+}
+
+function Monstrance() {
+  const cy = 176;
+  return (
+    <g>
+      {Array.from({ length: 24 }, (_, i) => {
+        const a = (Math.PI * 2 * i) / 24;
+        const r2 = i % 2 === 0 ? 28 : 22;
+        return <line key={i} x1={100 + 12 * Math.cos(a)} y1={cy + 12 * Math.sin(a)} x2={100 + r2 * Math.cos(a)} y2={cy + r2 * Math.sin(a)} stroke={GOLD} strokeWidth="2" />;
+      })}
+      <circle cx="100" cy={cy} r="12" fill={GOLD} stroke={GOLD_DARK} />
+      <circle cx="100" cy={cy} r="7" fill="#fffef6" stroke={GOLD_DARK} strokeWidth="0.8" />
+      <path d={`M100,${cy - 34} v8 M96,${cy - 31} h8`} stroke={GOLD} strokeWidth="2" />
+      <rect x="97.5" y={cy + 12} width="5" height="34" fill={GOLD} stroke={GOLD_DARK} strokeWidth="0.6" />
+      <ellipse cx="100" cy={cy + 30} rx="5" ry="3" fill={GOLD} stroke={GOLD_DARK} strokeWidth="0.6" />
+      <path d={`M86,${cy + 58} L94,${cy + 46} L106,${cy + 46} L114,${cy + 58} Z`} fill={GOLD} stroke={GOLD_DARK} />
     </g>
   );
 }
@@ -734,20 +872,28 @@ interface Props {
   vesting: Vesting;
   design?: VestmentDesign;
   appearance?: Appearance;
+  /** The archbishop's arms, for vestments embroidered with them. */
+  arms?: Arms;
+  /** The cope's design, if different from the set (e.g. a cope from the sacristy). */
+  copeDesign?: VestmentDesign;
   /** Show only the first N garments (for vesting step by step). */
   step?: number;
   highlight?: GarmentId | null;
   title?: string;
 }
 
-export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, appearance, step, highlight, title }: Props) {
+export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, appearance, arms, copeDesign, step, highlight, title }: Props) {
   const look = appearance ?? DEFAULT_APPEARANCE[vesting.order];
   const ids = makeIds(useId());
   const shown = vesting.garments.slice(0, step ?? vesting.garments.length);
   const has = (id: GarmentId) => shown.some((g) => g.id === id);
   const colorOf = (id: GarmentId) => shown.find((g) => g.id === id)?.color ?? vesting.color;
   const deacon = vesting.order === 'deacon';
-  const outer: GarmentId = deacon ? 'dalmatic' : 'chasuble';
+  const outer: GarmentId = vesting.garments.some((g) => g.id === 'cope')
+    ? 'cope'
+    : vesting.garments.some((g) => g.id === 'chasuble' || g.id === 'dalmatic')
+      ? (deacon ? 'dalmatic' : 'chasuble')
+      : 'stole';
   const apparel = design.amice === 'apparel';
 
   const layer: Record<GarmentId, () => JSX.Element | null> = {
@@ -762,10 +908,17 @@ export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, appea
       />
     ),
     cincture: () => <Cincture kind={design.cincture} color={vesting.color} />,
-    'pectoral-cross': () => <PectoralCross kind={design.pectoralCross} />,
+    'pectoral-cross': () => <PectoralCross kind={design.pectoralCross} low={vesting.garments.some((g) => g.id === 'cope')} />,
     stole: () => <Stole color={colorOf('stole')} deacon={deacon} d={design} ids={ids} />,
     dalmatic: () => <Dalmatic color={colorOf('dalmatic')} d={design} ids={ids} />,
-    chasuble: () => <Chasuble color={colorOf('chasuble')} d={design} ids={ids} />,
+    chasuble: () => <Chasuble color={colorOf('chasuble')} d={design} ids={ids} arms={arms} />,
+    cope: () => <Cope color={colorOf('cope')} d={copeDesign ?? design} ids={ids} />,
+    'humeral-veil': () => (
+      <g>
+        <HumeralVeil style={design.veilStyle} ids={ids} />
+        <Monstrance />
+      </g>
+    ),
     pallium: () => <Pallium />,
     mitre: () => null,
     crosier: () => null,
@@ -794,7 +947,9 @@ export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, appea
       {has('mitre') && vesting.mitre && (
         <g className={highlight === 'mitre' ? 'garment highlighted' : 'garment'}><Mitre kind={vesting.mitre} style={design.mitreStyle} /></g>
       )}
-      <Hands ring={has('ring') ? design.ring : null} look={look} />
+      {/* At Benediction the hands are hidden under the humeral veil, holding the monstrance. */}
+      {!has('humeral-veil') && <Hands ring={has('ring') ? design.ring : null} look={look} />}
+      {has('cope') && <CopeBack color={colorOf('cope')} d={copeDesign ?? design} arms={arms} />}
     </svg>
   );
 }

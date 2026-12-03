@@ -115,4 +115,20 @@ export const GARMENTS: Record<GarmentId, GarmentDef> = {
     description: 'The sign of the bishop’s fidelity to, and nuptial bond with, the Church, his bride. Always worn.',
     source: 'CE 58',
   },
+  cope: {
+    id: 'cope',
+    name: 'Cope',
+    description:
+      'A long semicircular cloak, open in front and fastened across the chest with a clasp (morse), with a hood or shield at the back. Worn by the priest in processions and other sacred actions, at solemn Lauds and Vespers, and at Benediction; the bishop wears it at Vespers with mitre and crosier.',
+    meaning: 'Originally a rain cloak (pluviale) for outdoor processions; a vestment of solemnity outside Mass.',
+    source: 'GIRM 341; General Instruction of the Liturgy of the Hours 255; Ceremonial of Bishops 66, 192',
+  },
+  'humeral-veil': {
+    id: 'humeral-veil',
+    name: 'Humeral veil',
+    description:
+      'A long white shawl worn over the shoulders. At Benediction the priest or deacon holds the monstrance through its ends, so his hands do not touch it.',
+    meaning: 'It is Christ in the Blessed Sacrament who blesses, not the minister.',
+    source: 'Holy Communion and Worship of the Eucharist outside Mass 92; c. 943',
+  },
 };

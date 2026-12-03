@@ -6,6 +6,7 @@ import { DEFAULT_DESIGN, SLOTS } from '../data/vestments/options';
 import { vestFor } from './vestments';
 import { liturgicalDay } from './calendar';
 import type { DesignKey, GameState } from '../types';
+import { DEFAULT_ARMS, tinctureProblems } from '../data/heraldry';
 
 const set = (s: GameState, key: DesignKey, value: string, order: 'deacon' | 'priest' | 'archbishop' = 'archbishop', color: 'violet' | 'green' = 'violet') =>
   gameReducer(s, { type: 'SET_DESIGN', order, color, key, value });
@@ -96,5 +97,54 @@ describe('vestment designer', () => {
   it('ignores unknown design values', () => {
     const s = createStartingState(1);
     expect(set(s, 'fabric', 'cloth-from-mars')).toBe(s);
+  });
+});
+
+describe('copes, Benediction, the altar, and arms', () => {
+  const sunday = liturgicalDay(2027, 0, 17);
+  const ids = (order: 'deacon' | 'priest' | 'archbishop', rite: 'vespers' | 'benediction') =>
+    vestFor(order, sunday, { chasubleStyle: 'gothic', solemn: true, rite }).garments.map((g) => g.id);
+
+  it('vests for Vespers in the cope, with mitre and crosier for the archbishop and no pallium', () => {
+    expect(ids('priest', 'vespers')).toContain('cope');
+    expect(ids('archbishop', 'vespers')).toEqual(expect.arrayContaining(['cope', 'mitre', 'crosier']));
+    expect(ids('archbishop', 'vespers')).not.toContain('pallium');
+    expect(ids('archbishop', 'vespers')).not.toContain('chasuble');
+    // A deacon presiding wears the stole; the cope is for a priest or bishop (GILOTH 255).
+    expect(ids('deacon', 'vespers')).not.toContain('cope');
+  });
+
+  it('gives Benediction in white with cope and humeral veil, without mitre or crosier', () => {
+    for (const order of ['deacon', 'priest', 'archbishop'] as const) {
+      const v = vestFor(order, sunday, { chasubleStyle: 'gothic', solemn: true, rite: 'benediction', color: 'green' });
+      expect(v.color).toBe('white');
+      expect(v.garments.map((g) => g.id)).toEqual(expect.arrayContaining(['cope', 'humeral-veil']));
+      expect(v.garments.map((g) => g.id)).not.toContain('mitre');
+    }
+  });
+
+  it('stores the altar per color and delivers it to the sacristy', () => {
+    let s = createStartingState(1);
+    s = gameReducer(s, { type: 'SET_DESIGN', order: 'archbishop', color: 'white', key: 'frontal', value: 'embroidered' });
+    expect(designFor(s.designs, 'priest', 'white').frontal).toBe('embroidered');
+    expect(designFor(s.designs, 'priest', 'violet').frontal).toBe(DEFAULT_DESIGN.frontal);
+    s = gameReducer(s, { type: 'COMMISSION', item: 'altar', order: 'archbishop', color: 'white' });
+    for (let i = 0; i < 30; i++) s = gameReducer(s, { type: 'ADVANCE', mode: 'week' });
+    expect(s.sacristy.altar.white!.design.frontal).toBe('embroidered');
+  });
+
+  it('keeps archbishop-only choices off other clerics, even when copied', () => {
+    let s = createStartingState(1);
+    s = gameReducer(s, { type: 'SET_DESIGN', order: 'archbishop', color: 'white', key: 'symbol', value: 'arms' });
+    expect(designFor(s.designs, 'archbishop', 'white').symbol).toBe('arms');
+    expect(gameReducer(s, { type: 'SET_DESIGN', order: 'priest', color: 'white', key: 'symbol', value: 'arms' })).toBe(s);
+    s = gameReducer(s, { type: 'COPY_DESIGN', order: 'archbishop', color: 'white', to: 'clerics' });
+    expect(designFor(s.designs, 'priest', 'white').symbol).toBe(DEFAULT_DESIGN.symbol);
+  });
+
+  it('checks the rule of tincture', () => {
+    expect(tinctureProblems(DEFAULT_ARMS)).toEqual([]);
+    expect(tinctureProblems({ ...DEFAULT_ARMS, field: 'or', chargeTincture: 'argent' }).length).toBeGreaterThan(0);
+    expect(tinctureProblems({ ...DEFAULT_ARMS, field: 'gules', division: 'chief', second: 'azure' }).length).toBeGreaterThan(0);
   });
 });

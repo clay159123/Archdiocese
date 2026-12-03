@@ -27,29 +27,70 @@ export const ORDERS: ClericalOrder[] = ['deacon', 'priest', 'archbishop'];
 export const ALL_COLORS: LiturgicalColor[] = ['white', 'red', 'green', 'violet', 'rose', 'black', 'gold'];
 export const ORDER_NAME: Record<ClericalOrder, string> = { deacon: 'deacon', priest: 'priest', archbishop: 'archbishop' };
 
+/** Designed per cleric and color (the matching set and its cope). */
 export const COLORED_KEYS: DesignKey[] = [
   'chasubleCut', 'dalmaticCut', 'stoleShape', 'stoleEnds', 'fabric', 'orphrey', 'orphreyColor', 'edging', 'symbol', 'embroidery',
+  'copeHood', 'morse',
 ];
 export const LINEN_KEYS: DesignKey[] = ['albStyle', 'laceUnderlay', 'amice', 'cincture'];
 export const INSIGNIA_KEYS: DesignKey[] = ['mitreStyle', 'crosier', 'pectoralCross', 'ring'];
+/** Designed per color for the cathedral's altar. */
+export const ALTAR_KEYS: DesignKey[] = ['frontal', 'chaliceVeil', 'burse'];
+export const VEIL_KEYS: DesignKey[] = ['veilStyle'];
+/** What a commissioned cope is made with (it shares fabric and trim with the set's design). */
+const COPE_KEYS: DesignKey[] = ['copeHood', 'morse', 'fabric', 'orphreyColor', 'edging', 'embroidery'];
+const VESTMENT_KEYS: DesignKey[] = COLORED_KEYS.filter((k) => k !== 'copeHood' && k !== 'morse');
+
+export type Storage = 'colored' | 'linens' | 'insignia' | 'altar' | 'veil';
+export function storageOf(key: DesignKey): Storage {
+  if (LINEN_KEYS.includes(key)) return 'linens';
+  if (INSIGNIA_KEYS.includes(key)) return 'insignia';
+  if (ALTAR_KEYS.includes(key)) return 'altar';
+  if (VEIL_KEYS.includes(key)) return 'veil';
+  return 'colored';
+}
+
+/** Which item in the sacristy a garment belongs to. */
+export function itemForGarment(garment: GarmentId): CommissionItem | null {
+  switch (garment) {
+    case 'amice': case 'alb': case 'cincture': return 'linens';
+    case 'pectoral-cross': case 'mitre': case 'crosier': case 'ring': return 'insignia';
+    case 'stole': case 'dalmatic': case 'chasuble': return 'vestments';
+    case 'cope': return 'cope';
+    case 'humeral-veil': return 'veil';
+    default: return null;
+  }
+}
 
 export const colorKey = (order: ClericalOrder, color: LiturgicalColor): ColorKey => `${order}:${color}`;
 
-export function groupOf(key: DesignKey): CommissionItem {
-  if (LINEN_KEYS.includes(key)) return 'linens';
-  if (INSIGNIA_KEYS.includes(key)) return 'insignia';
-  return 'vestments';
-}
-
-const KEYS_OF: Record<CommissionItem, DesignKey[]> = { vestments: COLORED_KEYS, linens: LINEN_KEYS, insignia: INSIGNIA_KEYS };
+const KEYS_OF: Record<CommissionItem, DesignKey[]> = {
+  vestments: VESTMENT_KEYS, cope: COPE_KEYS, linens: LINEN_KEYS, insignia: INSIGNIA_KEYS, veil: VEIL_KEYS, altar: ALTAR_KEYS,
+};
 
 function pick(d: Partial<VestmentDesign>, keys: DesignKey[]): Partial<VestmentDesign> {
   return Object.fromEntries(keys.filter((k) => d[k] !== undefined).map((k) => [k, d[k]])) as Partial<VestmentDesign>;
 }
 
-/** The full design one cleric is being designed in, for one color. */
+/** Replaces choices this cleric may not use (e.g. copied from the archbishop) with the defaults. */
+function allowed(d: VestmentDesign, order: ClericalOrder): VestmentDesign {
+  const out = { ...d };
+  for (const key of Object.keys(SLOTS) as DesignKey[]) {
+    const opt = SLOTS[key].options.find((o) => o.id === out[key]);
+    if (!opt || (opt.onlyFor && !opt.onlyFor.includes(order))) out[key] = DEFAULT_DESIGN[key];
+  }
+  return out;
+}
+
+/** The full design one cleric is being designed in, for one color (with the altar and veil for that color). */
 export function designFor(book: DesignBook, order: ClericalOrder, color: LiturgicalColor): VestmentDesign {
-  return { ...DEFAULT_DESIGN, ...book.linens[order], ...book.insignia, ...book.colored[colorKey(order, color)] };
+  return allowed(
+    {
+      ...DEFAULT_DESIGN, ...book.linens[order], ...book.insignia, ...book.veil, ...book.altar?.[color],
+      ...book.colored[colorKey(order, color)],
+    },
+    order,
+  );
 }
 
 /** What one cleric actually wears from the sacristy, in one color. */
@@ -58,8 +99,16 @@ export function ownedDesignFor(sacristy: Sacristy, order: ClericalOrder, color: 
     ...DEFAULT_DESIGN,
     ...sacristy.linens[order]?.design,
     ...sacristy.insignia.design,
+    ...sacristy.veil?.design,
+    ...sacristy.altar[color]?.design,
     ...sacristy.colored[colorKey(order, color)]?.design,
   };
+}
+
+/** The cope in the sacristy for this cleric and color, if any, as a full design. */
+export function ownedCopeDesign(sacristy: Sacristy, order: ClericalOrder, color: LiturgicalColor): VestmentDesign | null {
+  const cope = sacristy.copes[colorKey(order, color)];
+  return cope ? { ...ownedDesignFor(sacristy, order, color), ...cope.design } : null;
 }
 
 /** Colors the sacristy has vestments in for this cleric. */
@@ -78,6 +127,8 @@ export function slotsFor(order: ClericalOrder, garment: GarmentId): DesignKey[] 
     case 'dalmatic':
       return order === 'deacon' ? ['dalmaticCut', 'fabric', 'orphreyColor', 'embroidery', 'edging'] : ['dalmaticCut'];
     case 'chasuble': return ['chasubleCut', 'fabric', 'orphrey', 'orphreyColor', 'symbol', 'embroidery', 'edging'];
+    case 'cope': return ['copeHood', 'morse', 'fabric', 'orphreyColor', 'embroidery', 'edging'];
+    case 'humeral-veil': return ['veilStyle'];
     case 'mitre': return ['mitreStyle'];
     case 'crosier': return ['crosier'];
     case 'ring': return ['ring'];
@@ -177,9 +228,43 @@ export function linenStats(d: VestmentDesign): Stats {
 }
 export const insigniaStats = (d: VestmentDesign) => combine(INSIGNIA_KEYS, [3, 2, 1, 1], d);
 
-export function statsFor(item: CommissionItem, order: ClericalOrder, d: VestmentDesign, color: LiturgicalColor = 'white'): Stats {
-  return item === 'vestments' ? vestmentStats(order, d, color) : item === 'linens' ? linenStats(d) : insigniaStats(d);
+/** A cope in one color: a large semicircle of fabric, front orphreys, hood, and clasp. */
+export function copeStats(d: VestmentDesign, color: LiturgicalColor): Stats {
+  const [fabric, hood, morse, work, band, edging] = (['fabric', 'copeHood', 'morse', 'embroidery', 'orphreyColor', 'edging'] as DesignKey[]).map((k) => option(k, d));
+  const f = (o: VestOption) => fitFor(o, color);
+  return {
+    cost: Math.round((2200 * fabric.cost + (500 + hood.cost) * work.cost + morse.cost + edging.cost * 1.5 + band.cost) / 10) * 10,
+    beauty: round1(0.3 * f(fabric) + 0.2 * f(work) + 0.15 * f(hood) + 0.1 * f(morse) + 0.1 * f(band) + 0.15 * f(edging)),
+    durability: round1(0.5 * fabric.durability + 0.2 * work.durability + 0.15 * morse.durability + 0.15 * edging.durability),
+  };
 }
+
+/** The altar's frontal, chalice veil, and burse in one color. */
+export function altarStats(d: VestmentDesign, color: LiturgicalColor): Stats {
+  const [frontal, veil, burse] = ALTAR_KEYS.map((k) => option(k, d));
+  const f = (o: VestOption) => fitFor(o, color);
+  return {
+    cost: frontal.cost + veil.cost + burse.cost,
+    beauty: round1(0.6 * f(frontal) + 0.25 * f(veil) + 0.15 * f(burse)),
+    durability: round1(0.6 * frontal.durability + 0.25 * veil.durability + 0.15 * burse.durability),
+  };
+}
+
+export const veilStats = (d: VestmentDesign) => combine(VEIL_KEYS, [1], d);
+
+export function statsFor(item: CommissionItem, order: ClericalOrder, d: VestmentDesign, color: LiturgicalColor = 'white'): Stats {
+  switch (item) {
+    case 'vestments': return vestmentStats(order, d, color);
+    case 'cope': return copeStats(d, color);
+    case 'linens': return linenStats(d);
+    case 'insignia': return insigniaStats(d);
+    case 'veil': return veilStats(d);
+    case 'altar': return altarStats(d, color);
+  }
+}
+
+/** Items that come in each liturgical color. */
+export const PER_COLOR: CommissionItem[] = ['vestments', 'cope', 'altar'];
 
 /** Roughly how many years of regular use before the item needs replacing. */
 export const lifespanYears = (durability: number) => Math.max(1, Math.round(durability * 2.5));
@@ -190,6 +275,9 @@ export function leadWeeks(item: CommissionItem, order: ClericalOrder, d: Vestmen
     const work = { machine: 6, applique: 12, goldwork: 30 }[d.embroidery] ?? 6;
     return work + (d.fabric === 'brocade' ? 4 : 0) + (order === 'archbishop' ? 4 : 0);
   }
+  if (item === 'cope') return ({ machine: 6, applique: 12, goldwork: 30 }[d.embroidery] ?? 6) + 6 + (d.morse === 'gilt' ? 4 : 0);
+  if (item === 'veil') return { plain: 4, ihs: 8, goldwork: 24 }[d.veilStyle] ?? 4;
+  if (item === 'altar') return { none: 2, plain: 6, paneled: 10, embroidered: 26 }[d.frontal] ?? 6;
   if (item === 'linens') {
     const alb = { 'deep-lace': 16, lace: 10, pleated: 5 }[d.albStyle] ?? 4;
     return alb + (d.amice === 'apparel' ? 2 : 0);
@@ -208,15 +296,24 @@ export function describeDesign(item: CommissionItem, order: ClericalOrder, d: Ve
     const orphreys = order === 'deacon' ? '' : `, ${l('orphrey').toLowerCase()} orphreys`;
     return `${cut}, ${l('fabric').toLowerCase()}${orphreys}${symbol}, ${l('embroidery').toLowerCase()}`;
   }
+  if (item === 'cope') return `${l('fabric')} cope, ${l('copeHood').toLowerCase()} hood, ${l('morse').toLowerCase()}, ${l('embroidery').toLowerCase()}`;
+  if (item === 'veil') return l('veilStyle');
+  if (item === 'altar') {
+    return `${l('frontal')}, ${l('chaliceVeil').toLowerCase()} chalice veil${d.burse === 'matching' ? ' and burse' : ''}`;
+  }
   if (item === 'linens') return `${l('albStyle')} alb, ${l('amice').toLowerCase()} amice, ${l('cincture').toLowerCase()} cincture`;
   return `${l('mitreStyle')} mitre, ${l('crosier').toLowerCase()} crosier, ${l('pectoralCross').toLowerCase()} cross, ${l('ring').toLowerCase()} ring`;
 }
 
 export function itemName(item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor): string {
   if (item === 'insignia') return 'your pontifical insignia';
+  if (item === 'veil') return 'the cathedral’s humeral veil';
+  const c = color ? COLOR_INFO[color].name.toLowerCase() : '';
+  if (item === 'altar') return `the cathedral’s ${c} altar frontal and chalice veil`;
   const who = order === 'archbishop' ? 'your' : `the ${order}’s`;
   if (item === 'linens') return `${who} alb, amice, and cincture`;
-  return `${who} ${COLOR_INFO[color!].name.toLowerCase()} vestments`;
+  if (item === 'cope') return `${who} ${c} cope`;
+  return `${who} ${c} vestments`;
 }
 
 function initial(item: CommissionItem, order: ClericalOrder, label: string, color: LiturgicalColor = 'white'): OwnedVestments {
@@ -228,15 +325,25 @@ function initial(item: CommissionItem, order: ClericalOrder, label: string, colo
 export function startingSacristy(): Sacristy {
   const colored: Sacristy['colored'] = {};
   const linens: Sacristy['linens'] = {};
+  const copes: Sacristy['copes'] = {};
+  const altar: Sacristy['altar'] = {};
+  for (const c of ['white', 'red', 'green', 'violet'] as const) {
+    altar[c] = initial('altar', 'archbishop', 'White cloth; polyester chalice veil', c);
+  }
   for (const order of ORDERS) {
     for (const c of ['white', 'red', 'green', 'violet'] as const) {
       colored[colorKey(order, c)] = initial('vestments', order, 'Older polyester vestments', c);
     }
+    // A white cope for Benediction, and nothing else.
+    copes[colorKey(order, 'white')] = initial('cope', order, 'Older polyester cope', 'white');
     linens[order] = initial('linens', order, 'Plain polyester-blend alb');
   }
   return {
     colored,
     linens,
+    copes,
+    altar,
+    veil: initial('veil', 'archbishop', 'Plain white humeral veil'),
     insignia: initial('insignia', 'archbishop', 'Inherited from your predecessor'),
     pending: [],
     nextId: 1,
@@ -244,9 +351,14 @@ export function startingSacristy(): Sacristy {
 }
 
 export function ownedFor(sacristy: Sacristy, item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor): OwnedVestments | undefined {
-  if (item === 'vestments') return color ? sacristy.colored[colorKey(order, color)] : undefined;
-  if (item === 'linens') return sacristy.linens[order];
-  return sacristy.insignia;
+  switch (item) {
+    case 'vestments': return color ? sacristy.colored[colorKey(order, color)] : undefined;
+    case 'cope': return color ? sacristy.copes[colorKey(order, color)] : undefined;
+    case 'altar': return color ? sacristy.altar[color] : undefined;
+    case 'linens': return sacristy.linens[order];
+    case 'veil': return sacristy.veil;
+    case 'insignia': return sacristy.insignia;
+  }
 }
 
 const ORDER_WEIGHT: Record<ClericalOrder, number> = { deacon: 0.3, priest: 0.4, archbishop: 0.5 };
@@ -256,8 +368,16 @@ export const COLOR_USE: Record<LiturgicalColor, number> = {
 };
 
 function weight(item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor): number {
-  if (item === 'vestments') return ORDER_WEIGHT[order] * COLOR_USE[color ?? 'none'];
-  return item === 'linens' ? 0.15 : 0.3;
+  const use = COLOR_USE[color ?? 'none'];
+  switch (item) {
+    case 'vestments': return ORDER_WEIGHT[order] * use;
+    case 'cope': return 0.15 * use;
+    // The altar is what the whole congregation looks at.
+    case 'altar': return 0.5 * use;
+    case 'veil': return 0.15;
+    case 'linens': return 0.15;
+    case 'insignia': return 0.3;
+  }
 }
 
 /** Effects when the item arrives, if it's more beautiful than what the sacristy has (with nothing owned, the baseline is 2). */
@@ -269,13 +389,14 @@ export function deliveryEffects(state: GameState, item: CommissionItem, order: C
 }
 
 export function pendingFor(state: GameState, item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor) {
+  const perCleric = item === 'vestments' || item === 'cope' || item === 'linens';
   return state.sacristy.pending.find(
-    (p) => p.item === item && (item === 'insignia' || p.order === order) && (item !== 'vestments' || p.color === color),
+    (p) => p.item === item && (!perCleric || p.order === order) && (!PER_COLOR.includes(item) || p.color === color),
   );
 }
 
 export function commissionBlockedReason(state: GameState, item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor): string | null {
-  if (item === 'vestments' && (!color || color === 'none')) return 'Choose a color.';
+  if (PER_COLOR.includes(item) && (!color || color === 'none')) return 'Choose a color.';
   if (item === 'insignia' && order !== 'archbishop') return 'Only the archbishop wears pontifical insignia.';
   const pending = pendingFor(state, item, order, color);
   if (pending) return `Already on order, due the week of ${shortDate(pending.due)}.`;
@@ -294,7 +415,7 @@ export function commission(state: GameState, item: CommissionItem, order: Cleric
     id: state.sacristy.nextId,
     item,
     order,
-    color: item === 'vestments' ? color : undefined,
+    color: PER_COLOR.includes(item) ? color : undefined,
     label: describeDesign(item, order, d),
     design: pick(d, KEYS_OF[item]),
     beauty: stats.beauty,
@@ -324,7 +445,10 @@ export function deliverCommissions(state: GameState): GameState {
     const owned: OwnedVestments = { label: p.label, design: p.design, beauty: p.beauty, durability: p.durability, acquired: next.weekStart };
     const sacristy: Sacristy = { ...next.sacristy, pending: next.sacristy.pending.filter((q) => q.id !== p.id) };
     if (p.item === 'vestments') sacristy.colored = { ...sacristy.colored, [colorKey(p.order, p.color!)]: owned };
+    else if (p.item === 'cope') sacristy.copes = { ...sacristy.copes, [colorKey(p.order, p.color!)]: owned };
+    else if (p.item === 'altar') sacristy.altar = { ...sacristy.altar, [p.color!]: owned };
     else if (p.item === 'linens') sacristy.linens = { ...sacristy.linens, [p.order]: owned };
+    else if (p.item === 'veil') sacristy.veil = owned;
     else sacristy.insignia = owned;
     next = {
       ...next,
@@ -344,8 +468,12 @@ export function deliverCommissions(state: GameState): GameState {
 export function setDesign(state: GameState, order: ClericalOrder, color: LiturgicalColor, key: DesignKey, value: string): GameState {
   if (!SLOTS[key] || !optionsFor(order, key).some((o) => o.id === value)) return state;
   const book = state.designs;
-  const group = groupOf(key);
+  const group = storageOf(key);
   if (group === 'insignia') return { ...state, designs: { ...book, insignia: { ...book.insignia, [key]: value } } };
+  if (group === 'veil') return { ...state, designs: { ...book, veil: { ...book.veil, [key]: value } } };
+  if (group === 'altar') {
+    return { ...state, designs: { ...book, altar: { ...book.altar, [color]: { ...book.altar?.[color], [key]: value } } } };
+  }
   if (group === 'linens') {
     return { ...state, designs: { ...book, linens: { ...book.linens, [order]: { ...book.linens[order], [key]: value } } } };
   }

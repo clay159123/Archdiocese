@@ -9,11 +9,12 @@ import ActionPanel from './components/ActionPanel';
 import EventLog from './components/EventLog';
 import CalendarPanel from './components/CalendarPanel';
 import VestmentsPanel from './components/VestmentsPanel';
+import CoatOfArmsPanel from './components/CoatOfArmsPanel';
 
 export default function App() {
   const [state, dispatch] = useReducer(gameReducer, undefined, () => loadGame() ?? createStartingState());
   const [notice, setNotice] = useState<string | null>(null);
-  const [tab, setTab] = useState<'dashboard' | 'calendar' | 'vestments'>('dashboard');
+  const [tab, setTab] = useState<'dashboard' | 'calendar' | 'vestments' | 'arms'>('dashboard');
 
   const flash = (text: string) => {
     setNotice(text);
@@ -50,10 +51,16 @@ export default function App() {
         <button className={tab === 'dashboard' ? 'active' : ''} onClick={() => setTab('dashboard')}>Archdiocese</button>
         <button className={tab === 'calendar' ? 'active' : ''} onClick={() => setTab('calendar')}>Liturgical Calendar</button>
         <button className={tab === 'vestments' ? 'active' : ''} onClick={() => setTab('vestments')}>Vestments</button>
+        <button className={tab === 'arms' ? 'active' : ''} onClick={() => setTab('arms')}>Coat of Arms</button>
       </nav>
       {tab === 'vestments' && (
         <section className="panel">
           <VestmentsPanel state={state} dispatch={dispatch} />
+        </section>
+      )}
+      {tab === 'arms' && (
+        <section className="panel">
+          <CoatOfArmsPanel state={state} dispatch={dispatch} />
         </section>
       )}
       {tab === 'calendar' && (

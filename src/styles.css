@@ -247,3 +247,27 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .solemn-tip { font-size: 0.82rem; background: #f7f1e3; border-left: 4px solid #b8892b; padding: 0.4rem 0.6rem; border-radius: 4px; margin: 0.4rem 0 0.6rem; }
 .solemn-tip.off { border-left-color: var(--accent); }
 .solemn-warn { color: var(--accent); margin-top: 0.25rem; font-style: italic; }
+
+/* Altar */
+.altar-figure { width: 100%; height: auto; display: block; border-radius: 6px; }
+.vest-steps[hidden] { display: none; }
+
+/* Coat of arms */
+.arms-panel { display: grid; grid-template-columns: minmax(260px, 380px) 1fr; gap: 1.25rem; align-items: start; }
+.arms-stage { position: sticky; top: 0.5rem; background: linear-gradient(#fffdf8, #f1e8d6); border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem; }
+.achievement { width: 100%; height: auto; display: block; }
+.blazon { font-size: 0.9rem; margin: 0.3rem 0; }
+.arms-controls h4 { margin: 0.9rem 0 0.3rem; }
+.arms-row { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; margin: 0.25rem 0; }
+.arms-row button { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.8rem; padding: 0.2rem 0.45rem; }
+.arms-row button.active { border-color: var(--accent); background: #fbf3df; font-weight: bold; box-shadow: 0 0 0 1px var(--accent) inset; }
+.arms-label { width: 6.5rem; color: var(--muted); font-size: 0.85rem; }
+.motto { font: inherit; font-variant: small-caps; padding: 0.3rem 0.5rem; width: 100%; max-width: 22rem; }
+.tincture-warn { background: #fbeee9; border-left: 4px solid var(--accent); padding: 0.5rem 0.7rem; border-radius: 4px; font-size: 0.85rem; }
+.tincture-warn ul { margin: 0.3rem 0 0; padding-left: 1.2rem; }
+.good.small { color: var(--good); }
+@media (max-width: 800px) {
+  .arms-panel { grid-template-columns: 1fr; }
+  .arms-stage { position: static; max-width: 340px; margin: 0 auto; }
+  .arms-label { width: 100%; }
+}

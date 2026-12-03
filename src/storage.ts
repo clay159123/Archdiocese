@@ -1,6 +1,7 @@
 import type { ClericalOrder, ColorKey, GameState, OwnedVestments, Sacristy, VestmentDesign } from './types';
 import { DEFAULT_DESIGN } from './data/vestments/options';
 import { bookFrom, startingSacristy } from './engine/vestmentDesign';
+import { DEFAULT_ARMS } from './data/heraldry';
 
 // Saves from version 1 (monthly turns) are not compatible with weekly turns.
 const SAVE_KEY = 'archdiocese-save-v2';
@@ -20,6 +21,7 @@ export function loadGame(): GameState | null {
     return {
       ...rest,
       designs: parsed.designs ?? bookFrom({ ...DEFAULT_DESIGN, ...vestmentDesign }),
+      arms: { ...DEFAULT_ARMS, ...parsed.arms },
       sacristy: refreshStarter(parsed.sacristy?.colored ? parsed.sacristy : startingSacristy()),
     };
   } catch {
@@ -39,7 +41,13 @@ function refreshStarter(sacristy: Sacristy): Sacristy {
     if (v.acquired === null && fresh.linens[k]) linens[k] = fresh.linens[k];
   }
   const insignia = sacristy.insignia.acquired === null ? fresh.insignia : sacristy.insignia;
-  return { ...sacristy, colored, linens, insignia };
+  // Copes, the humeral veil, and altar linens were added later.
+  return {
+    ...sacristy, colored, linens, insignia,
+    copes: sacristy.copes ?? fresh.copes,
+    veil: sacristy.veil ?? fresh.veil,
+    altar: sacristy.altar ?? fresh.altar,
+  };
 }
 
 export function hasSave(): boolean {

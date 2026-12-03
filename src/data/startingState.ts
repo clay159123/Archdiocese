@@ -1,6 +1,7 @@
 import type { GameState, Parish } from '../types';
 import { dn } from '../engine/calendar/dates';
 import { startingSacristy } from '../engine/vestmentDesign';
+import { DEFAULT_ARMS } from './heraldry';
 
 export const ACTIONS_PER_WEEK = 1;
 export const MAX_LOG_ENTRIES = 15;
@@ -38,5 +39,6 @@ export function createStartingState(seed: number = Date.now()): GameState {
     rngSeed: seed >>> 0,
     designs: { colored: {}, linens: {}, insignia: {} },
     sacristy: startingSacristy(),
+    arms: { ...DEFAULT_ARMS },
   };
 }

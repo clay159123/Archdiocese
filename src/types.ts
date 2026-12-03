@@ -149,6 +149,8 @@ export interface GameState {
   designs: DesignBook;
   /** What the cathedral sacristy owns. */
   sacristy: Sacristy;
+  /** Your coat of arms as Archbishop. */
+  arms: Arms;
 }
 
 /** week: one week. month: up to 4 weeks. feast: up to 26 weeks. Skips stop at a week with a major celebration. */
@@ -159,6 +161,7 @@ export type GameAction =
   | { type: 'TAKE_ACTION'; action: ActionType; parishId?: string }
   | { type: 'LOAD'; state: GameState }
   | { type: 'SET_DESIGN'; order: ClericalOrder; color: LiturgicalColor; key: DesignKey; value: string }
+  | { type: 'SET_ARMS'; arms: Partial<Arms> }
   | { type: 'SET_APPEARANCE'; order: ClericalOrder; key: AppearanceKey; value: string }
   | { type: 'COPY_DESIGN'; order: ClericalOrder; color: LiturgicalColor; to: 'colors' | 'clerics' }
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor }
@@ -186,7 +189,9 @@ export type GarmentId =
   | 'zucchetto'
   | 'mitre'
   | 'crosier'
-  | 'ring';
+  | 'ring'
+  | 'cope'
+  | 'humeral-veil';
 
 /** Law: required by the liturgical books. Custom: traditional, not required. Regional: varies by place. */
 export type RuleKind = 'LAW' | 'CUSTOM' | 'REGIONAL';
@@ -225,7 +230,11 @@ export interface VestingOptions {
   chasubleStyle: ChasubleStyle;
   /** A stational or more solemn Mass (dalmatic under the chasuble and pallium for the archbishop). */
   solemn: boolean;
+  /** Which liturgy: Mass (default), solemn Vespers, or Exposition and Benediction. */
+  rite?: Rite;
 }
+
+export type Rite = 'mass' | 'vespers' | 'benediction';
 
 export interface Vesting {
   order: ClericalOrder;
@@ -257,12 +266,18 @@ export type DesignKey =
   | 'orphreyColor'
   | 'edging'
   | 'stoleEnds'
-  | 'laceUnderlay';
+  | 'laceUnderlay'
+  | 'copeHood'
+  | 'morse'
+  | 'veilStyle'
+  | 'frontal'
+  | 'chaliceVeil'
+  | 'burse';
 
 export type VestmentDesign = Record<DesignKey, string>;
 
 /** vestments: the colored vestments of one cleric in one color. linens: alb, amice, cincture. insignia: the archbishop's. */
-export type CommissionItem = 'vestments' | 'linens' | 'insignia';
+export type CommissionItem = 'vestments' | 'cope' | 'linens' | 'insignia' | 'veil' | 'altar';
 
 /** Key for one cleric's vestments in one color, e.g. "priest:violet". */
 export type ColorKey = `${ClericalOrder}:${LiturgicalColor}`;
@@ -275,6 +290,10 @@ export interface DesignBook {
   colored: Partial<Record<ColorKey, Partial<VestmentDesign>>>;
   linens: Partial<Record<ClericalOrder, Partial<VestmentDesign>>>;
   insignia: Partial<VestmentDesign>;
+  /** Altar frontal, chalice veil, and burse, for each color. */
+  altar?: Partial<Record<LiturgicalColor, Partial<VestmentDesign>>>;
+  /** The humeral veil (always white). */
+  veil?: Partial<VestmentDesign>;
   /** How each cleric looks (cosmetic). */
   appearance?: Partial<Record<ClericalOrder, Partial<Appearance>>>;
 }
@@ -308,6 +327,27 @@ export interface Sacristy {
   colored: Partial<Record<ColorKey, OwnedVestments>>;
   linens: Partial<Record<ClericalOrder, OwnedVestments>>;
   insignia: OwnedVestments;
+  copes: Partial<Record<ColorKey, OwnedVestments>>;
+  veil?: OwnedVestments;
+  altar: Partial<Record<LiturgicalColor, OwnedVestments>>;
   pending: PendingCommission[];
   nextId: number;
+}
+
+// ---------- Heraldry ----------
+
+export type Tincture = 'or' | 'argent' | 'gules' | 'azure' | 'vert' | 'purpure' | 'sable';
+export type Division = 'plain' | 'per-pale' | 'per-fess' | 'per-bend' | 'chevron' | 'quarterly' | 'chief';
+
+/** The archbishop's personal arms, impaled with the arms of the archdiocese. */
+export interface Arms {
+  field: Tincture;
+  division: Division;
+  /** Second tincture of a divided field, or of the ordinary (chevron, chief). */
+  second: Tincture;
+  charge: string;
+  chargeTincture: Tincture;
+  /** 1, or 3 arranged two and one. */
+  count: 1 | 3;
+  motto: string;
 }

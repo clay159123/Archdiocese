@@ -4,6 +4,7 @@ import type {
   LiturgicalColor,
   LiturgicalDay,
   MitreKind,
+  Rite,
   VestedGarment,
   Vesting,
   VestingOptions,
@@ -49,8 +50,16 @@ export const MITRE_NAMES: Record<MitreKind, string> = {
   pretiosa: 'precious mitre (pretiosa)',
 };
 
+export const RITE_NAMES: Record<Rite, string> = {
+  mass: 'Mass',
+  vespers: 'Solemn Vespers',
+  benediction: 'Exposition and Benediction',
+};
+
 export function vestFor(order: ClericalOrder, day: LiturgicalDay, opts: VestingOptions): Vesting {
-  const colorOptions = permittedColors(day);
+  const rite: Rite = opts.rite ?? 'mass';
+  // Benediction is always in white (HCWEOM 92).
+  const colorOptions: LiturgicalColor[] = rite === 'benediction' ? ['white'] : permittedColors(day);
   const color = opts.color && (opts.anyColor || colorOptions.includes(opts.color)) ? opts.color : colorOptions[0];
   const isBishop = order === 'archbishop';
   const notes: string[] = [];
@@ -62,38 +71,66 @@ export function vestFor(order: ClericalOrder, day: LiturgicalDay, opts: VestingO
       ? 'Black with amaranth-red piping and buttons, as for a bishop.'
       : 'Black. Customary beneath the alb, though not itself a vestment.',
   });
-  if (isBishop) {
+  if (isBishop && rite !== 'benediction') {
     g.push({ id: 'zucchetto', rule: 'LAW', note: 'Violet. Worn under the mitre; removed from the Preface until after Communion.' });
   }
   g.push({ id: 'amice', rule: 'LAW', note: 'Required when the alb does not cover the collar (GIRM 336).' });
   g.push({ id: 'alb', rule: 'LAW', note: 'Common vestment of all ministers (GIRM 336).' });
   g.push({ id: 'cincture', rule: 'LAW', note: 'Unless the alb is made to fit without one (GIRM 336).' });
-  if (isBishop) {
-    g.push({ id: 'pectoral-cross', rule: 'LAW', hidden: true, note: 'Worn under the chasuble and dalmatic, not over them (CE 61).' });
-  }
 
-  if (order === 'deacon') {
-    g.push({ id: 'stole', color, rule: 'LAW', hidden: true, note: 'Deacon’s manner: over the left shoulder, fastened at the right side (GIRM 340).' });
-    g.push({ id: 'dalmatic', color, rule: 'LAW', note: 'The deacon’s proper vestment; may be omitted out of necessity or lesser solemnity (GIRM 338).' });
-  } else {
-    g.push({ id: 'stole', color, rule: 'LAW', hidden: true, note: 'Around the neck, hanging down in front, beneath the chasuble (GIRM 340).' });
-    if (isBishop && opts.solemn) {
-      g.push({ id: 'dalmatic', color, rule: 'CUSTOM', hidden: true, note: 'A bishop may wear a dalmatic under the chasuble at more solemn celebrations (CE 56).' });
+  if (rite === 'mass') {
+    if (isBishop) {
+      g.push({ id: 'pectoral-cross', rule: 'LAW', hidden: true, note: 'Worn under the chasuble and dalmatic, not over them (CE 61).' });
     }
+    if (order === 'deacon') {
+      g.push({ id: 'stole', color, rule: 'LAW', hidden: true, note: 'Deacon’s manner: over the left shoulder, fastened at the right side (GIRM 340).' });
+      g.push({ id: 'dalmatic', color, rule: 'LAW', note: 'The deacon’s proper vestment; may be omitted out of necessity or lesser solemnity (GIRM 338).' });
+    } else {
+      g.push({ id: 'stole', color, rule: 'LAW', hidden: true, note: 'Around the neck, hanging down in front, beneath the chasuble (GIRM 340).' });
+      if (isBishop && opts.solemn) {
+        g.push({ id: 'dalmatic', color, rule: 'CUSTOM', hidden: true, note: 'A bishop may wear a dalmatic under the chasuble at more solemn celebrations (CE 56).' });
+      }
+      g.push({
+        id: 'chasuble', color, rule: 'LAW',
+        note: `${SLOTS.chasubleCut.options.find((o) => o.id === opts.chasubleStyle)?.label ?? 'Gothic'} cut; every historical cut is permitted. Proper to the celebrant at Mass (GIRM 337).`,
+      });
+    }
+  } else {
+    if (isBishop) g.push({ id: 'pectoral-cross', rule: 'LAW', note: 'Worn over the alb, visible beneath the open cope.' });
     g.push({
-      id: 'chasuble', color, rule: 'LAW',
-      note: `${SLOTS.chasubleCut.options.find((o) => o.id === opts.chasubleStyle)?.label ?? 'Gothic'} cut; every historical cut is permitted. Proper to the celebrant at Mass (GIRM 337).`,
+      id: 'stole', color, rule: 'LAW',
+      note: order === 'deacon'
+        ? 'Deacon’s manner, over the left shoulder. A deacon presiding wears the stole over the alb (GILOTH 255).'
+        : 'Worn over the alb, beneath the cope.',
     });
+    if (rite === 'vespers' && order === 'deacon') {
+      notes.push('A deacon presiding at the Liturgy of the Hours wears the stole over the alb; the cope is for a priest or bishop (GILOTH 255).');
+    } else {
+      g.push({
+        id: 'cope', color, rule: rite === 'benediction' ? 'LAW' : 'CUSTOM',
+        note: rite === 'benediction'
+          ? 'A white cope is worn to give the blessing with the monstrance (HCWEOM 92).'
+          : isBishop
+            ? 'The bishop presides at solemn Vespers in the cope, with mitre and crosier (CE 192).'
+            : 'A priest presiding at the Liturgy of the Hours may wear a cope over the alb (GILOTH 255).',
+      });
+    }
+    if (rite === 'benediction') {
+      g.push({ id: 'humeral-veil', color: 'white', rule: 'LAW', note: 'Put on for the blessing; the monstrance is held through its ends (HCWEOM 92).' });
+      if (isBishop) notes.push('The bishop does not wear the mitre or zucchetto before the Blessed Sacrament exposed, and leaves the crosier aside.');
+    }
   }
 
   let mitre: MitreKind | undefined;
   if (isBishop) {
-    if (opts.solemn) {
+    if (rite === 'mass' && opts.solemn) {
       g.push({ id: 'pallium', rule: 'LAW', note: 'Worn over the chasuble by the Metropolitan Archbishop within his own province at more solemn celebrations (CE 62).' });
     }
-    mitre = mitreFor(day, color, opts.solemn);
-    g.push({ id: 'mitre', rule: 'CUSTOM', note: `The ${MITRE_NAMES[mitre]}. CE 60 asks only for one mitre, simple or ornate according to the celebration; this choice follows traditional custom.` });
-    g.push({ id: 'crosier', rule: 'LAW', note: 'Carried in procession within his own archdiocese (CE 59).' });
+    if (rite !== 'benediction') {
+      mitre = mitreFor(day, color, opts.solemn);
+      g.push({ id: 'mitre', rule: 'CUSTOM', note: `The ${MITRE_NAMES[mitre]}. CE 60 asks only for one mitre, simple or ornate according to the celebration; this choice follows traditional custom.` });
+      g.push({ id: 'crosier', rule: 'LAW', note: 'Carried in procession within his own archdiocese (CE 59).' });
+    }
     g.push({ id: 'ring', rule: 'LAW', note: 'Always worn (CE 58).' });
   }
 
@@ -101,8 +138,8 @@ export function vestFor(order: ClericalOrder, day: LiturgicalDay, opts: VestingO
   if (color === 'rose') notes.push('Rose is permitted on Gaudete and Laetare Sundays (GIRM 346f).');
   if (color === 'gold') notes.push('Gold may be used on more solemn days in the dioceses of the United States in place of white, red, or green.');
   if (color === 'black') notes.push('Black is permitted for the dead (GIRM 346e).');
-  if (day.id === 'good-friday') notes.push('The priest and deacon wear red vestments as for Mass, though no Mass is celebrated.');
-  if (day.id === 'holy-saturday') notes.push('No Mass is celebrated during the day; these are the vestments of the Easter Vigil.');
+  if (rite === 'mass' && day.id === 'good-friday') notes.push('The priest and deacon wear red vestments as for Mass, though no Mass is celebrated.');
+  if (rite === 'mass' && day.id === 'holy-saturday') notes.push('No Mass is celebrated during the day; these are the vestments of the Easter Vigil.');
 
-  return { order, occasion: occasionFor(day), color, colorOptions, garments: g, mitre, notes };
+  return { order, occasion: rite === 'mass' ? occasionFor(day) : RITE_NAMES[rite], color, colorOptions, garments: g, mitre, notes };
 }

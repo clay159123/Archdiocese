@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState, type Dispatch } from 'react';
-import type { AppearanceKey, ChasubleStyle, LiturgicalDay, ClericalOrder, CommissionItem, DesignKey, GameAction, GameState, LiturgicalColor } from '../types';
+import type { AppearanceKey, ChasubleStyle, LiturgicalDay, Rite, ClericalOrder, CommissionItem, DesignKey, GameAction, GameState, LiturgicalColor } from '../types';
 import { liturgicalDay } from '../engine/calendar';
 import { dn, toYMD, WEEKDAY_NAMES } from '../engine/calendar/dates';
 import { COLOR_INFO } from '../engine/liturgicalCalendar';
-import { defaultSolemn, permittedColors, vestFor } from '../engine/vestments';
+import { defaultSolemn, permittedColors, RITE_NAMES, vestFor } from '../engine/vestments';
 import {
   ALL_COLORS,
   appearanceFor,
@@ -13,7 +13,14 @@ import {
   commissionBlockedReason,
   deliveryEffects,
   designFor,
-  groupOf,
+  storageOf,
+  itemForGarment,
+  ownedCopeDesign,
+  copeStats,
+  altarStats,
+  ALTAR_KEYS,
+  PER_COLOR,
+  type Storage,
   insigniaStats,
   itemName,
   leadWeeks,
@@ -34,16 +41,27 @@ import { APPEARANCE, COLOR_MOOD, MOOD_WORD, SLOTS, type VestOption } from '../da
 import { longDate, shortDate } from '../engine/time';
 import { formatMoney } from '../engine/log';
 import VestmentFigure from './VestmentFigure';
+import AltarFigure from './AltarFigure';
 
 const ORDER_LABEL: Record<ClericalOrder, string> = { deacon: 'Deacon', priest: 'Priest', archbishop: 'You (Archbishop)' };
 const RULE_LABEL = { LAW: 'Required', CUSTOM: 'Custom', REGIONAL: 'Regional' } as const;
 /** Fabric and embroidery multiply the cost of what they're used on. */
 const MULTIPLIER_SLOTS: DesignKey[] = ['fabric', 'embroidery'];
-const GROUP_NOTE: Record<CommissionItem, string> = {
-  vestments: 'for this cleric in this color only',
+const GROUP_NOTE: Record<Storage, string> = {
+  colored: 'for this cleric in this color (the set and its cope)',
   linens: 'for this cleric, in every color',
   insignia: 'yours, in every color',
+  altar: 'for the cathedral altar, in this color',
+  veil: 'the cathedral’s, for every Benediction',
 };
+
+/** Candles at Mass: at least two; four or six on Sundays and holy days; seven when the diocesan bishop celebrates (GIRM 117). */
+function candlesFor(day: LiturgicalDay, order: ClericalOrder, rite: Rite): { n: number; why: string } {
+  if (rite === 'mass' && order === 'archbishop') return { n: 7, why: 'seven, because the diocesan bishop celebrates' };
+  if (day.weekday === 0 || day.holyDayOfObligation || day.kind === 'SOLEMNITY') return { n: 6, why: 'six, for a Sunday or holy day' };
+  if (day.kind === 'FEAST') return { n: 4, why: 'four, for a feast' };
+  return { n: 2, why: 'two, the minimum' };
+}
 
 type Mode = 'design' | 'sacristy';
 
@@ -132,6 +150,8 @@ export default function VestmentsPanel({ state, dispatch }: Props) {
   const [solemn, setSolemn] = useState(defaultSolemn(day));
   const [order, setOrder] = useState<ClericalOrder>('archbishop');
   const [step, setStep] = useState<number | null>(null);
+  const [rite, setRite] = useState<Rite>('mass');
+  const [view, setView] = useState<'vesting' | 'altar'>('vesting');
 
   useEffect(() => setDate(weekStart), [weekStart]);
   useEffect(() => {
@@ -147,16 +167,30 @@ export default function VestmentsPanel({ state, dispatch }: Props) {
   const pickable = mode === 'design' ? ALL_COLORS : sacristyColors.length ? sacristyColors : permitted;
   const wanted = color && pickable.includes(color) ? color : pickable.includes(permitted[0]) ? permitted[0] : pickable[0];
 
+  // The altar is always shown as for Mass; Benediction is always in white.
+  const shownRite: Rite = view === 'altar' ? 'mass' : rite;
+  const shownColor: LiturgicalColor = shownRite === 'benediction' ? 'white' : wanted;
   const design =
-    mode === 'design' ? designFor(state.designs, order, wanted) : ownedDesignFor(state.sacristy, order, wanted);
+    mode === 'design' ? designFor(state.designs, order, shownColor) : ownedDesignFor(state.sacristy, order, shownColor);
   const vesting = useMemo(
-    () => vestFor(order, day, { color: wanted, anyColor: true, solemn, chasubleStyle: design.chasubleCut as ChasubleStyle }),
+    () => {
+      const v = vestFor(order, day, { color: shownColor, anyColor: true, solemn, rite: shownRite, chasubleStyle: design.chasubleCut as ChasubleStyle });
+      // From the sacristy: without a cope in this color, the priest presides in alb and stole.
+      if (mode === 'sacristy' && !ownedCopeDesign(state.sacristy, order, v.color)) v.garments = v.garments.filter((g) => g.id !== 'cope');
+      return v;
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [date, wanted, solemn, order, design.chasubleCut],
+    [date, shownColor, solemn, order, design.chasubleCut, shownRite, mode, state.sacristy],
   );
+  const copeDesign = mode === 'sacristy' ? ownedCopeDesign(state.sacristy, order, vesting.color) ?? undefined : undefined;
   const sacristyNote =
     mode === 'sacristy'
-      ? permitted.filter((c) => !owned.includes(c)).map((c) => `The sacristy has no ${COLOR_INFO[c].name.toLowerCase()} vestments for the ${order}, so ${c} can't be worn.`)
+      ? [
+          ...permitted.filter((c) => !owned.includes(c)).map((c) => `The sacristy has no ${COLOR_INFO[c].name.toLowerCase()} vestments for the ${order}, so ${c} can't be worn.`),
+          ...(rite !== 'mass' && !(order === 'deacon' && rite === 'vespers') && !ownedCopeDesign(state.sacristy, order, vesting.color)
+            ? [`The sacristy has no ${COLOR_INFO[vesting.color].name.toLowerCase()} cope for the ${order}, so he presides in alb and stole.`]
+            : []),
+        ]
       : [];
   const garments = vesting.garments;
   const total = garments.length;
@@ -205,9 +239,17 @@ export default function VestmentsPanel({ state, dispatch }: Props) {
         </span>
         <span>
           {ORDER_IDS.map((o) => (
-            <button key={o} className={o === order ? 'active' : ''} onClick={() => setOrder(o)}>{ORDER_LABEL[o]}</button>
+            <button key={o} className={o === order && view === 'vesting' ? 'active' : ''} onClick={() => { setOrder(o); setView('vesting'); }}>{ORDER_LABEL[o]}</button>
           ))}
+          <button className={view === 'altar' ? 'active' : ''} onClick={() => setView('altar')}>The altar</button>
         </span>
+        {view === 'vesting' && (
+          <span>
+            {(Object.keys(RITE_NAMES) as Rite[]).map((r) => (
+              <button key={r} className={r === rite ? 'active' : ''} onClick={() => { setRite(r); setStep(null); }}>{RITE_NAMES[r]}</button>
+            ))}
+          </span>
+        )}
       </div>
       <div className="vest-controls">
         <span>
@@ -223,7 +265,22 @@ export default function VestmentsPanel({ state, dispatch }: Props) {
           <input type="checkbox" checked={solemn} onChange={(e) => setSolemn(e.target.checked)} /> Solemn (stational) Mass
         </label>
       </div>
-      <SolemnTip day={day} solemn={solemn} order={order} />
+      {rite === 'mass' && view === 'vesting' && <SolemnTip day={day} solemn={solemn} order={order} />}
+      {rite !== 'mass' && view === 'vesting' && (
+        <div className="solemn-tip">
+          {rite === 'vespers' ? (
+            <>
+              <strong>Solemn Vespers.</strong> The bishop presides in the cope with mitre and crosier (CE 192); a priest may wear the
+              cope over the alb, and a deacon who presides wears the stole (GILOTH 255). Copes are in the color of the day.
+            </>
+          ) : (
+            <>
+              <strong>Exposition and Benediction.</strong> Always in white. The priest or deacon wears alb and stole, and for the
+              blessing a white cope and the humeral veil, holding the monstrance through the veil (HCWEOM 92; c. 943).
+            </>
+          )}
+        </div>
+      )}
       {mode === 'design' && (
         <div className="copy-row muted">
           Each cleric has his own design in each color.{' '}
@@ -239,7 +296,19 @@ export default function VestmentsPanel({ state, dispatch }: Props) {
       <div className="vest-workspace">
         <aside className="vest-stage">
           <div className="vest-stage-figure">
-            <VestmentFigure vesting={vesting} design={design} appearance={appearanceFor(state.designs, order)} step={Math.min(s, total)} highlight={current?.id ?? null} />
+            {view === 'altar' ? (
+              <AltarFigure color={vesting.color} design={design} candles={candlesFor(day, order, 'mass').n} />
+            ) : (
+              <VestmentFigure
+                vesting={vesting}
+                design={design}
+                copeDesign={copeDesign}
+                arms={state.arms}
+                appearance={appearanceFor(state.designs, order)}
+                step={Math.min(s, total)}
+                highlight={current?.id ?? null}
+              />
+            )}
           </div>
           <div className="vest-stage-stats">
             <div className="stage-caption">
@@ -248,13 +317,28 @@ export default function VestmentsPanel({ state, dispatch }: Props) {
                 {' '}&middot; {s === 0 ? 'clerical dress' : current ? `step ${s} of ${total}: ${GARMENTS[current.id].name}` : 'fully vested'}
               </span>
             </div>
-            <StatLine name={`${colorName} vestments`} label="Fit" stats={vestmentStats(order, design, vesting.color)} />
-            <StatLine name="Alb and linens" stats={linenStats(design)} />
-            {order === 'archbishop' && <StatLine name="Insignia" stats={insigniaStats(design)} />}
+            {view === 'altar' ? (
+              <>
+                <StatLine name={`${colorName} altar`} label="Fit" stats={altarStats(design, vesting.color)} />
+                <div className="muted small">Candles: {candlesFor(day, order, 'mass').why} (GIRM 117).</div>
+              </>
+            ) : (
+              <>
+                <StatLine name={`${colorName} vestments`} label="Fit" stats={vestmentStats(order, design, vesting.color)} />
+                {garments.some((g) => g.id === 'cope') && <StatLine name={`${colorName} cope`} label="Fit" stats={copeStats(copeDesign ?? design, vesting.color)} />}
+                <StatLine name="Alb and linens" stats={linenStats(design)} />
+                {order === 'archbishop' && <StatLine name="Insignia" stats={insigniaStats(design)} />}
+              </>
+            )}
           </div>
         </aside>
 
-        <div className="vest-steps">
+        {view === 'altar' && (
+          <div className="vest-steps">
+            <AltarPanel state={state} dispatch={dispatch} color={vesting.color} mode={mode} />
+          </div>
+        )}
+        <div className="vest-steps" hidden={view === 'altar'}>
           <div className="step-chips">
             <button className={s === 0 ? 'active' : ''} onClick={() => go(0)}>Clerical dress</button>
             {garments.map((g, i) => (
@@ -326,8 +410,8 @@ export default function VestmentsPanel({ state, dispatch }: Props) {
               <p>{current.note}</p>
 
               {mode === 'sacristy' && slotsFor(order, current.id).length > 0 && (() => {
-                const item = groupOf(slotsFor(order, current.id)[0]);
-                const o = ownedFor(state.sacristy, item, order, vesting.color);
+                const item = itemForGarment(current.id);
+                const o = item ? ownedFor(state.sacristy, item, order, vesting.color) : undefined;
                 return (
                   <p className="no-choice">
                     In the sacristy: {o ? <>{o.label} (beauty {o.beauty}{o.acquired !== null ? `, acquired ${shortDate(o.acquired)}` : ''})</> : 'nothing'}.
@@ -335,7 +419,7 @@ export default function VestmentsPanel({ state, dispatch }: Props) {
                 );
               })()}
 
-              {mode === 'design' && slotsFor(order, current.id).some((k) => groupOf(k) === 'vestments') && (
+              {mode === 'design' && slotsFor(order, current.id).some((k) => storageOf(k) === 'colored') && (
                 <div className="season-tip">
                   <strong>Designing for {colorName.toLowerCase()}</strong> <span className="muted">({SEASON[vesting.color].when})</span>
                   <div>{SEASON[vesting.color].tip}</div>
@@ -350,7 +434,7 @@ export default function VestmentsPanel({ state, dispatch }: Props) {
                   const slot = SLOTS[key];
                   return (
                     <div key={key} className="choice-slot">
-                      <h4>{slot.label} <span className="slot-scope">{GROUP_NOTE[groupOf(key)]}</span></h4>
+                      <h4>{slot.label} <span className="slot-scope">{GROUP_NOTE[storageOf(key)]}</span></h4>
                       <div className="muted slot-help">{slot.help}</div>
                       <div className="option-grid">
                         {optionsFor(order, key).map((opt) => (
@@ -385,7 +469,7 @@ export default function VestmentsPanel({ state, dispatch }: Props) {
 
           {s === total + 1 && (
             <div className="step-panel">
-              {mode === 'design' && <CommissionPanel state={state} dispatch={dispatch} order={order} color={vesting.color} />}
+              {mode === 'design' && <CommissionPanel state={state} dispatch={dispatch} order={order} color={vesting.color} items={commissionItems(order)} />}
               <SacristyOverview state={state} />
             </div>
           )}
@@ -431,27 +515,33 @@ function SolemnTip({ day, solemn, order }: { day: LiturgicalDay; solemn: boolean
   );
 }
 
-function CommissionPanel({ state, dispatch, order, color }: Props & { order: ClericalOrder; color: LiturgicalColor }) {
+function commissionItems(order: ClericalOrder): CommissionItem[] {
+  return order === 'archbishop' ? ['vestments', 'cope', 'linens', 'insignia', 'veil'] : ['vestments', 'cope', 'linens', 'veil'];
+}
+
+function CommissionPanel({ state, dispatch, order, color, items, intro = true }: Props & { order: ClericalOrder; color: LiturgicalColor; items: CommissionItem[]; intro?: boolean }) {
   const design = designFor(state.designs, order, color);
-  const items: CommissionItem[] = order === 'archbishop' ? ['vestments', 'linens', 'insignia'] : ['vestments', 'linens'];
   const contents: Record<CommissionItem, string> = {
     vestments:
       order === 'deacon' ? 'Dalmatic and stole.' : order === 'priest' ? 'Chasuble and stole.' : 'Chasuble, dalmatic (worn beneath it at solemn Masses), and stole.',
+    cope: 'A cope in this color, matching the set, for Vespers, processions, and (in white) Benediction.',
     linens: 'Alb, amice, and cincture. Linens are white whatever the color of the day.',
     insignia: 'Mitres (simple, gold-embroidered, and precious, in your chosen shape), crosier, pectoral cross, and ring.',
+    veil: 'The humeral veil for Benediction, always white. One for the cathedral.',
+    altar: 'Frontal, chalice veil, and burse in this color for the cathedral altar.',
   };
   return (
     <div>
-      <h3>Commission for the cathedral</h3>
-      <p>
+      {intro && <h3>Commission for the cathedral</h3>}
+      {intro && <p>
         Order this design from a vestment maker. You pay when you order; the work takes weeks for machine embroidery and months
         for hand goldwork, and arrives on a later week. Ordering doesn&rsquo;t use your weekly decision. When it arrives, if it is
         more beautiful than what the sacristy has, Faith and cathedral attendance rise; more for colors worn often (green and white)
         than for rarely used ones (rose, black).
-      </p>
+      </p>}
       <div className="commission-list">
         {items.map((item) => {
-          const c = item === 'vestments' ? color : undefined;
+          const c = PER_COLOR.includes(item) ? color : undefined;
           const stats = statsFor(item, order, design, color);
           const owned = ownedFor(state.sacristy, item, order, c);
           const fx = deliveryEffects(state, item, order, c, stats.beauty);
@@ -460,7 +550,7 @@ function CommissionPanel({ state, dispatch, order, color }: Props & { order: Cle
           return (
             <div key={item} className="commission-card">
               <strong>
-                {item === 'vestments' && <Swatch color={color} />} {itemName(item, order, c).replace(/^./, (x) => x.toUpperCase())}
+                {c && <Swatch color={c} />} {itemName(item, order, c).replace(/^./, (x) => x.toUpperCase())}
               </strong>
               <div className="muted">{contents[item]}</div>
               <div className="muted">Now: {owned ? `${owned.label} (beauty ${owned.beauty})` : 'none in the sacristy'}</div>
@@ -518,11 +608,45 @@ function SacristyOverview({ state }: { state: GameState }) {
                 <td title={sacristy.linens[o]?.label}>{sacristy.linens[o]?.beauty ?? '–'}</td>
               </tr>
             ))}
+            {ORDER_IDS.map((o) => (
+              <tr key={`cope-${o}`} className="cope-row">
+                <th>{ORDER_LABEL[o].replace('You (Archbishop)', 'Your')} cope</th>
+                {ALL_COLORS.map((c) => {
+                  const v = sacristy.copes[colorKey(o, c)];
+                  const p = sacristy.pending.find((q) => q.item === 'cope' && q.order === o && q.color === c);
+                  return (
+                    <td key={c} title={v ? v.label : 'None'}>
+                      {v ? v.beauty : '–'}
+                      {p && <span title={`On order, due ${shortDate(p.due)}`}> ⏳</span>}
+                    </td>
+                  );
+                })}
+                <td />
+              </tr>
+            ))}
+            <tr className="altar-row">
+              <th>Altar</th>
+              {ALL_COLORS.map((c) => {
+                const v = sacristy.altar[c];
+                const p = sacristy.pending.find((q) => q.item === 'altar' && q.color === c);
+                return (
+                  <td key={c} title={v ? v.label : 'None'}>
+                    {v ? v.beauty : '–'}
+                    {p && <span title={`On order, due ${shortDate(p.due)}`}> ⏳</span>}
+                  </td>
+                );
+              })}
+              <td />
+            </tr>
           </tbody>
         </table>
       </div>
-      <div className="muted small">Numbers are beauty, out of 10. ⏳ = on order.</div>
-      <p>Your insignia: {sacristy.insignia.label} <span className="muted">(beauty {sacristy.insignia.beauty})</span></p>
+      <div className="muted small">Numbers are beauty or fit for the color, out of 10. ⏳ = on order.</div>
+      <p>
+        Your insignia: {sacristy.insignia.label} <span className="muted">(beauty {sacristy.insignia.beauty})</span>
+        <br />
+        Humeral veil: {sacristy.veil?.label ?? 'none'} {sacristy.veil && <span className="muted">(beauty {sacristy.veil.beauty})</span>}
+      </p>
 
       <h4>On order</h4>
       {sacristy.pending.length === 0 ? (
@@ -538,6 +662,46 @@ function SacristyOverview({ state }: { state: GameState }) {
             </li>
           ))}
         </ul>
+      )}
+    </div>
+  );
+}
+
+function AltarPanel({ state, dispatch, color, mode }: Props & { color: LiturgicalColor; mode: Mode }) {
+  const design = designFor(state.designs, 'archbishop', color);
+  const owned = state.sacristy.altar[color];
+  return (
+    <div className="step-panel">
+      <h3>The cathedral altar in {COLOR_INFO[color].name.toLowerCase()}</h3>
+      <p>
+        The altar is covered with at least one white cloth (GIRM 304), with a crucifix on or near it (GIRM 308) and candles
+        (GIRM 117). A frontal (antependium) in the color of the day is a permitted custom. The chalice waits on the credence table,
+        covered with a veil of the day&rsquo;s color or white (GIRM 118).
+      </p>
+      {mode === 'sacristy' ? (
+        <p className="no-choice">In the sacristy: {owned ? `${owned.label} (fit ${owned.beauty})` : 'nothing in this color; the white cloth alone is used'}.</p>
+      ) : (
+        <>
+          <div className="season-tip">
+            <strong>Designing for {COLOR_INFO[color].name.toLowerCase()}</strong> <span className="muted">({SEASON[color].when})</span>
+            <div>{SEASON[color].tip}</div>
+            <div className="muted small">The altar is what the whole congregation looks at, so a fitting frontal counts for more than any one vestment.</div>
+          </div>
+          {ALTAR_KEYS.map((key) => (
+            <div key={key} className="choice-slot">
+              <h4>{SLOTS[key].label} <span className="slot-scope">{GROUP_NOTE.altar}</span></h4>
+              <div className="muted slot-help">{SLOTS[key].help}</div>
+              <div className="option-grid">
+                {SLOTS[key].options.map((opt) => (
+                  <OptionCard key={opt.id} slot={key} color={color} opt={opt} selected={design[key] === opt.id}
+                    onPick={() => dispatch({ type: 'SET_DESIGN', order: 'archbishop', color, key, value: opt.id })} />
+                ))}
+              </div>
+            </div>
+          ))}
+          <h4>Order for the cathedral</h4>
+          <CommissionPanel state={state} dispatch={dispatch} order="archbishop" color={color} items={['altar']} intro={false} />
+        </>
       )}
     </div>
   );

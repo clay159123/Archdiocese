@@ -14,6 +14,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return action.state;
     case 'SET_DESIGN':
       return setDesign(state, action.order, action.color, action.key, action.value);
+    case 'SET_ARMS':
+      return { ...state, arms: { ...state.arms, ...action.arms } };
     case 'SET_APPEARANCE':
       return setAppearance(state, action.order, action.key, action.value);
     case 'COPY_DESIGN':

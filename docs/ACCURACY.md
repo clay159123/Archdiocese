@@ -91,3 +91,10 @@ and it will be fixed and cited.
   and crosier)
 - The exact occasions on which the Metropolitan wears the pallium (the game uses Sundays, solemnities,
   and feasts, adjustable with the "Solemn" setting)
+- Paragraph numbers to confirm: Ceremonial of Bishops 192 (bishop at Vespers in cope, mitre, crosier), General
+  Instruction of the Liturgy of the Hours 255 (stole and cope for the presider), *Holy Communion and Worship of the
+  Eucharist outside Mass* 92 (white cope and humeral veil for Benediction)
+- Whether the bishop removes the zucchetto before the Blessed Sacrament exposed (the game removes it)
+- Altar candles in the game: six on Sundays and holy days, four on feasts, two otherwise, seven when the archbishop
+  celebrates; GIRM 117 sets only the minimum (two) and the options (four, six, seven)
+

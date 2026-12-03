@@ -106,6 +106,10 @@ export const SLOTS: Record<DesignKey, ChoiceSlot> = {
       o('cross', 'Cross', 150, 7, 7, 'A simple cross.'),
       o('sacred-heart', 'Sacred Heart', 400, 7, 7, 'The Heart of Jesus, crowned with thorns and surmounted by a cross.'),
       o('marian', 'Marian monogram', 300, 7, 7, 'The letter M beneath a cross: the Blessed Virgin at the foot of the Cross.'),
+      {
+        ...o('arms', 'Your coat of arms', 500, 7, 7, 'Your arms as Archbishop, embroidered on the front. Designed in the Coat of Arms tab.'),
+        onlyFor: ['archbishop'],
+      },
     ],
   },
   embroidery: {
@@ -221,6 +225,67 @@ export const SLOTS: Record<DesignKey, ChoiceSlot> = {
       { ...o('red', 'Red silk', 150, 7.5, 6, 'A red silk lining under the lace, traditionally a prelate’s.', 'Traditionally only for bishops and cardinals.'), onlyFor: ['archbishop'] },
     ],
   },
+  copeHood: {
+    key: 'copeHood',
+    label: 'Cope hood (on the back)',
+    help: 'The hood or shield hanging at the back of the cope, often richly embroidered. Shown in the small back view.',
+    options: [
+      o('shield', 'Gothic shield', 900, 7, 7, 'A flat, pointed shield, the descendant of the medieval hood, embroidered with a scene or symbol.'),
+      o('round', 'Rounded (Roman)', 800, 7, 7, 'A broad rounded shield, often edged with fringe, in the Roman manner.'),
+      o('hood', 'True hood', 600, 7, 7, 'A soft hood that could be raised, as on early copes. Simple and monastic.'),
+      { ...o('arms', 'Shield with your arms', 1200, 7, 7, 'A shield embroidered with your coat of arms.'), onlyFor: ['archbishop'] },
+    ],
+  },
+  morse: {
+    key: 'morse',
+    label: 'Morse (clasp)',
+    help: 'The clasp that holds the cope closed across the chest.',
+    options: [
+      o('cloth', 'Cloth band', 60, 7, 6, 'A band of the same fabric, fastened with hooks.'),
+      o('silver', 'Silver clasp', 900, 7, 9, 'A worked silver clasp.'),
+      o('gilt', 'Gilt and enamel', 2200, 8, 9, 'A gilt clasp set with enamel, in the medieval manner.'),
+    ],
+  },
+  veilStyle: {
+    key: 'veilStyle',
+    label: 'Humeral veil',
+    help: 'White silk, worn over the shoulders; the minister holds the monstrance through it, so that it is Christ, not the minister, who blesses.',
+    options: [
+      o('plain', 'Plain silk with a cross', 300, 6, 7, 'White silk with a small embroidered cross at the center.'),
+      o('ihs', 'Embroidered IHS', 600, 7, 7, 'The Holy Name embroidered at the center, with a simple border.'),
+      o('goldwork', 'Goldwork rays', 2400, 8, 8, 'A monstrance with rays in hand goldwork, and gold borders.'),
+    ],
+  },
+  frontal: {
+    key: 'frontal',
+    label: 'Altar frontal',
+    help: 'The altar must be covered with at least one white cloth (GIRM 304). A frontal (antependium) in the color of the day is a permitted custom, and very visible.',
+    options: [
+      o('none', 'White cloth only', 0, 6, 8, 'The white altar cloth hanging over the front, with no colored frontal.'),
+      o('plain', 'Plain frontal', 900, 7, 7, 'A frontal in the color of the day, edged with a simple band.'),
+      o('paneled', 'Paneled frontal', 1800, 7, 7, 'Divided into panels by orphreys, with a cross at the center.'),
+      o('embroidered', 'Embroidered frontal', 5200, 8, 8, 'Richly embroidered in goldwork with a central symbol.'),
+    ],
+  },
+  chaliceVeil: {
+    key: 'chaliceVeil',
+    label: 'Chalice veil',
+    help: 'The chalice is covered with a veil, which may be of the color of the day or white (GIRM 118).',
+    options: [
+      o('color', 'Color of the day', 150, 7, 7, 'Matching the vestments, with a small cross.'),
+      o('white', 'White', 120, 7, 7, 'White, which may be used in any season.'),
+      o('lace', 'White with lace', 260, 7, 5, 'White silk edged with lace.'),
+    ],
+  },
+  burse: {
+    key: 'burse',
+    label: 'Burse',
+    help: 'A stiff square case for the corporal, laid on the veiled chalice. A custom, not required.',
+    options: [
+      o('none', 'None', 0, 6, 8, 'The corporal is carried folded.'),
+      o('matching', 'Matching burse', 140, 7, 7, 'A burse matching the chalice veil, with a cross.'),
+    ],
+  },
   ring: {
     key: 'ring',
     label: 'Episcopal ring',
@@ -241,11 +306,16 @@ const MOOD: Partial<Record<DesignKey, Record<string, number>>> = {
   stoleShape: { straight: 0, spade: 0 },
   fabric: { damask: 0.5, brocade: 2, moire: 1, wool: -2, polyester: 0 },
   orphrey: { 'y-cross': 0, column: -1, 'latin-cross': 0.5, tau: -0.5, none: -2 },
-  symbol: { none: -1.5, ihs: 0.5, 'chi-rho': 0.5, cross: -0.5, 'sacred-heart': 1.5, marian: 1 },
+  symbol: { none: -1.5, ihs: 0.5, 'chi-rho': 0.5, cross: -0.5, 'sacred-heart': 1.5, marian: 1, arms: 1 },
   embroidery: { machine: 0, applique: 0, goldwork: 2 },
   orphreyColor: { gold: 1.5, silver: 0, contrast: 0.5, tonal: -1.5 },
   edging: { none: -1.5, cord: 0, galloon: 1, fringe: 2 },
   stoleEnds: { fringe: 1, tassel: 0, plain: -1 },
+  copeHood: { shield: 0.5, round: 1, hood: -1.5, arms: 1 },
+  morse: { cloth: -1, silver: 0, gilt: 1.5 },
+  frontal: { none: -2, plain: -0.5, paneled: 0.5, embroidered: 2 },
+  chaliceVeil: { color: 0, white: 0, lace: 1.5 },
+  burse: { none: -1, matching: 0.5 },
 };
 for (const [key, moods] of Object.entries(MOOD)) {
   for (const opt of SLOTS[key as DesignKey].options) opt.mood = moods![opt.id] ?? 0;
@@ -276,6 +346,12 @@ export const DEFAULT_DESIGN: VestmentDesign = {
   edging: 'none',
   stoleEnds: 'fringe',
   laceUnderlay: 'none',
+  copeHood: 'shield',
+  morse: 'cloth',
+  veilStyle: 'plain',
+  frontal: 'none',
+  chaliceVeil: 'color',
+  burse: 'none',
 };
 
 // ---------- Appearance (cosmetic, no stats) ----------

@@ -31,7 +31,10 @@ color is worn). A sacristy view shows what is actually worn on any day.
 Colored vestments are scored for *fit* to their color (splendor for white and gold, restraint for violet and
 black, dignity for green; GIRM 305, 313), so no single design is best; tips explain what suits each color.
 Also: orphrey color, edging and fringe, stole ends, lace linings, and each cleric's appearance.
-**Next:** wear and retirement, blessing, parish sacristies, choir and street dress.
+**Done (3c):** Solemn Vespers and Benediction (cope, humeral veil, monstrance); copes with hood and morse; the
+altar (frontal, chalice veil, burse, crucifix, candles per GIRM 117); the Coat of Arms tab (archbishop's
+achievement, impaled with the see, rule of tincture, blazon), embroiderable on your chasuble and cope.
+**Next:** wear and retirement, blessing, choosing among sets, parish sacristies, choir and street dress.
 
 Paper-doll figures; every Ordinary Form vestment and bishop's insignia; correct colors by day;
 the vestment customizer (cut, fabric, orphreys, embroidery, lace); sacristy inventories,
