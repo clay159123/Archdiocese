@@ -36,7 +36,11 @@ altar (frontal, chalice veil, burse, crucifix, candles per GIRM 117); the Coat o
 achievement, impaled with the see, rule of tincture, blazon), embroiderable on your chasuble and cope.
 **Done (3d):** lavish, standard, and plain sets for each color (vestments, copes, altar), chosen automatically by
 the rank of the day, with the nearest set used when one is missing; tips show which colors and sets each choice suits.
-**Next:** wear and retirement, blessing, parish sacristies, choir and street dress.
+**Done (3e):** set styles: one design per set (lavish, standard, plain) shared by every color, cleric, cope, and altar,
+with optional changes for one color or one cleric; grandeur by rank (archbishop richer, deacon simpler); style presets
+(Gothic Revival, Roman, Simple, Recommended for each season).
+**Next (streamlining):** order whole sets at once; the sacristy planner; vestment makers and unlocks in release mode.
+**Later:** wear and retirement, blessing, parish sacristies, choir and street dress.
 **Later:** scheduling the cathedral's liturgies (e.g. weekly Vespers or Benediction), with effects on Faith.
 
 Paper-doll figures; every Ordinary Form vestment and bishop's insignia; correct colors by day;

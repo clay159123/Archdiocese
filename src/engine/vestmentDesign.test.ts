@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createStartingState } from '../data/startingState';
 import { gameReducer } from './reducer';
-import { colorKey, designFor, leadWeeks, NO_CHOICE, ownedDesignFor, resolveTier, slotsFor, tierFor, tierUsage, vestmentStats } from './vestmentDesign';
+import { colorKey, designFor, leadWeeks, NO_CHOICE, ownedDesignFor, resolveTier, slotsFor, sourceOf, tierFor, tierUsage, vestmentStats } from './vestmentDesign';
 import { DEFAULT_DESIGN, SLOTS } from '../data/vestments/options';
 import { vestFor } from './vestments';
 import { liturgicalDay } from './calendar';
@@ -251,5 +251,46 @@ describe('starting sets', () => {
     expect(s.sacristy.colored[colorKey('priest', 'green', 'standard')]).toBeDefined();
     // Still used on violet Sundays until a lavish set is bought.
     expect(resolveTier(s.sacristy, 'vestments', 'priest', 'violet', 'lavish')).toBe('plain');
+  });
+});
+
+describe('set styles, overrides, rank, and presets', () => {
+  const sd = (s: GameState, scope: 'style' | 'color' | 'cleric', order: 'deacon' | 'priest' | 'archbishop', color: 'white' | 'violet' | 'green', key: DesignKey, value: string) =>
+    gameReducer(s, { type: 'SET_DESIGN', tier: 'standard', order, color, key, value, scope });
+
+  it('applies the set style to every color and cleric, with overrides on top', () => {
+    let s = sd(createStartingState(1), 'style', 'priest', 'white', 'fabric', 'damask');
+    for (const o of ['deacon', 'priest', 'archbishop'] as const) for (const c of ['white', 'green', 'red'] as const) {
+      expect(designFor(s.designs, o, c, 'standard').fabric).toBe('damask');
+    }
+    s = sd(s, 'color', 'priest', 'green', 'fabric', 'wool');
+    expect(designFor(s.designs, 'deacon', 'green', 'standard').fabric).toBe('wool');
+    expect(designFor(s.designs, 'deacon', 'white', 'standard').fabric).toBe('damask');
+    s = sd(s, 'cleric', 'priest', 'green', 'fabric', 'moire');
+    expect(designFor(s.designs, 'priest', 'green', 'standard').fabric).toBe('moire');
+    expect(designFor(s.designs, 'deacon', 'green', 'standard').fabric).toBe('wool');
+    s = gameReducer(s, { type: 'CLEAR_OVERRIDE', order: 'priest', color: 'green', tier: 'standard', key: 'fabric', level: 'cleric' });
+    expect(designFor(s.designs, 'priest', 'green', 'standard').fabric).toBe('wool');
+    s = gameReducer(s, { type: 'CLEAR_OVERRIDE', order: 'priest', color: 'green', tier: 'standard', key: 'fabric', level: 'color' });
+    expect(designFor(s.designs, 'priest', 'green', 'standard').fabric).toBe('damask');
+  });
+
+  it('makes the archbishop a step richer and the deacon a step simpler', () => {
+    let s = sd(createStartingState(1), 'style', 'priest', 'white', 'embroidery', 'applique');
+    s = sd(s, 'style', 'priest', 'white', 'edging', 'cord');
+    expect(designFor(s.designs, 'priest', 'white', 'standard')).toMatchObject({ embroidery: 'applique', edging: 'cord' });
+    expect(designFor(s.designs, 'archbishop', 'white', 'standard')).toMatchObject({ embroidery: 'goldwork', edging: 'galloon' });
+    expect(designFor(s.designs, 'deacon', 'white', 'standard')).toMatchObject({ embroidery: 'applique', edging: 'none' });
+    expect(sourceOf(s.designs, 'archbishop', 'white', 'standard', 'embroidery')).toBe('rank');
+  });
+
+  it('applies presets, and the recommended one scores well everywhere', () => {
+    let s = gameReducer(createStartingState(1), { type: 'APPLY_PRESET', preset: 'roman' });
+    expect(designFor(s.designs, 'priest', 'violet', 'plain').chasubleCut).toBe('roman');
+    s = gameReducer(s, { type: 'APPLY_PRESET', preset: 'recommended' });
+    for (const [c, t] of [['violet', 'plain'], ['violet', 'lavish'], ['white', 'lavish'], ['green', 'standard']] as const) {
+      const fit = vestmentStats('priest', designFor(s.designs, 'priest', c, t), c, t).beauty;
+      expect(fit).toBeGreaterThan(6.5);
+    }
   });
 });

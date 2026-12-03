@@ -37,7 +37,7 @@ export function createStartingState(seed: number = Date.now()): GameState {
     ],
     nextLogId: 1,
     rngSeed: seed >>> 0,
-    designs: { colored: {}, linens: {}, insignia: {} },
+    designs: { colored: {}, linens: {}, insignia: {}, styles: {}, colorOverrides: {}, layout: 2 },
     sacristy: startingSacristy(),
     arms: { ...DEFAULT_ARMS },
   };

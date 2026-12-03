@@ -160,7 +160,9 @@ export type GameAction =
   | { type: 'ADVANCE'; mode: AdvanceMode }
   | { type: 'TAKE_ACTION'; action: ActionType; parishId?: string }
   | { type: 'LOAD'; state: GameState }
-  | { type: 'SET_DESIGN'; order: ClericalOrder; color: LiturgicalColor; tier: Tier; key: DesignKey; value: string }
+  | { type: 'SET_DESIGN'; order: ClericalOrder; color: LiturgicalColor; tier: Tier; key: DesignKey; value: string; scope?: DesignScope }
+  | { type: 'CLEAR_OVERRIDE'; order: ClericalOrder; color: LiturgicalColor; tier: Tier; key: DesignKey; level: 'color' | 'cleric' }
+  | { type: 'APPLY_PRESET'; preset: PresetId }
   | { type: 'SET_ARMS'; arms: Partial<Arms> }
   // Test mode only
   | { type: 'TEST_ADD_FUNDS'; amount: number }
@@ -303,12 +305,26 @@ export type AltarKey = `${LiturgicalColor}:${Tier}`;
  * Designs are kept separately for each cleric and, for colored vestments, each color.
  * Each holds only the choices for its own group of keys.
  */
+/**
+ * Where a design change goes: the set style (one per tier, for every color, cleric, cope, and altar),
+ * an override for one color, or an override for one cleric in one color.
+ */
+export type DesignScope = 'style' | 'color' | 'cleric';
+export type PresetId = 'gothic' | 'roman' | 'simple' | 'recommended';
+
 export interface DesignBook {
+  /** The set styles: lavish, standard, and plain. */
+  styles?: Partial<Record<Tier, Partial<VestmentDesign>>>;
+  /** Changes for one color of a set (vestments, cope, and altar), e.g. "violet:plain". */
+  colorOverrides?: Partial<Record<AltarKey, Partial<VestmentDesign>>>;
+  /** Changes for one cleric in one color and set (the most specific layer). */
   colored: Partial<Record<ColorKey, Partial<VestmentDesign>>>;
   linens: Partial<Record<ClericalOrder, Partial<VestmentDesign>>>;
   insignia: Partial<VestmentDesign>;
-  /** Altar frontal, chalice veil, and burse, for each color. */
+  /** No longer used (altar designs are part of the set styles and color overrides); kept for old saves. */
   altar?: Partial<Record<AltarKey, Partial<VestmentDesign>>>;
+  /** 2 once designs use set styles. */
+  layout?: number;
   /** The humeral veil (always white). */
   veil?: Partial<VestmentDesign>;
   /** Whether the deacon shown is a permanent or transitional deacon. */

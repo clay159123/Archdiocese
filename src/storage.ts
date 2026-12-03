@@ -18,12 +18,16 @@ export function loadGame(): GameState | null {
     if (parsed.version !== 2 || !Array.isArray(parsed.parishes)) return null;
     // Older saves: no designs yet, or one design shared by everyone (Dec 2026).
     const { vestmentDesign, ...rest } = parsed;
-    const designs = parsed.designs ?? bookFrom({ ...DEFAULT_DESIGN, ...vestmentDesign });
+    const oldBook = parsed.designs ?? bookFrom({ ...DEFAULT_DESIGN, ...vestmentDesign });
+    // Designs from before set styles (Dec 2026) start fresh; vestments already owned are kept.
+    const designs = oldBook.layout === 2
+      ? oldBook
+      : { ...oldBook, colored: {}, altar: {}, styles: {}, colorOverrides: {}, layout: 2 };
     const sacristy = parsed.sacristy?.colored ? parsed.sacristy : startingSacristy();
     return {
       ...rest,
       // Saves from before lavish, standard, and plain sets: what they had becomes the standard set.
-      designs: { ...designs, colored: withTier(designs.colored), altar: withTier(designs.altar) },
+      designs: { ...designs, colored: withTier(designs.colored) },
       arms: { ...DEFAULT_ARMS, ...parsed.arms },
       sacristy: refreshStarter({
         ...sacristy,

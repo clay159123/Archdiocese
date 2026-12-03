@@ -2,7 +2,7 @@ import type { GameAction, GameState } from '../types';
 import { createStartingState } from '../data/startingState';
 import { advance } from './simulation';
 import { applyAction } from './actions';
-import { commission, copyDesign, deliverOne, rushOrder, setAppearance, setDesign } from './vestmentDesign';
+import { applyPreset, clearOverride, commission, copyDesign, deliverOne, rushOrder, setAppearance, setDesign } from './vestmentDesign';
 import { addLog, formatMoney } from './log';
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
@@ -14,7 +14,11 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'LOAD':
       return action.state;
     case 'SET_DESIGN':
-      return setDesign(state, action.order, action.color, action.tier, action.key, action.value);
+      return setDesign(state, action.order, action.color, action.tier, action.key, action.value, action.scope);
+    case 'CLEAR_OVERRIDE':
+      return clearOverride(state, action.order, action.color, action.tier, action.key, action.level);
+    case 'APPLY_PRESET':
+      return applyPreset(state, action.preset);
     case 'TEST_ADD_FUNDS':
       return addLog(
         { ...state, resources: { ...state.resources, treasury: state.resources.treasury + action.amount } },

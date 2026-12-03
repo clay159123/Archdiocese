@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type Dispatch } from 'react';
-import type { AppearanceKey, ChasubleStyle, LiturgicalDay, OwnedVestments, PendingCommission, Rite, Tier, ClericalOrder, CommissionItem, DesignKey, GameAction, GameState, LiturgicalColor } from '../types';
+import type { AppearanceKey, ChasubleStyle, DesignScope, LiturgicalDay, PresetId, OwnedVestments, PendingCommission, Rite, Tier, ClericalOrder, CommissionItem, DesignKey, GameAction, GameState, LiturgicalColor } from '../types';
 import { liturgicalDay } from '../engine/calendar';
 import { dn, toYMD, WEEKDAY_NAMES } from '../engine/calendar/dates';
 import { COLOR_INFO } from '../engine/liturgicalCalendar';
@@ -10,6 +10,10 @@ import {
   fitFor,
   tierFor,
   resolveTier,
+  PRESETS,
+  RANK_SHIFT,
+  sourceOf,
+  overrideCount,
   tierUsage,
   TIERS,
   TIER_NAME,
@@ -93,9 +97,10 @@ function bestChoices(color: LiturgicalColor, tier: Tier, keys: DesignKey[], orde
     .filter((k) => !TASTE.includes(k) && SLOTS[k].options.some((o) => o.mood !== undefined))
     .map((k) => {
       const opts = SLOTS[k].options.filter((o) => !o.onlyFor || o.onlyFor.includes(order));
-      const top = Math.max(...opts.map((o) => fitFor(o, color, tier)));
+      const shift = storageOf(k) === 'colored' ? RANK_SHIFT[order] : 0;
+      const top = Math.max(...opts.map((o) => fitFor(o, color, tier, shift)));
       // Ties are all listed.
-      const best = opts.filter((o) => fitFor(o, color, tier) >= top - 0.05).map((o) => o.label.toLowerCase());
+      const best = opts.filter((o) => fitFor(o, color, tier, shift) >= top - 0.05).map((o) => o.label.toLowerCase());
       return `${SLOTS[k].label.replace(/ \(.*\)/, '')}: ${best.join(' or ')}`;
     })
     .join(' · ');
@@ -119,6 +124,8 @@ function Pips({ value, label }: { value: number; label: string }) {
 }
 
 function OptionCard({ slot, opt, color, tier = 'standard', order = 'archbishop', selected, onPick }: { slot: DesignKey; opt: VestOption; color: LiturgicalColor; tier?: Tier; order?: ClericalOrder; selected: boolean; onPick: () => void }) {
+  // The archbishop's own vestments are expected to be a little richer, the deacon's a little simpler.
+  const shift = storageOf(slot) === 'colored' ? RANK_SHIFT[order] : 0;
   const cost = MULTIPLIER_SLOTS.includes(slot) ? `×${opt.cost} cost` : opt.cost === 0 ? 'No cost' : formatMoney(opt.cost);
   const seasonal = opt.mood !== undefined;
   return (
@@ -132,7 +139,7 @@ function OptionCard({ slot, opt, color, tier = 'standard', order = 'archbishop',
         // Only the color being designed: which of its sets (Lavish, Standard, Plain) this suits best.
         // A set counts when this option scores at or near the top of its group for that set.
         const rivals = SLOTS[slot].options.filter((o) => !o.onlyFor || o.onlyFor.includes(order));
-        const tiers = TIERS.filter((t) => fitFor(opt, color, t) >= Math.max(...rivals.map((o) => fitFor(o, color, t))) - 0.3);
+        const tiers = TIERS.filter((t) => fitFor(opt, color, t, shift) >= Math.max(...rivals.map((o) => fitFor(o, color, t, shift))) - 0.3);
         const name = COLOR_INFO[color].name.toLowerCase();
         return tiers.length ? (
           <span className="good-for" title="Lavish, Standard, Plain">
@@ -145,7 +152,7 @@ function OptionCard({ slot, opt, color, tier = 'standard', order = 'archbishop',
           <span className="good-for not-ideal">Not ideal for any {name} set</span>
         );
       })()}
-      <Pips value={fitFor(opt, color, tier)} label={seasonal ? `Fit: ${TIER_NAME[tier]} ${COLOR_INFO[color].name.toLowerCase()}` : 'Beauty'} />
+      <Pips value={fitFor(opt, color, tier, shift)} label={seasonal ? `Fit: ${TIER_NAME[tier]} ${COLOR_INFO[color].name.toLowerCase()}` : 'Beauty'} />
       <Pips value={opt.durability} label="Durability" />
       <span className="option-desc">{opt.description}</span>
       {opt.note && <span className="option-note">{opt.note}</span>}
@@ -187,6 +194,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
   const [rite, setRite] = useState<Rite>('mass');
   const [view, setView] = useState<'vesting' | 'altar'>('vesting');
   const [pickedTier, setTier] = useState<Tier | undefined>();
+  const [scope, setScope] = useState<DesignScope>('style');
 
   useEffect(() => setDate(weekStart), [weekStart]);
   useEffect(() => {
@@ -384,17 +392,40 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
         </div>
       )}
       {mode === 'design' && (
-        <div className="copy-row muted">
-          Each cleric has his own design in each color.{' '}
-          <button onClick={() => dispatch({ type: 'COPY_DESIGN', order, color: vesting.color, tier: shownTier, to: 'tiers' })}>
-            Copy this to the {order}&rsquo;s other {COLOR_INFO[vesting.color].name.toLowerCase()} sets
-          </button>
-          <button onClick={() => dispatch({ type: 'COPY_DESIGN', order, color: vesting.color, tier: shownTier, to: 'colors' })}>
-            Copy this to all the {order}&rsquo;s {TIER_NAME[shownTier].toLowerCase()} sets
-          </button>
-          <button onClick={() => dispatch({ type: 'COPY_DESIGN', order, color: vesting.color, tier: shownTier, to: 'clerics' })}>
-            Copy this {colorName} design to all three clerics
-          </button>
+        <div className="scope-panel">
+          <div className="scope-row">
+            <span className="muted">Changes apply to:</span>
+            {(view === 'altar' ? (['style', 'color'] as DesignScope[]) : (['style', 'color', 'cleric'] as DesignScope[])).map((sc) => (
+              <button key={sc} className={scope === sc ? 'active' : ''} onClick={() => setScope(sc)}>
+                {sc === 'style'
+                  ? `The ${TIER_NAME[shownTier].toLowerCase()} style: every color and cleric`
+                  : sc === 'color'
+                    ? `${colorName} only`
+                    : `${order === 'archbishop' ? 'Your' : `The ${order}’s`} ${colorName.toLowerCase()} only`}
+              </button>
+            ))}
+          </div>
+          <div className="scope-row">
+            <span className="muted">Start from a style:</span>
+            {(['gothic', 'roman', 'simple', 'recommended'] as PresetId[]).map((pr) => (
+              <button
+                key={pr}
+                title={pr === 'recommended' ? 'The best choice for every color and set' : PRESETS[pr].description}
+                onClick={() => {
+                  if (window.confirm('Apply this style to the lavish, standard, and plain sets? Changes you made for single colors are replaced; changes for single clerics stay.')) {
+                    dispatch({ type: 'APPLY_PRESET', preset: pr });
+                  }
+                }}
+              >
+                {pr === 'recommended' ? 'Recommended for each season' : PRESETS[pr].name}
+              </button>
+            ))}
+          </div>
+          <div className="muted small">
+            One set style each for lavish, standard, and plain is shared by every color, by the deacon, priest, and you, and by
+            the cope and altar. Rank adds grandeur: your vestments are a step richer in embroidery and edging, the deacon&rsquo;s a
+            step simpler in edging. Change a single color or cleric only when you want to.
+          </div>
         </div>
       )}
 
@@ -440,7 +471,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
 
         {view === 'altar' && (
           <div className="vest-steps">
-            <AltarPanel state={state} dispatch={dispatch} testMode={testMode} color={vesting.color} tier={shownTier} mode={mode} />
+            <AltarPanel state={state} dispatch={dispatch} testMode={testMode} color={vesting.color} tier={shownTier} mode={mode} scope={scope} />
           </div>
         )}
         <div className="vest-steps" hidden={view === 'altar'}>
@@ -567,7 +598,14 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
                   const slot = SLOTS[key];
                   return (
                     <div key={key} className="choice-slot">
-                      <h4>{slot.label} <span className="slot-scope">{GROUP_NOTE[storageOf(key)]}</span></h4>
+                      <h4>
+                        {slot.label}{' '}
+                        {storageOf(key) === 'colored' ? (
+                          <SourceTag state={state} dispatch={dispatch} order={order} color={vesting.color} tier={shownTier} k={key} />
+                        ) : (
+                          <span className="slot-scope">{GROUP_NOTE[storageOf(key)]}</span>
+                        )}
+                      </h4>
                       <div className="muted slot-help">{slot.help}</div>
                       <div className="option-grid">
                         {optionsFor(order, key).map((opt) => (
@@ -579,7 +617,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
                             order={order}
                             opt={opt}
                             selected={design[key] === opt.id}
-                            onPick={() => dispatch({ type: 'SET_DESIGN', order, color: vesting.color, tier: shownTier, key, value: opt.id })}
+                            onPick={() => dispatch({ type: 'SET_DESIGN', order, color: vesting.color, tier: shownTier, key, value: opt.id, scope })}
                           />
                         ))}
                       </div>
@@ -652,6 +690,24 @@ function SolemnTip({ day, solemn, order }: { day: LiturgicalDay; solemn: boolean
 
 function commissionItems(order: ClericalOrder): CommissionItem[] {
   return order === 'archbishop' ? ['vestments', 'cope', 'linens', 'insignia', 'veil'] : ['vestments', 'cope', 'linens', 'veil'];
+}
+
+/** Where a choice comes from (the set style, a color change, rank, or a cleric change), with a way to reset. */
+function SourceTag({ state, dispatch, order, color, tier, k }: Props & { order: ClericalOrder; color: LiturgicalColor; tier: Tier; k: DesignKey }) {
+  const src = sourceOf(state.designs, order, color, tier, k);
+  const cname = COLOR_INFO[color].name.toLowerCase();
+  const others = overrideCount(state.designs, tier, k);
+  const reset = (level: 'color' | 'cleric') => (
+    <button className="link-btn" onClick={() => dispatch({ type: 'CLEAR_OVERRIDE', order, color, tier, key: k, level })}>reset</button>
+  );
+  return (
+    <span className={`source-tag source-${src}`}>
+      {src === 'cleric' && <>changed for {order === 'archbishop' ? 'you' : `the ${order}`} in {cname} · {reset('cleric')}</>}
+      {src === 'color' && <>changed for {cname} · {reset('color')}</>}
+      {src === 'rank' && <>from the {TIER_NAME[tier].toLowerCase()} style, a step {order === 'archbishop' ? 'richer for you' : 'simpler for the deacon'}</>}
+      {(src === 'style' || src === 'default') && <>from the {TIER_NAME[tier].toLowerCase()} style{others ? ` (changed in ${others} color${others === 1 ? '' : 's'})` : ''}</>}
+    </span>
+  );
 }
 
 function CommissionPanel({ state, dispatch, testMode, order, color, tier, items, intro = true }: Props & { order: ClericalOrder; color: LiturgicalColor; tier: Tier; items: CommissionItem[]; intro?: boolean }) {
@@ -813,7 +869,7 @@ function SacristyOverview({ state, dispatch, testMode }: Props) {
   );
 }
 
-function AltarPanel({ state, dispatch, testMode, color, tier, mode }: Props & { color: LiturgicalColor; tier: Tier; mode: Mode }) {
+function AltarPanel({ state, dispatch, testMode, color, tier, mode, scope }: Props & { color: LiturgicalColor; tier: Tier; mode: Mode; scope: DesignScope }) {
   const design = designFor(state.designs, 'archbishop', color, tier);
   const owned = ownedFor(state.sacristy, 'altar', 'archbishop', color, tier, true);
   return (
@@ -844,12 +900,12 @@ function AltarPanel({ state, dispatch, testMode, color, tier, mode }: Props & { 
           </div>
           {ALTAR_KEYS.map((key) => (
             <div key={key} className="choice-slot">
-              <h4>{SLOTS[key].label} <span className="slot-scope">{GROUP_NOTE.altar}</span></h4>
+              <h4>{SLOTS[key].label} <SourceTag state={state} dispatch={dispatch} order="archbishop" color={color} tier={tier} k={key} /></h4>
               <div className="muted slot-help">{SLOTS[key].help}</div>
               <div className="option-grid">
                 {SLOTS[key].options.map((opt) => (
                   <OptionCard key={opt.id} slot={key} color={color} tier={tier} opt={opt} selected={design[key] === opt.id}
-                    onPick={() => dispatch({ type: 'SET_DESIGN', order: 'archbishop', color, tier, key, value: opt.id })} />
+                    onPick={() => dispatch({ type: 'SET_DESIGN', order: 'archbishop', color, tier, key, value: opt.id, scope })} />
                 ))}
               </div>
             </div>

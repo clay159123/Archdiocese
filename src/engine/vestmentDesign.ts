@@ -10,6 +10,8 @@ import type {
   CommissionItem,
   DesignBook,
   DesignKey,
+  DesignScope,
+  PresetId,
   GameState,
   GarmentId,
   LiturgicalColor,
@@ -170,13 +172,48 @@ function allowed(d: VestmentDesign, order: ClericalOrder): VestmentDesign {
 
 /** The full design one cleric is being designed in, for one color and tier (with the altar and veil). */
 export function designFor(book: DesignBook, order: ClericalOrder, color: LiturgicalColor, tier: Tier = 'standard'): VestmentDesign {
-  return allowed(
-    {
-      ...DEFAULT_DESIGN, ...book.linens[order], ...book.insignia, ...book.veil, ...book.altar?.[altarKey(color, tier)],
-      ...book.colored[colorKey(order, color, tier)],
-    },
-    order,
-  );
+  // Layers, from general to specific: the set style, this color, the cleric's rank, this cleric.
+  const base: VestmentDesign = {
+    ...DEFAULT_DESIGN, ...book.linens[order], ...book.insignia, ...book.veil,
+    ...book.styles?.[tier], ...book.colorOverrides?.[altarKey(color, tier)],
+  };
+  return allowed({ ...rankAdjusted(base, order), ...book.colored[colorKey(order, color, tier)] }, order);
+}
+
+const EMBROIDERY_STEPS = ['machine', 'applique', 'goldwork'];
+const EDGING_STEPS = ['none', 'cord', 'galloon', 'fringe'];
+const step = (steps: string[], value: string, by: number) => {
+  const i = steps.indexOf(value);
+  return i < 0 ? value : steps[Math.max(0, Math.min(steps.length - 1, i + by))];
+};
+
+/**
+ * Grandeur by rank, within a matching set: the archbishop's vestments one step richer in embroidery and
+ * edging, the deacon's one step simpler in edging. A custom, not a rule: the bishop is distinguished
+ * liturgically by his insignia (CE 56-62), but his own set has traditionally been the finest.
+ */
+export function rankAdjusted(d: VestmentDesign, order: ClericalOrder): VestmentDesign {
+  if (order === 'archbishop') return { ...d, embroidery: step(EMBROIDERY_STEPS, d.embroidery, 1), edging: step(EDGING_STEPS, d.edging, 1) };
+  if (order === 'deacon') return { ...d, edging: step(EDGING_STEPS, d.edging, -1) };
+  return d;
+}
+
+/** How much richer than the set each rank is expected to be, for scoring fit. */
+export const RANK_SHIFT: Record<ClericalOrder, number> = { archbishop: 0.5, priest: 0, deacon: -0.5 };
+
+/** Which layer a choice comes from, for showing and resetting overrides. */
+export function sourceOf(book: DesignBook, order: ClericalOrder, color: LiturgicalColor, tier: Tier, key: DesignKey): 'default' | 'rank' | DesignScope {
+  if (book.colored[colorKey(order, color, tier)]?.[key] !== undefined) return 'cleric';
+  const base = { ...DEFAULT_DESIGN, ...book.styles?.[tier], ...book.colorOverrides?.[altarKey(color, tier)] };
+  if (rankAdjusted(base, order)[key] !== base[key]) return 'rank';
+  if (book.colorOverrides?.[altarKey(color, tier)]?.[key] !== undefined) return 'color';
+  if (book.styles?.[tier]?.[key] !== undefined) return 'style';
+  return 'default';
+}
+
+/** How many colors override a choice of the set style, for showing next to it. */
+export function overrideCount(book: DesignBook, tier: Tier, key: DesignKey): number {
+  return ALL_COLORS.filter((c) => book.colorOverrides?.[altarKey(c, tier)]?.[key] !== undefined).length;
 }
 
 /** What one cleric actually wears from the sacristy on a day calling for this color and tier. */
@@ -254,13 +291,14 @@ const CLAVI_COST = 300;
 export const TIER_SHIFT: Record<Tier, number> = { lavish: 0.75, standard: 0, plain: -0.75 };
 
 /** The ideal splendor for a color's set in a tier: a lavish violet set is richer than a plain one, but still restrained. */
-export function targetMood(color: LiturgicalColor, tier: Tier = 'standard'): number {
-  return clamp((COLOR_MOOD[color] ?? 0) + TIER_SHIFT[tier], -2, 2);
+export function targetMood(color: LiturgicalColor, tier: Tier = 'standard', shift = 0): number {
+  return clamp((COLOR_MOOD[color] ?? 0) + TIER_SHIFT[tier] + shift, -2, 2);
 }
 
-export function fitFor(opt: VestOption, color: LiturgicalColor, tier: Tier = 'standard'): number {
+/** `shift` makes the target richer or simpler, e.g. for the archbishop's own vestments (RANK_SHIFT). */
+export function fitFor(opt: VestOption, color: LiturgicalColor, tier: Tier = 'standard', shift = 0): number {
   if (opt.mood === undefined) return opt.beauty;
-  const gap = Math.max(0, Math.abs(opt.mood - targetMood(color, tier)) - 0.5);
+  const gap = Math.max(0, Math.abs(opt.mood - targetMood(color, tier, shift)) - 0.5);
   return round1(Math.max(1, opt.beauty - 0.8 * gap));
 }
 
@@ -281,7 +319,7 @@ export function vestmentStats(order: ClericalOrder, d: VestmentDesign, color: Li
   const emblem = option('stoleEmblem', d);
   const bandColor = option('orphreyColor', d);
   const edging = option('edging', d);
-  const f = (o: VestOption) => fitFor(o, color, tier);
+  const f = (o: VestOption) => fitFor(o, color, tier, RANK_SHIFT[order]);
   const pieces = order === 'archbishop' ? 3 : 2;
   const trimCost = edging.cost * pieces + ends.cost + emblem.cost + bandColor.cost * (pieces - 1);
   const durability = round1(
@@ -327,9 +365,9 @@ export function linenStats(d: VestmentDesign): Stats {
 export const insigniaStats = (d: VestmentDesign) => combine(INSIGNIA_KEYS, [3, 2, 1, 1], d);
 
 /** A cope in one color: a large semicircle of fabric, front orphreys, hood, and clasp. */
-export function copeStats(d: VestmentDesign, color: LiturgicalColor, tier: Tier = 'standard'): Stats {
+export function copeStats(d: VestmentDesign, color: LiturgicalColor, tier: Tier = 'standard', shift = 0): Stats {
   const [fabric, hood, morse, work, band, edging] = (['fabric', 'copeHood', 'morse', 'embroidery', 'orphreyColor', 'edging'] as DesignKey[]).map((k) => option(k, d));
-  const f = (o: VestOption) => fitFor(o, color, tier);
+  const f = (o: VestOption) => fitFor(o, color, tier, shift);
   return {
     cost: Math.round((2200 * fabric.cost + (500 + hood.cost) * work.cost + morse.cost + edging.cost * 1.5 + band.cost) / 10) * 10,
     beauty: round1(0.3 * f(fabric) + 0.2 * f(work) + 0.15 * f(hood) + 0.1 * f(morse) + 0.1 * f(band) + 0.15 * f(edging)),
@@ -353,7 +391,7 @@ export const veilStats = (d: VestmentDesign) => combine(VEIL_KEYS, [1], d);
 export function statsFor(item: CommissionItem, order: ClericalOrder, d: VestmentDesign, color: LiturgicalColor = 'white', tier: Tier = 'standard'): Stats {
   switch (item) {
     case 'vestments': return vestmentStats(order, d, color, tier);
-    case 'cope': return copeStats(d, color, tier);
+    case 'cope': return copeStats(d, color, tier, RANK_SHIFT[order]);
     case 'linens': return linenStats(d);
     case 'insignia': return insigniaStats(d);
     case 'veil': return veilStats(d);
@@ -620,22 +658,127 @@ export function deliverOne(state: GameState, id: number, rushed = false): GameSt
   return next;
 }
 
-export function setDesign(state: GameState, order: ClericalOrder, color: LiturgicalColor, tier: Tier, key: DesignKey, value: string): GameState {
+/**
+ * Sets one choice. Linens, insignia, and the veil have their own place. Colored vestments, copes, and the
+ * altar go in the layer chosen by `scope`: the set style (all colors and clerics), this color, or this
+ * cleric in this color. Setting a broader layer leaves narrower overrides in place.
+ */
+export function setDesign(
+  state: GameState, order: ClericalOrder, color: LiturgicalColor, tier: Tier, key: DesignKey, value: string, scope: DesignScope = 'cleric',
+): GameState {
   if (!SLOTS[key] || !optionsFor(order, key).some((o) => o.id === value)) return state;
   const book = state.designs;
   const group = storageOf(key);
   if (group === 'insignia') return { ...state, designs: { ...book, insignia: { ...book.insignia, [key]: value } } };
   if (group === 'veil') return { ...state, designs: { ...book, veil: { ...book.veil, [key]: value } } };
-  if (group === 'altar') {
-    const ak = altarKey(color, tier);
-    return { ...state, designs: { ...book, altar: { ...book.altar, [ak]: { ...book.altar?.[ak], [key]: value } } } };
-  }
   if (group === 'linens') {
     return { ...state, designs: { ...book, linens: { ...book.linens, [order]: { ...book.linens[order], [key]: value } } } };
+  }
+  // The altar is not a cleric's: its narrowest layer is the color.
+  const level = group === 'altar' && scope === 'cleric' ? 'color' : scope;
+  if (level === 'style') {
+    return { ...state, designs: { ...book, styles: { ...book.styles, [tier]: { ...book.styles?.[tier], [key]: value } } } };
+  }
+  if (level === 'color') {
+    const ak = altarKey(color, tier);
+    return { ...state, designs: { ...book, colorOverrides: { ...book.colorOverrides, [ak]: { ...book.colorOverrides?.[ak], [key]: value } } } };
   }
   const ck = colorKey(order, color, tier);
   return { ...state, designs: { ...book, colored: { ...book.colored, [ck]: { ...book.colored[ck], [key]: value } } } };
 }
+
+/** Removes an override, so the choice comes from the broader layer again. */
+export function clearOverride(state: GameState, order: ClericalOrder, color: LiturgicalColor, tier: Tier, key: DesignKey, level: 'color' | 'cleric'): GameState {
+  const book = state.designs;
+  const without = (d: Partial<VestmentDesign> | undefined) => {
+    const out = { ...d };
+    delete out[key];
+    return out;
+  };
+  if (level === 'color') {
+    const ak = altarKey(color, tier);
+    return { ...state, designs: { ...book, colorOverrides: { ...book.colorOverrides, [ak]: without(book.colorOverrides?.[ak]) } } };
+  }
+  const ck = colorKey(order, color, tier);
+  return { ...state, designs: { ...book, colored: { ...book.colored, [ck]: without(book.colored[ck]) } } };
+}
+
+// ---------- Style presets ----------
+
+type TierDesigns = Record<Tier, Partial<VestmentDesign>>;
+
+export const PRESETS: Record<Exclude<PresetId, 'recommended'>, { name: string; description: string; styles: TierDesigns }> = {
+  gothic: {
+    name: 'Gothic Revival',
+    description: 'Full Gothic cuts with Y-cross orphreys, after medieval models, as revived in the 19th century.',
+    styles: {
+      lavish: { chasubleCut: 'gothic', dalmaticCut: 'gothic', stoleShape: 'straight', fabric: 'brocade', orphrey: 'y-cross', symbol: 'chi-rho', embroidery: 'applique', orphreyColor: 'gold', edging: 'galloon', stoleEnds: 'fringe', stoleEmblem: 'cross', copeHood: 'shield', morse: 'gilt', frontal: 'embroidered', chaliceVeil: 'color', burse: 'matching' },
+      standard: { chasubleCut: 'gothic', dalmaticCut: 'gothic', stoleShape: 'straight', fabric: 'damask', orphrey: 'y-cross', symbol: 'cross', embroidery: 'applique', orphreyColor: 'gold', edging: 'cord', stoleEnds: 'tassel', stoleEmblem: 'cross', copeHood: 'shield', morse: 'silver', frontal: 'paneled', chaliceVeil: 'color', burse: 'matching' },
+      plain: { chasubleCut: 'gothic', dalmaticCut: 'gothic', stoleShape: 'straight', fabric: 'wool', orphrey: 'column', symbol: 'none', embroidery: 'machine', orphreyColor: 'tonal', edging: 'cord', stoleEnds: 'plain', stoleEmblem: 'cross', copeHood: 'hood', morse: 'cloth', frontal: 'plain', chaliceVeil: 'color', burse: 'none' },
+    },
+  },
+  roman: {
+    name: 'Roman',
+    description: 'Fiddleback chasubles, short stiff dalmatics, spade-ended stoles, and column orphreys, as worn from the 17th to the 20th century.',
+    styles: {
+      lavish: { chasubleCut: 'roman', dalmaticCut: 'roman', stoleShape: 'spade', fabric: 'brocade', orphrey: 'column', symbol: 'ihs', embroidery: 'applique', orphreyColor: 'gold', edging: 'galloon', stoleEnds: 'fringe', stoleEmblem: 'cross', copeHood: 'round', morse: 'gilt', frontal: 'embroidered', chaliceVeil: 'lace', burse: 'matching' },
+      standard: { chasubleCut: 'roman', dalmaticCut: 'roman', stoleShape: 'spade', fabric: 'damask', orphrey: 'column', symbol: 'ihs', embroidery: 'applique', orphreyColor: 'gold', edging: 'cord', stoleEnds: 'fringe', stoleEmblem: 'cross', copeHood: 'round', morse: 'silver', frontal: 'paneled', chaliceVeil: 'color', burse: 'matching' },
+      plain: { chasubleCut: 'roman', dalmaticCut: 'roman', stoleShape: 'spade', fabric: 'wool', orphrey: 'column', symbol: 'none', embroidery: 'machine', orphreyColor: 'tonal', edging: 'cord', stoleEnds: 'plain', stoleEmblem: 'cross', copeHood: 'round', morse: 'cloth', frontal: 'plain', chaliceVeil: 'color', burse: 'none' },
+    },
+  },
+  simple: {
+    name: 'Simple',
+    description: 'Monastic cuts and natural fabrics with little ornament: noble simplicity, letting the fabric speak.',
+    styles: {
+      lavish: { chasubleCut: 'monastic', dalmaticCut: 'gothic', stoleShape: 'straight', fabric: 'damask', orphrey: 'tau', symbol: 'cross', embroidery: 'applique', orphreyColor: 'silver', edging: 'cord', stoleEnds: 'tassel', stoleEmblem: 'cross', copeHood: 'shield', morse: 'silver', frontal: 'paneled', chaliceVeil: 'color', burse: 'matching' },
+      standard: { chasubleCut: 'monastic', dalmaticCut: 'gothic', stoleShape: 'straight', fabric: 'wool', orphrey: 'column', symbol: 'none', embroidery: 'applique', orphreyColor: 'tonal', edging: 'cord', stoleEnds: 'plain', stoleEmblem: 'cross', copeHood: 'hood', morse: 'cloth', frontal: 'plain', chaliceVeil: 'color', burse: 'none' },
+      plain: { chasubleCut: 'monastic', dalmaticCut: 'gothic', stoleShape: 'straight', fabric: 'wool', orphrey: 'none', symbol: 'none', embroidery: 'machine', orphreyColor: 'tonal', edging: 'none', stoleEnds: 'plain', stoleEmblem: 'none', copeHood: 'hood', morse: 'cloth', frontal: 'none', chaliceVeil: 'color', burse: 'none' },
+    },
+  },
+};
+
+/** Choices whose best option depends on the color and set (everything but the cuts). */
+const FIT_KEYS: DesignKey[] = [...COLORED_KEYS, ...ALTAR_KEYS].filter(
+  (k) => !['chasubleCut', 'dalmaticCut', 'stoleShape'].includes(k) && SLOTS[k].options.some((o) => o.mood !== undefined),
+);
+
+function bestOption(key: DesignKey, color: LiturgicalColor, tier: Tier): string {
+  const opts = SLOTS[key].options.filter((o) => !o.onlyFor);
+  return opts.reduce((a, b) => (fitFor(b, color, tier) > fitFor(a, color, tier) ? b : a)).id;
+}
+
+/**
+ * Applies a preset to all three set styles, replacing color changes (per-cleric changes stay). The
+ * "recommended" preset takes the best choice for each color and set (for the priest; rank adjusts the
+ * others): the style holds the best for the color the set is used most in, and only colors that differ
+ * get overrides.
+ */
+export function applyPreset(state: GameState, preset: PresetId): GameState {
+  const book = state.designs;
+  if (preset !== 'recommended') {
+    return { ...state, designs: { ...book, styles: { ...PRESETS[preset].styles }, colorOverrides: {}, layout: 2 } };
+  }
+  const styles: Partial<Record<Tier, Partial<VestmentDesign>>> = {};
+  const colorOverrides: DesignBook['colorOverrides'] = {};
+  for (const tier of TIERS) {
+    const colors = ALL_COLORS.filter((c) => tierUsage(c)[tier].days > 0);
+    if (!colors.length) continue;
+    const main = colors.reduce((a, b) => (tierUsage(b)[tier].days > tierUsage(a)[tier].days ? b : a));
+    const style: Partial<VestmentDesign> = { chasubleCut: 'gothic', dalmaticCut: 'gothic', stoleShape: 'straight' };
+    for (const k of FIT_KEYS) style[k] = bestOption(k, main, tier);
+    styles[tier] = style;
+    for (const c of colors) {
+      const diff: Partial<VestmentDesign> = {};
+      for (const k of FIT_KEYS) {
+        const best = bestOption(k, c, tier);
+        if (best !== style[k]) diff[k] = best;
+      }
+      if (Object.keys(diff).length) colorOverrides[altarKey(c, tier)] = diff;
+    }
+  }
+  return { ...state, designs: { ...book, styles, colorOverrides, layout: 2 } };
+}
+
 
 export function appearanceFor(book: DesignBook, order: ClericalOrder): Appearance {
   return { ...DEFAULT_APPEARANCE[order], ...book.appearance?.[order] };
