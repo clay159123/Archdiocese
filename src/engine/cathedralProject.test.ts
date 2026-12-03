@@ -64,7 +64,11 @@ describe('building the cathedral', () => {
   it('slows when the fund runs dry, and waits for a decision', () => {
     let s = op(op(op(op(createStartingState(), 'test-skip'), 'test-skip'), 'test-skip'), 'test-skip');
     s = { ...s, cathedral: { ...s.cathedral, fund: { ...s.cathedral.fund, balance: 0, pledged: 0 }, nextEvent: s.weekStart + 7 * 100 } };
-    s = weeks(s, 2);
+    // Advance without answering anything: a benefactor who turns up would refill the fund.
+    for (let i = 0; i < 3; i++) {
+      s = { ...s, cathedral: { ...s.cathedral, decision: undefined } };
+      s = act(s, { type: 'ADVANCE', mode: 'week' });
+    }
     expect(s.cathedral.stalled).toBe(true);
     expect(s.cathedral.phaseSpent).toBe(0);
     s = { ...s, cathedral: { ...s.cathedral, fund: { ...s.cathedral.fund, balance: 50_000_000 }, decision: { event: 'overrun', roll: 0.9 } } };
