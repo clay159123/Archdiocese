@@ -10,6 +10,7 @@ import {
   fitFor,
   tierFor,
   resolveTier,
+  tierUsage,
   TIERS,
   TIER_NAME,
   TIER_WHEN,
@@ -207,7 +208,12 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
   const shownColor: LiturgicalColor = shownRite === 'benediction' ? 'white' : wanted;
   // The set the day calls for; in Design you can switch to another set to work on it.
   const dayTier = tierFor(day, shownRite);
-  const shownTier: Tier = shownRite === 'benediction' ? 'lavish' : mode === 'design' ? pickedTier ?? dayTier : dayTier;
+  const usage = tierUsage(shownColor);
+  const wornToday = shownRite === 'benediction' || permittedColors(day).includes(shownColor);
+  // In Design, a set never used in this color can't be chosen; fall back to the most used one.
+  const usable = (t: Tier) => usage[t].days > 0;
+  const designTier = pickedTier && usable(pickedTier) ? pickedTier : usable(dayTier) ? dayTier : TIERS.reduce((a, b) => (usage[b].days > usage[a].days ? b : a));
+  const shownTier: Tier = shownRite === 'benediction' ? 'lavish' : mode === 'design' ? designTier : dayTier;
   const design =
     mode === 'design'
       ? designFor(state.designs, order, shownColor, shownTier)
@@ -317,12 +323,17 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
           {(benediction ? (['lavish'] as Tier[]) : TIERS).map((t) => (
             <button
               key={t}
-              disabled={mode === 'sacristy'}
-              className={`${t === shownTier ? 'active' : ''} ${t === dayTier ? 'day-tier' : ''}`}
+              disabled={mode === 'sacristy' || !usable(t)}
+              className={`${t === shownTier ? 'active' : ''} ${t === dayTier && wornToday ? 'day-tier' : ''}`}
               onClick={() => setTier(t)}
-              title={`Used for ${TIER_WHEN[t]}`}
+              title={
+                usable(t)
+                  ? `Used for ${TIER_WHEN[t]}: ${usage[t].days} days a year, ${usage[t].sundays} of them Sundays`
+                  : `No day of the year calls for a ${TIER_NAME[t].toLowerCase()} ${COLOR_INFO[shownColor].name.toLowerCase()} set`
+              }
             >
-              {TIER_NAME[t]}{t === dayTier ? ' ★' : ''}
+              {TIER_NAME[t]}{t === dayTier && wornToday ? ' ★' : ''}{' '}
+              <span className="tier-days">{usable(t) ? `${usage[t].days} day${usage[t].days === 1 ? '' : 's'}` : 'never used'}</span>
             </button>
           ))}
         </span>
@@ -330,7 +341,11 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
           {benediction ? (
             <>Benediction always uses the lavish white set, whatever the day, to honor the Blessed Sacrament.</>
           ) : (
-            <>★ This day calls for the <strong>{TIER_NAME[dayTier].toLowerCase()}</strong> set ({TIER_WHEN[dayTier]}).</>
+            wornToday ? (
+              <>★ This day calls for the <strong>{TIER_NAME[dayTier].toLowerCase()}</strong> set ({TIER_WHEN[dayTier]}).</>
+            ) : (
+              <>{COLOR_INFO[shownColor].name} is not worn on this day. Days per year are for this color in each set.</>
+            )
           )}
           {mode === 'sacristy' && usedTier && usedTier !== dayTier && ` The sacristy has no ${TIER_NAME[dayTier].toLowerCase()} set in this color, so the ${TIER_NAME[usedTier].toLowerCase()} one is used.`}
           {mode === 'design' && !benediction && ' Each color has three sets; the game picks one by the rank of the day.'}

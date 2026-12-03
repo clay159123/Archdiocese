@@ -297,3 +297,4 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 .tier-mark { border: 1px solid var(--border); border-radius: 6px; padding: 0 4px; background: #fffdf8; }
 .tier-mark.here { color: white; background: var(--accent); border-color: var(--accent); }
 .good-for.not-ideal { font-style: italic; }
+.tier-days { font-size: 0.7rem; color: var(--muted); font-weight: normal; }

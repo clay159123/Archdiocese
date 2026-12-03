@@ -23,6 +23,9 @@ import { addLog, clamp, formatMoney } from './log';
 import { diminishing } from './actions';
 import { COLOR_INFO } from './liturgicalCalendar';
 import { shortDate } from './time';
+import { liturgicalDay } from './calendar';
+import { dn, toYMD } from './calendar/dates';
+import { permittedColors } from './vestments';
 
 // Design choices, their combined stats, and commissioning new vestments for the cathedral.
 // Each cleric has his own designs; colored vestments are designed separately for each color.
@@ -89,6 +92,47 @@ export function tierFor(day: LiturgicalDay, rite: Rite = 'mass'): Tier {
   if (day.level <= 4) return 'lavish';
   if (day.level <= 8) return 'standard';
   return 'plain';
+}
+
+export interface TierUse {
+  days: number;
+  sundays: number;
+}
+
+let usageCache: Record<string, Record<Tier, TierUse>> | null = null;
+
+/**
+ * How many days in a liturgical year call for each set of each color (counting every color permitted on
+ * the day, so rose and gold are included). Computed once from the 2026-27 liturgical year.
+ */
+export function tierUsage(color: LiturgicalColor): Record<Tier, TierUse> {
+  if (!usageCache) {
+    usageCache = {};
+    for (let n = dn(2026, 10, 29); n < dn(2027, 10, 28); n++) {
+      const y = toYMD(n);
+      const day = liturgicalDay(y.year, y.month, y.day);
+      const t = tierFor(day);
+      for (const c of permittedColors(day)) {
+        const row = (usageCache[c] ??= { lavish: { days: 0, sundays: 0 }, standard: { days: 0, sundays: 0 }, plain: { days: 0, sundays: 0 } });
+        row[t].days++;
+        if (day.weekday === 0) row[t].sundays++;
+      }
+    }
+    // Benediction always uses the lavish white set.
+    usageCache.white.lavish.days = Math.max(usageCache.white.lavish.days, 1);
+  }
+  return usageCache[color] ?? { lavish: { days: 0, sundays: 0 }, standard: { days: 0, sundays: 0 }, plain: { days: 0, sundays: 0 } };
+}
+
+/**
+ * Share of a color's impact for one set: by days of use, with Sundays counting four times as much,
+ * since that is when most people attend.
+ */
+export function tierShare(color: LiturgicalColor, tier: Tier): number {
+  const u = tierUsage(color);
+  const w = (x: TierUse) => x.days + 3 * x.sundays;
+  const total = TIERS.reduce((sum, t) => sum + w(u[t]), 0);
+  return total ? w(u[tier]) / total : 0;
 }
 
 /** If the set a day calls for isn't owned, the nearest one is used. */
@@ -432,11 +476,8 @@ export const COLOR_USE: Record<LiturgicalColor, number> = {
   green: 1, white: 1, violet: 0.8, red: 0.5, gold: 0.5, rose: 0.3, black: 0.3, none: 0,
 };
 
-/** Share of a color's use for each set: plain on most days, but standard on the Sundays most people attend. */
-export const TIER_USE: Record<Tier, number> = { lavish: 0.35, standard: 0.45, plain: 0.2 };
-
 function weight(item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor, tier: Tier = 'standard'): number {
-  const use = COLOR_USE[color ?? 'none'] * TIER_USE[tier];
+  const use = COLOR_USE[color ?? 'none'] * (color && color !== 'none' ? tierShare(color, tier) : 0);
   switch (item) {
     case 'vestments': return ORDER_WEIGHT[order] * use;
     case 'cope': return 0.15 * use;
@@ -474,6 +515,9 @@ export function commissionBlockedReason(
   state: GameState, item: CommissionItem, order: ClericalOrder, color?: LiturgicalColor, tier: Tier = 'standard',
 ): string | null {
   if (PER_COLOR.includes(item) && (!color || color === 'none')) return 'Choose a color.';
+  if (PER_COLOR.includes(item) && color && tierUsage(color)[tier].days === 0) {
+    return `No day of the year calls for a ${TIER_NAME[tier].toLowerCase()} ${COLOR_INFO[color].name.toLowerCase()} set.`;
+  }
   if (item === 'insignia' && order !== 'archbishop') return 'Only the archbishop wears pontifical insignia.';
   const pending = pendingFor(state, item, order, color, tier);
   if (pending) return `Already on order, due the week of ${shortDate(pending.due)}.`;

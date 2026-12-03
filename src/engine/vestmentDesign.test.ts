@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createStartingState } from '../data/startingState';
 import { gameReducer } from './reducer';
-import { colorKey, designFor, leadWeeks, NO_CHOICE, ownedDesignFor, resolveTier, slotsFor, tierFor, vestmentStats } from './vestmentDesign';
+import { colorKey, designFor, leadWeeks, NO_CHOICE, ownedDesignFor, resolveTier, slotsFor, tierFor, tierUsage, vestmentStats } from './vestmentDesign';
 import { DEFAULT_DESIGN, SLOTS } from '../data/vestments/options';
 import { vestFor } from './vestments';
 import { liturgicalDay } from './calendar';
@@ -71,16 +71,16 @@ describe('vestment designer', () => {
 
   it('charges on order and delivers after the lead time, raising Faith on arrival', () => {
     let s = createStartingState(1);
-    s = set(s, 'fabric', 'brocade');
-    s = set(s, 'embroidery', 'goldwork');
+    s = set(s, 'fabric', 'brocade', 'archbishop', 'green');
+    s = set(s, 'embroidery', 'goldwork', 'archbishop', 'green');
     const before = s;
-    const d = designFor(s.designs, 'archbishop', 'violet');
-    s = gameReducer(s, { type: 'COMMISSION', item: 'vestments', order: 'archbishop', color: 'violet' });
-    expect(s.resources.treasury).toBe(before.resources.treasury - vestmentStats('archbishop', d, 'violet').cost);
+    const d = designFor(s.designs, 'archbishop', 'green');
+    s = gameReducer(s, { type: 'COMMISSION', item: 'vestments', order: 'archbishop', color: 'green' });
+    expect(s.resources.treasury).toBe(before.resources.treasury - vestmentStats('archbishop', d, 'green').cost);
     expect(s.sacristy.pending).toHaveLength(1);
     expect(s.actionsUsed).toBe(0);
     // A second order of the same thing is refused while the first is pending.
-    expect(gameReducer(s, { type: 'COMMISSION', item: 'vestments', order: 'archbishop', color: 'violet' })).toBe(s);
+    expect(gameReducer(s, { type: 'COMMISSION', item: 'vestments', order: 'archbishop', color: 'green' })).toBe(s);
 
     const weeks = leadWeeks('vestments', 'archbishop', d);
     for (let i = 0; i < weeks - 1; i++) s = gameReducer(s, { type: 'ADVANCE', mode: 'week' });
@@ -88,8 +88,8 @@ describe('vestment designer', () => {
     const faith = s.resources.faith;
     s = gameReducer(s, { type: 'ADVANCE', mode: 'week' });
     expect(s.sacristy.pending).toHaveLength(0);
-    expect(s.sacristy.colored[colorKey('archbishop', 'violet')]!.design.fabric).toBe('brocade');
-    expect(s.sacristy.colored[colorKey('priest', 'violet')]!.design.fabric).toBe(DEFAULT_DESIGN.fabric);
+    expect(s.sacristy.colored[colorKey('archbishop', 'green')]!.design.fabric).toBe('brocade');
+    expect(s.sacristy.colored[colorKey('priest', 'green')]!.design.fabric).toBe(DEFAULT_DESIGN.fabric);
     expect(s.log.some((l) => l.text.includes('arrived'))).toBe(true);
     expect(s.resources.faith).toBeGreaterThan(faith - 0.5); // drift is small; the delivery adds to it
   });
@@ -187,13 +187,13 @@ describe('ordering what you already have', () => {
   it('refuses an order identical to what the sacristy owns, until the design changes', () => {
     let s = createStartingState(1);
     // The starting violet vestments are made to the default design.
-    expect(gameReducer(s, { type: 'COMMISSION', item: 'vestments', order: 'priest', color: 'violet' })).toBe(s);
-    expect(gameReducer(s, { type: 'RUSH_ORDER', item: 'vestments', order: 'priest', color: 'violet' })).toBe(s);
-    s = set(s, 'fabric', 'wool', 'priest', 'violet');
-    const ordered = gameReducer(s, { type: 'RUSH_ORDER', item: 'vestments', order: 'priest', color: 'violet' });
+    expect(gameReducer(s, { type: 'COMMISSION', item: 'vestments', order: 'priest', color: 'green' })).toBe(s);
+    expect(gameReducer(s, { type: 'RUSH_ORDER', item: 'vestments', order: 'priest', color: 'green' })).toBe(s);
+    s = set(s, 'fabric', 'damask', 'priest', 'green');
+    const ordered = gameReducer(s, { type: 'RUSH_ORDER', item: 'vestments', order: 'priest', color: 'green' });
     expect(ordered).not.toBe(s);
     // Now the wool set is owned; ordering it again is refused.
-    expect(gameReducer(ordered, { type: 'COMMISSION', item: 'vestments', order: 'priest', color: 'violet' })).toBe(ordered);
+    expect(gameReducer(ordered, { type: 'COMMISSION', item: 'vestments', order: 'priest', color: 'green' })).toBe(ordered);
   });
 });
 
@@ -228,5 +228,17 @@ describe('lavish, standard, and plain sets', () => {
     const bare = { ...DEFAULT_DESIGN, fabric: 'wool', embroidery: 'applique', orphreyColor: 'tonal', edging: 'none', symbol: 'none', orphrey: 'none', stoleEnds: 'plain' };
     expect(vestmentStats('priest', rich, 'violet', 'lavish').beauty).toBeGreaterThan(vestmentStats('priest', bare, 'violet', 'lavish').beauty);
     expect(vestmentStats('priest', bare, 'violet', 'plain').beauty).toBeGreaterThan(vestmentStats('priest', rich, 'violet', 'plain').beauty);
+  });
+});
+
+describe('how often each set is used', () => {
+  it('knows violet has no standard days and green no lavish ones', () => {
+    expect(tierUsage('violet').standard.days).toBe(0);
+    expect(tierUsage('violet').lavish.days).toBeGreaterThan(10);
+    expect(tierUsage('green').lavish.days).toBe(0);
+    expect(tierUsage('rose').lavish.days).toBe(2); // Gaudete and Laetare
+    let s = createStartingState(1);
+    s = gameReducer(s, { type: 'SET_DESIGN', tier: 'standard', order: 'priest', color: 'violet', key: 'fabric', value: 'wool' });
+    expect(gameReducer(s, { type: 'COMMISSION', item: 'vestments', order: 'priest', color: 'violet', tier: 'standard' })).toBe(s);
   });
 });
