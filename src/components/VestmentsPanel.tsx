@@ -93,8 +93,10 @@ function bestChoices(color: LiturgicalColor, tier: Tier, keys: DesignKey[], orde
     .filter((k) => !TASTE.includes(k) && SLOTS[k].options.some((o) => o.mood !== undefined))
     .map((k) => {
       const opts = SLOTS[k].options.filter((o) => !o.onlyFor || o.onlyFor.includes(order));
-      const best = opts.reduce((a, b) => (fitFor(b, color, tier) > fitFor(a, color, tier) ? b : a));
-      return `${SLOTS[k].label.replace(/ \(.*\)/, '')}: ${best.label.toLowerCase()}`;
+      const top = Math.max(...opts.map((o) => fitFor(o, color, tier)));
+      // Ties are all listed.
+      const best = opts.filter((o) => fitFor(o, color, tier) >= top - 0.05).map((o) => o.label.toLowerCase());
+      return `${SLOTS[k].label.replace(/ \(.*\)/, '')}: ${best.join(' or ')}`;
     })
     .join(' · ');
 }

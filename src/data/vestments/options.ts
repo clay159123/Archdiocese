@@ -311,7 +311,8 @@ const MOOD: Partial<Record<DesignKey, Record<string, number>>> = {
   orphreyColor: { gold: 1.5, silver: 0, contrast: 0.5, tonal: -1.5 },
   edging: { none: -1.5, cord: 0, galloon: 1, fringe: 2 },
   stoleEnds: { fringe: 1, tassel: 0, plain: -1 },
-  copeHood: { shield: 0.5, round: 1, hood: -1.5, arms: 1 },
+  // A shield embroidered with the archbishop's arms is the most splendid hood.
+  copeHood: { shield: 0.5, round: 1, hood: -1.5, arms: 1.75 },
   morse: { cloth: -1, silver: 0, gilt: 1.5 },
   frontal: { none: -2, plain: -0.5, paneled: 0.5, embroidered: 2 },
   chaliceVeil: { color: 0, white: 0, lace: 1.5 },
