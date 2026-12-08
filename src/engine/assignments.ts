@@ -2,6 +2,8 @@ import type { Cleric, ClericRole, GameState, Parish, PersonnelMove } from '../ty
 import { toYMD, dn } from './calendar/dates';
 import { addLog, clamp } from './log';
 import { isPriest, parishRef, titleOf } from './clergy';
+import { officesOf } from './curia';
+import { OFFICES } from '../data/clergy/curia';
 
 // Assignments: who serves where, what each pastor does for his parish, and the yearly personnel cycle. In the
 // first week of March the Priest Personnel Board proposes; the Archbishop decides; the moves take effect on
@@ -72,6 +74,11 @@ export function parishEffect(state: GameState, parish: Parish): ParishEffect {
   if (lang && !pastor.languages.includes(lang)) {
     attendance -= 3;
     why.push(`He does not speak ${lang}, the language of many of his people.`);
+  }
+  const offices = officesOf(state, pastor.id);
+  if (offices.length) {
+    attendance *= 0.85;
+    why.push(`He is also ${offices.map((o) => OFFICES.find((x) => x.id === o)!.label).join(' and ')}, and has less time for the parish.`);
   }
   if (pastor.traits.includes('youth')) attendance += 0.8;
   if (pastor.traits.includes('devout') || pastor.traits.includes('confessor')) attendance += 0.5;

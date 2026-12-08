@@ -1,5 +1,5 @@
 import type { ActionType, GameState } from '../types';
-import { ACTIONS_PER_WEEK } from '../data/startingState';
+import { decisionsPerWeek } from './curia';
 import { addLog, clamp, formatMoney } from './log';
 import { toYMD } from './calendar/dates';
 
@@ -58,7 +58,7 @@ export function actionBlockedReason(
   action: ActionType,
   parishId?: string,
 ): string | null {
-  if (state.actionsUsed >= ACTIONS_PER_WEEK) return 'You have already made this week’s decision.';
+  if (state.actionsUsed >= decisionsPerWeek(state)) return decisionsPerWeek(state) > 1 ? 'You have already made this week’s decisions.' : 'You have already made this week’s decision.';
   if (ACTION_DEFS[action].needsParish && !state.parishes.some((p) => p.id === parishId)) {
     return 'Choose a parish first.';
   }

@@ -159,6 +159,8 @@ export interface GameState {
   clergy: Cleric[];
   /** This year's personnel cycle: the board's proposals and your own moves for July 1. */
   personnel?: { year: number; moves: PersonnelMove[]; done?: boolean };
+  /** Who holds each office of the curia: a cleric's or lay person's id (data/clergy/curia.ts). */
+  curia?: Partial<Record<'vicarGeneral' | 'moderator' | 'judicialVicar' | 'chancellor' | 'financeOfficer' | 'vocations', string>>;
 }
 
 /** A change of assignment for July 1. */
@@ -197,6 +199,7 @@ export type GameAction =
   | { type: 'COPY_DESIGN'; order: ClericalOrder; color: LiturgicalColor; tier: Tier; to: 'colors' | 'clerics' | 'tiers' }
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
   | { type: 'NEW_GAME' }
+  | { type: 'APPOINT'; office: 'vicarGeneral' | 'moderator' | 'judicialVicar' | 'chancellor' | 'financeOfficer' | 'vocations'; id: string | null }
   | { type: 'PERSONNEL'; op: 'accept' | 'decline' | 'plan' | 'cancel' | 'now'; id?: string; clericId?: string; parishId?: string; role?: ClericRole }
   | { type: 'SET_CLERIC_APPEARANCE'; id: string; key: AppearanceKey; value: string }
   | { type: 'SET_SHOP_DESIGN'; item: 'rosaries' | 'cards' | 'medals' | 'guide'; key: string; value: string }

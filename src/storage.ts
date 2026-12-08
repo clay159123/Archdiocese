@@ -3,6 +3,7 @@ import { DEFAULT_DESIGN } from './data/vestments/options';
 import { bookFrom, startingSacristy, tierUsage } from './engine/vestmentDesign';
 import { DEFAULT_ARMS } from './data/heraldry';
 import { startingClergy } from './engine/clergy';
+import { startingCuria } from './engine/curia';
 import { normalizeProject } from './engine/cathedralProject';
 
 // Saves from version 1 (monthly turns) are not compatible with weekly turns.
@@ -35,6 +36,7 @@ export function loadGame(): GameState | null {
       cathedral: normalizeProject(parsed.cathedral),
       // Saves from before the clergy (Stage 5) receive the starting clergy.
       clergy: parsed.clergy ?? startingClergy(),
+      curia: parsed.curia ?? startingCuria(),
       parishes: parsed.parishes.map((p) =>
         p.id === 'cathedral' && p.name === 'Cathedral of the Immaculate Conception' ? { ...p, name: 'Pro-Cathedral of the Immaculate Conception' } : p,
       ),

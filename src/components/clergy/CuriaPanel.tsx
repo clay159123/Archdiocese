@@ -1,0 +1,76 @@
+import type { Dispatch } from 'react';
+import type { GameAction, GameState } from '../../types';
+import { LAY_CANDIDATES, OFFICES, type CuriaOffice } from '../../data/clergy/curia';
+import { candidates, curiaSalaries, decisionsPerWeek, endowmentBonus, expenseFactor, holderName, holderOf, overheadFactor, petitionWeeksSaved, vocationsFactor } from '../../engine/curia';
+import { formatMoney } from '../../engine/log';
+import Portrait from './Portrait';
+
+/** What an office is doing now, in a line. */
+function effectNow(state: GameState, office: CuriaOffice): string {
+  const h = holderOf(state, office);
+  switch (office) {
+    case 'vicarGeneral': return decisionsPerWeek(state) > 1 ? 'You make two decisions a week.' : h ? 'Not a strong enough administrator to take routine matters off your hands: one decision a week.' : 'Vacant: one decision a week.';
+    case 'moderator': return `Chancery overhead ×${overheadFactor(state).toFixed(2)}.`;
+    case 'judicialVicar': return h ? 'Marriage cases are heard at home: Engagement rises a little.' : 'Vacant: cases go to a neighboring tribunal, and Engagement slips.';
+    case 'chancellor': return petitionWeeksSaved(state) ? `Petitions to the Holy See answered ${petitionWeeksSaved(state)} week${petitionWeeksSaved(state) > 1 ? 's' : ''} sooner.` : 'Vacant: petitions take their full time.';
+    case 'financeOfficer': return `All expenses ×${expenseFactor(state).toFixed(3)}${endowmentBonus(state) ? '; the endowment earns half a point more' : ''}.`;
+    case 'vocations': return vocationsFactor(state) > 1 ? `Vocation inquiries ×${vocationsFactor(state).toFixed(2)}.` : 'Vacant: no one goes looking for vocations.';
+  }
+}
+
+function Avatar({ state, office }: { state: GameState; office: CuriaOffice }) {
+  const h = holderOf(state, office);
+  if (!h) return <div className="avatar avatar-empty">—</div>;
+  if (h.kind === 'cleric') return <Portrait c={h.cleric} size={48} />;
+  const initials = h.person.name.replace(/^Sr\. /, '').split(' ').map((w) => w[0]).slice(0, 2).join('');
+  return <div className={`avatar ${h.person.sister ? 'avatar-sister' : ''}`}>{initials}</div>;
+}
+
+export default function CuriaPanel({ state, dispatch }: { state: GameState; dispatch: Dispatch<GameAction> }) {
+  return (
+    <div className="curia">
+      <p className="muted">
+        The curia is the Archbishop’s staff for governing the archdiocese (c. 469). Some offices need a priest with particular
+        qualifications; others may be held by lay people, who are paid a salary (now {formatMoney(curiaSalaries(state))} a week). A pastor
+        who also holds an office has less time for his parish.
+      </p>
+      <div className="curia-offices">
+        {OFFICES.map((o) => {
+          const h = holderOf(state, o.id);
+          const list = candidates(state, o.id);
+          return (
+            <div key={o.id} className="step-panel curia-office">
+              <div className="curia-head">
+                <Avatar state={state} office={o.id} />
+                <div>
+                  <h4>{o.label}</h4>
+                  <div>{h ? holderName(h) : <span className="muted">Vacant</span>}</div>
+                  {h?.kind === 'lay' && <div className="muted small">{h.person.about}</div>}
+                </div>
+              </div>
+              <div className="small">{o.about}</div>
+              <div className="small curia-effect"><strong>Now:</strong> {effectNow(state, o.id)}</div>
+              <select
+                value={state.curia?.[o.id] ?? ''}
+                onChange={(e) => dispatch({ type: 'APPOINT', office: o.id, id: e.target.value || null })}
+              >
+                <option value="">Leave vacant</option>
+                {list.map((c) => (
+                  <option key={c.id} value={c.id} disabled={!!c.blocked} title={c.blocked ?? undefined}>
+                    {c.name}{c.blocked ? ` (${c.blocked})` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+          );
+        })}
+      </div>
+      <details className="role-legend">
+        <summary>Lay men and women who could serve</summary>
+        <ul className="small">
+          {LAY_CANDIDATES.map((p) => <li key={p.id}><strong>{p.name}, {p.credentials}</strong>: {p.about} Administration {p.administration}, finance {p.finance}; {formatMoney(p.salary)} a week.</li>)}
+        </ul>
+      </details>
+    </div>
+  );
+}

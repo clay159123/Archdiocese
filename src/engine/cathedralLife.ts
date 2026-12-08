@@ -4,6 +4,7 @@ import { SHOP_DESIGN, designEffect, type DesignItem } from '../data/cathedral/sh
 import { estimate } from './cathedral';
 import { addLog, clamp, formatMoney } from './log';
 import { randomRange } from './rng';
+import { endowmentBonus, vocationsFactor } from './curia';
 
 // The cathedral after its dedication: what it costs to keep, and what it gives back. Every week, its beauty and
 // condition, its music and its hours of prayer raise Faith and Engagement and draw people to the cathedral
@@ -70,11 +71,14 @@ export function lifeWeek(state: GameState): LifeWeek {
   // The mausoleum's crypts and niches; the museum's admissions.
   const additionsIncome = has('mausoleum') * 10_000;
   const additionsCost = has('museum') * 3_000 + has('pilgrim') * 2_000 + has('choirSchool') * 8_000;
-  const endowmentIncome = Math.round((life.endowment * ENDOWMENT_RATE) / 52);
+  const endowmentIncome = Math.round((life.endowment * (ENDOWMENT_RATE + endowmentBonus(state))) / 52);
   const upkeep = Math.round((cost * opt('upkeep', life.upkeep).cost) / 52);
   const programs = opt('visitors', life.visitors).cost + opt('music', life.music).cost + opt('hours', life.hours).cost + shopCost + additionsCost;
 
-  const faith = 1.5 * cf * (0.012 + 0.012 * b + 0.005 * basilica
+  // The rector's gift for the liturgy shapes the cathedral's worship.
+  const rector = state.clergy?.find((c) => c.status === 'active' && c.assignment.parishId === 'cathedral' && c.assignment.role === 'rector');
+  const rectorFactor = rector ? 0.8 + rector.skills.liturgy * 0.04 : 0.8;
+  const faith = rectorFactor * 1.5 * cf * (0.012 + 0.012 * b + 0.005 * basilica
     + ({ volunteer: 0.002, concerts: 0.002, professional: 0.01 }[life.music] ?? 0)
     + ({ sunday: 0, daily: 0.008, adoration: 0.016 }[life.hours] ?? 0)
     + (life.visitors === 'pilgrims' ? 0.004 : 0) + 0.004 * pilgrimCenter + 0.008 * has('choirSchool'));
@@ -82,7 +86,7 @@ export function lifeWeek(state: GameState): LifeWeek {
     + (life.music === 'concerts' ? 0.012 : 0)
     + ({ open: 0, tours: 0.004, pilgrims: 0.008 }[life.visitors] ?? 0) + 0.006 * has('choirSchool'));
   const attendance = cf * (2 + 3 * b + 1.5 * basilica + (life.hours === 'sunday' ? 0 : 1));
-  const vocationChance = clamp(cf * 0.02 * (1 + b * 0.8) * (life.music === 'professional' ? 1.3 : 1) * ({ sunday: 1, daily: 1.4, adoration: 1.8 }[life.hours] ?? 1) * (1 + 0.4 * has('choirSchool')), 0, 0.2);
+  const vocationChance = clamp(vocationsFactor(state) * cf * 0.02 * (1 + b * 0.8) * (life.music === 'professional' ? 1.3 : 1) * ({ sunday: 1, daily: 1.4, adoration: 1.8 }[life.hours] ?? 1) * (1 + 0.4 * has('choirSchool')), 0, 0.2);
 
   return {
     visitors,

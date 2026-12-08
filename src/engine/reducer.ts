@@ -11,6 +11,7 @@ import { ADDITIONS } from '../data/cathedral/additions';
 import { setClericAppearance } from './clergy';
 import { clearMine, setParishDesign } from './vestmentDesign';
 import { cancelMove, decideMove, planMove, reassignNow } from './assignments';
+import { appoint } from './curia';
 import { setCathedral } from './cathedral';
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
@@ -76,6 +77,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         case 'now': return reassignNow(state, action.clericId ?? '', action.parishId, action.role ?? 'vicar');
         default: return state;
       }
+    case 'APPOINT':
+      return appoint(state, action.office, action.id);
     case 'NEW_GAME':
       return createStartingState();
   }

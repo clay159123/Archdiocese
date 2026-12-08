@@ -1,0 +1,135 @@
+import type { Cleric, GameState } from '../types';
+import { DEFAULT_CURIA, LAY_CANDIDATES, OFFICES, type CuriaOffice, type LayPerson } from '../data/clergy/curia';
+import { toYMD } from './calendar/dates';
+import { isPriest, titleOf } from './clergy';
+import { addLog } from './log';
+
+// The curia: who holds each office, whether he or she may, and what the office does.
+
+export const startingCuria = () => ({ ...DEFAULT_CURIA });
+
+export type Holder = { kind: 'cleric'; cleric: Cleric } | { kind: 'lay'; person: LayPerson };
+
+export function holderOf(state: GameState, office: CuriaOffice): Holder | undefined {
+  const id = state.curia?.[office];
+  if (!id) return undefined;
+  const cleric = state.clergy.find((c) => c.id === id && c.status === 'active');
+  if (cleric) return { kind: 'cleric', cleric };
+  const person = LAY_CANDIDATES.find((p) => p.id === id);
+  return person ? { kind: 'lay', person } : undefined;
+}
+
+export const holderName = (h: Holder) => (h.kind === 'cleric' ? titleOf(h.cleric) : `${h.person.name}, ${h.person.credentials}`);
+const skill = (h: Holder | undefined, k: 'administration' | 'finance') =>
+  !h ? 0 : h.kind === 'lay' ? h.person[k] : k === 'finance' ? h.cleric.skills.administration : h.cleric.skills.administration;
+
+/** Whether someone may hold an office, and why not. */
+export function eligible(state: GameState, office: CuriaOffice, id: string): string | null {
+  const info = OFFICES.find((o) => o.id === office)!;
+  const lay = LAY_CANDIDATES.find((p) => p.id === id);
+  if (lay) {
+    if (!info.lay) return 'This office is for a priest.';
+    return null;
+  }
+  const c = state.clergy.find((x) => x.id === id);
+  if (!c || c.status !== 'active') return 'He is not in active ministry.';
+  const age = toYMD(state.weekStart).year - c.born;
+  const degree = c.degrees.some((d) => ['JCL', 'JCD', 'STL', 'STD'].includes(d));
+  const canonist = c.degrees.some((d) => d === 'JCL' || d === 'JCD');
+  switch (office) {
+    case 'vicarGeneral':
+      if (!isPriest(c)) return 'The Vicar General must be a priest (c. 478).';
+      if (age < 30) return 'He must be at least 30 (c. 478).';
+      if (!degree && c.skills.administration < 8) return 'He needs a licentiate or doctorate in canon law or theology, or to be truly expert (c. 478).';
+      return null;
+    case 'moderator':
+    case 'vocations':
+      return isPriest(c) ? null : 'This office is for a priest.';
+    case 'judicialVicar':
+      if (!isPriest(c)) return 'The Judicial Vicar must be a priest (c. 1420).';
+      if (age < 30) return 'He must be at least 30 (c. 1420).';
+      if (!canonist) return 'He needs a doctorate or licentiate in canon law (c. 1420).';
+      if (state.curia?.vicarGeneral === id) return 'Ordinarily he is not the Vicar General (c. 1420 §1).';
+      return null;
+    default:
+      return null;
+  }
+}
+
+/** Every person who could be named, for the office's list. */
+export function candidates(state: GameState, office: CuriaOffice): { id: string; name: string; blocked: string | null }[] {
+  const clergy = state.clergy.filter((c) => c.status === 'active').map((c) => ({ id: c.id, name: titleOf(c), blocked: eligible(state, office, c.id) }));
+  const lay = OFFICES.find((o) => o.id === office)!.lay
+    ? LAY_CANDIDATES.map((p) => ({ id: p.id, name: `${p.name}, ${p.credentials} (lay, $${p.salary.toLocaleString('en-US')} a week)`, blocked: null }))
+    : [];
+  return [...clergy.filter((c) => !c.blocked), ...lay, ...clergy.filter((c) => c.blocked)];
+}
+
+export function appoint(state: GameState, office: CuriaOffice, id: string | null): GameState {
+  const info = OFFICES.find((o) => o.id === office);
+  if (!info) return state;
+  if (id && eligible(state, office, id)) return state;
+  // A lay person serves in one office at a time.
+  const curia = { ...state.curia };
+  if (id && LAY_CANDIDATES.some((p) => p.id === id)) {
+    for (const k of Object.keys(curia) as CuriaOffice[]) if (curia[k] === id) delete curia[k];
+  }
+  if (id) curia[office] = id;
+  else delete curia[office];
+  const s = { ...state, curia };
+  const h = id ? holderOf(s, office) : undefined;
+  return addLog(s, h ? `You name ${holderName(h)} ${info.label}.${office === 'financeOfficer' ? ' You hear the College of Consultors and the Finance Council first, as c. 494 requires; the term is five years.' : ''}` : `The office of ${info.label} is left vacant.`);
+}
+
+/** How many decisions you can make each week: two with a capable Vicar General. */
+export function decisionsPerWeek(state: GameState): number {
+  return skill(holderOf(state, 'vicarGeneral'), 'administration') >= 6 ? 2 : 1;
+}
+
+/** Multiplier on the chancery's weekly overhead, from the Moderator. */
+export function overheadFactor(state: GameState): number {
+  const a = skill(holderOf(state, 'moderator'), 'administration');
+  return a ? 1 - (a - 5) * 0.05 : 1.05;
+}
+
+/** Multiplier on all expenses, from the Finance Officer. */
+export function expenseFactor(state: GameState): number {
+  const f = skill(holderOf(state, 'financeOfficer'), 'finance');
+  return f ? 1 - (f - 5) * 0.012 : 1.03;
+}
+
+/** Added to the endowment's yearly return, from the Finance Officer. */
+export function endowmentBonus(state: GameState): number {
+  const f = skill(holderOf(state, 'financeOfficer'), 'finance');
+  return f >= 8 ? 0.005 : 0;
+}
+
+/** Weeks saved on petitions to the Holy See, from the Chancellor. */
+export function petitionWeeksSaved(state: GameState): number {
+  return skill(holderOf(state, 'chancellor'), 'administration') >= 7 ? 2 : holderOf(state, 'chancellor') ? 1 : 0;
+}
+
+/** Weekly change to Engagement from the tribunal. */
+export function tribunalEngagement(state: GameState): number {
+  return holderOf(state, 'judicialVicar') ? 0.003 : -0.003;
+}
+
+/** Multiplier on vocation inquiries, from the Vocations Director. */
+export function vocationsFactor(state: GameState): number {
+  const h = holderOf(state, 'vocations');
+  if (!h || h.kind !== 'cleric') return 1;
+  return 1.2 + (h.cleric.skills.pastoral - 5) * 0.05 + (h.cleric.traits.includes('youth') ? 0.3 : 0);
+}
+
+/** Lay salaries paid each week. */
+export function curiaSalaries(state: GameState): number {
+  return (Object.keys(state.curia ?? {}) as CuriaOffice[]).reduce((sum, k) => {
+    const h = holderOf(state, k);
+    return sum + (h?.kind === 'lay' ? h.person.salary : 0);
+  }, 0);
+}
+
+/** The offices a cleric holds. */
+export function officesOf(state: GameState, id: string): CuriaOffice[] {
+  return (Object.keys(state.curia ?? {}) as CuriaOffice[]).filter((k) => state.curia?.[k] === id);
+}

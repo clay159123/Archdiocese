@@ -3,6 +3,7 @@ import { CATHEDRAL_SLOTS, DEFAULT_CATHEDRAL } from '../data/cathedral/options';
 import { cathedralName, estimate } from './cathedral';
 import { newLife } from './cathedralLife';
 import { testFinishAddition } from './cathedralGrowth';
+import { petitionWeeksSaved } from './curia';
 import { setCathedralDedication } from '../data/calendar/archdiocese';
 import { toYMD } from './calendar/dates';
 import { shortDate, weekDays } from './time';
@@ -202,7 +203,7 @@ export function dedicationSundays(state: GameState): number[] {
 export function requestDecree(state: GameState): GameState {
   const p = state.cathedral;
   if (p.stage !== 'complete' || p.decreeWeek !== undefined) return state;
-  const s = withProject(state, { decreeWeek: state.weekStart + DECREE_WEEKS * 7 });
+  const s = withProject(state, { decreeWeek: state.weekStart + (DECREE_WEEKS - petitionWeeksSaved(state)) * 7 });
   return log(s, 'You ask the Holy See to transfer the see’s cathedral to the new church. The Dicastery for Bishops will answer by decree.');
 }
 
@@ -262,7 +263,7 @@ export function basilicaChecks(state: GameState): { label: string; ok: boolean }
 export function petitionBasilica(state: GameState): GameState {
   const p = state.cathedral;
   if (p.stage !== 'dedicated' || p.basilica || p.basilicaWeek !== undefined || basilicaChecks(state).some((c) => !c.ok)) return state;
-  const s = withProject(state, { basilicaWeek: state.weekStart + BASILICA_WEEKS * 7, basilicaRefusal: undefined });
+  const s = withProject(state, { basilicaWeek: state.weekStart + (BASILICA_WEEKS - petitionWeeksSaved(state)) * 7, basilicaRefusal: undefined });
   return log(s, 'With the consent of the bishops’ conference, you petition the Dicastery for Divine Worship to grant the cathedral the title of minor basilica.');
 }
 

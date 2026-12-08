@@ -1,7 +1,7 @@
 import { useState, type Dispatch } from 'react';
 import type { ActionType, GameAction, GameState } from '../types';
 import { ACTION_DEFS, actionBlockedReason } from '../engine/actions';
-import { ACTIONS_PER_WEEK } from '../data/startingState';
+import { decisionsPerWeek } from '../engine/curia';
 
 interface Props {
   state: GameState;
@@ -10,11 +10,11 @@ interface Props {
 
 export default function ActionPanel({ state, dispatch }: Props) {
   const [parishId, setParishId] = useState(state.parishes[0]?.id ?? '');
-  const remaining = ACTIONS_PER_WEEK - state.actionsUsed;
+  const remaining = decisionsPerWeek(state) - state.actionsUsed;
 
   return (
     <div>
-      <h2>This Week&rsquo;s Decision <span className="muted">({remaining === 0 ? 'made' : `${remaining} available`})</span></h2>
+      <h2>This Week&rsquo;s {decisionsPerWeek(state) > 1 ? 'Decisions' : 'Decision'} <span className="muted">({remaining === 0 ? 'made' : `${remaining} available`})</span></h2>
       <label className="parish-select">
         Parish:{' '}
         <select value={parishId} onChange={(e) => setParishId(e.target.value)}>

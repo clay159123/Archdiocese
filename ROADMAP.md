@@ -90,7 +90,7 @@ Every cleric an individual: about 14 for 5 parishes. See [clergy design](docs/de
   deacons, retired priests; portraits; skills, languages, health, morale, traits; history.
 - **5b (done):** assignments and the yearly personnel cycle (proposals in spring, changes July 1; emergency moves cost
   morale); pastors' effects on their parishes; six-year terms.
-- **5c:** curia roles (Vicar General, Judicial Vicar, Chancellor, Finance Officer, Moderator of the Curia, cathedral
+- **5c (done):** curia roles (Vicar General, Judicial Vicar, Chancellor, Finance Officer, Moderator of the Curia, cathedral
   rector, vocations director) and their effects.
 - **5d:** ordinations at canonical ages (c. 1031) and a simple seminarian pipeline from vocation inquiries (until the
   seminary, Stage 7).

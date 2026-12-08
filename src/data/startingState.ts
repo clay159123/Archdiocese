@@ -3,6 +3,7 @@ import { dn } from '../engine/calendar/dates';
 import { startingSacristy } from '../engine/vestmentDesign';
 import { DEFAULT_ARMS } from './heraldry';
 import { startingClergy } from '../engine/clergy';
+import { startingCuria } from '../engine/curia';
 import { newProject } from '../engine/cathedralProject';
 
 export const ACTIONS_PER_WEEK = 1;
@@ -44,5 +45,6 @@ export function createStartingState(seed: number = Date.now()): GameState {
     arms: { ...DEFAULT_ARMS },
     cathedral: newProject(),
     clergy: startingClergy(),
+    curia: startingCuria(),
   };
 }

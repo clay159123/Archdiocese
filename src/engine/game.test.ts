@@ -36,10 +36,13 @@ describe('weekly turns', () => {
     }
   });
 
-  it('allows one decision per week', () => {
-    let s = createStartingState(1);
+  it('allows one decision per week, or two with a capable Vicar General', () => {
+    let s = gameReducer(createStartingState(1), { type: 'APPOINT', office: 'vicarGeneral', id: null });
     s = gameReducer(s, { type: 'TAKE_ACTION', action: 'outreach' });
     expect(actionBlockedReason(s, 'appeal')).toMatch(/already made/);
+    // Fr. Doyle as Vicar General (administration 7): a second decision
+    const t = gameReducer(gameReducer(createStartingState(1), { type: 'TAKE_ACTION', action: 'outreach' }), { type: 'APPOINT', office: 'vicarGeneral', id: 'doyle' });
+    expect(actionBlockedReason(t, 'appeal')).toBeNull();
     s = gameReducer(s, { type: 'ADVANCE', mode: 'week' });
     expect(actionBlockedReason(s, 'appeal')).toBeNull();
   });

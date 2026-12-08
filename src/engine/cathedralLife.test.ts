@@ -82,7 +82,8 @@ describe('the life of the cathedral', () => {
     s = act(s, { type: 'CATHEDRAL_PROJECT', op: 'endow', value: 10_000_000 });
     expect(s.cathedral.fund.balance).toBe(0);
     expect(s.cathedral.life!.endowment).toBe(10_000_000);
-    expect(lifeWeek(s).income - before).toBe(Math.round((10_000_000 * 0.04) / 52));
+    // 4% a year, and half a point more with a Finance Officer as able as Margaret Hale
+    expect(lifeWeek(s).income - before).toBe(Math.round((10_000_000 * 0.045) / 52));
   });
 
   it('raises Faith and fills the cathedral parish over the years', () => {
