@@ -247,6 +247,8 @@ export interface GameState {
   events?: GameEvent[];
   /** Effects that land on a later week: an Easter Vigil, a verdict, a settlement. */
   scheduled?: ScheduledEffect[];
+  /** The week the next crisis may come (6b). */
+  nextCrisis?: number;
   /** The year each calendar event last happened, by kind. */
   calendarDone?: Record<string, number>;
   /** The year you last made a canonical visitation of each parish (c. 396). */

@@ -131,7 +131,8 @@ quiet stretches; your choices sway how they end. Councils are simple stand-ins u
   pallium from the Pope in Rome (first June), the quinquennial report and ad limina visit (every five years),
   canonical visitation (a parish each autumn; c. 396), the Red Mass, the priests' jubilees. An agenda with what is
   coming up.
-- **6b:** administrative crises: buildings (roof, fire, asbestos), embezzlement found by audit, parish mergers and
+- **6b (started):** the crisis timer (every 4-6 weeks, 3-5 in Kingsbridge; a quarter pass quietly) and a failing roof
+  (replace, a parish appeal, patch and maybe again, or close the church). Still to do: buildings (fire, asbestos), embezzlement found by audit, parish mergers and
   closings (c. 515 §2, c. 1222 §2, with recourse to Rome), alienation (c. 1277, 1292), lawsuits; settlements can reach
   millions and Chapter 11 is possible.
 - **6c:** doctrine and liturgy: heterodox preaching (correction, warning c. 1339, penal precept), liturgical abuses

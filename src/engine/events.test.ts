@@ -92,3 +92,39 @@ describe('what must be decided before the week turns', () => {
     expect(blockers(quiet)).toHaveLength(0);
   });
 });
+
+describe('crises', () => {
+  it('come every few weeks, sometimes not at all', () => {
+    let s = createStartingState(3);
+    let roofs = 0;
+    for (let i = 0; i < 104; i++) {
+      s = advance(s, 'week');
+      for (const e of s.events ?? []) {
+        if (e.kind === 'roof') roofs++;
+        s = gameReducer(s, { type: 'EVENT', id: e.id, choice: eventChoice(e.kind) });
+      }
+    }
+    // About 20 crisis weeks in two years, a quarter of them quiet; roofs are one kind among them.
+    expect(roofs).toBeGreaterThan(3);
+    expect(roofs).toBeLessThan(25);
+  });
+
+  it('a failing roof: replace it, or the people raise the money', () => {
+    let s = gameReducer(createStartingState(1), { type: 'TEST_EVENT', kind: 'roof' });
+    const ev = card(s, 'roof')!;
+    s = { ...s, events: [{ ...ev, data: { parish: 'ol-guadalupe' } }] };
+    const before = s.parishes.find((p) => p.id === 'ol-guadalupe')!.condition;
+    const t = s.resources.treasury;
+    const replaced = decide(s, 'roof', 'replace');
+    expect(replaced.parishes.find((p) => p.id === 'ol-guadalupe')!.condition).toBeGreaterThan(before + 30);
+    expect(replaced.resources.treasury).toBeLessThan(t - 90_000);
+    let appeal = decide(s, 'roof', 'appeal');
+    expect(appeal.resources.treasury).toBe(t);
+    for (let i = 0; i < 9; i++) appeal = advance(appeal, 'week');
+    expect(appeal.log.some((l) => /raise .* for their roof/.test(l.text))).toBe(true);
+  });
+});
+
+function eventChoice(kind: string): string {
+  return { roof: 'patch', chrism: 'tuesday', election: 'cathedral', confirmation: 'middle', pallium: 'alone', visitation: 'st-joseph', redmass: 'decline', jubilee: 'letter', adlimina: 'brief' }[kind] ?? 'patch';
+}

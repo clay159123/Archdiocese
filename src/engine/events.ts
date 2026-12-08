@@ -24,6 +24,11 @@ export interface EventDef {
 
 const REGISTRY = new Map<string, EventDef>();
 const SCHEDULED = new Map<string, (s: GameState, e: ScheduledEffect, rnd: () => number) => GameState>();
+/** How a crisis opens itself (choosing its parish, its priest...), for test mode. */
+const OPENERS = new Map<string, (s: GameState, rnd: () => number) => GameState>();
+export function registerOpener(kind: string, open: (s: GameState, rnd: () => number) => GameState): void {
+  OPENERS.set(kind, open);
+}
 
 export function registerEvent(def: EventDef): void {
   REGISTRY.set(def.kind, def);
@@ -95,6 +100,11 @@ export function decideEvent(s: GameState, id: string, choice: string, auto = fal
 export function testEvent(s: GameState, kind: string): GameState {
   const def = eventDef(kind);
   if (!def) return s;
+  const opener = OPENERS.get(kind);
+  if (opener) {
+    const [rnd, seed] = rng(s);
+    return { ...opener(s, rnd), rngSeed: seed() };
+  }
   return addLog(openEvent(s, { kind, week: s.weekStart, due: s.weekStart + 21, id: `${kind}-test-${s.weekStart}-${s.nextLogId}` }), `Test: ${def.title({ id: '', kind, week: s.weekStart, due: s.weekStart }, s)}.`);
 }
 

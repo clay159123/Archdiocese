@@ -16,6 +16,7 @@ import { advanceArchbishop } from './archbishop';
 import { archbishopFx, languageBonus } from './archbishopEffects';
 import { advanceEvents } from './events';
 import './calendarEvents';
+import { advanceCrises } from './crisisEvents';
 
 // Tuning constants. The treasury is the consolidated finances of the archdiocese and its parishes.
 export const WEEKS_PER_MONTH = 4.33;
@@ -119,6 +120,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
   next = advanceHonors(next);
   next = advanceArchbishop(next);
   next = advanceEvents(next);
+  next = advanceCrises(next);
   const clergyLife = advanceClergyLife(next);
   next = clergyLife.state;
   next = { ...next, resources: { ...next.resources, treasury: next.resources.treasury - clergyLife.cost } };
