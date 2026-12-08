@@ -160,6 +160,13 @@ export interface GameState {
   /** This year's personnel cycle: the board's proposals and your own moves for July 1. */
   personnel?: { year: number; moves: PersonnelMove[]; done?: boolean };
   /** Who holds each office of the curia: a cleric's or lay person's id (data/clergy/curia.ts). */
+  /** Applicants, seminarians, and the June ordinations. */
+  seminary?: {
+    seminarians: Seminarian[];
+    applicants: Applicant[];
+    waiting?: Applicant[];
+    ordination?: { year: number; date: number; motto: string; done?: boolean };
+  };
   curia?: Partial<Record<'vicarGeneral' | 'moderator' | 'judicialVicar' | 'chancellor' | 'financeOfficer' | 'vocations', string>>;
 }
 
@@ -199,6 +206,7 @@ export type GameAction =
   | { type: 'COPY_DESIGN'; order: ClericalOrder; color: LiturgicalColor; tier: Tier; to: 'colors' | 'clerics' | 'tiers' }
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
   | { type: 'NEW_GAME'; options?: NewGameOptions }
+  | { type: 'SEMINARY'; op: 'accept' | 'wait' | 'decline' | 'date' | 'motto' | 'ordain-now'; id?: string; seminary?: string; date?: number; motto?: string }
   | { type: 'APPOINT'; office: 'vicarGeneral' | 'moderator' | 'judicialVicar' | 'chancellor' | 'financeOfficer' | 'vocations'; id: string | null }
   | { type: 'PERSONNEL'; op: 'accept' | 'decline' | 'plan' | 'cancel' | 'now'; id?: string; clericId?: string; parishId?: string; role?: ClericRole }
   | { type: 'SET_CLERIC_APPEARANCE'; id: string; key: AppearanceKey; value: string }
@@ -256,6 +264,8 @@ export interface Cleric {
   assignment: { parishId?: string; role: ClericRole; since: number };
   history: { year: number; text: string }[];
   monsignor?: boolean;
+  /** Which papal honor: a Prelate of Honor (red piping, as a bishop's) or, since 2013 the only one for diocesan priests, a Chaplain of His Holiness (purple piping). */
+  monsignorRank?: 'prelate' | 'chaplain';
 }
 
 // ---------- Vestments ----------
@@ -597,4 +607,25 @@ export interface CathedralLife {
 export interface NewGameOptions {
   /** The curia staffed as usual, or every office vacant. */
   curia?: 'default' | 'empty';
+}
+
+/** A man who has asked to begin formation for the priesthood. */
+export interface Applicant {
+  id: string;
+  name: string;
+  born: number;
+  /** His parish, or the cathedral. */
+  from: string;
+  skills: Skills;
+  languages: string[];
+  traits: string[];
+  appearance: Appearance;
+  waitUntil?: number;
+}
+
+/** A seminarian of the archdiocese, studying at a seminary elsewhere. */
+export interface Seminarian extends Applicant {
+  /** Year of formation, 1 to 7. */
+  year: number;
+  seminary: string;
 }

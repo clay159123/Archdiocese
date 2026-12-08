@@ -36,13 +36,15 @@ function Dress({ c }: { c: Cleric }) {
     );
   }
   if (c.monsignor) {
-    // A Chaplain of His Holiness: the black cassock with amaranth red piping and buttons
+    // The black cassock with piping and buttons: amaranth red for a Prelate of Honor (as for a bishop), purple for a
+    // Chaplain of His Holiness, the rank given to diocesan priests since 2013.
+    const piping = c.monsignorRank === 'prelate' ? '#b0203f' : '#6b2d8a';
     return (
       <g>
         <path d={shoulders} fill="#1d1d22" />
-        <path d="M88,84 Q100,90 112,84 L112,87 Q100,93 88,87 Z" fill="#1d1d22" stroke="#b0203f" strokeWidth="0.8" />
-        <path d="M100,90 V114" stroke="#b0203f" strokeWidth="0.8" />
-        {[95, 101, 107, 113].map((y) => <circle key={y} cx="100" cy={y} r="0.9" fill="#b0203f" />)}
+        <path d="M88,84 Q100,90 112,84 L112,87 Q100,93 88,87 Z" fill="#1d1d22" stroke={piping} strokeWidth="0.8" />
+        <path d="M100,90 V114" stroke={piping} strokeWidth="0.8" />
+        {[95, 101, 107, 113].map((y) => <circle key={y} cx="100" cy={y} r="0.9" fill={piping} />)}
         <rect x="98" y="85.5" width="4" height="2.5" fill="#fff" />
       </g>
     );

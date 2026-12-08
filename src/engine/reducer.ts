@@ -12,6 +12,7 @@ import { setClericAppearance } from './clergy';
 import { clearMine, setParishDesign } from './vestmentDesign';
 import { cancelMove, decideMove, planMove, reassignNow } from './assignments';
 import { appoint } from './curia';
+import { acceptApplicant, ordainNow, refuseApplicant, setOrdination } from './seminary';
 import { setCathedral } from './cathedral';
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
@@ -79,6 +80,16 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       }
     case 'APPOINT':
       return appoint(state, action.office, action.id);
+    case 'SEMINARY':
+      switch (action.op) {
+        case 'accept': return acceptApplicant(state, action.id ?? '', action.seminary ?? 'kenrick');
+        case 'wait': return refuseApplicant(state, action.id ?? '', true);
+        case 'decline': return refuseApplicant(state, action.id ?? '', false);
+        case 'date': return setOrdination(state, action.date);
+        case 'motto': return setOrdination(state, undefined, action.motto);
+        case 'ordain-now': return ordainNow(state);
+        default: return state;
+      }
     case 'NEW_GAME':
       return createStartingState(Date.now(), action.options);
   }

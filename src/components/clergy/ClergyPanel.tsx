@@ -7,6 +7,7 @@ import Portrait from './Portrait';
 import ZoomFrame from '../ZoomFrame';
 import AssignmentsPanel from './AssignmentsPanel';
 import CuriaPanel from './CuriaPanel';
+import SeminariansPanel from './SeminariansPanel';
 import { officesOf } from '../../engine/curia';
 import { OFFICES } from '../../data/clergy/curia';
 import { ROLE_INFO } from '../../data/clergy/roles';
@@ -44,9 +45,9 @@ function groups(clergy: Cleric[]): { label: string; members: Cleric[] }[] {
   ].filter((g) => g.members.length > 0);
 }
 
-export default function ClergyPanel({ state, dispatch }: { state: GameState; dispatch: Dispatch<GameAction> }) {
+export default function ClergyPanel({ state, dispatch, testMode = false }: { state: GameState; dispatch: Dispatch<GameAction>; testMode?: boolean }) {
   const [selected, setSelected] = useState(state.clergy[0]?.id ?? '');
-  const [tab, setTab] = useState<'roster' | 'assignments' | 'curia'>('roster');
+  const [tab, setTab] = useState<'roster' | 'assignments' | 'curia' | 'seminarians'>('roster');
   const c = state.clergy.find((x) => x.id === selected) ?? state.clergy[0];
   const priests = state.clergy.filter((x) => isPriest(x) && x.status === 'active').length;
   const deacons = state.clergy.filter((x) => !isPriest(x) && x.status === 'active').length;
@@ -65,8 +66,11 @@ export default function ClergyPanel({ state, dispatch }: { state: GameState; dis
           Assignments{state.personnel && !state.personnel.done && state.personnel.moves.some((m) => m.status === 'pending') ? ' ●' : ''}
         </button>
         <button className={tab === 'curia' ? 'active' : ''} onClick={() => setTab('curia')}>The curia</button>
+        <button className={tab === 'seminarians' ? 'active' : ''} onClick={() => setTab('seminarians')}>
+          Seminarians{state.seminary?.applicants.length ? ' ●' : ''}
+        </button>
       </div>
-      {tab === 'curia' ? <CuriaPanel state={state} dispatch={dispatch} /> : tab === 'assignments' ? <AssignmentsPanel state={state} dispatch={dispatch} /> : (
+      {tab === 'seminarians' ? <SeminariansPanel state={state} dispatch={dispatch} testMode={testMode} /> : tab === 'curia' ? <CuriaPanel state={state} dispatch={dispatch} /> : tab === 'assignments' ? <AssignmentsPanel state={state} dispatch={dispatch} /> : (
       <div className="clergy-workspace">
         <aside className="clergy-roster">
           {groups(state.clergy).map((g) => (
@@ -118,7 +122,7 @@ function Profile({ c, state, dispatch }: { c: Cleric; state: GameState; dispatch
             {c.degrees.length > 0 && <> · {c.degrees.join(', ')}</>}
           </div>
           <div className="small">Speaks {c.languages.join(', ')}</div>
-          {c.monsignor && <div className="small">Monsignor</div>}
+          {c.monsignor && <div className="small">Monsignor: {c.monsignorRank === 'prelate' ? 'a Prelate of Honor of His Holiness (red piping, as a bishop’s)' : 'a Chaplain of His Holiness (purple piping)'}</div>}
         </div>
       </div>
 

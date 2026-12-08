@@ -9,6 +9,7 @@ import { advanceGrowth } from './cathedralGrowth';
 import { advanceClergy } from './clergy';
 import { advancePersonnel, parishEffect } from './assignments';
 import { curiaSalaries, expenseFactor, overheadFactor, tribunalEngagement } from './curia';
+import { advanceSeminary, seminaryCosts } from './seminary';
 
 // Tuning constants. The treasury is the consolidated finances of the archdiocese and its parishes.
 export const WEEKS_PER_MONTH = 4.33;
@@ -59,7 +60,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
   // The curia: the Moderator trims the chancery's overhead, the Finance Officer all expenses; lay officers are paid.
   let expenses = Math.round(
     (state.parishes.reduce((sum, p) => sum + weeklyOperatingCost(p), 0) + CHANCERY_OVERHEAD_PER_WEEK * overheadFactor(state)) * expenseFactor(state),
-  ) + curiaSalaries(state);
+  ) + curiaSalaries(state) + seminaryCosts(state);
 
   let next: GameState = state;
 
@@ -103,6 +104,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
   next = advanceGrowth(next);
   next = advanceClergy(next);
   next = advancePersonnel(next);
+  next = advanceSeminary(next);
   const life = advanceLife(next);
   next = life.state;
   income += life.income;

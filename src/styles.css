@@ -520,3 +520,9 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 .new-game-buttons { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
 .new-game-buttons button { font: inherit; padding: 0.4rem 0.9rem; border: 1px solid var(--border); border-radius: 6px; background: #fffdf8; cursor: pointer; }
 .new-game-buttons .primary { background: var(--accent); color: white; border-color: var(--accent); font-weight: bold; }
+
+.sem-row { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.4rem 0; border-bottom: 1px dashed var(--border); }
+.sem-info { flex: 1; display: flex; flex-direction: column; gap: 0.2rem; }
+.sem-info .pips-track { display: block; max-width: 16rem; }
+.seminarians select, .seminarians button { font: inherit; padding: 0.25rem 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: #fffdf8; }
+.seminarians .primary { background: var(--accent); color: white; border-color: var(--accent); font-weight: bold; }

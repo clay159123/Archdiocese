@@ -92,7 +92,7 @@ Every cleric an individual: about 14 for 5 parishes. See [clergy design](docs/de
   morale); pastors' effects on their parishes; six-year terms.
 - **5c (done):** curia roles (Vicar General, Judicial Vicar, Chancellor, Finance Officer, Moderator of the Curia, cathedral
   rector, vocations director) and their effects.
-- **5d:** ordinations at canonical ages (c. 1031) and a simple seminarian pipeline from vocation inquiries (until the
+- **5d (done):** ordinations at canonical ages (c. 1031) and a simple seminarian pipeline from vocation inquiries (until the
   seminary, Stage 7).
 - **5e:** retirement at 75 (c. 538), promotion to Monsignor when earned (Chaplain of His Holiness, 65+) with
   Monsignor's choir dress in the vestment designer, recommending bishops (c. 377).

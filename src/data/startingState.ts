@@ -5,6 +5,7 @@ import { DEFAULT_ARMS } from './heraldry';
 import { startingClergy } from '../engine/clergy';
 import { startingCuria } from '../engine/curia';
 import type { NewGameOptions } from '../types';
+import { startingSeminary } from '../engine/seminary';
 import { newProject } from '../engine/cathedralProject';
 
 export const ACTIONS_PER_WEEK = 1;
@@ -47,5 +48,6 @@ export function createStartingState(seed: number = Date.now(), options: NewGameO
     cathedral: newProject(),
     clergy: startingClergy(),
     curia: options.curia === 'empty' ? {} : startingCuria(),
+    seminary: startingSeminary(),
   };
 }

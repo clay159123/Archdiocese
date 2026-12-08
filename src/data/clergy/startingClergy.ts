@@ -64,7 +64,7 @@ export const STARTING_CLERGY: Cleric[] = [
   // ---- Retired priests ----
   c('flanagan', 'Edward Flanagan', 'diocesan', 84, 25, [7, 5, 8, 7], ['English', 'Latin'], look('fair', 'white', 'receding', 'none', 'round'),
     { parishId: 'cathedral', role: 'residence', since: 2017 }, ['confessor'],
-    { status: 'retired', monsignor: true, health: 55, morale: 75, known: ['confessor'], history: [{ year: 1967, text: 'Ordained a priest' }, { year: 1994, text: 'Named a Prelate of Honor (Monsignor)' }, { year: 2017, text: 'Retired; lives at the Pro-Cathedral rectory and hears confessions' }] }),
+    { status: 'retired', monsignor: true, monsignorRank: 'prelate', health: 55, morale: 75, known: ['confessor'], history: [{ year: 1967, text: 'Ordained a priest' }, { year: 1994, text: 'Named a Prelate of Honor (Monsignor)' }, { year: 2017, text: 'Retired; lives at the Pro-Cathedral rectory and hears confessions' }] }),
   c('kim', 'Robert Kim', 'diocesan', 78, 27, [6, 6, 7, 6], ['English', 'Korean'], look('light', 'gray', 'short', 'none', 'rect'),
     { parishId: 'st-therese', role: 'residence', since: 2023 }, ['devout'],
     { status: 'retired', health: 62, history: [{ year: 1975, text: 'Ordained a priest' }, { year: 2023, text: 'Retired; helps with weekend Masses at St. Thérèse' }] }),
@@ -79,7 +79,7 @@ export const STARTING_CLERGY: Cleric[] = [
   c('brooks', 'Samuel Brooks', 'permanent-deacon', 67, 52, [7, 5, 8, 6], ['English'], look('dark', 'gray', 'bald', 'short', 'round'),
     { parishId: 'st-brigid', role: 'deacon', since: 2011 }, ['confessor'],
     { history: [{ year: 2011, text: 'Ordained a permanent deacon' }, { year: 2021, text: 'Widowed' }] }),
-  c('nguyen', 'Peter Nguyen', 'transitional-deacon', 26, 25, [6, 5, 7, 7], ['English', 'Vietnamese'], look('light', 'black', 'short'),
+  c('nguyen', 'Peter Nguyen', 'transitional-deacon', 26, 26, [6, 5, 7, 7], ['English', 'Vietnamese'], look('light', 'black', 'short'),
     { parishId: 'cathedral', role: 'deacon', since: 2026 }, ['youth'],
     { morale: 85, health: 95, history: [{ year: 2026, text: 'Ordained a transitional deacon; to be ordained a priest next June' }] }),
 ];

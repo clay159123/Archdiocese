@@ -4,6 +4,8 @@ import { bookFrom, startingSacristy, tierUsage } from './engine/vestmentDesign';
 import { DEFAULT_ARMS } from './data/heraldry';
 import { startingClergy } from './engine/clergy';
 import { startingCuria } from './engine/curia';
+import { startingSeminary } from './engine/seminary';
+import type { Cleric } from './types';
 import { normalizeProject } from './engine/cathedralProject';
 
 // Saves from version 1 (monthly turns) are not compatible with weekly turns.
@@ -35,8 +37,10 @@ export function loadGame(): GameState | null {
       // Saves from before the new cathedral: the old cathedral becomes the pro-cathedral.
       cathedral: normalizeProject(parsed.cathedral),
       // Saves from before the clergy (Stage 5) receive the starting clergy.
-      clergy: parsed.clergy ?? startingClergy(),
+      // Monsignors from before ranks were kept (Dec 2026): Msgr. Flanagan was named a Prelate of Honor in 1994.
+      clergy: (parsed.clergy ?? startingClergy()).map((c: Cleric) => (c.monsignor && !c.monsignorRank ? { ...c, monsignorRank: c.id === 'flanagan' ? 'prelate' : 'chaplain' } : c.id === 'nguyen' && c.kind === 'transitional-deacon' && c.ordained === 2025 ? { ...c, ordained: 2026 } : c)),
       curia: parsed.curia ?? startingCuria(),
+      seminary: parsed.seminary ?? startingSeminary(),
       parishes: parsed.parishes.map((p) =>
         p.id === 'cathedral' && p.name === 'Cathedral of the Immaculate Conception' ? { ...p, name: 'Pro-Cathedral of the Immaculate Conception' } : p,
       ),

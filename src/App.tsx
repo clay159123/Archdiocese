@@ -100,7 +100,7 @@ export default function App() {
       )}
       {tab === 'clergy' && (
         <section className="panel">
-          <ClergyPanel state={state} dispatch={dispatch} />
+          <ClergyPanel state={state} dispatch={dispatch} testMode={testMode} />
         </section>
       )}
       {tab === 'arms' && (

@@ -5,6 +5,8 @@ import { estimate } from './cathedral';
 import { addLog, clamp, formatMoney } from './log';
 import { randomRange } from './rng';
 import { endowmentBonus, vocationsFactor } from './curia';
+import { addApplicant } from './seminary';
+import { cathedralName } from './cathedral';
 
 // The cathedral after its dedication: what it costs to keep, and what it gives back. Every week, its beauty and
 // condition, its music and its hours of prayer raise Faith and Engagement and draw people to the cathedral
@@ -137,8 +139,15 @@ export function advanceLife(state: GameState): { state: GameState; income: numbe
   };
   if (vocation) {
     const who = ['A young man who serves at the cathedral’s daily Mass', 'A university student who came for the concerts', 'A woman who prays in the adoration chapel', 'One of the cathedral’s altar servers', 'A pilgrim from a distant parish'][Math.floor(r * 100) % 5];
-    s = addLog(s, `${who} asks to speak with a priest about a vocation.`, 'good');
+    if (who.startsWith('A woman')) {
+      s = addLog(s, `${who} asks to speak with a priest about the religious life.`, 'good');
+    } else {
+      // A man's inquiry becomes an application to the seminary.
+      let k = r;
+      s = addApplicant(s, cathedralName(p.design, p.basilica), () => { k = (k * 9301 + 0.49297) % 1; return k; });
+    }
   }
+
   if (life.condition >= 60 && condition < 60) s = addLog(s, 'The cathedral’s stone is stained and its roof leaks in places: the deferred upkeep shows.', 'bad');
   return { state: s, income: w.income, expenses: w.costs };
 }
