@@ -290,8 +290,10 @@ function Habit({ h, covered }: { h: HabitInfo; covered: boolean }) {
   return (
     <g>
       {/* Beneath the alb its hem is drawn a little shorter, so not a thread of it shows below the vestments. */}
-      <path d={covered ? 'M72,92 L128,92 L148,388 L52,388 Z' : 'M72,92 L128,92 L150,404 L50,404 Z'} fill={h.color} stroke={edge} strokeWidth="0.8" />
-      <path d="M72,94 L58,96 L40,252 L56,256 L74,140 Z M128,94 L142,96 L160,252 L144,256 L126,140 Z" fill={h.color} stroke={edge} strokeWidth="0.8" />
+      {/* It starts at the shoulders' very top (y 89), so the clerical shirt drawn beneath never shows beside the neck. */}
+      <path d={covered ? 'M70,89 L130,89 L148,388 L52,388 Z' : 'M70,89 L130,89 L150,404 L50,404 Z'} fill={h.color} />
+      <path d="M71,89 L57,94 L40,252 L56,256 L74,140 Z M129,89 L143,94 L160,252 L144,256 L126,140 Z" fill={h.color} stroke={edge} strokeWidth="0.8" />
+      <path d="M70,89 L50,404 M130,89 L150,404" stroke={edge} strokeWidth="0.8" />
       <path d="M86,84 Q100,92 114,84 L114,91 Q100,99 86,91 Z" fill={h.color} stroke={edge} strokeWidth="0.6" />
       {!covered && (
         <g>
@@ -322,7 +324,7 @@ function Habit({ h, covered }: { h: HabitInfo; covered: boolean }) {
             </g>
           )}
           {/* The hood, lying on the shoulders */}
-          <path d="M78,86 Q100,106 122,86 Q128,96 122,104 Q100,120 78,104 Q72,96 78,86 Z" fill={scap} stroke={edge} strokeWidth="0.8" />
+          <path d="M80,89 Q100,106 120,89 Q129,96 122,104 Q100,120 78,104 Q71,96 80,89 Z" fill={scap} stroke={edge} strokeWidth="0.8" />
           <path d="M86,96 Q100,108 114,96" stroke={edge} strokeWidth="0.6" fill="none" />
         </g>
       )}
