@@ -118,6 +118,12 @@ and it will be fixed and cited.
   of a Prelate of Honor is simplified to that of a Chaplain of His Holiness with red piping; biretta tufts by rank;
   candidates for bishop "not past 70" and Monsignors "twenty-five years a priest" are game rules, not law; the
   chance a listed priest is named a bishop (8% a year) is the game's.
+- The Archbishop (5g-1): c. 378 §1 (35 or older, five years a priest, a licentiate or doctorate in Scripture, theology,
+  or canon law, or truly expert) is enforced; "truly expert" is the game's test (preaching and governance at least 13).
+  Ordination at 27 (29 for a religious) and the years each background spent as a bishop are typical, not law. Diplomats
+  of the Holy See are usually titular archbishops already. Feast days follow the General Roman Calendar (St. Damien:
+  US proper calendar); St. Joseph's moves when March 19 falls in Holy Week, which the name day ignores for now. Habit
+  colors by order are approximate and checked in 5g-3. Mottos with a scriptural source cite the Vulgate verse.
 - Clergy (5f), game figures to check: salaries of $620-760 a week for priests ($32,000-40,000 a year, plus room and
   board) and $380 for a transitional deacon; pensions of $440-620 a week; contributions of $90-260 a week per active
   diocesan priest; the fund earns 4.5% a year and starts at about 70% funded (many US diocesan plans are underfunded);

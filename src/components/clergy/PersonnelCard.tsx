@@ -17,6 +17,11 @@ import { isPriest } from '../../engine/clergy';
 import { shortDate } from '../../engine/time';
 import type { PersonRef } from './people';
 import { MatterCard } from './MattersPanel';
+import ArchbishopCreator, { prelateCleric } from '../ArchbishopCreator';
+import { backgroundOf, datesOf, effectiveSkills, languagesOf, orderOf, patronOf, styleOf } from '../../engine/archbishop';
+import { BIRTHPLACES, BISHOP_SEMINARIES, BISHOP_SKILLS, BISHOP_TRAITS } from '../../data/archbishop';
+import { DEFAULT_APPEARANCE } from '../../data/vestments/options';
+import type { Appearance, Archbishop } from '../../types';
 import { drawsPension, payOf, PENSION, salaryOf } from '../../engine/clergyLife';
 
 // A personnel card: everything about one person, and his look, which you may change.
@@ -47,7 +52,7 @@ export const asCleric = (a: Applicant): Cleric => ({
 
 const STAGE = (y: number) => (y <= 1 ? 'propaedeutic stage' : y <= 3 ? 'discipleship (philosophy)' : 'configuration (theology)');
 
-function AppearanceEditor({ look, onPick }: { look: Cleric['appearance']; onPick: (k: AppearanceKey, v: string) => void }) {
+export function AppearanceEditor({ look, onPick }: { look: Cleric['appearance']; onPick: (k: AppearanceKey, v: string) => void }) {
   return (
     <div className="clergy-appearance">
       {(Object.keys(APPEARANCE) as AppearanceKey[]).map((k) => (
@@ -152,6 +157,66 @@ function ClericCard({ c, state, dispatch }: { c: Cleric; state: GameState; dispa
         <ul className="clergy-history">
           <li><span>{c.born}</span> Born</li>
           {c.history.map((h, i) => <li key={i}><span>{h.year}</span> {h.text}</li>)}
+        </ul>
+      </div>
+    </>
+  );
+}
+
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** Your own card: who you are, and what you are good at. His name, patron, motto, and look may be changed. */
+function ArchbishopCard({ a, state, dispatch }: { a: Archbishop; state: GameState; dispatch: Dispatch<GameAction> }) {
+  const look: Appearance = { ...DEFAULT_APPEARANCE.archbishop, ...state.designs.appearance?.archbishop };
+  const [draft, setDraft] = useState<{ a: Archbishop; look: Appearance } | null>(null);
+  const order = orderOf(a);
+  const dates = datesOf(a);
+  const eff = effectiveSkills(a);
+  const patron = patronOf(a);
+  const year = toYMD(state.weekStart).year;
+  if (draft) {
+    return (
+      <>
+        <ArchbishopCreator edit value={draft.a} look={draft.look} onChange={(x) => setDraft({ ...draft, a: x })} onLook={(l) => setDraft({ ...draft, look: l })} />
+        <div className="new-game-buttons">
+          <button onClick={() => setDraft(null)}>Cancel</button>
+          <button className="primary" onClick={() => { dispatch({ type: 'SET_ARCHBISHOP', archbishop: draft.a, appearance: draft.look, mode: 'edit' }); setDraft(null); }}>Save</button>
+        </div>
+      </>
+    );
+  }
+  return (
+    <>
+      <div className="clergy-profile-head">
+        <div className="clergy-portrait">
+          <ZoomFrame key="archbishop"><Portrait c={prelateCleric(a, look)} size={180} prelate={{ habit: order?.habit }} /></ZoomFrame>
+          <button className="small" onClick={() => setDraft({ a, look })}>Edit name, patron, motto, look</button>
+        </div>
+        <div>
+          <h3>{styleOf(a)}</h3>
+          <div>{state.archdioceseName.replace(/^Archdiocese/, 'Archbishop')} since {a.installed}</div>
+          <div className="small"><em>{a.motto}</em></div>
+          <div className="small">Age {year - a.born} · born {a.born} in {BIRTHPLACES.find((b) => b.id === a.birthplace)?.label.replace(/^Here, in the archdiocese$/, 'the archdiocese')}</div>
+          {order && <div className="small muted">{order.name}; wears the {order.habitLabel}</div>}
+          <div className="small">Ordained a priest {dates.priest} · a bishop {dates.bishop}{a.degrees.length ? ` · ${a.degrees.join(', ')}` : ''}</div>
+          <div className="small">Formed at {BISHOP_SEMINARIES.find((s) => s.id === a.seminary)?.label.replace(/^His /, 'his ')}</div>
+          <div className="small">Before coming here: {backgroundOf(a).label.toLowerCase()}</div>
+          <div className="small">Speaks {languagesOf(a).join(', ')}</div>
+          {patron && <div className="small">Patron: {patron.name}; name day {MONTH_NAMES[patron.month]} {patron.day}</div>}
+          <div className="small muted">He offers his resignation to the Pope at 75, in {a.born + 75} (c. 401 §1).</div>
+        </div>
+      </div>
+      <div className="step-panel">
+        <h4>Gifts</h4>
+        {BISHOP_SKILLS.map((s) => <div key={s.id} title={s.tip}><Bar label={s.label} value={eff[s.id]} /></div>)}
+      </div>
+      <div className="step-panel">
+        <h4>Character</h4>
+        <ul className="clergy-traits">
+          {a.traits.map((t) => {
+            const tr = BISHOP_TRAITS.find((x) => x.id === t);
+            return tr ? <li key={t} className={tr.kind === 'strength' ? 'trait-good' : 'trait-bad'}><strong>{tr.label}.</strong> {tr.gain} {tr.cost}</li> : null;
+          })}
         </ul>
       </div>
     </>
@@ -271,6 +336,8 @@ export default function PersonnelCard({ person, state, dispatch, onClose }: { pe
     body = m ? <SeminarianCard m={m} state={state} dispatch={dispatch} applicant={person.kind === 'applicant'} />
       : c ? <ClericCard c={c} state={state} dispatch={dispatch} />
       : s ? <SeminarianCard m={s} state={state} dispatch={dispatch} applicant={false} /> : null;
+  } else if (person.kind === 'archbishop') {
+    body = state.archbishop ? <ArchbishopCard a={state.archbishop} state={state} dispatch={dispatch} /> : null;
   } else {
     body = <LayCard id={person.id} state={state} />;
   }

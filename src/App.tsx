@@ -24,6 +24,9 @@ export default function App() {
   const [state, dispatch] = useReducer(gameReducer, undefined, () => loadGame() ?? createStartingState());
   const [notice, setNotice] = useState<string | null>(null);
   const [newGame, setNewGame] = useState(false);
+  // An older save, or the very first game, without an Archbishop of your own: asked once (5g).
+  const [setupLater, setSetupLater] = useState(false);
+  const fresh = state.log.length === 1 && state.log[0].id === 0;
   // A personnel card open over the game.
   const [person, setPerson] = useState<PersonRef | null>(null);
   // The calendar follows the game: the anniversary of the new cathedral's dedication, once there is one.
@@ -68,8 +71,21 @@ export default function App() {
       />
       {testMode && <div className="test-banner">Test mode: type any amount into the treasury; vestment orders can be rushed.</div>}
       {notice && <div className="notice">{notice}</div>}
+      {!state.archbishop && !newGame && !setupLater && (
+        <NewGameDialog
+          setup
+          fresh={fresh}
+          testMode={testMode}
+          initialLook={state.designs.appearance?.archbishop}
+          onCancel={() => setSetupLater(true)}
+          onStart={(o) => {
+            if (o.archbishop) dispatch({ type: 'SET_ARCHBISHOP', archbishop: o.archbishop, appearance: o.appearance, mode: fresh ? 'new' : 'setup' });
+          }}
+        />
+      )}
       {newGame && (
         <NewGameDialog
+          testMode={testMode}
           onCancel={() => setNewGame(false)}
           onStart={(options) => {
             setNewGame(false);

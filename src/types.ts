@@ -219,6 +219,8 @@ export interface GameState {
     waiting?: Applicant[];
     ordination?: { year: number; date: number; motto: string; done?: boolean };
   };
+  /** You (5g). Older saves are asked to set him up once. */
+  archbishop?: Archbishop;
   /** Matters about individual clergy awaiting your decision (5f). */
   matters?: Matter[];
   pay?: PaySettings;
@@ -266,6 +268,7 @@ export type GameAction =
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
   | { type: 'NEW_GAME'; options?: NewGameOptions }
   | { type: 'MATTER'; id: string; choice: string }
+  | { type: 'SET_ARCHBISHOP'; archbishop: Archbishop; appearance?: Appearance; mode: 'new' | 'setup' | 'edit' }
   | { type: 'TEST_MATTER'; kind: MatterKind; id?: string }
   | { type: 'SET_PAY'; key: keyof PaySettings; value: string }
   | { type: 'PENSION_FUND'; op: 'collection' | 'transfer'; amount?: number }
@@ -688,6 +691,33 @@ export interface CathedralLife {
 export interface NewGameOptions {
   /** The curia staffed as usual, or every office vacant. */
   curia?: 'default' | 'empty';
+  /** Your Archbishop, from the character creator (5g). */
+  archbishop?: Archbishop;
+  appearance?: Appearance;
+}
+
+/** You, the Archbishop (5g). His look is kept with the vestment designs (designs.appearance.archbishop). */
+export interface Archbishop {
+  given: string;
+  surname: string;
+  /** A religious: his order (data/archbishop.ts ORDERS), and the name he took in religion, if any. */
+  order?: string;
+  religiousName?: string;
+  born: number;
+  birthplace: string;
+  seminary: string;
+  degrees: string[];
+  background: string;
+  /** Skills as allocated, before the bonuses of his seminary and degrees. */
+  skills: Record<'preaching' | 'pastoral' | 'administration' | 'liturgy' | 'governance' | 'diplomacy', number>;
+  /** One or two strengths and one weakness. */
+  traits: string[];
+  patron: string;
+  motto: string;
+  /** The year he was installed here. */
+  installed: number;
+  /** Test mode: extra points. */
+  bonusPoints?: number;
 }
 
 /** A man who has asked to begin formation for the priesthood. */

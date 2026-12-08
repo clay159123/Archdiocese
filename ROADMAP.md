@@ -101,9 +101,17 @@ Every cleric an individual: about 14 for 5 parishes. See [clergy design](docs/de
   matters needing your decision: illness, death and funeral (with an In memoriam list), burnout, a leave of absence,
   a request for laicization (c. 290-292), a friar recalled by his provincial (c. 682), a lent priest's agreement
   ending (c. 271), with incardination after five years (c. 268 §1).
-- **5g:** the Archbishop: a character creator at the start of a new game (name, age, appearance, birthplace,
-  seminary, degrees, skills, motto with the coat of arms), and choosing (or naming) the archdiocese he is over; your skills affect your own Masses and preaching, the
-  chancery, and the rest; existing saves are asked to set him up once.
+- **5g:** the Archbishop.
+  - **5g-1 (done):** the character creator, in the New Game screen (and once for older saves): name (and name in
+    religion), age (more points, fewer years), birthplace (languages), diocesan or one of seven religious orders,
+    background (eight paths, each with gains and costs), seminary and degrees (bonuses; c. 378 §1 enforced), six skills
+    on a rising point cost, one or two strengths and one weakness, patron saint (name day), and a motto from a list of
+    32 with sources (also in the coat of arms designer). His personnel card; test-mode extra points.
+  - **5g-2:** the archdiocese: four presets (old northeastern, growing Sun Belt, rural midwestern, western coastal),
+    each with its own parishes, languages, treasury, faith, and engagement; or name your own.
+  - **5g-3:** what his gifts and traits do in play; the religious habit as his everyday and choir dress, in his
+    order's colors, drawn to sit under the vestments without showing (to research: the choir dress of religious
+    bishops under *Ut sive sollicite*, 1969; rochet and mozzetta over the habit; zucchetto colors).
 - **Vestments, three sets (done):** yours (with your insignia), one shared by your cathedral's priests and deacons
   (the real men assigned there, shown automatically), and a simpler one for every priest outside the cathedral.
 
@@ -146,6 +154,9 @@ under 80 (Universi Dominici gregis). The vestment designer gains cardinal's dres
 
 ## Stage 10: Polish
 Art pass on the figures (bodies, faces, hands, drapery); tutorial; scenarios; achievements; end-of-tenure summary at 75; balance.
+
+**Difficulty (to decide at release):** an optional setting (easy, normal, hard) for the treasury, faith, and
+engagement at the start; for now the choice of archdiocese sets the challenge.
 
 **Release progression (release mode only; test mode keeps everything open):**
 - Vestment makers and unlocks: start with a church-supply company (polyester, wool, machine embroidery, simple cuts);

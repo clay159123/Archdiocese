@@ -1,3 +1,4 @@
+import { MOTTOS } from '../data/archbishop';
 import type { Dispatch } from 'react';
 import type { Arms, Division, GameAction, GameState, Tincture } from '../types';
 import { CHARGES, DIVISIONS, TINCTURES, tinctureProblems } from '../data/heraldry';
@@ -83,6 +84,10 @@ export default function CoatOfArmsPanel({ state, dispatch }: { state: GameState;
         </div>
 
         <h4>Motto</h4>
+        <select className="motto-select" value={MOTTOS.some((m) => m.latin === a.motto) ? a.motto : ''} onChange={(e) => e.target.value && set({ motto: e.target.value })}>
+          <option value="">Choose a motto, or write your own below…</option>
+          {MOTTOS.map((m) => <option key={m.latin} value={m.latin}>{m.latin}: {m.english} ({m.source})</option>)}
+        </select>
         <input className="motto" value={a.motto} maxLength={34} onChange={(e) => set({ motto: e.target.value })} />
         <p className="muted small">Usually a short phrase from Scripture or the liturgy, often in Latin.</p>
 

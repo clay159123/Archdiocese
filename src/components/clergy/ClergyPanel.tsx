@@ -8,6 +8,10 @@ import SeminariansPanel from './SeminariansPanel';
 import MattersPanel from './MattersPanel';
 import PayPanel from './PayPanel';
 import { useOpenPerson } from './people';
+import { prelateCleric } from '../ArchbishopCreator';
+import { orderOf, styleOf } from '../../engine/archbishop';
+import { DEFAULT_APPEARANCE } from '../../data/vestments/options';
+import { toYMD } from '../../engine/calendar/dates';
 
 // The clergy of the archdiocese: a roster by role, and each man's profile.
 
@@ -51,6 +55,20 @@ export default function ClergyPanel({ state, dispatch, testMode = false }: { sta
       {tab === 'pay' ? <PayPanel state={state} dispatch={dispatch} /> : tab === 'seminarians' ? <SeminariansPanel state={state} dispatch={dispatch} testMode={testMode} /> : tab === 'curia' ? <CuriaPanel state={state} dispatch={dispatch} /> : tab === 'assignments' ? <AssignmentsPanel state={state} dispatch={dispatch} /> : (
       <div className="clergy-roster">
         <p className="muted small">Click anyone for his personnel card.</p>
+        {state.archbishop && (
+          <div>
+            <h4>The Archbishop</h4>
+            <div className="clergy-grid">
+              <button className="clergy-card" onClick={() => open({ kind: 'archbishop' })}>
+                <Portrait c={prelateCleric(state.archbishop, { ...DEFAULT_APPEARANCE.archbishop, ...state.designs.appearance?.archbishop })} size={48} prelate={{ habit: orderOf(state.archbishop)?.habit }} />
+                <span>
+                  <strong>{styleOf(state.archbishop)}</strong>
+                  <span className="muted small">You · {toYMD(state.weekStart).year - state.archbishop.born}</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        )}
         {groups(state.clergy).map((g) => (
           <div key={g.label}>
             <h4>{g.label}</h4>

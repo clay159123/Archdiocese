@@ -15,6 +15,7 @@ import { appoint } from './curia';
 import { acceptApplicant, ordainNow, refuseApplicant, setOrdination, setSeminarianAppearance } from './seminary';
 import { decideRetirement, petitionMonsignor, toggleBishopList } from './honors';
 import { setCathedral } from './cathedral';
+import { setArchbishop } from './archbishop';
 import { announceCollection, decideMatter, setPay, testMatter, transferToPensions } from './clergyLife';
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
@@ -56,7 +57,12 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'SET_CATHEDRAL':
       return setCathedral(state, action.key, action.value);
     case 'SET_ARMS':
-      return { ...state, arms: { ...state.arms, ...action.arms } };
+      // The motto is his too.
+      return {
+        ...state,
+        arms: { ...state.arms, ...action.arms },
+        archbishop: action.arms.motto !== undefined && state.archbishop ? { ...state.archbishop, motto: action.arms.motto } : state.archbishop,
+      };
     case 'SET_APPEARANCE':
       return setAppearance(state, action.order, action.key, action.value);
     case 'COPY_DESIGN':
@@ -94,6 +100,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         case 'ordain-now': return ordainNow(state);
         default: return state;
       }
+    case 'SET_ARCHBISHOP':
+      return setArchbishop(state, action.archbishop, action.mode, action.appearance);
     case 'MATTER':
       return decideMatter(state, action.id, action.choice);
     case 'TEST_MATTER':
@@ -109,7 +117,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'BISHOP_LIST':
       return toggleBishopList(state, action.id);
     case 'NEW_GAME':
-      return createStartingState(Date.now(), action.options);
+    {
+      const s = createStartingState(Date.now(), action.options);
+      return action.options?.archbishop ? setArchbishop(s, action.options.archbishop, 'new', action.options.appearance) : s;
+    }
   }
 }
 
