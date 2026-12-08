@@ -1,8 +1,8 @@
 import type { Cleric, GameState } from '../types';
 import { DEFAULT_CURIA, LAY_CANDIDATES, OFFICES, type CuriaOffice, type LayPerson } from '../data/clergy/curia';
 import { toYMD } from './calendar/dates';
-import { isPriest, titleOf } from './clergy';
-import { addLog } from './log';
+import { isPriest, parishRef, roleLabel, titleOf } from './clergy';
+import { addLog, clamp } from './log';
 
 // The curia: who holds each office, whether he or she may, and what the office does.
 
@@ -56,13 +56,84 @@ export function eligible(state: GameState, office: CuriaOffice, id: string): str
   }
 }
 
-/** Every person who could be named, for the office's list. */
-export function candidates(state: GameState, office: CuriaOffice): { id: string; name: string; blocked: string | null }[] {
-  const clergy = state.clergy.filter((c) => c.status === 'active').map((c) => ({ id: c.id, name: titleOf(c), blocked: eligible(state, office, c.id) }));
-  const lay = OFFICES.find((o) => o.id === office)!.lay
-    ? LAY_CANDIDATES.map((p) => ({ id: p.id, name: `${p.name}, ${p.credentials} (lay, $${p.salary.toLocaleString('en-US')} a week)`, blocked: null }))
+/** How well someone suits an office, 0-10: what the office needs most. */
+export function suitability(state: GameState, office: CuriaOffice, id: string): number {
+  const lay = LAY_CANDIDATES.find((p) => p.id === id);
+  const c = state.clergy.find((x) => x.id === id);
+  const admin = lay ? lay.administration : c?.skills.administration ?? 0;
+  const degrees = lay ? [lay.credentials] : c?.degrees ?? [];
+  const canonist = degrees.some((d) => d === 'JCL' || d === 'JCD');
+  const graduate = degrees.some((d) => ['JCL', 'JCD', 'STL', 'STD'].includes(d));
+  const year = toYMD(state.weekStart).year;
+  const years = c ? year - c.ordained : 0;
+  let v = 0;
+  switch (office) {
+    case 'vicarGeneral':
+      v = admin * 0.55 + (c?.skills.pastoral ?? 0) * 0.2 + (graduate ? 1.5 : 0) + (years >= 15 ? 1 : 0);
+      break;
+    case 'moderator':
+      v = admin * 0.9 + (graduate ? 0.5 : 0) + (c?.traits.includes('builder') ? 0.5 : 0);
+      break;
+    case 'judicialVicar':
+      v = (canonist ? 4 : 0) + admin * 0.4 + (degrees.includes('JCD') ? 1 : 0) + (c?.traits.includes('scholar') ? 1 : 0);
+      break;
+    case 'chancellor':
+      v = admin * 0.8 + (canonist ? 2 : 0);
+      break;
+    case 'financeOfficer':
+      v = lay ? lay.finance * 0.8 + lay.administration * 0.2 : admin * 0.7 - (c?.traits.includes('finances') ? 2 : 0);
+      break;
+    case 'vocations':
+      v = c ? c.skills.pastoral * 0.4 + c.skills.preaching * 0.3 + (c.traits.includes('youth') ? 2.5 : 0) + (year - c.born < 45 ? 1 : 0) : 0;
+      break;
+  }
+  if (c?.traits.includes('abrasive')) v -= 1;
+  return Math.round(clamp(v, 0, 10) * 10) / 10;
+}
+
+export interface Candidate {
+  id: string;
+  name: string;
+  lay: boolean;
+  blocked: string | null;
+  suitability: number;
+  /** What he or she does now. */
+  now: string[];
+  /** What naming him or her here would do. */
+  effect: string | null;
+  /** Holds this office already. */
+  current: boolean;
+}
+
+const officeLabel = (o: CuriaOffice) => OFFICES.find((x) => x.id === o)!.label;
+
+/** Every person who could be named, best first, with what they do now and what the appointment would change. */
+export function candidates(state: GameState, office: CuriaOffice): Candidate[] {
+  const clergy: Candidate[] = state.clergy.filter((c) => c.status === 'active').map((c) => {
+    const held = officesOf(state, c.id).filter((o) => o !== office);
+    const parish = parishRef(state.parishes.find((p) => p.id === c.assignment.parishId)?.name);
+    const pastor = c.assignment.role === 'pastor' || c.assignment.role === 'rector';
+    const effects: string[] = [];
+    if (held.length) effects.push(`A priest may hold several offices: he keeps ${held.map(officeLabel).join(' and ')}.`);
+    if (pastor) effects.push(`He stays pastor of ${parish}, with less time for the parish.`);
+    return {
+      id: c.id, name: titleOf(c), lay: false, blocked: eligible(state, office, c.id), suitability: suitability(state, office, c.id),
+      now: [roleLabel(c, state.parishes), ...held.map(officeLabel)], effect: effects.join(' ') || null, current: state.curia?.[office] === c.id,
+    };
+  });
+  const lay: Candidate[] = OFFICES.find((o) => o.id === office)!.lay
+    ? LAY_CANDIDATES.map((p) => {
+        const held = (Object.keys(state.curia ?? {}) as CuriaOffice[]).filter((k) => state.curia?.[k] === p.id && k !== office);
+        return {
+          id: p.id, name: `${p.name}, ${p.credentials}`, lay: true, blocked: null, suitability: suitability(state, office, p.id),
+          now: state.curia?.[office] === p.id ? [officeLabel(office), ...held.map(officeLabel)] : held.length ? held.map(officeLabel) : [`Not on staff (${'$'}${p.salary.toLocaleString('en-US')} a week if named)`],
+          effect: held.length ? `A lay officer holds one office at a time: this leaves ${held.map(officeLabel).join(' and ')} vacant.` : null,
+          current: state.curia?.[office] === p.id,
+        };
+      })
     : [];
-  return [...clergy.filter((c) => !c.blocked), ...lay, ...clergy.filter((c) => c.blocked)];
+  const all = [...clergy, ...lay];
+  return [...all.filter((c) => !c.blocked).sort((a, b) => b.suitability - a.suitability), ...all.filter((c) => c.blocked)];
 }
 
 export function appoint(state: GameState, office: CuriaOffice, id: string | null): GameState {

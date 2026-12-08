@@ -1,7 +1,7 @@
-import type { Dispatch } from 'react';
+import { useState, type Dispatch } from 'react';
 import type { GameAction, GameState } from '../../types';
 import { LAY_CANDIDATES, OFFICES, type CuriaOffice } from '../../data/clergy/curia';
-import { candidates, curiaSalaries, decisionsPerWeek, endowmentBonus, expenseFactor, holderName, holderOf, overheadFactor, petitionWeeksSaved, vocationsFactor } from '../../engine/curia';
+import { type Candidate, candidates, curiaSalaries, decisionsPerWeek, endowmentBonus, expenseFactor, holderName, holderOf, overheadFactor, petitionWeeksSaved, vocationsFactor } from '../../engine/curia';
 import { formatMoney } from '../../engine/log';
 import Portrait from './Portrait';
 import { useOpenPerson, type PersonRef } from './people';
@@ -59,17 +59,7 @@ export default function CuriaPanel({ state, dispatch }: { state: GameState; disp
               </div>
               <div className="small">{o.about}</div>
               <div className="small curia-effect"><strong>Now:</strong> {effectNow(state, o.id)}</div>
-              <select
-                value={state.curia?.[o.id] ?? ''}
-                onChange={(e) => dispatch({ type: 'APPOINT', office: o.id, id: e.target.value || null })}
-              >
-                <option value="">Leave vacant</option>
-                {list.map((c) => (
-                  <option key={c.id} value={c.id} disabled={!!c.blocked} title={c.blocked ?? undefined}>
-                    {c.name}{c.blocked ? ` (${c.blocked})` : ''}
-                  </option>
-                ))}
-              </select>
+              <CandidatePicker state={state} dispatch={dispatch} office={o.id} list={list} />
             </div>
           );
         })}
@@ -80,6 +70,49 @@ export default function CuriaPanel({ state, dispatch }: { state: GameState; disp
           {LAY_CANDIDATES.map((p) => <li key={p.id}><button className="person-link" onClick={() => open({ kind: 'lay', id: p.id })}>{p.name}, {p.credentials}</button>: {p.about} Administration {p.administration}, finance {p.finance}; {formatMoney(p.salary)} a week.</li>)}
         </ul>
       </details>
+    </div>
+  );
+}
+
+/** The candidates for an office, best suited first: what each does now and what naming him or her would change. */
+function CandidatePicker({ state, dispatch, office, list }: { state: GameState; dispatch: Dispatch<GameAction>; office: CuriaOffice; list: Candidate[] }) {
+  const [open, setOpen] = useState(false);
+  const openCard = useOpenPerson();
+  const filled = !!state.curia?.[office];
+  return (
+    <div className="candidates">
+      <div className="cath-buttons">
+        <button onClick={() => setOpen(!open)}>{open ? 'Close the list' : filled ? 'Choose someone else…' : 'Choose someone…'}</button>
+        {filled && <button onClick={() => dispatch({ type: 'APPOINT', office, id: null })}>Leave vacant</button>}
+      </div>
+      {open && (
+        <ul className="candidate-list">
+          {list.map((c) => (
+            <li key={c.id} className={`${c.blocked ? 'blocked' : ''} ${c.current ? 'current' : ''}`}>
+              <div className="candidate-top">
+                <button className="person-link" onClick={() => openCard(c.lay ? { kind: 'lay', id: c.id } : { kind: 'cleric', id: c.id })}>{c.name}</button>
+                {!c.blocked && (
+                  <span className="candidate-fit" title="How well suited for this office, 0 to 10">
+                    <span className="pips-track"><span className="pips-fill" style={{ width: `${c.suitability * 10}%` }} /></span>
+                    {c.suitability}
+                  </span>
+                )}
+              </div>
+              <div className="small muted">Now: {c.now.join('; ')}</div>
+              {c.blocked ? (
+                <div className="small">{c.blocked}</div>
+              ) : c.current ? (
+                <div className="small"><strong>Holds this office now.</strong></div>
+              ) : (
+                <>
+                  {c.effect && <div className="small candidate-effect">{c.effect}</div>}
+                  <button className="small" onClick={() => { dispatch({ type: 'APPOINT', office, id: c.id }); setOpen(false); }}>Name {c.lay ? 'this person' : 'him'}</button>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

@@ -49,3 +49,28 @@ describe('a new game', () => {
     expect(decisionsPerWeek(empty)).toBe(1);
   });
 });
+
+describe('choosing among candidates', () => {
+  const s = createStartingState(1);
+  it('ranks by suitability for the office, ineligible last', () => {
+    const jv = candidates(s, 'judicialVicar');
+    expect(jv[0].id).toBe('whitaker'); // the canonist
+    expect(jv[jv.length - 1].blocked).not.toBeNull();
+    const fo = candidates(s, 'financeOfficer');
+    expect(fo[0].id).toBe('hale'); // the CPA
+    const voc = candidates(s, 'vocations').find((c) => c.id === 'hernandez')!;
+    expect(voc.suitability).toBeGreaterThan(candidates(s, 'vocations').find((c) => c.id === 'omalley')!.suitability);
+  });
+
+  it('says what each does now and what the appointment would change', () => {
+    const chancellor = candidates(s, 'chancellor');
+    const hale = chancellor.find((c) => c.id === 'hale')!;
+    expect(hale.now).toContain('Finance Officer');
+    expect(hale.effect).toMatch(/one office at a time.*Finance Officer vacant/);
+    const doyle = candidates(s, 'moderator').find((c) => c.id === 'doyle')!;
+    expect(doyle.now).toContain('Vicar General');
+    expect(doyle.effect).toMatch(/keeps Vicar General/);
+    expect(doyle.effect).toMatch(/less time for the parish/);
+    expect(candidates(s, 'vicarGeneral').find((c) => c.id === 'doyle')!.current).toBe(true);
+  });
+});
