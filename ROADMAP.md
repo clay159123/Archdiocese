@@ -84,11 +84,21 @@ pro-cathedral. Four views (exterior facade, floor plan, sanctuary interior, wind
   cathedral, and the guidebook's cover; better-made items cost more and sell for more.
 See [cathedral design](docs/design/cathedral.md).
 
-## Stage 5: Clergy
-Priests (diocesan, religious, international), transitional and permanent deacons, retired priests;
-skills, age, health, morale; assignments with 6-year pastor terms and July 1 changes; curia roles;
-ordinations with canonical ages (c. 1031); retirement at 75 (c. 538, c. 401); recommending bishops
-to Rome (the Pope appoints); Monsignor petitions; salaries and the retired priests' fund.
+## Stage 5: Clergy (in progress)
+Every cleric an individual: about 14 for 5 parishes. See [clergy design](docs/design/clergy.md).
+- **5a:** the roster and profiles: diocesan, religious, and international priests, permanent and transitional
+  deacons, retired priests; portraits; skills, languages, health, morale, traits; history.
+- **5b:** assignments and the yearly personnel cycle (proposals in spring, changes July 1; emergency moves cost
+  morale); pastors' effects on their parishes; six-year terms.
+- **5c:** curia roles (Vicar General, Judicial Vicar, Chancellor, Finance Officer, Moderator of the Curia, cathedral
+  rector, vocations director) and their effects.
+- **5d:** ordinations at canonical ages (c. 1031) and a simple seminarian pipeline from vocation inquiries (until the
+  seminary, Stage 7).
+- **5e:** retirement at 75 (c. 538), promotion to Monsignor when earned (Chaplain of His Holiness, 65+) with
+  Monsignor's choir dress in the vestment designer, recommending bishops (c. 377).
+- **5f:** salaries and the retired priests' fund; person-centered events (illness, death, burnout, leave,
+  laicization requests, recalls by an order or a home bishop).
+- **Parish vestments:** a simplified designer setting one design for all priests outside the cathedral.
 
 ## Stage 6: Crises and events
 Choice cards, some running over months. Administrative (buildings, audits, mergers after consulting
