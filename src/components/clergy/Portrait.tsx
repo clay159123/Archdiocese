@@ -1,5 +1,5 @@
 import type { Cleric } from '../../types';
-import { Head } from '../VestmentFigure';
+import { Head, zucchettoPath } from '../VestmentFigure';
 
 // A head-and-shoulders portrait in the paper-doll style, in the dress proper to each: the clerical collar, a
 // Franciscan habit, a Monsignor's piped cassock, or, for a permanent deacon, ordinary clothes.
@@ -63,7 +63,7 @@ function Dress({ c }: { c: Cleric }) {
  * A bishop's everyday dress: the black cassock with amaranth piping and buttons (or his order's habit), the
  * violet zucchetto, and the pectoral cross on a chain (CE 1199; Ut sive sollicite, 1969).
  */
-function PrelateDress({ habit }: { habit?: string }) {
+function PrelateDress({ habit, hairStyle }: { habit?: string; hairStyle?: string }) {
   const shoulders = 'M62,114 Q64,90 86,84 L100,88 L114,84 Q136,90 138,114 Z';
   const piping = '#b0203f';
   const light = habit && parseInt(habit.slice(1, 3), 16) > 180;
@@ -87,7 +87,7 @@ function PrelateDress({ habit }: { habit?: string }) {
       <path d="M90,88 Q100,104 110,88" fill="none" stroke="#c9a640" strokeWidth="0.7" />
       <path d="M100,99 V109 M96.5,102.5 H103.5" stroke="#d8b23e" strokeWidth="2" strokeLinecap="round" />
       {/* The zucchetto */}
-      <path d="M86,42 Q100,31 114,42 Q100,38.5 86,42 Z" fill="#6b2d8a" stroke="#4d1f63" strokeWidth="0.6" />
+      <path d={zucchettoPath(hairStyle)} fill="#6b2d8a" stroke="#4d1f63" strokeWidth="0.6" />
     </g>
   );
 }
@@ -97,7 +97,7 @@ export default function Portrait({ c, size = 64, prelate }: { c: Cleric; size?: 
     <svg viewBox="62 30 76 84" width={size} height={size * (84 / 76)} className="portrait" role="img" aria-label={`Portrait of ${c.name}`}>
       <rect x="62" y="30" width="76" height="84" rx="6" fill={prelate ? '#ece2d4' : BACKGROUND[c.kind] ?? '#e7e0d0'} />
       <Head look={c.appearance} />
-      {prelate ? <PrelateDress habit={prelate.habit} /> : <Dress c={c} />}
+      {prelate ? <PrelateDress habit={prelate.habit} hairStyle={c.appearance.hairStyle} /> : <Dress c={c} />}
     </svg>
   );
 }

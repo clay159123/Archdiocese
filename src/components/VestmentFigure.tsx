@@ -977,8 +977,28 @@ function Biretta({ violet }: { violet: boolean }) {
   );
 }
 
-function Zucchetto() {
-  return <path d="M83,44 Q100,30 117,44 Q100,40 83,44 Z" fill="#6b2d8a" stroke="#4d1f63" />;
+/**
+ * The zucchetto: a shallow skullcap on the crown. Its edges lie on the hair's outline, so it covers the top of every
+ * hairstyle and no hair rises above it; hair shows only below it, at the temples.
+ */
+const ZUCCHETTO_HAIR = 'M82.6,44.5 Q82,33.8 100,33.4 Q118,33.8 117.4,44.5 Q100,38.6 82.6,44.5 Z';
+/** On a bald or receding head, lower: hugging the scalp rather than resting on hair. */
+const ZUCCHETTO_SCALP = 'M84.5,46.5 Q84,37.4 100,37 Q116,37.4 115.5,46.5 Q100,41.6 84.5,46.5 Z';
+export const zucchettoPath = (hairStyle?: string) => (hairStyle === 'bald' || hairStyle === 'receding' ? ZUCCHETTO_SCALP : ZUCCHETTO_HAIR);
+
+function Zucchetto({ hairStyle }: { hairStyle?: string }) {
+  const low = hairStyle === 'bald' || hairStyle === 'receding';
+  const dy = low ? 3.6 : 0;
+  return (
+    <g>
+      <path d={zucchettoPath(hairStyle)} fill="#6b2d8a" stroke="#4d1f63" />
+      {/* The seams that meet at the stem */}
+      <g transform={`translate(0,${dy})`}>
+        <path d="M100,33.6 V38.8 M91.5,35 Q92,37.5 90.8,40.6 M108.5,35 Q108,37.5 109.2,40.6" stroke="#4d1f63" strokeWidth="0.45" fill="none" />
+        <circle cx="100" cy="33.5" r="0.9" fill="#4d1f63" />
+      </g>
+    </g>
+  );
 }
 
 const MITRE_SHAPE: Record<string, { d: string; top: number }> = {
@@ -1205,7 +1225,7 @@ export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, appea
         <g className={highlight === 'biretta' ? 'garment highlighted' : 'garment'}><Biretta violet={vesting.order === 'archbishop'} /></g>
       )}
       {has('zucchetto') && !has('mitre') && !has('biretta') && (
-        <g className={highlight === 'zucchetto' ? 'garment highlighted' : 'garment'}><Zucchetto /></g>
+        <g className={highlight === 'zucchetto' ? 'garment highlighted' : 'garment'}><Zucchetto hairStyle={look.hairStyle} /></g>
       )}
       {has('mitre') && vesting.mitre && (
         <g className={highlight === 'mitre' ? 'garment highlighted' : 'garment'}><Mitre kind={vesting.mitre} style={design.mitreStyle} /></g>
