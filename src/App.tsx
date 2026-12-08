@@ -11,6 +11,7 @@ import CalendarPanel from './components/CalendarPanel';
 import VestmentsPanel from './components/VestmentsPanel';
 import CoatOfArmsPanel from './components/CoatOfArmsPanel';
 import { syncCalendar } from './engine/cathedralProject';
+import ClergyPanel from './components/clergy/ClergyPanel';
 import CathedralPanel from './components/cathedral/CathedralPanel';
 
 /** Test mode is a setting of this browser, not part of the saved game. */
@@ -28,7 +29,7 @@ export default function App() {
       return !on;
     });
   };
-  const [tab, setTab] = useState<'dashboard' | 'calendar' | 'vestments' | 'arms' | 'cathedral'>('dashboard');
+  const [tab, setTab] = useState<'dashboard' | 'clergy' | 'calendar' | 'vestments' | 'arms' | 'cathedral'>('dashboard');
 
   const flash = (text: string) => {
     setNotice(text);
@@ -73,6 +74,7 @@ export default function App() {
       )}
       <nav className="tabs">
         <button className={tab === 'dashboard' ? 'active' : ''} onClick={() => setTab('dashboard')}>Archdiocese</button>
+        <button className={tab === 'clergy' ? 'active' : ''} onClick={() => setTab('clergy')}>Clergy</button>
         <button className={tab === 'calendar' ? 'active' : ''} onClick={() => setTab('calendar')}>Liturgical Calendar</button>
         <button className={tab === 'vestments' ? 'active' : ''} onClick={() => setTab('vestments')}>Vestments</button>
         <button className={tab === 'cathedral' ? 'active' : ''} onClick={() => setTab('cathedral')}>Cathedral</button>
@@ -88,6 +90,11 @@ export default function App() {
           <CathedralPanel state={state} dispatch={dispatch} testMode={testMode} />
         </section>
       )}
+      {tab === 'clergy' && (
+        <section className="panel">
+          <ClergyPanel state={state} dispatch={dispatch} />
+        </section>
+      )}
       {tab === 'arms' && (
         <section className="panel">
           <CoatOfArmsPanel state={state} dispatch={dispatch} />
@@ -101,7 +108,7 @@ export default function App() {
       <main className="layout" hidden={tab !== 'dashboard'}>
         <section className="panel parishes">
           <h2>Parishes</h2>
-          <ParishList parishes={state.parishes} />
+          <ParishList parishes={state.parishes} clergy={state.clergy} />
         </section>
         <section className="panel actions">
           <ActionPanel state={state} dispatch={dispatch} />

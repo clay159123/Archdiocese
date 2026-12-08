@@ -2,6 +2,7 @@ import type { GameState, Parish } from '../types';
 import { dn } from '../engine/calendar/dates';
 import { startingSacristy } from '../engine/vestmentDesign';
 import { DEFAULT_ARMS } from './heraldry';
+import { startingClergy } from '../engine/clergy';
 import { newProject } from '../engine/cathedralProject';
 
 export const ACTIONS_PER_WEEK = 1;
@@ -42,5 +43,6 @@ export function createStartingState(seed: number = Date.now()): GameState {
     sacristy: startingSacristy(),
     arms: { ...DEFAULT_ARMS },
     cathedral: newProject(),
+    clergy: startingClergy(),
   };
 }

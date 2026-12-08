@@ -1,13 +1,22 @@
-import type { Parish } from '../types';
+import type { Cleric, Parish } from '../types';
+import { titleOf } from '../engine/clergy';
 import { weeklyCollection } from '../engine/simulation';
 import { formatMoney } from '../engine/log';
 
-export default function ParishList({ parishes }: { parishes: Parish[] }) {
+export default function ParishList({ parishes, clergy = [] }: { parishes: Parish[]; clergy?: Cleric[] }) {
   return (
     <div className="parish-list">
       {parishes.map((p) => (
         <div key={p.id} className="parish-card">
           <div className="parish-name">{p.name}</div>
+          {(() => {
+            const pastor = clergy.find((c) => c.status === 'active' && c.assignment.parishId === p.id && (c.assignment.role === 'pastor' || c.assignment.role === 'rector'));
+            return (
+              <div className="small muted">
+                {pastor ? `${pastor.assignment.role === 'rector' ? 'Rector' : 'Pastor'}: ${titleOf(pastor)}` : 'No pastor assigned'}
+              </div>
+            );
+          })()}
           <div className="parish-stats">
             <span><span className="muted">Families</span> {p.families.toLocaleString('en-US')}</span>
             <span><span className="muted">Mass attendance</span> {p.attendance.toFixed(1)}%</span>

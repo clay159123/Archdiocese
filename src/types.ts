@@ -155,6 +155,8 @@ export interface GameState {
   arms: Arms;
   /** The new cathedral, from design to dedication. */
   cathedral: CathedralProject;
+  /** The priests and deacons of the archdiocese. */
+  clergy: Cleric[];
 }
 
 /** week: one week. month: up to 4 weeks. feast: up to 26 weeks. Skips stop at a week with a major celebration. */
@@ -180,13 +182,61 @@ export type GameAction =
   | { type: 'COPY_DESIGN'; order: ClericalOrder; color: LiturgicalColor; tier: Tier; to: 'colors' | 'clerics' | 'tiers' }
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
   | { type: 'NEW_GAME' }
+  | { type: 'SET_CLERIC_APPEARANCE'; id: string; key: AppearanceKey; value: string }
   | { type: 'SET_SHOP_DESIGN'; item: 'rosaries' | 'cards' | 'medals' | 'guide'; key: string; value: string }
   | { type: 'SET_CATHEDRAL_LIFE'; key: 'upkeep' | 'visitors' | 'music' | 'hours' | 'shop'; value: string }
   | { type: 'CATHEDRAL_PROJECT'; op: 'consents' | 'reopen' | 'campaign' | 'ground' | 'loan' | 'transfer' | 'decide' | 'test-skip' | 'decree' | 'schedule' | 'basilica' | 'endow' | 'add' | 'translate'; value?: number; tithe?: boolean };
 
-// TODO: clergy (priests, deacons, bishops), assignments, ordinations.
-export interface Clergy {
+// ---------- Clergy (Stage 5) ----------
+
+/** How a cleric belongs to the archdiocese. */
+export type ClericKind =
+  /** A priest incardinated in the archdiocese (c. 265). */
+  | 'diocesan'
+  /** A priest of a religious institute, serving by agreement with his superior (c. 681-682). */
+  | 'religious'
+  /** A priest incardinated elsewhere, serving here by written agreement with his bishop (c. 271). */
+  | 'extern'
+  | 'permanent-deacon'
+  | 'transitional-deacon';
+
+export type ClericRole = 'pastor' | 'vicar' | 'deacon' | 'residence' | 'rector' | 'none';
+
+export interface Skills {
+  preaching: number;
+  administration: number;
+  pastoral: number;
+  liturgy: number;
+}
+
+export interface Cleric {
   id: string;
+  /** Given name and surname, e.g. "Michael Doyle". */
+  name: string;
+  kind: ClericKind;
+  status: 'active' | 'retired' | 'leave';
+  born: number;
+  /** Year of ordination to the priesthood (for deacons, to the diaconate). */
+  ordained: number;
+  /** For a religious, his institute; for an extern priest, his home diocese. */
+  community?: string;
+  /** Postnominal letters of a religious institute, e.g. "OFM". */
+  postnominal?: string;
+  /** A permanent deacon's wife, if he is married. */
+  wife?: string;
+  skills: Skills;
+  languages: string[];
+  /** Academic degrees, e.g. "JCL" (licentiate in canon law). */
+  degrees: string[];
+  health: number;
+  morale: number;
+  /** All his traits; only those in `known` have shown themselves. */
+  traits: string[];
+  known: string[];
+  appearance: Appearance;
+  assignment: { parishId?: string; role: ClericRole; since: number };
+  history: { year: number; text: string }[];
+  monsignor?: boolean;
 }
 
 // ---------- Vestments ----------

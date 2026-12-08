@@ -451,3 +451,27 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 .shop-slot-options button { font: inherit; font-size: 0.82rem; padding: 0.2rem 0.5rem; border: 1px solid var(--border); border-radius: 999px; background: #fffdf8; cursor: pointer; }
 .shop-slot-options button.active { background: var(--accent); color: white; border-color: var(--accent); }
 @media (max-width: 700px) { .shop-designer-body { grid-template-columns: 1fr; } }
+
+/* Clergy */
+.clergy-workspace { display: grid; grid-template-columns: minmax(16rem, 22rem) 1fr; gap: 1rem; align-items: start; }
+.clergy-roster h4 { margin: 0.6rem 0 0.3rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: #7a6a50; }
+.clergy-card { display: flex; gap: 0.5rem; align-items: center; width: 100%; text-align: left; font: inherit; padding: 0.3rem 0.4rem; margin-bottom: 0.25rem; border: 1px solid var(--border); border-radius: 6px; background: #fffdf8; cursor: pointer; }
+.clergy-card > span { display: flex; flex-direction: column; }
+.clergy-card.active { border-color: var(--accent); background: #fbf1e2; }
+.portrait { display: block; border-radius: 6px; flex: none; }
+.clergy-profile { display: flex; flex-direction: column; gap: 0.8rem; }
+.clergy-profile-head { display: grid; grid-template-columns: 180px 1fr; gap: 1rem; align-items: start; }
+.clergy-profile-head h3 { margin: 0 0 0.3rem; color: var(--accent); }
+.clergy-portrait { display: flex; flex-direction: column; gap: 0.3rem; }
+.clergy-portrait > button { font: inherit; padding: 0.2rem; border: 1px solid var(--border); border-radius: 5px; background: #fffdf8; cursor: pointer; }
+.clergy-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.clergy-traits { margin: 0.2rem 0; padding-left: 1.1rem; }
+.clergy-traits .trait-good strong { color: #3f7a3f; }
+.clergy-traits .trait-bad strong { color: #9b3b3b; }
+.clergy-traits .trait-mixed strong { color: #8a6d1a; }
+.clergy-history { list-style: none; padding: 0; margin: 0; }
+.clergy-history li span { display: inline-block; width: 3.2rem; color: #7a6a50; }
+.swatch { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 50%; vertical-align: -0.1rem; border: 1px solid #0003; }
+@media (max-width: 800px) { .clergy-workspace, .clergy-columns, .clergy-profile-head { grid-template-columns: 1fr; } }
+
+.clergy .cath-meter { grid-template-columns: 8.5rem 1fr 2rem; }

@@ -868,7 +868,7 @@ const HAIR: Record<string, string> = {
   bald: 'M81,62 Q80,52 83,47 L85,59 Z M119,62 Q120,52 117,47 L115,59 Z',
 };
 
-function Head({ look }: { look: Appearance }) {
+export function Head({ look }: { look: Appearance }) {
   const opt = (k: keyof Appearance) => APPEARANCE[k].options.find((o) => o.id === look[k]);
   const skin = opt('skin')?.swatch ?? SKIN;
   const hair = opt('hair')?.swatch ?? '#6b5640';

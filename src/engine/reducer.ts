@@ -8,6 +8,7 @@ import { breakGround, decide, launchCampaign, petitionBasilica, reopenDesign, re
 import { endow, setLife, setShopDesign, toggleShop } from './cathedralLife';
 import { startAddition, translateArchbishops } from './cathedralGrowth';
 import { ADDITIONS } from '../data/cathedral/additions';
+import { setClericAppearance } from './clergy';
 import { setCathedral } from './cathedral';
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
@@ -58,6 +59,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return setShopDesign(state, action.item, action.key, action.value);
     case 'SET_CATHEDRAL_LIFE':
       return action.key === 'shop' ? toggleShop(state, action.value) : setLife(state, action.key, action.value);
+    case 'SET_CLERIC_APPEARANCE':
+      return setClericAppearance(state, action.id, action.key, action.value);
     case 'NEW_GAME':
       return createStartingState();
   }

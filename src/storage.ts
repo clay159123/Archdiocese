@@ -2,6 +2,7 @@ import type { ClericalOrder, ColorKey, GameState, LiturgicalColor, OwnedVestment
 import { DEFAULT_DESIGN } from './data/vestments/options';
 import { bookFrom, startingSacristy, tierUsage } from './engine/vestmentDesign';
 import { DEFAULT_ARMS } from './data/heraldry';
+import { startingClergy } from './engine/clergy';
 import { normalizeProject } from './engine/cathedralProject';
 
 // Saves from version 1 (monthly turns) are not compatible with weekly turns.
@@ -32,6 +33,8 @@ export function loadGame(): GameState | null {
       arms: { ...DEFAULT_ARMS, ...parsed.arms },
       // Saves from before the new cathedral: the old cathedral becomes the pro-cathedral.
       cathedral: normalizeProject(parsed.cathedral),
+      // Saves from before the clergy (Stage 5) receive the starting clergy.
+      clergy: parsed.clergy ?? startingClergy(),
       parishes: parsed.parishes.map((p) =>
         p.id === 'cathedral' && p.name === 'Cathedral of the Immaculate Conception' ? { ...p, name: 'Pro-Cathedral of the Immaculate Conception' } : p,
       ),
