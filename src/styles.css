@@ -616,3 +616,8 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 .agenda h2 { margin-top: 0; }
 .agenda-soon { margin: 0.4rem 0; padding: 0.35rem 0.5rem; background: #f3ece0; border-radius: 6px; }
 .event-card.event-calendar { border-color: #8a6d2a; background: #fbf6ea; }
+
+.waiting { margin: 0.4rem 0 0.6rem; padding: 0.45rem 0.6rem; border: 1px solid #b8892b; border-radius: 6px; background: #fff8e6; font-size: 0.9rem; }
+.waiting ul { margin: 0.2rem 0 0; padding-left: 1.1rem; }
+.link-button { font: inherit; font-size: 0.85rem; background: none; border: none; color: var(--accent); text-decoration: underline; cursor: pointer; padding: 0; }
+.next-week:disabled, .skip-buttons button:disabled { opacity: 0.45; cursor: not-allowed; }

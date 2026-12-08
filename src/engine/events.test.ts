@@ -77,3 +77,18 @@ describe('the Archbishop’s year', () => {
     expect(soon[0].title).toBe('The Rite of Election');
   });
 });
+
+import { blockers } from './blockers';
+import { testMatter } from './clergyLife';
+
+describe('what must be decided before the week turns', () => {
+  it('agenda cards and clergy matters hold the week; small things do not', () => {
+    let s = createStartingState(1);
+    expect(blockers(s)).toHaveLength(0);
+    s = gameReducer(s, { type: 'TEST_EVENT', kind: 'chrism' });
+    s = testMatter(s, 'illness', 'reyes');
+    expect(blockers(s).map((b) => b.where).sort()).toEqual(['clergy', 'dashboard']);
+    const quiet = gameReducer(createStartingState(1), { type: 'TEST_EVENT', kind: 'redmass' });
+    expect(blockers(quiet)).toHaveLength(0);
+  });
+});

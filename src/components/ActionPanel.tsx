@@ -2,13 +2,22 @@ import { useState, type Dispatch } from 'react';
 import type { ActionType, GameAction, GameState } from '../types';
 import { ACTION_DEFS, actionBlockedReason } from '../engine/actions';
 import { decisionsPerWeek } from '../engine/curia';
+import { blockers, type BlockerPlace } from '../engine/blockers';
 
 interface Props {
   state: GameState;
   dispatch: Dispatch<GameAction>;
+  /** Test mode: the week may turn with decisions still open. */
+  testMode?: boolean;
+  /** Takes you to where a waiting decision is. */
+  onGo?: (where: BlockerPlace) => void;
 }
 
-export default function ActionPanel({ state, dispatch }: Props) {
+const PLACE: Record<BlockerPlace, string> = { dashboard: 'your agenda, above', clergy: 'the Clergy tab', cathedral: 'the Cathedral tab' };
+
+export default function ActionPanel({ state, dispatch, testMode, onGo }: Props) {
+  const waiting = blockers(state);
+  const held = waiting.length > 0 && !testMode;
   const [parishId, setParishId] = useState(state.parishes[0]?.id ?? '');
   const remaining = decisionsPerWeek(state) - state.actionsUsed;
 
@@ -43,14 +52,27 @@ export default function ActionPanel({ state, dispatch }: Props) {
         })}
       </div>
       <div className="advance">
-        <button className="next-week" onClick={() => dispatch({ type: 'ADVANCE', mode: 'week' })}>
+        {waiting.length > 0 && (
+          <div className="waiting">
+            <strong>{testMode ? 'Still open (test mode lets the week turn anyway):' : 'Decide first:'}</strong>
+            <ul>
+              {waiting.map((w, i) => (
+                <li key={i}>
+                  {w.label}{' '}
+                  {w.where === 'dashboard' ? <span className="muted">(your agenda, above)</span> : <button className="link-button" onClick={() => onGo?.(w.where)}>Go to {PLACE[w.where].replace(/^the /, '')}</button>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <button className="next-week" disabled={held} onClick={() => dispatch({ type: 'ADVANCE', mode: 'week' })}>
           Next Week &rarr;
         </button>
         <div className="skip-buttons">
-          <button onClick={() => dispatch({ type: 'ADVANCE', mode: 'month' })} title="Up to 4 weeks; stops at a week with a major celebration">
+          <button disabled={held} onClick={() => dispatch({ type: 'ADVANCE', mode: 'month' })} title="Up to 4 weeks; stops at a week with a major celebration">
             Skip up to 4 weeks
           </button>
-          <button onClick={() => dispatch({ type: 'ADVANCE', mode: 'feast' })} title="Stops at the next week with a solemnity, major feast, or holy day">
+          <button disabled={held} onClick={() => dispatch({ type: 'ADVANCE', mode: 'feast' })} title="Stops at the next week with a solemnity, major feast, or holy day">
             Skip to next major feast
           </button>
         </div>

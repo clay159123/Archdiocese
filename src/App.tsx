@@ -155,7 +155,7 @@ export default function App() {
         </section>
         <section className="panel actions">
           <AgendaPanel state={state} dispatch={dispatch} testMode={testMode} />
-          <ActionPanel state={state} dispatch={dispatch} />
+          <ActionPanel state={state} dispatch={dispatch} testMode={testMode} onGo={(w) => setTab(w)} />
         </section>
         <section className="panel log">
           <h2>Chancery Log</h2>
