@@ -72,7 +72,7 @@ pro-cathedral. Four views (exterior facade, floor plan, sanctuary interior, wind
   church becomes a parish again, and the anniversary enters the calendar; petition to become a minor basilica.
   (Burials in the crypt move to 4g.)
 - **4f:** effects (Faith, attendance, pilgrims, donations, vocations) and upkeep.
-- **4g:** growing the cathedral after dedication: new chapels, towers, a crypt church, a cloister, a museum and
+- **4g:** growing the cathedral after dedication: burials of the archbishops in the crypt (c. 1242), new chapels, towers, a crypt church, a cloister, a museum and
   treasury, a pilgrim center, a choir school, and enlargements, each a project of its own.
 See [cathedral design](docs/design/cathedral.md).
 
