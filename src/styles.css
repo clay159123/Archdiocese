@@ -432,3 +432,11 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 .cath-checks li { color: #9b3b3b; }
 .cath-checks li.ok { color: #3f7a3f; }
 .cath-building select { font: inherit; padding: 0.2rem; }
+
+.cath-shop { margin-top: 0.6rem; }
+.cath-shop-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.4rem; }
+.cath-shop-item { display: flex; gap: 0.4rem; align-items: flex-start; border: 1px solid var(--border); border-radius: 6px; padding: 0.35rem 0.5rem; background: #fffdf8; cursor: pointer; font-size: 0.88rem; }
+.cath-shop-item > span { display: flex; flex-direction: column; }
+.cath-shop-item.unavailable { opacity: 0.5; cursor: default; }
+.cath-building .good { color: #3f7a3f; }
+.cath-building .bad { color: #9b3b3b; }

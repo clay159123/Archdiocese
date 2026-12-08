@@ -4,6 +4,7 @@ import { addLog, clamp } from './log';
 import { notableDays, weekDays, weekHasNotableDay } from './time';
 import { deliverCommissions } from './vestmentDesign';
 import { advanceProject } from './cathedralProject';
+import { advanceLife, lifeWeek } from './cathedralLife';
 
 // Tuning constants. The treasury is the consolidated finances of the archdiocese and its parishes.
 export const WEEKS_PER_MONTH = 4.33;
@@ -48,16 +49,18 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
   };
 
   const { faith, engagement } = state.resources;
-  const income = Math.round(
+  let income = Math.round(
     state.parishes.reduce((sum, p) => sum + weeklyCollection(p), 0) * collectionMultiplier(state.weekStart),
   );
-  const expenses =
+  let expenses =
     state.parishes.reduce((sum, p) => sum + weeklyOperatingCost(p), 0) + CHANCERY_OVERHEAD_PER_WEEK;
 
   let next: GameState = state;
 
   const parishes = state.parishes.map((p) => {
-    const target = targetAttendance(p, faith, engagement);
+    // A dedicated cathedral draws people to its own parish.
+    const bonus = p.id === 'cathedral' && state.cathedral.stage === 'dedicated' ? lifeWeek(state).attendance : 0;
+    const target = targetAttendance(p, faith, engagement) + bonus;
     const attendance = clamp(p.attendance + (target - p.attendance) * 0.025 + roll(-0.25, 0.25), 2, 60);
     const condition = clamp(p.condition - roll(0.1, 0.45), 0, 100);
     const growth = (engagement - 50) / 17_000 + roll(-0.001, 0.001);
@@ -88,6 +91,10 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
 
   next = deliverCommissions(next);
   next = advanceProject(next);
+  const life = advanceLife(next);
+  next = life.state;
+  income += life.income;
+  expenses += life.expenses;
 
   const notable = notableDays(next.weekStart);
   const sunday = weekDays(next.weekStart)[0];

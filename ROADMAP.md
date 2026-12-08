@@ -71,7 +71,12 @@ pro-cathedral. Four views (exterior facade, floor plan, sanctuary interior, wind
   the cathedral; choosing a Sunday for the Rite of Dedication; the new cathedral replaces the pro-cathedral, the old
   church becomes a parish again, and the anniversary enters the calendar; petition to become a minor basilica.
   (Burials in the crypt move to 4g.)
-- **4f:** effects (Faith, attendance, pilgrims, donations, vocations) and upkeep.
+- **4f (done):** Cathedral life, after dedication: upkeep (deferred, standard, conservation) and the building's
+  condition; visitors (doors open, tours and a shop, a pilgrim program) and the shop's stock (holy cards to icons);
+  music (volunteer choir, concert series, professional choir); Masses and prayer (Sunday, daily, perpetual
+  adoration); an endowment from what is left in the building fund. Each week beauty, condition, basilica status, and
+  these choices raise Faith, Engagement, and the cathedral parish's attendance, bring visitors' offerings, and
+  awaken vocation inquiries (counted for Stage 5).
 - **4g:** growing the cathedral after dedication: burials of the archbishops in the crypt (c. 1242), new chapels, towers, a crypt church, a cloister, a museum and
   treasury, a pilgrim center, a choir school, and enlargements, each a project of its own.
 See [cathedral design](docs/design/cathedral.md).

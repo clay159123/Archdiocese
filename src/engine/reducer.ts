@@ -5,6 +5,7 @@ import { applyAction } from './actions';
 import { applyPreset, clearOverride, commission, copyDesign, deliverOne, orderSet, rushOrder, setAppearance, setDesign } from './vestmentDesign';
 import { addLog, formatMoney } from './log';
 import { breakGround, decide, launchCampaign, petitionBasilica, reopenDesign, requestDecree, scheduleDedication, seekConsents, takeLoan, testSkip, transferToFund } from './cathedralProject';
+import { endow, setLife, toggleShop } from './cathedralLife';
 import { setCathedral } from './cathedral';
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
@@ -51,6 +52,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return commission(state, action.item, action.order, action.color, action.tier);
     case 'CATHEDRAL_PROJECT':
       return cathedralProject(state, action.op, action.value ?? 0, action.tithe ?? false);
+    case 'SET_CATHEDRAL_LIFE':
+      return action.key === 'shop' ? toggleShop(state, action.value) : setLife(state, action.key, action.value);
     case 'NEW_GAME':
       return createStartingState();
   }
@@ -69,6 +72,7 @@ function cathedralProject(state: GameState, op: string, value: number, tithe: bo
     case 'decree': return requestDecree(state);
     case 'schedule': return scheduleDedication(state, value);
     case 'basilica': return petitionBasilica(state);
+    case 'endow': return endow(state, value);
     default: return state;
   }
 }

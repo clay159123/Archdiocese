@@ -8,6 +8,8 @@ import FloorPlanFigure from './FloorPlanFigure';
 import InteriorFigure from './InteriorFigure';
 import WindowsFigure from './WindowsFigure';
 import MusicFigure from './MusicFigure';
+import LifePanel from './LifePanel';
+import { lifeWeek } from '../../engine/cathedralLife';
 import { toYMD } from '../../engine/calendar/dates';
 import { shortDate } from '../../engine/time';
 import ZoomFrame from '../ZoomFrame';
@@ -15,7 +17,7 @@ import ProjectPanel, { DecisionCard, ProjectBar } from './ProjectPanel';
 import { progress } from '../../engine/cathedralProject';
 import { RULE_LABEL } from '../../data/cathedral/sanctuary';
 
-type View = 'exterior' | 'plan' | 'sanctuary' | 'windows' | 'music' | 'building';
+type View = 'exterior' | 'plan' | 'sanctuary' | 'windows' | 'music' | 'building' | 'life';
 
 const VIEWS: { id: View; label: string }[] = [
   { id: 'exterior', label: 'Exterior facade' },
@@ -24,6 +26,7 @@ const VIEWS: { id: View; label: string }[] = [
   { id: 'windows', label: 'Windows & chapels' },
   { id: 'music', label: 'Music & bells' },
   { id: 'building', label: 'Building project' },
+  { id: 'life', label: 'Cathedral life' },
 ];
 
 const VIEW_KEYS: Record<View, CathedralKey[]> = {
@@ -34,6 +37,7 @@ const VIEW_KEYS: Record<View, CathedralKey[]> = {
     'tabernacle', 'rail', 'floor', 'ceiling',
   ],
   building: [],
+  life: [],
   music: ['organ', 'organSize', 'organCase', 'bells', 'bellName', 'cornerstone', 'inscription', 'capsule', 'dedicationMusic'],
   windows: ['glass', 'aisleWindows', 'clerestory', 'eastWindow', 'roseSubject', 'marian', 'shrines', 'statuary', 'stations', 'font', 'fontPlace', 'ambry', 'confessionals'],
 };
@@ -138,7 +142,13 @@ export default function CathedralPanel({ state, dispatch, testMode = false }: { 
               year={toYMD(state.cathedral.started ?? state.weekStart).year}
             />
           ) : (
-            <FacadeFigure d={d} age={aged ? 30 : 0} built={state.cathedral.stage === 'building' ? built : undefined} />
+            <FacadeFigure
+              d={d}
+              age={aged ? 30 : 0}
+              built={state.cathedral.stage === 'building' ? built : undefined}
+              condition={state.cathedral.life?.condition ?? 100}
+              crowd={view === 'life' && state.cathedral.stage === 'dedicated' ? lifeWeek(state).visitors : 0}
+            />
           )}
           </ZoomFrame>
           {view === 'exterior' && (
@@ -179,7 +189,9 @@ export default function CathedralPanel({ state, dispatch, testMode = false }: { 
         </aside>
 
         <div className="cath-choices">
-          {view === 'building' ? (
+          {view === 'life' ? (
+            <LifePanel state={state} dispatch={dispatch} />
+          ) : view === 'building' ? (
             <ProjectPanel state={state} dispatch={dispatch} testMode={testMode} />
           ) : (
             VIEW_KEYS[view].filter((key) => !CATHEDRAL_SLOTS[key].showIf || CATHEDRAL_SLOTS[key].showIf!(d)).map((key) => {

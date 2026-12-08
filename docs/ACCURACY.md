@@ -114,6 +114,10 @@ and it will be fixed and cited.
   - Campaign yields are deliberately generous (about $5,000 a family at average Faith and Engagement); real diocesan
     capital campaigns often raise less. Pledges paid over five years, about 7% unfulfilled, about 5% campaign costs.
   - Groundbreaking at 30% in hand or pledged is a common rule of thumb, not law.
+- Cathedral life (4f), game figures to check: upkeep at 0.4% / 1% / 1.6% of construction cost a year; visitors
+  about 1,500 + 1.2 per seat a week before multipliers (large US cathedrals report a few hundred thousand a year);
+  visitor offerings $1.50 each; endowment spending at 4% a year; shop margins of $0.10-0.40 per visitor per item.
+  Blessed objects are sold unblessed and blessed free on request (selling a blessing would be simony).
 - Cathedral cost estimates are calibrated to Our Lady of the Angels, Los Angeles (2002) and Christ the Light, Oakland
   (2008), each about $190 million including land and furnishings
 

@@ -338,7 +338,7 @@ function Tower({ x, w, top, style, wall, roof, pattern, level = 1, glass = GLASS
 }
 
 /** `age`: years since the cathedral was finished (copper roofs turn green). */
-export default function FacadeFigure({ d, age = 0, built }: { d: CathedralDesign; age?: number; built?: number }) {
+export default function FacadeFigure({ d, age = 0, built, condition = 100, crowd = 0 }: { d: CathedralDesign; age?: number; built?: number; condition?: number; crowd?: number }) {
   // The top of the finished building, measured once drawn, so construction can rise to it.
   const contentRef = useRef<SVGGElement>(null);
   const [topY, setTopY] = useState(-170);
@@ -553,6 +553,23 @@ export default function FacadeFigure({ d, age = 0, built }: { d: CathedralDesign
           </g>
         ))}
       </g>
+      {/* Visitors and pilgrims: more people at the doors the more come each week */}
+      {crowd > 0 && (
+        <g fill="#4a4650">
+          {Array.from({ length: Math.min(60, Math.round(crowd / 200)) }, (_, i) => {
+            const px = x0 - 50 + ((i * 53) % (W + 100));
+            const py = 302 + ((i * 37) % 22);
+            const k = 0.9 + ((i * 7) % 5) * 0.06;
+            const tone = ['#4a4650', '#7a3b3b', '#3b5a7a', '#5a6a3b', '#6b5a4a'][i % 5];
+            return (
+              <g key={i} fill={tone}>
+                <circle cx={px} cy={py - 9.2 * k} r={1.4 * k} fill="#d9b48f" />
+                <path d={`M${px - 1.6 * k},${py} L${px - 1.4 * k},${py - 7.5 * k} Q${px},${py - 8.6 * k} ${px + 1.4 * k},${py - 7.5 * k} L${px + 1.6 * k},${py} Z`} />
+              </g>
+            );
+          })}
+        </g>
+      )}
       {/* A cross on the front */}
       {style !== 'renaissance' && style !== 'baroque' && d.towers !== 'single' && (
         <Cross s={level >= 2 ? 1.7 : 1.2} x={200} y={style === 'mission' ? eave - 75 * hs : style === 'byzantine' ? eave - W * 0.32 : style === 'modern' ? eave - 80 * hs : apex} color={style === 'modern' ? '#3a3a3a' : GOLD} />
@@ -596,7 +613,8 @@ export default function FacadeFigure({ d, age = 0, built }: { d: CathedralDesign
       <rect x={x0 - 30} y="300" width={W + 60} height="8" fill="#d8ccb0" />
 
       {built === undefined ? (
-        content
+        // A neglected building darkens and stains as its condition falls.
+        <g style={condition < 99 ? { filter: `brightness(${0.7 + 0.3 * (condition / 100)}) sepia(${(1 - condition / 100) * 0.7})` } : undefined}>{content}</g>
       ) : (
         <>
           {/* Under construction: what is built in full, the rest a faint outline, scaffolding at the line */}

@@ -180,7 +180,8 @@ export type GameAction =
   | { type: 'COPY_DESIGN'; order: ClericalOrder; color: LiturgicalColor; tier: Tier; to: 'colors' | 'clerics' | 'tiers' }
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
   | { type: 'NEW_GAME' }
-  | { type: 'CATHEDRAL_PROJECT'; op: 'consents' | 'reopen' | 'campaign' | 'ground' | 'loan' | 'transfer' | 'decide' | 'test-skip' | 'decree' | 'schedule' | 'basilica'; value?: number; tithe?: boolean };
+  | { type: 'SET_CATHEDRAL_LIFE'; key: 'upkeep' | 'visitors' | 'music' | 'hours' | 'shop'; value: string }
+  | { type: 'CATHEDRAL_PROJECT'; op: 'consents' | 'reopen' | 'campaign' | 'ground' | 'loan' | 'transfer' | 'decide' | 'test-skip' | 'decree' | 'schedule' | 'basilica' | 'endow'; value?: number; tithe?: boolean };
 
 // TODO: clergy (priests, deacons, bishops), assignments, ordinations.
 export interface Clergy {
@@ -484,4 +485,24 @@ export interface CathedralProject {
   basilicaWeek?: number;
   basilica?: boolean;
   basilicaRefusal?: string;
+  /** How the cathedral is kept and run after its dedication. */
+  life?: CathedralLife;
+}
+
+/** The cathedral after its dedication. The four choices are ids from data/cathedral/life.ts. */
+export interface CathedralLife {
+  upkeep: string;
+  visitors: string;
+  music: string;
+  hours: string;
+  /** What the shop stocks. */
+  shop: string[];
+  /** 0-100: the state of the building. */
+  condition: number;
+  /** An endowment whose income keeps the cathedral. */
+  endowment: number;
+  /** Inquiries about vocations begun at the cathedral, for the clergy stage. */
+  vocations: number;
+  visitorsTotal: number;
+  lastWeek?: { visitors: number; income: number; costs: number };
 }

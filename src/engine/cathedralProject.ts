@@ -1,6 +1,7 @@
 import type { CathedralProject, GameState, ProjectDecision } from '../types';
 import { CATHEDRAL_SLOTS, DEFAULT_CATHEDRAL } from '../data/cathedral/options';
 import { cathedralName, estimate } from './cathedral';
+import { newLife } from './cathedralLife';
 import { setCathedralDedication } from '../data/calendar/archdiocese';
 import { toYMD } from './calendar/dates';
 import { shortDate, weekDays } from './time';
@@ -231,7 +232,7 @@ function dedicate(state: GameState): GameState {
       ]
     : state.parishes;
   let s: GameState = {
-    ...withProject(state, { stage: 'dedicated', dedicated: state.weekStart, dedicationWeek: undefined }),
+    ...withProject(state, { stage: 'dedicated', dedicated: state.weekStart, dedicationWeek: undefined, life: newLife() }),
     parishes,
     resources: { ...state.resources, faith: clamp(state.resources.faith + 5, 0, 100), engagement: clamp(state.resources.engagement + 6, 0, 100) },
   };
