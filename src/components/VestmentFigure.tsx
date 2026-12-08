@@ -801,8 +801,8 @@ function Fascia() {
  * A white choir garment (surplice or rochet). Linen above; below the lace line, open-work lace through which the
  * black cassock shows, as real lace does. `laceTop` and `sleeveLaceTop` are where the lace begins (999 for none).
  */
-function ChoirLinen({ body, sleeves, laceTop, sleeveLaceTop, neck, ids, name }: {
-  body: string; sleeves: string; laceTop: number; sleeveLaceTop: number; neck: string; ids: Ids; name: string;
+function ChoirLinen({ body, edges, sleeves, laceTop, sleeveLaceTop, neck, ids, name }: {
+  body: string; edges: string; sleeves: string; laceTop: number; sleeveLaceTop: number; neck: string; ids: Ids; name: string;
 }) {
   const above = (y: number) => `M0,-40 H200 V${y} H0 Z`;
   const below = (y: number) => `M0,${y} H200 V440 H0 Z`;
@@ -824,7 +824,9 @@ function ChoirLinen({ body, sleeves, laceTop, sleeveLaceTop, neck, ids, name }: 
         </g>
       )}
       <g clipPath={`url(#${cut('body-linen')})`}>
-        <path d={body} fill={LINEN} stroke={LINEN_EDGE} />
+        <path d={body} fill={LINEN} />
+        {/* Only the body's outer edges: from the armpits down, and the hem, so no seam shows across the shoulder */}
+        <path d={edges} fill="none" stroke={LINEN_EDGE} />
         {/* Soft folds falling from the yoke */}
         <path d="M86,120 L80,300 M100,118 L100,300 M114,120 L120,300" stroke={LINEN_EDGE} strokeWidth="0.8" fill="none" />
       </g>
@@ -852,7 +854,7 @@ function Surplice({ lace, ids }: { lace: string; ids: Ids }) {
     'M128,90 Q148,92 156,110 L176,232 Q154,242 128,236 L122,150 Z';
   const laceTop = lace === 'deep' ? 232 : lace === 'edged' ? 284 : 999;
   const sleeveLaceTop = lace === 'deep' ? 200 : lace === 'edged' ? 222 : 999;
-  return <ChoirLinen body={body} sleeves={sleeves} laceTop={laceTop} sleeveLaceTop={sleeveLaceTop} neck="M84,90 Q100,100 116,90" ids={ids} name="surplice" />;
+  return <ChoirLinen body={body} edges="M84,90 L68,91 M116,90 L132,91 M48.6,238 L46,300 L154,300 L151.4,238" sleeves={sleeves} laceTop={laceTop} sleeveLaceTop={sleeveLaceTop} neck="M84,90 Q100,100 116,90" ids={ids} name="surplice" />;
 }
 
 /** The rochet: white, narrow sleeves to the wrist, to the knee; lace is usual, and may reach the waist. */
@@ -863,14 +865,14 @@ function Rochet({ lace, ids }: { lace: string; ids: Ids }) {
     'M128,90 Q144,92 148,104 L162,252 L140,256 L126,140 Z';
   const laceTop = lace === 'deep' ? 196 : lace === 'edged' ? 288 : 999;
   const sleeveLaceTop = lace === 'deep' ? 186 : lace === 'edged' ? 236 : 999;
-  return <ChoirLinen body={body} sleeves={sleeves} laceTop={laceTop} sleeveLaceTop={sleeveLaceTop} neck="M84,90 Q100,100 116,90" ids={ids} name="rochet" />;
+  return <ChoirLinen body={body} edges="M84,90 L70,91 M116,90 L130,91 M58,150 L52,304 L148,304 L142,150" sleeves={sleeves} laceTop={laceTop} sleeveLaceTop={sleeveLaceTop} neck="M84,90 Q100,100 116,90" ids={ids} name="rochet" />;
 }
 
 /** The violet mozzetta: a cape to the elbows, buttoned down the front, below the cassock's collar. */
 function Mozzetta() {
   return (
     <g>
-      <path d="M84,89 Q100,99 116,89 Q148,96 160,154 Q130,166 100,164 Q70,166 40,154 Q52,96 84,89 Z" fill="#6b2d8a" stroke="#4a1f60" />
+      <path d="M84,89 Q100,99 116,89 L132,89 Q156,94 162,154 Q130,166 100,164 Q70,166 38,154 Q44,94 68,89 Z" fill="#6b2d8a" stroke="#4a1f60" />
       <path d="M84,89 Q100,99 116,89" fill="none" stroke="#4a1f60" strokeWidth="1.2" />
       <line x1="100" y1="96" x2="100" y2="164" stroke="#4a1f60" strokeWidth="1.2" />
       {Array.from({ length: 7 }, (_, i) => <circle key={i} cx="100" cy={102 + i * 9} r="1.4" fill="#b0183a" />)}
