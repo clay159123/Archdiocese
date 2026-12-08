@@ -1,3 +1,4 @@
+import { archbishopFx } from './archbishopEffects';
 import type { ActionType, GameState } from '../types';
 import { decisionsPerWeek } from './curia';
 import { addLog, clamp, formatMoney } from './log';
@@ -45,7 +46,8 @@ const COSTS: Partial<Record<ActionType, number>> = { repair: 40_000, mission: 8_
 
 export function appealYield(state: GameState): number {
   const families = state.parishes.reduce((sum, p) => sum + p.families, 0);
-  return Math.round(families * 15 * (state.resources.engagement / 50));
+  // Your standing with donors, the press, and the public (diplomacy, 5g-3) moves the appeal.
+  return Math.round(families * 15 * (state.resources.engagement / 50) * archbishopFx(state).appeal);
 }
 
 function weeksSince(state: GameState, week: number | null | undefined): number {
@@ -103,7 +105,7 @@ export function applyAction(state: GameState, action: ActionType, parishId?: str
       return addLog(next, `Repairs funded at ${parish?.name} (${formatMoney(cost)}).`, 'good');
     }
     case 'mission': {
-      next.resources.faith = clamp(next.resources.faith + diminishing(3, next.resources.faith), 0, 100);
+      next.resources.faith = clamp(next.resources.faith + diminishing(3 * archbishopFx(state).missions, next.resources.faith), 0, 100);
       next.parishes = next.parishes.map((p) =>
         p.id === parishId ? { ...p, attendance: clamp(p.attendance + 1.5, 0, 60) } : p,
       );
@@ -111,7 +113,7 @@ export function applyAction(state: GameState, action: ActionType, parishId?: str
       return addLog(next, `A parish mission at ${parish?.name} drew the faithful back to the sacraments.`, 'good');
     }
     case 'outreach': {
-      next.resources.engagement = clamp(next.resources.engagement + diminishing(4, next.resources.engagement), 0, 100);
+      next.resources.engagement = clamp(next.resources.engagement + diminishing(4 * archbishopFx(state).missions, next.resources.engagement), 0, 100);
       next.lastOutreach = state.weekStart;
       return addLog(next, 'A new Catholic Charities outreach program serves families in need.', 'good');
     }

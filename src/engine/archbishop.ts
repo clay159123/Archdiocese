@@ -1,4 +1,4 @@
-import type { Appearance, Archbishop, GameState } from '../types';
+import type { Appearance, Archbishop, GameState, HabitInfo } from '../types';
 import {
   AGE_MAX, AGE_MIN, BACKGROUNDS, BIRTHPLACES, BISHOP_SEMINARIES, BISHOP_SKILLS, BISHOP_TRAITS, DEFAULT_LOOK, DEGREES, MOTTOS, ORDERS, PATRONS,
   pointsForAge, SKILL_MAX, SKILL_MIN, stepCost, type BishopSkill, type Skills6,
@@ -132,7 +132,7 @@ export function setArchbishop(state: GameState, a: Archbishop, mode: 'new' | 'se
   let next = a;
   if (mode === 'edit') {
     if (!prev) return state;
-    next = { ...prev, given: a.given, surname: a.surname, religiousName: a.religiousName, patron: a.patron, motto: a.motto };
+    next = { ...prev, given: a.given, surname: a.surname, religiousName: a.religiousName, patron: a.patron, motto: a.motto, choirHabit: a.choirHabit };
     if (!next.given.trim() || !next.surname.trim() || !next.motto.trim()) return state;
   } else if (problems(a).length) {
     return state;
@@ -148,9 +148,11 @@ export function setArchbishop(state: GameState, a: Archbishop, mode: 'new' | 'se
     const bg = backgroundOf(next);
     const from = BIRTHPLACES.find((b) => b.id === next.birthplace);
     const morale = bg.start?.clergyMorale ?? 0;
+    // A son of the archdiocese has old frictions: the priest he once clashed with remembers.
+    const grudge = bg.id === 'native' ? (s.clergy.find((c) => c.traits.includes('abrasive') && isPriest(c)) ?? s.clergy.find((c) => isPriest(c) && c.status === 'active' && c.id !== 'doyle'))?.id : undefined;
     s = {
       ...s,
-      clergy: morale ? s.clergy.map((c) => (isPriest(c) && c.status === 'active' ? { ...c, morale: clamp(c.morale + morale, 0, 100) } : c)) : s.clergy,
+      clergy: s.clergy.map((c) => (isPriest(c) && c.status === 'active' ? { ...c, morale: clamp(c.morale + morale + (c.id === grudge ? -12 : 0), 0, 100) } : c)),
       resources: {
         ...s.resources,
         faith: clamp(s.resources.faith + (bg.start?.faith ?? 0), 0, 100),
@@ -174,6 +176,14 @@ export function advanceArchbishop(state: GameState): GameState {
   if (day < state.weekStart || day > state.weekStart + 6) return state;
   const s = { ...state, clergy: state.clergy.map((c) => (isPriest(c) && c.status !== 'retired' ? { ...c, morale: clamp(c.morale + 1, 0, 100) } : c)) };
   return addLog(s, `The feast of ${p.name}, your patron: your name day. Your priests send their greetings, and some come to dinner.`, 'good');
+}
+
+/** His habit, if he is a religious whose order wears one: for the vestments and his portrait. */
+export function habitInfo(state: GameState): HabitInfo | undefined {
+  const a = state.archbishop;
+  const o = a && orderOf(a);
+  if (!a || !o?.habit) return undefined;
+  return { color: o.habit, label: o.habitLabel, order: o.postnominal, belt: o.belt, scapular: o.scapular, scapularColor: o.scapularColor, choir: a.choirHabit ?? true };
 }
 
 export { DEFAULT_LOOK, MOTTOS };

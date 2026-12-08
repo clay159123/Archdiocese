@@ -5,6 +5,7 @@ import { randomRange } from './rng';
 import { isPriest, titleOf } from './clergy';
 import { officesOf, petitionWeeksSaved } from './curia';
 import { isPastorRole } from './assignments';
+import { archbishopFx } from './archbishopEffects';
 
 // Retirement, papal honors, and recommending priests for the episcopate.
 // - A pastor who has completed his 75th year is asked to offer his resignation; the bishop decides (c. 538 §3).
@@ -149,7 +150,7 @@ export function advanceHonors(state: GameState): GameState {
   if (dn(year, 9, 1) >= s.weekStart && dn(year, 9, 1) <= end) {
     for (const id of s.bishopList ?? []) {
       const c = s.clergy.find((x) => x.id === id && x.status === 'active');
-      if (!c || rnd() >= 0.08) continue;
+      if (!c || rnd() >= 0.08 * archbishopFx(s).rome) continue;
       const see = SEES[Math.floor(rnd() * SEES.length)];
       const curia = { ...s.curia };
       for (const o of officesOf(s, id)) delete curia[o];

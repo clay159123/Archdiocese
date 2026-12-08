@@ -1,3 +1,4 @@
+import { archbishopFx } from './archbishopEffects';
 import type { Cleric, GameState } from '../types';
 import { DEFAULT_CURIA, LAY_CANDIDATES, OFFICES, type CuriaOffice, type LayPerson } from '../data/clergy/curia';
 import { toYMD } from './calendar/dates';
@@ -177,7 +178,8 @@ export function endowmentBonus(state: GameState): number {
 
 /** Weeks saved on petitions to the Holy See, from the Chancellor. */
 export function petitionWeeksSaved(state: GameState): number {
-  return skill(holderOf(state, 'chancellor'), 'administration') >= 7 ? 2 : holderOf(state, 'chancellor') ? 1 : 0;
+  // The Chancellor's work, and your own standing in Rome (5g-3).
+  return (skill(holderOf(state, 'chancellor'), 'administration') >= 7 ? 2 : holderOf(state, 'chancellor') ? 1 : 0) + archbishopFx(state).petitionWeeks;
 }
 
 /** Weekly change to Engagement from the tribunal. */
@@ -188,8 +190,10 @@ export function tribunalEngagement(state: GameState): number {
 /** Multiplier on vocation inquiries, from the Vocations Director. */
 export function vocationsFactor(state: GameState): number {
   const h = holderOf(state, 'vocations');
-  if (!h || h.kind !== 'cleric') return 1;
-  return 1.2 + (h.cleric.skills.pastoral - 5) * 0.05 + (h.cleric.traits.includes('youth') ? 0.3 : 0);
+  // A former seminary rector draws vocations himself (5g-3).
+  const rector = state.archbishop?.background === 'rector' ? 1.15 : 1;
+  if (!h || h.kind !== 'cleric') return rector;
+  return (1.2 + (h.cleric.skills.pastoral - 5) * 0.05 + (h.cleric.traits.includes('youth') ? 0.3 : 0)) * rector;
 }
 
 /** Lay salaries paid each week. */

@@ -7,7 +7,13 @@ import { startingCuria } from '../engine/curia';
 import type { NewGameOptions } from '../types';
 import { startingSeminary } from '../engine/seminary';
 import { newProject } from '../engine/cathedralProject';
-import { ORIGINAL_NAMES, seeById, type Slot } from './sees';
+import { ORIGINAL_NAMES, SEES, seeById, type SeePreset, type Slot } from './sees';
+
+/** A see's Mass attendance, weighted by families. */
+const attendanceOf = (p: SeePreset) => {
+  const ps = Object.values(p.parishes);
+  return Math.round((ps.reduce((n, x) => n + x.families * x.attendance, 0) / ps.reduce((n, x) => n + x.families, 0)) * 10) / 10;
+};
 import type { Cleric, SeeState } from '../types';
 
 export const ACTIONS_PER_WEEK = 1;
@@ -30,6 +36,7 @@ export function seeSetup(options: NewGameOptions) {
   const name = `Archdiocese of ${city}`;
   const see: SeeState = {
     preset: preset.id, proCathedral: title, dedication: { ...preset.dedication }, giving: preset.giving, costs: preset.costs,
+    attendanceBias: attendanceOf(preset) - attendanceOf(SEES[0]),
     patron: { ...preset.patron },
   };
   // The starting clergy's records name the parishes of Port Saint Clare: rename them for this see.

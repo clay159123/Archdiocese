@@ -1,3 +1,4 @@
+import type { SeePatron } from '../../data/sees';
 import type { Arms } from '../../types';
 import type { CathedralDesign } from '../../data/cathedral/options';
 import type { DesignItem } from '../../data/cathedral/shopDesign';
@@ -11,6 +12,8 @@ const SILVER = '#c9ccd1';
 const SILVER_DARK = '#7d838c';
 
 interface Ctx {
+  /** The see's patron, who takes Saint Clare's place on medals and cards. */
+  patron?: SeePatron;
   cathedral: CathedralDesign;
   arms: Arms;
   /** The cathedral's title is a mystery or title of Our Lady. */
@@ -76,17 +79,39 @@ function Motif({ kind, x, y, s, ctx, mono }: { kind: string; x: number; y: numbe
           <circle cx={x} cy={y - 5.5 * s} r={6 * s} fill="none" stroke={c(GOLD)} strokeWidth={0.8} />
         </g>
       );
-    case 'clare':
-      // Saint Clare in the brown habit of the Poor Clares, holding the monstrance with which she turned back the soldiers
+    case 'clare': {
+      // The see's patron: Saint Clare in the brown habit and black veil of the Poor Clares, holding the monstrance with
+      // which she turned back the soldiers; or another patron in his habit or vestment, with what he is shown holding.
+      const p = ctx.patron;
+      const robe = p?.robe ?? '#7a5634';
+      const holds = p?.holds ?? 'monstrance';
       return (
         <g>
-          <path d={`M${x - 7 * s},${y + 14 * s} L${x - 5 * s},${y - 6 * s} Q${x},${y - 9 * s} ${x + 5 * s},${y - 6 * s} L${x + 7 * s},${y + 14 * s} Z`} fill={c('#7a5634')} />
-          <path d={`M${x - 4 * s},${y - 7 * s} Q${x},${y - 15 * s} ${x + 4 * s},${y - 7 * s} L${x + 5 * s},${y - 2 * s} H${x - 5 * s} Z`} fill={c('#2b2b2b')} />
+          <path d={`M${x - 7 * s},${y + 14 * s} L${x - 5 * s},${y - 6 * s} Q${x},${y - 9 * s} ${x + 5 * s},${y - 6 * s} L${x + 7 * s},${y + 14 * s} Z`} fill={c(robe)} />
+          {p?.female !== false && holds === 'monstrance' ? (
+            <path d={`M${x - 4 * s},${y - 7 * s} Q${x},${y - 15 * s} ${x + 4 * s},${y - 7 * s} L${x + 5 * s},${y - 2 * s} H${x - 5 * s} Z`} fill={c('#2b2b2b')} />
+          ) : (
+            <circle cx={x} cy={y - 9 * s} r={4.2 * s} fill="none" stroke={c(GOLD)} strokeWidth={0.6 * s} />
+          )}
           <circle cx={x} cy={y - 9 * s} r={2.6 * s} fill={c('#e9c9a8')} />
-          <circle cx={x + 3 * s} cy={y - 1 * s} r={3.2 * s} fill="none" stroke={c(GOLD)} strokeWidth={1 * s} />
-          <path d={`M${x + 3 * s},${y + 2 * s} v${5 * s}`} stroke={c(GOLD)} strokeWidth={1 * s} />
+          {holds === 'monstrance' && (
+            <g>
+              <circle cx={x + 3 * s} cy={y - 1 * s} r={3.2 * s} fill="none" stroke={c(GOLD)} strokeWidth={1 * s} />
+              <path d={`M${x + 3 * s},${y + 2 * s} v${5 * s}`} stroke={c(GOLD)} strokeWidth={1 * s} />
+            </g>
+          )}
+          {holds === 'crozier' && <path d={`M${x + 5 * s},${y + 13 * s} V${y - 10 * s} q${0},${-3 * s} ${-2.5 * s},${-3 * s} q${-2 * s},${0} ${-2 * s},${2 * s}`} stroke={c(GOLD)} strokeWidth={0.9 * s} fill="none" />}
+          {holds === 'lily' && (
+            <g>
+              <path d={`M${x + 3 * s},${y + 6 * s} V${y - 8 * s}`} stroke={c('#3f7a3f')} strokeWidth={0.7 * s} />
+              {[-8, -5].map((dy) => <circle key={dy} cx={x + 3 * s} cy={y + dy * s} r={1.4 * s} fill={c('#f6f3ea')} />)}
+            </g>
+          )}
+          {holds === 'book' && <rect x={x - 1 * s} y={y - 3 * s} width={6 * s} height={4.5 * s} fill={c('#f3ead6')} stroke={c(GOLD_DARK)} strokeWidth={0.4 * s} />}
+          {holds === 'cross' && <path d={`M${x + 3 * s},${y + 5 * s} V${y - 7 * s} M${x + 0.5 * s},${y - 4 * s} H${x + 5.5 * s}`} stroke={c('#5a3a22')} strokeWidth={1 * s} />}
         </g>
       );
+    }
     case 'arms':
       return (
         <g transform={`translate(${x - 12 * s},${y - 14 * s}) scale(${(24 * s) / 100})`}>
@@ -186,7 +211,7 @@ function HolyCard({ d, ctx }: { d: Record<string, string>; ctx: Ctx }) {
       <rect x={x + 16} y={y + 18} width={w - 32} height={h - 66} fill={d.image === 'rose' ? '#11224a' : '#dfe8f0'} stroke={d.border === 'gilt' ? GOLD_DARK : '#c9bea0'} />
       <Motif kind={d.image} x={x + w / 2} y={y + 18 + (h - 66) / 2} s={1.6} ctx={ctx} />
       <text x={x + w / 2} y={y + h - 34} textAnchor="middle" fontSize="6.5" fill="#5b4a33" fontFamily="Georgia, serif" fontWeight="bold">
-        {d.image === 'clare' ? 'Saint Clare' : d.image === 'arms' ? 'Arms of the Archbishop' : d.image === 'rose' ? 'The Rose Window' : d.image === 'title' ? ctx.name.replace(/^.*? of /, '') : ctx.name}
+        {d.image === 'clare' ? ctx.patron?.saint ?? 'Saint Clare' : d.image === 'arms' ? 'Arms of the Archbishop' : d.image === 'rose' ? 'The Rose Window' : d.image === 'title' ? ctx.name.replace(/^.*? of /, '') : ctx.name}
       </text>
       <text x={x + w / 2} y={y + h - 24} textAnchor="middle" fontSize="5" fill="#7a6a50" fontFamily="Georgia, serif" fontStyle="italic">pray for us</text>
     </g>

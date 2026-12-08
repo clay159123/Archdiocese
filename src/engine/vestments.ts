@@ -55,6 +55,7 @@ export const RITE_NAMES: Record<Rite, string> = {
   vespers: 'Vespers (Evening Prayer)',
   benediction: 'Exposition and Benediction',
   choir: 'Choir dress',
+  house: 'Everyday dress',
 };
 
 export function vestFor(order: ClericalOrder, day: LiturgicalDay, opts: VestingOptions): Vesting {
@@ -68,10 +69,13 @@ export function vestFor(order: ClericalOrder, day: LiturgicalDay, opts: VestingO
 
   // Permanent deacons are not bound to clerical dress (c. 288); in most US dioceses they wear ordinary
   // clothes, and no cassock, under the alb. Transitional deacons, priests, and bishops are (c. 284).
+  const habit = isBishop ? opts.habit : undefined;
   if (!(order === 'deacon' && (opts.deaconKind ?? 'permanent') === 'permanent')) {
     g.push({
       id: 'cassock', rule: 'CUSTOM',
-      note: isBishop
+      note: habit
+        ? `His order’s habit (${habit.label}) in place of the cassock: religious bishops keep their habit, and vest over it for Mass.`
+        : isBishop
         ? 'Black with amaranth-red piping and buttons, as for a bishop.'
         : order === 'deacon'
           ? 'Black. A transitional deacon is a cleric bound to clerical dress (c. 284); the cassock is customary beneath the alb.'
@@ -83,12 +87,27 @@ export function vestFor(order: ClericalOrder, day: LiturgicalDay, opts: VestingO
     });
   }
   if (isBishop && rite !== 'benediction') {
-    g.push({ id: 'zucchetto', rule: 'LAW', note: rite === 'choir' ? 'Violet, worn in choir.' : 'Violet. Worn under the mitre; removed from the Preface until after Communion.' });
+    g.push({ id: 'zucchetto', rule: 'LAW', note: rite === 'choir' || rite === 'house' ? `Violet${habit ? ', the color of his rank, worn with the habit' : ''}.` : 'Violet. Worn under the mitre; removed from the Preface until after Communion.' });
+  }
+  // Everyday dress: what a cleric wears about his work (c. 284).
+  if (rite === 'house') {
+    if (isBishop) {
+      if (!habit) g.push({ id: 'fascia', rule: 'CUSTOM', note: 'Violet sash with the black cassock piped in amaranth red (Ut sive sollicite, 1969).' });
+      g.push({ id: 'pectoral-cross', rule: 'CUSTOM', note: 'On a chain, worn with everyday dress.' });
+      g.push({ id: 'ring', rule: 'CUSTOM', note: 'The episcopal ring, always worn.' });
+      if (habit) notes.push(`A religious bishop keeps his habit (${habit.label}); his rank shows in the zucchetto, the pectoral cross, and the ring.`);
+    } else if (order === 'deacon' && (opts.deaconKind ?? 'permanent') === 'permanent') {
+      notes.push('Permanent deacons are not bound to clerical dress (c. 288): in most US dioceses, ordinary clothes.');
+    }
+    return { order, occasion: RITE_NAMES.house, color, colorOptions, garments: g, mitre: undefined, notes };
   }
   // Choir dress: worn by clergy who attend a liturgy without celebrating it, or at the Liturgy of the Hours in choir.
   if (rite === 'choir') {
     const permanentDeacon = order === 'deacon' && (opts.deaconKind ?? 'permanent') === 'permanent';
-    if (isBishop) {
+    if (isBishop && habit?.choir) {
+      g.push({ id: 'pectoral-cross', rule: 'LAW', note: 'On a cord of green and gold (CE 1199).' });
+      notes.push(`In choir he wears his habit (${habit.label}) with the zucchetto and pectoral cross, as many religious bishops have done since 1969; the older custom was the habit with a mozzetta and no rochet. The bishop’s choir dress (rochet, mozzetta) may be chosen instead.`);
+    } else if (isBishop) {
       g.push({ id: 'fascia', rule: 'CUSTOM', note: 'Violet silk sash with fringed ends (Ut sive sollicite, 1969; CE 1199).' });
       g.push({ id: 'rochet', rule: 'CUSTOM', note: 'The bishop’s white linen tunic with narrow sleeves, often with lace (CE 1199).' });
       g.push({ id: 'mozzetta', rule: 'CUSTOM', note: 'Violet cape to the elbows, buttoned in front: worn by a bishop within his own diocese (CE 1199).' });

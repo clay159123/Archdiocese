@@ -250,7 +250,7 @@ function Cornerstone({ d, title, archbishop, year }: { d: CathedralDesign; title
   );
 }
 
-export default function MusicFigure({ d, title, archbishop, year }: { d: CathedralDesign; title: string; archbishop: string; year: number }) {
+export default function MusicFigure({ d, title, archbishop, year, bellPatron }: { d: CathedralDesign; title: string; archbishop: string; year: number; bellPatron?: string }) {
   const organName = d.organ === 'pipe' ? `${label('organSize', d.organSize)}, ${label('organCase', d.organCase).toLowerCase()}` : label('organ', d.organ);
   return (
     <svg viewBox="0 0 400 340" className="cathedral-figure" role="img" aria-label="The organ, the bells, and the cornerstone">
@@ -260,7 +260,7 @@ export default function MusicFigure({ d, title, archbishop, year }: { d: Cathedr
       <Belfry d={d} />
       <Cornerstone d={d} title={title} archbishop={archbishop} year={year} />
       <Caption x={95} y={276} title="Organ" lines={[organName, d.organ === 'pipe' && d.choir === 'both' ? 'and a second organ in the chancel' : ''].filter(Boolean)} />
-      <Caption x={255} y={276} title="Bells" lines={[label('bells', d.bells), d.bells === 'none' ? '' : `the great bell: “${label('bellName', d.bellName)}”`].filter(Boolean)} />
+      <Caption x={255} y={276} title="Bells" lines={[label('bells', d.bells), d.bells === 'none' ? '' : `the great bell: “${d.bellName === 'clare' && bellPatron ? bellPatron : label('bellName', d.bellName)}”`].filter(Boolean)} />
       <Caption x={352} y={276} title="Cornerstone" lines={[label('cornerstone', d.cornerstone), d.capsule === 'capsule' ? 'with a time capsule' : '']} />
       <Caption x={200} y={318} title="At the dedication" lines={[label('dedicationMusic', d.dedicationMusic)]} />
     </svg>

@@ -13,6 +13,7 @@ import { advanceHonors } from './honors';
 import { advanceSeminary, seminaryCosts } from './seminary';
 import { advanceClergyLife } from './clergyLife';
 import { advanceArchbishop } from './archbishop';
+import { archbishopFx, languageBonus } from './archbishopEffects';
 
 // Tuning constants. The treasury is the consolidated finances of the archdiocese and its parishes.
 export const WEEKS_PER_MONTH = 4.33;
@@ -59,12 +60,14 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
   };
 
   const { faith, engagement } = state.resources;
+  // What the Archbishop himself brings (5g-3).
+  const fx = archbishopFx(state);
   let income = Math.round(
     state.parishes.reduce((sum, p) => sum + weeklyCollection(p) * parishEffect(state, p).collection, 0) * collectionMultiplier(state.weekStart) * (state.see?.giving ?? 1),
   );
   // The curia: the Moderator trims the chancery's overhead, the Finance Officer all expenses; lay officers are paid.
   let expenses = Math.round(
-    (state.parishes.reduce((sum, p) => sum + weeklyOperatingCost(p), 0) * (state.see?.costs ?? 1) + CHANCERY_OVERHEAD_PER_WEEK * overheadFactor(state)) * expenseFactor(state),
+    (state.parishes.reduce((sum, p) => sum + weeklyOperatingCost(p), 0) * (state.see?.costs ?? 1) + CHANCERY_OVERHEAD_PER_WEEK * overheadFactor(state)) * expenseFactor(state) * fx.expenses,
   ) + curiaSalaries(state) + seminaryCosts(state);
 
   let next: GameState = state;
@@ -73,10 +76,11 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
     // A dedicated cathedral draws people to its own parish.
     const bonus = p.id === 'cathedral' && state.cathedral.stage === 'dedicated' ? lifeWeek(state).attendance : 0;
     // What its clergy do for it (5b).
-    const fx = parishEffect(state, p);
-    const target = targetAttendance(p, faith, engagement) + bonus + fx.attendance;
+    const pfx = parishEffect(state, p);
+    const target = targetAttendance(p, faith, engagement) + bonus + pfx.attendance + languageBonus(state, p) + (p.id === 'cathedral' ? fx.cathedral : 0)
+      + fx.attendance + (state.see?.attendanceBias ?? 0);
     const attendance = clamp(p.attendance + (target - p.attendance) * 0.025 + roll(-0.25, 0.25), 2, 60);
-    const condition = clamp(p.condition - roll(0.1, 0.45) * fx.decay, 0, 100);
+    const condition = clamp(p.condition - roll(0.1, 0.45) * pfx.decay * fx.decay, 0, 100);
     const growth = (engagement - 50) / 17_000 + roll(-0.001, 0.001);
     const families = Math.max(50, Math.round(p.families * (1 + growth)));
     return { ...p, attendance: Math.round(attendance * 10) / 10, condition: Math.round(condition * 10) / 10, families };
@@ -89,11 +93,11 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
     }
   }
 
-  const clergyEngagement = state.parishes.reduce((sum, p) => sum + parishEffect(state, p).engagement, 0) + tribunalEngagement(state);
+  const clergyEngagement = state.parishes.reduce((sum, p) => sum + parishEffect(state, p).engagement, 0) + tribunalEngagement(state) + fx.tribunal;
   const resources = {
-    faith: Math.round(clamp(faith + (FAITH_BASELINE - faith) * DRIFT_PER_WEEK + roll(-0.25, 0.25), 0, 100) * 10) / 10,
+    faith: Math.round(clamp(faith + (FAITH_BASELINE + fx.faith - faith) * DRIFT_PER_WEEK + roll(-0.25, 0.25), 0, 100) * 10) / 10,
     engagement: Math.round(
-      clamp(engagement + (ENGAGEMENT_BASELINE - engagement) * DRIFT_PER_WEEK + clergyEngagement + roll(-0.25, 0.25), 0, 100) * 10,
+      clamp(engagement + (ENGAGEMENT_BASELINE + fx.engagement - engagement) * DRIFT_PER_WEEK + clergyEngagement + roll(-0.25, 0.25), 0, 100) * 10,
     ) / 10,
     treasury: state.resources.treasury + income - expenses,
   };

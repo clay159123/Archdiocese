@@ -1,3 +1,4 @@
+import { patronLabel, seePatron } from '../../engine/seePatron';
 import { useState, type Dispatch } from 'react';
 import type { GameAction, GameState } from '../../types';
 import { LIFE_SLOTS, SHOP_ITEMS, SHOP_NOTE, type LifeKey } from '../../data/cathedral/life';
@@ -148,6 +149,7 @@ function ShopDesigner({ state, dispatch, item, setItem }: { state: GameState; di
   const base = SHOP_ITEMS.find((i) => i.id === item)!;
   const title = p.design.title;
   const ctx = {
+    patron: seePatron(state),
     cathedral: p.design,
     arms: state.arms,
     marian: /immaculate|assumption|mother|guadalupe|queen|star/.test(title),
@@ -182,7 +184,7 @@ function ShopDesigner({ state, dispatch, item, setItem }: { state: GameState; di
                     onClick={() => dispatch({ type: 'SET_SHOP_DESIGN', item, key: slot.key, value: o.id })}
                     title={`Quality ${o.beauty}; stock cost ×${o.cost}`}
                   >
-                    {o.label}
+                    {patronLabel(o.id, o.label, state, slot.key)}
                   </button>
                 ))}
               </div>

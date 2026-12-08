@@ -1,3 +1,4 @@
+import { habitInfo } from '../engine/archbishop';
 import { useEffect, useMemo, useState, type Dispatch } from 'react';
 import type { GarmentId, AppearanceKey, ChasubleStyle, DesignScope, SetPiece, LiturgicalDay, PresetId, OwnedVestments, PendingCommission, Rite, Tier, ClericalOrder, CommissionItem, DesignKey, GameAction, GameState, LiturgicalColor } from '../types';
 import { liturgicalDay } from '../engine/calendar';
@@ -209,6 +210,8 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
   const look = man ? man.appearance : appearanceFor(state.designs, order);
   const [step, setStep] = useState<number | null>(null);
   const [rite, setRite] = useState<Rite>('mass');
+  // A religious archbishop wears his order's habit in place of the cassock (5g-3).
+  const habit = habitInfo(state);
   const [view, setView] = useState<'vesting' | 'altar' | 'planner'>('vesting');
   // The planner's "Customize" opens the designer at this garment's step.
   const [jumpTo, setJumpTo] = useState<GarmentId | null>(null);
@@ -258,6 +261,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
     () => {
       const v = vestFor(order, day, {
         color: shownColor, anyColor: true, solemn, rite: shownRite, deaconKind, monsignor: order === 'priest' && man?.monsignor ? man.monsignorRank ?? 'chaplain' : undefined,
+        habit: order === 'archbishop' ? habit : undefined,
         chasubleStyle: design.chasubleCut as ChasubleStyle,
       });
       // From the sacristy: without a cope in this color, the priest presides in alb and stole.
@@ -265,14 +269,14 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
       return v;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [date, shownColor, solemn, order, design.chasubleCut, shownRite, mode, state.sacristy, deaconKind, shownTier, man?.monsignor, man?.monsignorRank],
+    [date, shownColor, solemn, order, design.chasubleCut, shownRite, mode, state.sacristy, deaconKind, shownTier, man?.monsignor, man?.monsignorRank, habit?.color, habit?.choir],
   );
   const copeDesign = mode === 'sacristy' ? ownedCopeDesign(state.sacristy, order, vesting.color, shownTier) ?? undefined : undefined;
   const sacristyNote =
     mode === 'sacristy'
       ? [
           ...permitted.filter((c) => !owned.includes(c)).map((c) => `The sacristy has no ${COLOR_INFO[c].name.toLowerCase()} vestments for the ${order}, so ${c} can't be worn.`),
-          ...(rite !== 'mass' && !(order === 'deacon' && rite === 'vespers') && !ownedCopeDesign(state.sacristy, order, vesting.color, shownTier)
+          ...(rite !== 'mass' && rite !== 'choir' && rite !== 'house' && !(order === 'deacon' && rite === 'vespers') && !ownedCopeDesign(state.sacristy, order, vesting.color, shownTier)
             ? [`The sacristy has no ${COLOR_INFO[vesting.color].name.toLowerCase()} cope for the ${order}, so he presides in alb and stole.`]
             : []),
         ]
@@ -441,6 +445,16 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
               wear the cope over the alb, and a deacon who presides wears the stole (GILOTH 255). Copes are in the color of the day,
               and the mitre follows the rank of the day.
             </>
+          ) : rite === 'choir' ? (
+            <>
+              <strong>Choir dress.</strong> Worn by clergy who attend a liturgy without celebrating it, or pray the Hours in choir.
+              {habit && <> As a religious, you may wear your habit with the zucchetto and pectoral cross{habit.choir ? ' (as now)' : ''}, or the bishop&rsquo;s choir dress: choose on your personnel card.</>}
+            </>
+          ) : rite === 'house' ? (
+            <>
+              <strong>Everyday dress.</strong> Clerics wear suitable ecclesiastical dress (c. 284): for a bishop, the cassock piped in
+              amaranth with the violet sash, zucchetto, pectoral cross, and ring; a religious keeps his habit.
+            </>
           ) : (
             <>
               <strong>Exposition and Benediction.</strong> Always in white. The priest or deacon wears alb and stole, and for the
@@ -507,6 +521,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
                 step={Math.min(s, total)}
                 highlight={current?.id ?? null}
                 monsignor={order === 'priest' && man?.monsignor ? man.monsignorRank ?? 'chaplain' : undefined}
+                habit={order === 'archbishop' ? habit : undefined}
               />
             )}
           </div>

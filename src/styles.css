@@ -607,3 +607,6 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 /* 5g-2: the see */
 .see-cards { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
 .see-stats { font-size: 0.78rem; color: #4a3f30; background: #f3ece0; border-radius: 4px; padding: 0.1rem 0.3rem; }
+
+.fx-list { margin: 0.2rem 0; padding-left: 1.2rem; }
+.fx-list li { margin: 0.1rem 0; }

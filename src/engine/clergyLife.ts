@@ -6,6 +6,7 @@ import { randomRange } from './rng';
 import { isPriest, parishRef, titleOf } from './clergy';
 import { officesOf } from './curia';
 import { isPastorRole } from './assignments';
+import { archbishopFx } from './archbishopEffects';
 
 // The lives of the clergy (5f): what they are paid, the fund that keeps them in old age,
 // and the things that happen to a man that need the Archbishop's decision.
@@ -371,7 +372,7 @@ export const MATTERS: Record<MatterKind, MatterDef> = {
     apply: (s, m, choice) => {
       const c = s.clergy.find((x) => x.id === m.clericId);
       if (!c) return s;
-      if (choice === 'forward') return addLog(update(s, c.id, (x) => ({ ...x, status: 'leave', leave: { until: s.weekStart + 30 * 7, kind: 'petition' } })), `You forward ${titleOf(c)}’s petition to the Holy See, with your letter.`);
+      if (choice === 'forward') return addLog(update(s, c.id, (x) => ({ ...x, status: 'leave', leave: { until: s.weekStart + Math.max(12, 30 - archbishopFx(s).rescriptWeeks) * 7, kind: 'petition' } })), `You forward ${titleOf(c)}’s petition to the Holy See, with your letter.`);
       return addLog(update(s, c.id, (x) => ({ ...x, status: 'leave', leave: { until: s.weekStart + 26 * 7, kind: 'discernment' } })), `${titleOf(c)} agrees to wait six months more.`);
     },
   },
@@ -409,7 +410,7 @@ export const MATTERS: Record<MatterKind, MatterDef> = {
       const year = Math.max(yearOf(s), c.agreementUntil ?? 0);
       const goHome = (next: GameState, text: string) => addLog(update(next, c.id, (x) => ({ ...x, leaving: { week: julyFirst(year), why: 'returned to his diocese at the end of his agreement' } })), text);
       const extend = (next: GameState, pre: string) =>
-        rnd() < 0.7
+        rnd() < Math.min(0.95, 0.7 * archbishopFx(next).rome)
           ? addLog(spend(update(next, c.id, (x) => ({ ...x, agreementUntil: year + 3, history: [...x.history, { year, text: `His bishop extends his agreement to ${year + 3}` }] })), 15_000), `${pre}His bishop agrees: ${titleOf(c)} will serve here until July 1, ${year + 3}. You send $15,000 to his diocese.`, 'good')
           : goHome(next, `${pre}His bishop needs him at home. ${titleOf(c)} will leave on July 1.`);
       if (choice === 'extend') return extend(s, '');
@@ -468,7 +469,7 @@ export function testMatter(s: GameState, kind: MatterKind, id?: string): GameSta
 
 function trigger(s: GameState, c: Cleric, kind: MatterKind, rnd: () => number = Math.random): GameState {
   if (kind === 'funeral') return die(s, c.id);
-  const m: Matter = { id: `${kind}-${c.id}-${s.weekStart}`, clericId: c.id, kind, week: s.weekStart, due: s.weekStart + (kind === 'agreement' ? 8 : 3) * 7 };
+  const m: Matter = { id: `${kind}-${c.id}-${s.weekStart}`, clericId: c.id, kind, week: s.weekStart, due: s.weekStart + Math.max(1, (kind === 'agreement' ? 8 : 3) + archbishopFx(s).matterWeeks) * 7 };
   let next = addMatter(s, m);
   if (kind === 'illness') next = update(next, c.id, (x) => fit(x, -(20 + rnd() * 15)));
   if (kind === 'burnout') next = update(next, c.id, (x) => mood(x, -6));
@@ -572,7 +573,8 @@ export function advanceClergyLife(state: GameState): { state: GameState; cost: n
     if (rnd() < 0.0003 + Math.max(0, age - 50) * 0.00003) kind = 'illness';
     else if (isPriest(c) && rnd() < (c.morale < 38 ? 0.015 : c.traits.includes('workaholic') && alone ? 0.003 : 0)) kind = 'burnout';
     else if (c.kind === 'diocesan' && c.morale < 25 && rnd() < 0.01) kind = 'discernment';
-    else if (c.kind === 'religious' && rnd() < 0.001) kind = 'recall';
+    // A Franciscan archbishop has his brothers' goodwill: the friars are recalled half as often.
+    else if (c.kind === 'religious' && rnd() < 0.001 * (['ofm', 'cap'].includes(s.archbishop?.order ?? '') ? 0.5 : 1)) kind = 'recall';
     if (kind) {
       s = trigger(s, c, kind, rnd);
       break;

@@ -1,3 +1,4 @@
+import { patronLabel, seePatron } from '../../engine/seePatron';
 import { oldChurchName } from '../../engine/cathedralProject';
 import { useState, type Dispatch } from 'react';
 import type { GameAction, GameState } from '../../types';
@@ -141,6 +142,7 @@ export default function CathedralPanel({ state, dispatch, testMode = false }: { 
               title={TITLES.find((t) => t.id === d.title)?.name.replace(/^the /, '') ?? ''}
               archbishop={`Archbishop of ${state.archdioceseName.replace(/^Archdiocese of /, '')}`}
               year={toYMD(state.cathedral.started ?? state.weekStart).year}
+              bellPatron={seePatron(state).bell}
             />
           ) : (
             <FacadeFigure
@@ -219,7 +221,7 @@ export default function CathedralPanel({ state, dispatch, testMode = false }: { 
                       return (
                         <button key={o.id} disabled={locked && d[key] !== o.id} className={`option-card ${d[key] === o.id ? 'active' : ''} ${locked ? 'locked' : ''}`} onClick={() => set(key, o.id)}>
                           <span className="option-name">
-                            {o.label} {o.rule === 'US' && <span className="rule rule-regional">{RULE_LABEL.US}</span>}
+                            {patronLabel(o.id, o.label, state, key)} {o.rule === 'US' && <span className="rule rule-regional">{RULE_LABEL.US}</span>}
                           </span>
                           <span className="option-cost">{cost}</span>
                           {key !== 'style' && key !== 'site' && key !== 'size' && key !== 'ornament' && (

@@ -84,7 +84,7 @@ pro-cathedral. Four views (exterior facade, floor plan, sanctuary interior, wind
   cathedral, and the guidebook's cover; better-made items cost more and sell for more.
 See [cathedral design](docs/design/cathedral.md).
 
-## Stage 5: Clergy (in progress)
+## Stage 5: Clergy (done)
 Every cleric an individual: about 14 for 5 parishes. See [clergy design](docs/design/clergy.md).
 - **5a (done):** the roster and profiles: diocesan, religious, and international priests, permanent and transitional
   deacons, retired priests; portraits; skills, languages, health, morale, traits; history.
@@ -112,11 +112,13 @@ Every cleric an individual: about 14 for 5 parishes. See [clergy design](docs/de
     (western coastal). Each with its own parishes, languages, treasury, giving and costs, faith, engagement, principal
     patron (a Feast in the calendar), the old cathedral's title and dedication anniversary, and the see's arms on your
     shield. Name the city and the pro-cathedral's title yourself if you like.
-  - **5g-3:** what his gifts and traits do in play; the religious habit as his everyday and choir dress, in his
-    order's colors, drawn to sit under the vestments without showing (to research: the choir dress of religious
-    bishops under *Ut sive sollicite*, 1969; rochet and mozzetta over the habit; zucchetto colors). Also: the cathedral
-    shop's Saint Clare items (medal, prayer card) and the bell named Clare follow the see's own patron, so they fit
-    Kingsbridge, San Antonio, New Bremen, and Mission Bay.
+  - **5g-3 (done):** his gifts and traits in play (faith, engagement, attendance, his priests' spirits, expenses,
+    building wear, the cathedral's crowds, Rome's answers, the tribunal, missions, the Annual Appeal, how long he takes
+    over matters), his languages at parishes that speak them, and the promises of his background (a rector draws
+    vocations; a native son has an old friction; a Franciscan's friars are recalled less); all shown on his card. Each
+    see's attendance keeps its character. The religious habit, in his order's colors, as everyday dress (a new
+    "Everyday dress" view) and, by his choice, in choir; cut on the cassock's outline so nothing shows under the
+    vestments. The shop's patron items and the great bell follow the see's own patron.
 - **Vestments, three sets (done):** yours (with your insignia), one shared by your cathedral's priests and deacons
   (the real men assigned there, shown automatically), and a simpler one for every priest outside the cathedral.
 

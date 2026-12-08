@@ -63,16 +63,21 @@ export interface Order {
   habit?: string;
   habitLabel: string;
   tip: string;
+  /** How the habit is girded, whether a scapular hangs over it, and the color of the hood and scapular. */
+  belt?: 'cord' | 'leather' | 'cincture';
+  scapular?: boolean;
+  /** Color of the scapular and hood, if not the habit's own (the Dominicans' white scapular, the Carmelites' brown). */
+  scapularColor?: string;
 }
 
 export const ORDERS: Order[] = [
-  { id: 'ofm', name: 'Order of Friars Minor (Franciscans)', postnominal: 'OFM', habit: '#5e4630', habitLabel: 'brown habit, white cord', tip: 'The friars who staff St. Brigid: his brothers are close at hand, and less likely to be recalled.' },
-  { id: 'cap', name: 'Order of Friars Minor Capuchin', postnominal: 'OFM Cap.', habit: '#5a3a22', habitLabel: 'brown habit, long hood, beard by custom', tip: 'Known for simplicity and the poor: the people admire it.' },
-  { id: 'op', name: 'Order of Preachers (Dominicans)', postnominal: 'OP', habit: '#f2efe6', habitLabel: 'white habit, black cappa', tip: 'An order of preachers and teachers: a gift for preaching and for doctrine.' },
-  { id: 'osb', name: 'Order of Saint Benedict (Benedictines)', postnominal: 'OSB', habit: '#1d1b1a', habitLabel: 'black habit and scapular', tip: 'Monks of prayer and the liturgy: stability and the Divine Office.' },
-  { id: 'ocarm', name: 'Order of Carmelites', postnominal: 'O.Carm.', habit: '#5b4232', habitLabel: 'brown habit and scapular, white cloak', tip: 'Contemplatives and friends of the Blessed Virgin.' },
+  { id: 'ofm', name: 'Order of Friars Minor (Franciscans)', postnominal: 'OFM', habit: '#5e4630', belt: 'cord', habitLabel: 'brown habit, white cord', tip: 'The friars who staff St. Brigid: his brothers are close at hand, and less likely to be recalled.' },
+  { id: 'cap', name: 'Order of Friars Minor Capuchin', postnominal: 'OFM Cap.', habit: '#5a3a22', belt: 'cord', habitLabel: 'brown habit, long hood, beard by custom', tip: 'Known for simplicity and the poor: the people admire it.' },
+  { id: 'op', name: 'Order of Preachers (Dominicans)', postnominal: 'OP', habit: '#f2efe6', belt: 'leather', scapular: true, habitLabel: 'white habit, scapular, and hood (the black cappa over it outdoors and in choir in winter)', tip: 'An order of preachers and teachers: a gift for preaching and for doctrine.' },
+  { id: 'osb', name: 'Order of Saint Benedict (Benedictines)', postnominal: 'OSB', habit: '#1d1b1a', belt: 'leather', scapular: true, habitLabel: 'black habit and scapular', tip: 'Monks of prayer and the liturgy: stability and the Divine Office.' },
+  { id: 'ocarm', name: 'Order of Carmelites', postnominal: 'O.Carm.', habit: '#5b4232', belt: 'leather', scapular: true, habitLabel: 'brown habit and scapular (the white cloak for solemn occasions)', tip: 'Contemplatives and friends of the Blessed Virgin.' },
   { id: 'sj', name: 'Society of Jesus (Jesuits)', postnominal: 'SJ', habitLabel: 'no habit: the clerical cassock', tip: 'Scholars, teachers, and missionaries; Jesuits dress as diocesan priests do.' },
-  { id: 'cssr', name: 'Redemptorists', postnominal: 'C.Ss.R.', habit: '#1d1b1a', habitLabel: 'black habit with a rosary at the belt', tip: 'Preachers of parish missions, friends of the abandoned poor.' },
+  { id: 'cssr', name: 'Redemptorists', postnominal: 'C.Ss.R.', habit: '#1d1b1a', belt: 'cincture', habitLabel: 'black habit with a rosary at the belt', tip: 'Preachers of parish missions, friends of the abandoned poor.' },
 ];
 
 export interface Birthplace {
@@ -148,19 +153,19 @@ export interface BishopTrait {
 }
 
 export const BISHOP_TRAITS: BishopTrait[] = [
-  { id: 'shepherd', label: 'A shepherd to his priests', kind: 'strength', gain: 'His priests’ morale is higher, and recovers faster.', cost: 'He spends his days with them: fewer hours for the chancery.' },
-  { id: 'builder', label: 'A builder', kind: 'strength', gain: 'Building projects go faster, and donors trust him.', cost: 'He is tempted to build more than he can afford.' },
-  { id: 'scholar', label: 'A scholar', kind: 'strength', gain: 'The tribunal and the hard cases go well; his letters are read in Rome.', cost: 'His homilies can go over people’s heads.' },
-  { id: 'reformer', label: 'A reformer', kind: 'strength', gain: 'Faith rises when he sets things right.', cost: 'Change stirs resistance: some priests and parishes push back.' },
-  { id: 'prayer', label: 'A man of prayer', kind: 'strength', gain: 'Faith in the archdiocese rises steadily.', cost: 'Slow to decide: he prays over everything.' },
-  { id: 'poor', label: 'Friend of the poor', kind: 'strength', gain: 'Charities and engagement flourish.', cost: 'He gives freely, and the treasury feels it.' },
-  { id: 'evangelist', label: 'An evangelist', kind: 'strength', gain: 'Parish missions and outreach do more.', cost: 'Less patient with the routine of administration.' },
+  { id: 'shepherd', label: 'A shepherd to his priests', kind: 'strength', gain: 'His priests’ spirits rest higher.', cost: 'He spends his days with them, and the chancery runs a little less tightly (expenses +1%).' },
+  { id: 'builder', label: 'A builder', kind: 'strength', gain: 'Churches across the archdiocese are kept up: buildings wear a fifth more slowly.', cost: 'He is tempted to spend on them (expenses +2%).' },
+  { id: 'scholar', label: 'A scholar', kind: 'strength', gain: 'The tribunal does better, and Rome reads his letters.', cost: 'His homilies can go over people’s heads: faith a little lower.' },
+  { id: 'reformer', label: 'A reformer', kind: 'strength', gain: 'Faith rises as he sets things right.', cost: 'Change stirs resistance: his priests’ spirits rest lower.' },
+  { id: 'prayer', label: 'A man of prayer', kind: 'strength', gain: 'Faith in the archdiocese rises steadily.', cost: 'Slow to act in public: engagement a little lower (he does take a week longer over personal matters).' },
+  { id: 'poor', label: 'Friend of the poor', kind: 'strength', gain: 'Charities and engagement flourish.', cost: 'He gives freely, and the treasury feels it (expenses +3%).' },
+  { id: 'evangelist', label: 'An evangelist', kind: 'strength', gain: 'Parish missions and outreach do 30% more.', cost: 'Less patient with the routine of administration (expenses +1%).' },
   { id: 'abrasive', label: 'Abrasive', kind: 'weakness', gain: 'Gets to the point.', cost: 'Priests and staff clash with him: their morale suffers.' },
   { id: 'money', label: 'Poor with money', kind: 'weakness', gain: 'Never stingy.', cost: 'Expenses run higher.' },
-  { id: 'workaholic', label: 'Never rests', kind: 'weakness', gain: 'Gets a great deal done.', cost: 'Wears himself out; illness is more likely.' },
-  { id: 'aloof', label: 'Aloof', kind: 'weakness', gain: 'Calm under pressure.', cost: 'Seems distant: the people and the priests warm to him slowly.' },
-  { id: 'impatient', label: 'Impatient', kind: 'weakness', gain: 'Decides quickly.', cost: 'Sometimes too quickly: the usual course comes sooner when he is away.' },
-  { id: 'shy', label: 'Shy in public', kind: 'weakness', gain: 'A good listener in private.', cost: 'The press and the crowds are hard for him: big ceremonies and media do less.' },
+  { id: 'workaholic', label: 'Never rests', kind: 'weakness', gain: 'Gets a great deal done himself (expenses −1%).', cost: 'Drives his priests hard: their spirits dip a little.' },
+  { id: 'aloof', label: 'Aloof', kind: 'weakness', gain: 'Calm under pressure.', cost: 'Seems distant: engagement, his priests’ spirits, and the Annual Appeal all a little lower.' },
+  { id: 'impatient', label: 'Impatient', kind: 'weakness', gain: 'Decides quickly.', cost: 'Personal matters take the usual course a week sooner if he has not decided.' },
+  { id: 'shy', label: 'Shy in public', kind: 'weakness', gain: 'A good listener in private.', cost: 'The press and the crowds are hard for him: engagement, the cathedral’s crowds, and the Annual Appeal all lower.' },
 ];
 
 export interface Patron {

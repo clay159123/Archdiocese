@@ -89,7 +89,7 @@ export const MUSIC_SLOTS: Record<MusicKey, CathedralSlot> = {
       o('maria', 'Maria', 0, 7, 'For Our Lady.', 'CUSTOM'),
       o('joseph', 'Joseph', 0, 7, 'For the protector of the Church.', 'CUSTOM'),
       o('michael', 'Michael', 0, 7, 'For the archangel who defends us in battle.', 'CUSTOM'),
-      o('clare', 'Clare', 0, 7, 'For the patroness of the archdiocese.', 'CUSTOM'),
+      o('clare', 'Clare', 0, 7, 'For the principal patron of the archdiocese.', 'CUSTOM'),
       o('gabriel', 'Gabriel', 0, 7, 'For the angel of the Annunciation: the Angelus bell.', 'CUSTOM'),
     ],
   },

@@ -5,6 +5,7 @@ import { traitById } from '../data/clergy/traits';
 import { toYMD } from './calendar/dates';
 import { addLog, clamp } from './log';
 import { randomRange } from './rng';
+import { archbishopFx } from './archbishopEffects';
 
 // The clergy: their titles and roles, and what changes about them week by week.
 
@@ -67,6 +68,8 @@ export function advanceClergy(state: GameState): GameState {
   };
   const year = toYMD(state.weekStart).year;
   const revealed: string[] = [];
+  // Your own care for them, or its lack (5g-3).
+  const lift = archbishopFx(state).morale;
   const clergy = state.clergy.map((c) => {
     const hidden = c.traits.filter((t) => !c.known.includes(t));
     let known = c.known;
@@ -77,7 +80,7 @@ export function advanceClergy(state: GameState): GameState {
       revealed.push(`${titleOf(c)}: ${traitById(t)?.label.toLowerCase()}. ${traitById(t)?.description}`);
     }
     const age = year - c.born;
-    const rest = c.traits.includes('lonely') ? 58 : c.traits.includes('workaholic') ? 62 : 70;
+    const rest = (c.traits.includes('lonely') ? 58 : c.traits.includes('workaholic') ? 62 : 70) + (c.status === 'active' ? lift : 0);
     const morale = clamp(c.morale + (rest - c.morale) * 0.01 + roll(-0.4, 0.4), 0, 100);
     const health = clamp(c.health - (age > 70 ? (age - 70) * 0.004 : 0) + roll(-0.1, 0.1), 0, 100);
     return { ...c, known, morale: Math.round(morale * 10) / 10, health: Math.round(health * 10) / 10 };

@@ -118,6 +118,16 @@ and it will be fixed and cited.
   of a Prelate of Honor is simplified to that of a Chaplain of His Holiness with red piping; biretta tufts by rank;
   candidates for bishop "not past 70" and Monsignors "twenty-five years a priest" are game rules, not law; the
   chance a listed priest is named a bishop (8% a year) is the game's.
+- The Archbishop in play (5g-3): every effect size is the game's. Religious bishops' dress: that a religious bishop
+  keeps his habit as everyday dress, with the zucchetto of his rank, pectoral cross, and ring, is well attested (e.g.
+  a Capuchin cardinal in his habit); *Ut sive sollicite* (1969) gives religious bishops the same cassocks as others,
+  and many have since simply worn the habit in choir; the older usage was the habit with a mozzetta and no rochet,
+  taking off the mozzetta and putting on a surplice for sacred functions. The full text of the instruction could not
+  be read here; the habit-in-choir option is marked custom. Habits are simplified: Franciscan and Capuchin brown with
+  the white cord (Capuchins' long hood not shown), Dominican white with scapular and hood (the black cappa omitted),
+  Benedictine black with scapular, Carmelite brown with scapular (the white cloak omitted), Redemptorist black with
+  the rosary at the belt; Jesuits wear the cassock. Patron images on shop items are simple emblems (Clare's monstrance,
+  Patrick's crozier, Anthony's lily, Boniface's book, Serra's cross).
 - The sees (5g-2): fictional, except San Antonio. Its principal patron, St. Anthony of Padua (June 13), is from the
   archdiocese's own site; San Fernando is its cathedral (treated in the game as the pro-cathedral until you build anew);
   the November 11 dedication anniversary is from one listing and unverified; its arms are simplified to a cross Or on

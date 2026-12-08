@@ -417,9 +417,21 @@ export interface VestingOptions {
   rite?: Rite;
   /** A priest who is a Monsignor, for his choir dress. */
   monsignor?: 'prelate' | 'chaplain';
+  /** A religious bishop's habit, worn in place of the cassock; `choir`: also in choir, rather than the bishop's choir dress. */
+  habit?: HabitInfo;
 }
 
-export type Rite = 'mass' | 'vespers' | 'benediction' | 'choir';
+export interface HabitInfo {
+  color: string;
+  label: string;
+  order: string;
+  belt?: 'cord' | 'leather' | 'cincture';
+  scapular?: boolean;
+  scapularColor?: string;
+  choir: boolean;
+}
+
+export type Rite = 'mass' | 'vespers' | 'benediction' | 'choir' | 'house';
 export type DeaconKind = 'permanent' | 'transitional';
 
 /** One piece of a matching set: a cleric's vestments or cope, or the altar. */
@@ -709,9 +721,11 @@ export interface SeeState {
   /** Giving per attending family, and parish running costs, against Port Saint Clare's. */
   giving?: number;
   costs?: number;
+  /** How much more (or less) its people go to Mass than Port Saint Clare's, all else equal: the see's character. */
+  attendanceBias?: number;
   proCathedral: string;
   dedication: { month: number; day: number };
-  patron: { id: string; title: string; month: number; day: number; replaces?: string };
+  patron: { id: string; title: string; month: number; day: number; replaces?: string; saint?: string; bell?: string; female?: boolean; robe?: string; holds?: 'monstrance' | 'crozier' | 'lily' | 'book' | 'cross' };
 }
 
 /** You, the Archbishop (5g). His look is kept with the vestment designs (designs.appearance.archbishop). */
@@ -736,6 +750,8 @@ export interface Archbishop {
   installed: number;
   /** Test mode: extra points. */
   bonusPoints?: number;
+  /** A religious with a habit: wear it in choir too, as many religious bishops do since 1969 (default), or the bishop's choir dress. */
+  choirHabit?: boolean;
 }
 
 /** A man who has asked to begin formation for the priesthood. */

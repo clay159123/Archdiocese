@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import type { Appearance, Arms, GarmentId, LiturgicalColor, MitreKind, VestmentDesign, Vesting } from '../types';
+import type { Appearance, Arms, GarmentId, LiturgicalColor, MitreKind, VestmentDesign, Vesting, HabitInfo } from '../types';
 import { APPEARANCE, DEFAULT_APPEARANCE, DEFAULT_DESIGN } from '../data/vestments/options';
 import { DEFAULT_ARMS } from '../data/heraldry';
 import { Shield } from './ArmsSvg';
@@ -273,6 +273,58 @@ function Cassock({ bishop, piping }: { bishop: boolean; piping?: string }) {
         </g>
       ) : (
         Array.from({ length: 31 }, (_, i) => <circle key={i} cx="100" cy={98 + i * 10} r="1.3" fill="#3a3a3a" />)
+      )}
+    </g>
+  );
+}
+
+/**
+ * A religious bishop's habit. It is cut on exactly the cassock's outline, so beneath the alb, surplice, or rochet
+ * nothing of it shows; the hood, cord or belt, and scapular are drawn only when nothing covers them.
+ */
+function Habit({ h, covered }: { h: HabitInfo; covered: boolean }) {
+  const light = parseInt(h.color.slice(1, 3), 16) > 180;
+  const edge = light ? '#bdb5a4' : '#00000066';
+  const fold = light ? '#d9d2c2' : '#ffffff22';
+  const scap = h.scapularColor ?? h.color;
+  return (
+    <g>
+      {/* Beneath the alb its hem is drawn a little shorter, so not a thread of it shows below the vestments. */}
+      <path d={covered ? 'M72,92 L128,92 L148,388 L52,388 Z' : 'M72,92 L128,92 L150,404 L50,404 Z'} fill={h.color} stroke={edge} strokeWidth="0.8" />
+      <path d="M72,94 L58,96 L40,252 L56,256 L74,140 Z M128,94 L142,96 L160,252 L144,256 L126,140 Z" fill={h.color} stroke={edge} strokeWidth="0.8" />
+      <path d="M86,84 Q100,92 114,84 L114,91 Q100,99 86,91 Z" fill={h.color} stroke={edge} strokeWidth="0.6" />
+      {!covered && (
+        <g>
+          {/* Folds of the heavy cloth */}
+          <path d="M84,214 L78,400 M116,214 L122,400 M100,214 L100,402" stroke={fold} strokeWidth="1.2" fill="none" />
+          {/* Girded at the waist */}
+          {h.belt === 'cord' && (
+            <g stroke="#ece7da" strokeWidth="2.6" fill="none" strokeLinecap="round">
+              <path d="M72,200 Q100,207 128,200" />
+              <path d="M114,204 Q116,250 112,300" />
+              {[236, 256, 276].map((y) => <circle key={y} cx={114.5 - (y - 236) / 30} cy={y} r="2.4" fill="#ece7da" stroke="none" />)}
+            </g>
+          )}
+          {h.belt === 'leather' && <path d="M72,198 Q100,205 128,198 L128,204 Q100,211 72,204 Z" fill="#1c1712" />}
+          {h.belt === 'cincture' && (
+            <g>
+              <path d="M72,198 Q100,205 128,198 L128,203 Q100,210 72,203 Z" fill="#141414" />
+              {/* The rosary at the belt */}
+              {Array.from({ length: 12 }, (_, i) => <circle key={i} cx={78 + Math.sin(i / 2) * 2} cy={208 + i * 6} r="1.3" fill="#3a2a1a" />)}
+              <path d="M77,282 V292 M73,286 H81" stroke="#3a2a1a" strokeWidth="1.5" />
+            </g>
+          )}
+          {/* The scapular hangs over the belt. */}
+          {h.scapular && (
+            <g>
+              <path d="M84,96 L116,96 L118,396 L82,396 Z" fill={scap} stroke={edge} strokeWidth="0.8" />
+              <path d="M100,100 V394" stroke={fold} strokeWidth="0.8" />
+            </g>
+          )}
+          {/* The hood, lying on the shoulders */}
+          <path d="M78,86 Q100,106 122,86 Q128,96 122,104 Q100,120 78,104 Q72,96 78,86 Z" fill={scap} stroke={edge} strokeWidth="0.8" />
+          <path d="M86,96 Q100,108 114,96" stroke={edge} strokeWidth="0.6" fill="none" />
+        </g>
       )}
     </g>
   );
@@ -1050,9 +1102,11 @@ interface Props {
   title?: string;
   /** A Monsignor's rank, for the piping of his cassock. */
   monsignor?: 'prelate' | 'chaplain';
+  /** A religious bishop's habit, in place of the cassock. */
+  habit?: HabitInfo;
 }
 
-export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, appearance, arms, copeDesign, step, highlight, title, monsignor }: Props) {
+export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, appearance, arms, copeDesign, step, highlight, title, monsignor, habit }: Props) {
   const look = appearance ?? DEFAULT_APPEARANCE[vesting.order];
   const ids = makeIds(useId());
   const shown = vesting.garments.slice(0, step ?? vesting.garments.length);
@@ -1067,7 +1121,9 @@ export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, appea
   const apparel = design.amice === 'apparel';
 
   const layer: Record<GarmentId, () => JSX.Element | null> = {
-    cassock: () => <Cassock bishop={vesting.order === 'archbishop'} piping={monsignor === 'chaplain' ? '#6b2d8a' : monsignor === 'prelate' ? '#b0183a' : undefined} />,
+    cassock: () => habit && vesting.order === 'archbishop'
+      ? <Habit h={habit} covered={shown.some((g) => ['alb', 'surplice', 'rochet', 'chasuble', 'dalmatic', 'cope'].includes(g.id))} />
+      : <Cassock bishop={vesting.order === 'archbishop'} piping={monsignor === 'chaplain' ? '#6b2d8a' : monsignor === 'prelate' ? '#b0183a' : undefined} />,
     fascia: () => <Fascia />,
     surplice: () => <Surplice lace={design.choirLace} ids={ids} />,
     rochet: () => <Rochet lace={design.choirLace} ids={ids} />,

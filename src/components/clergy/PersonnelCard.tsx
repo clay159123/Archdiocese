@@ -18,6 +18,7 @@ import { shortDate } from '../../engine/time';
 import type { PersonRef } from './people';
 import { MatterCard } from './MattersPanel';
 import ArchbishopCreator, { prelateCleric } from '../ArchbishopCreator';
+import { fxSummary } from '../../engine/archbishopEffects';
 import { backgroundOf, datesOf, effectiveSkills, languagesOf, orderOf, patronOf, styleOf } from '../../engine/archbishop';
 import { BIRTHPLACES, BISHOP_SEMINARIES, BISHOP_SKILLS, BISHOP_TRAITS } from '../../data/archbishop';
 import { DEFAULT_APPEARANCE } from '../../data/vestments/options';
@@ -190,7 +191,7 @@ function ArchbishopCard({ a, state, dispatch }: { a: Archbishop; state: GameStat
       <div className="clergy-profile-head">
         <div className="clergy-portrait">
           <ZoomFrame key="archbishop"><Portrait c={prelateCleric(a, look)} size={180} prelate={{ habit: order?.habit }} /></ZoomFrame>
-          <button className="small" onClick={() => setDraft({ a, look })}>Edit name, patron, motto, look</button>
+          <button className="small" onClick={() => setDraft({ a, look })}>Edit name, patron, motto, look{order?.habit ? ', choir dress' : ''}</button>
         </div>
         <div>
           <h3>{styleOf(a)}</h3>
@@ -209,6 +210,10 @@ function ArchbishopCard({ a, state, dispatch }: { a: Archbishop; state: GameStat
       <div className="step-panel">
         <h4>Gifts</h4>
         {BISHOP_SKILLS.map((s) => <div key={s.id} title={s.tip}><Bar label={s.label} value={eff[s.id]} /></div>)}
+      </div>
+      <div className="step-panel">
+        <h4>What your gifts do</h4>
+        <ul className="fx-list small">{fxSummary(state).map((x) => <li key={x}>{x}</li>)}</ul>
       </div>
       <div className="step-panel">
         <h4>Character</h4>

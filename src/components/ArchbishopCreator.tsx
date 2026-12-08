@@ -111,6 +111,15 @@ export default function ArchbishopCreator({ value, look, onChange, onLook, testM
         </div>
       </div>
 
+      {order?.habit && (
+        <div className="small">
+          <strong>In choir</strong>{' '}
+          <span className="shop-slot-options" style={{ display: 'inline-flex' }}>
+            <button className={a.choirHabit !== false ? 'active' : ''} title="As many religious bishops have done since 1969: the habit, with the zucchetto and pectoral cross." onClick={() => onChange({ ...a, choirHabit: true })}>His habit</button>
+            <button className={a.choirHabit === false ? 'active' : ''} title="The rochet, violet mozzetta, sash, and biretta of a bishop (CE 1199)." onClick={() => onChange({ ...a, choirHabit: false })}>The bishop’s choir dress</button>
+          </span>
+        </div>
+      )}
       <details className="creator-look">
         <summary>His appearance</summary>
         <AppearanceEditor look={look} onPick={(k: AppearanceKey, v: string) => onLook({ ...look, [k]: v })} />
