@@ -36,9 +36,9 @@ export const CLASS_MOTTOS: { id: string; text: string; source: string }[] = [
 const look = (skin: string, hair: string, hairStyle: string, beard = 'none', glasses = 'none'): Appearance => ({ skin, hair, hairStyle, beard, glasses });
 
 export const STARTING_SEMINARIANS: Seminarian[] = [
-  { id: 'byrne', name: 'Matthew Byrne', born: 1999, year: 5, seminary: 'mundelein', from: 'St. Thérèse of Lisieux Parish', skills: { preaching: 6, administration: 5, pastoral: 6, liturgy: 7 }, languages: ['English'], traits: ['devout'], appearance: look('fair', 'auburn', 'short') },
-  { id: 'castillo', name: 'Jorge Castillo', born: 2002, year: 3, seminary: 'kenrick', from: 'Our Lady of Guadalupe Parish', skills: { preaching: 6, administration: 4, pastoral: 7, liturgy: 5 }, languages: ['English', 'Spanish'], traits: ['youth'], appearance: look('olive', 'black', 'short') },
-  { id: 'le', name: 'Paul Le', born: 2004, year: 1, seminary: 'mount', from: 'the Pro-Cathedral', skills: { preaching: 5, administration: 6, pastoral: 5, liturgy: 6 }, languages: ['English', 'Vietnamese'], traits: ['scholar'], appearance: look('light', 'black', 'parted', 'none', 'rect') },
+  { id: 'byrne', name: 'Matthew Byrne', born: 1995, year: 5, seminary: 'mundelein', from: 'St. Thérèse of Lisieux Parish', skills: { preaching: 6, administration: 5, pastoral: 6, liturgy: 7 }, languages: ['English'], traits: ['devout'], appearance: look('fair', 'auburn', 'short') },
+  { id: 'castillo', name: 'Jorge Castillo', born: 1999, year: 3, seminary: 'kenrick', from: 'Our Lady of Guadalupe Parish', skills: { preaching: 6, administration: 4, pastoral: 7, liturgy: 5 }, languages: ['English', 'Spanish'], traits: ['youth'], appearance: look('olive', 'black', 'short') },
+  { id: 'le', name: 'Paul Le', born: 2002, year: 1, seminary: 'mount', from: 'the Pro-Cathedral', skills: { preaching: 5, administration: 6, pastoral: 5, liturgy: 6 }, languages: ['English', 'Vietnamese'], traits: ['scholar'], appearance: look('light', 'black', 'parted', 'none', 'rect') },
 ];
 
 export const GIVEN_NAMES = ['John', 'Michael', 'Joseph', 'David', 'Andrew', 'Thomas', 'Daniel', 'Gabriel', 'Mark', 'Stephen', 'Juan', 'Carlos', 'Miguel', 'José', 'Peter', 'Luke', 'Francis', 'Dominic', 'Benedict', 'Samuel'];

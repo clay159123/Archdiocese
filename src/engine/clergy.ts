@@ -41,7 +41,7 @@ export function parishRef(name: string | undefined): string | undefined {
 
 export function roleLabel(c: Cleric, parishes: Parish[]): string {
   const parish = parishRef(parishes.find((p) => p.id === c.assignment.parishId)?.name);
-  if (c.status === 'retired') return parish ? `Retired; lives at ${parish}` : 'Retired';
+  if (c.status === 'retired') return parish ? `Retired; lives at ${parish}` : 'Retired; lives at the home for retired priests';
   if (c.status === 'leave') return 'On leave';
   switch (c.assignment.role) {
     case 'pastor': return `Pastor of ${parish}`;

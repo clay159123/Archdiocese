@@ -43,7 +43,8 @@ export function juneSaturdays(year: number): number[] {
 export function addApplicant(state: GameState, from: string, rnd: () => number): GameState {
   const pick = <T,>(list: T[]) => list[Math.floor(rnd() * list.length)];
   const year = yearOf(state);
-  const age = 19 + Math.floor(rnd() * 15);
+  // Most men who apply today are in their mid-twenties to mid-thirties, some later in life.
+  const age = rnd() < 0.15 ? 36 + Math.floor(rnd() * 10) : 23 + Math.floor(rnd() * 13);
   const spanish = from.includes('Guadalupe') || rnd() < 0.2;
   const opt = (k: keyof typeof APPEARANCE) => pick(APPEARANCE[k].options).id;
   const a: Applicant = {
