@@ -122,6 +122,12 @@ Finance Council, Presbyteral Council, College of Consultors, Pastoral Council; s
 and your duties as Metropolitan; schools, hospitals, cemeteries, Catholic Charities; founding and
 merging parishes; parish assessments (c. 1263); *ad limina* visits; diocesan synod.
 
+**Monastic and religious life (later in Stage 9, or a stage of its own):** inviting a religious community to found a
+house in the archdiocese, which needs the Archbishop's written consent (c. 609 §1), up to an abbey of monks or a
+monastery of contemplative nuns; their life of prayer and work for the archdiocese; their goods sold in the cathedral
+shop; vocations to the religious life; the relations of the Archbishop with communities that govern themselves
+(c. 586, rightful autonomy).
+
 ## Stage 9b: The red hat (cardinal)
 A chance to be created a cardinal by the Pope at a consistory (c. 351). It can't be sought, and it depends on the
 importance of the see and your record, never guaranteed. A titular church in Rome; taking part in a conclave if
