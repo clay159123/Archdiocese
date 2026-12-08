@@ -79,6 +79,9 @@ pro-cathedral. Four views (exterior facade, floor plan, sanctuary interior, wind
   awaken vocation inquiries (counted for Stage 5).
 - **4g:** growing the cathedral after dedication: burials of the archbishops in the crypt (c. 1242), new chapels, towers, a crypt church, a cloister, a museum and
   treasury, a pilgrim center, a choir school, and enlargements, each a project of its own.
+  A designer for the cathedral shop's own items, like the vestment designer: rosaries (beads, cord or chain,
+  crucifix and centerpiece), holy cards (the cathedral, its windows, its patron, your arms), medals of the
+  cathedral, and the guidebook's cover; better-made items cost more and sell for more.
 See [cathedral design](docs/design/cathedral.md).
 
 ## Stage 5: Clergy
