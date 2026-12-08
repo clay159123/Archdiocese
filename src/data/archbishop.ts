@@ -68,14 +68,18 @@ export interface Order {
   scapular?: boolean;
   /** Color of the scapular and hood, if not the habit's own (the Dominicans' white scapular, the Carmelites' brown). */
   scapularColor?: string;
+  /** How the hood is worn: on a short cape over the shoulders (Franciscans, Dominicans, Carmelites), or alone. */
+  capuce?: 'cape' | 'hood';
+  /** A cloak worn over the habit, open in front: the Dominicans' black cappa, the Carmelites' white cloak. */
+  cloak?: { color: string; label: string; when: string; /** Its own hood, over the habit's (the cappa's); else the habit's hood lies over the cloak. */ hood?: boolean };
 }
 
 export const ORDERS: Order[] = [
-  { id: 'ofm', name: 'Order of Friars Minor (Franciscans)', postnominal: 'OFM', habit: '#5e4630', belt: 'cord', habitLabel: 'brown habit, white cord', tip: 'The friars who staff St. Brigid: his brothers are close at hand, and less likely to be recalled.' },
+  { id: 'ofm', name: 'Order of Friars Minor (Franciscans)', postnominal: 'OFM', habit: '#5e4630', capuce: 'cape', belt: 'cord', habitLabel: 'brown habit, white cord', tip: 'The friars who staff St. Brigid: his brothers are close at hand, and less likely to be recalled.' },
   { id: 'cap', name: 'Order of Friars Minor Capuchin', postnominal: 'OFM Cap.', habit: '#5a3a22', belt: 'cord', habitLabel: 'brown habit, long hood, beard by custom', tip: 'Known for simplicity and the poor: the people admire it.' },
-  { id: 'op', name: 'Order of Preachers (Dominicans)', postnominal: 'OP', habit: '#f2efe6', belt: 'leather', scapular: true, habitLabel: 'white habit, scapular, and hood (the black cappa over it outdoors and in choir in winter)', tip: 'An order of preachers and teachers: a gift for preaching and for doctrine.' },
+  { id: 'op', name: 'Order of Preachers (Dominicans)', postnominal: 'OP', habit: '#f2efe6', capuce: 'cape', belt: 'leather', scapular: true, cloak: { color: '#16161a', hood: true, label: 'the black cappa', when: 'Worn over the white habit in choir (traditionally from All Saints to Easter), outdoors, and when preaching.' }, habitLabel: 'white habit, scapular, and hood, with the black cappa', tip: 'An order of preachers and teachers: a gift for preaching and for doctrine.' },
   { id: 'osb', name: 'Order of Saint Benedict (Benedictines)', postnominal: 'OSB', habit: '#1d1b1a', belt: 'leather', scapular: true, habitLabel: 'black habit and scapular', tip: 'Monks of prayer and the liturgy: stability and the Divine Office.' },
-  { id: 'ocarm', name: 'Order of Carmelites', postnominal: 'O.Carm.', habit: '#5b4232', belt: 'leather', scapular: true, habitLabel: 'brown habit and scapular (the white cloak for solemn occasions)', tip: 'Contemplatives and friends of the Blessed Virgin.' },
+  { id: 'ocarm', name: 'Order of Carmelites', postnominal: 'O.Carm.', habit: '#5b4232', capuce: 'cape', belt: 'leather', scapular: true, cloak: { color: '#f2efe6', label: 'the white cloak', when: 'Worn over the brown habit at solemn liturgies and in choir.' }, habitLabel: 'brown habit and scapular, with the white cloak', tip: 'Contemplatives and friends of the Blessed Virgin.' },
   { id: 'sj', name: 'Society of Jesus (Jesuits)', postnominal: 'SJ', habitLabel: 'no habit: the clerical cassock', tip: 'Scholars, teachers, and missionaries; Jesuits dress as diocesan priests do.' },
   { id: 'cssr', name: 'Redemptorists', postnominal: 'C.Ss.R.', habit: '#1d1b1a', belt: 'cincture', habitLabel: 'black habit with a rosary at the belt', tip: 'Preachers of parish missions, friends of the abandoned poor.' },
 ];

@@ -323,9 +323,33 @@ function Habit({ h, covered }: { h: HabitInfo; covered: boolean }) {
               <path d="M100,100 V394" stroke={fold} strokeWidth="0.8" />
             </g>
           )}
-          {/* The hood, lying on the shoulders */}
-          <path d="M80,89 Q100,106 120,89 Q129,96 122,104 Q100,120 78,104 Q71,96 80,89 Z" fill={scap} stroke={edge} strokeWidth="0.8" />
-          <path d="M86,96 Q100,108 114,96" stroke={edge} strokeWidth="0.6" fill="none" />
+          {/* The order's cloak, open in front, with its own hood over the shoulders */}
+          {h.cloak && (
+            <g>
+              <path d="M86,88 L69,87.5 L54,92.5 Q46,100 44.5,114 L34,398 L86,398 L89,122 Z" fill={h.cloak} stroke={parseInt(h.cloak.slice(1, 3), 16) > 180 ? '#bdb5a4' : '#000'} strokeWidth="0.8" />
+              <path d="M114,88 L131,87.5 L146,92.5 Q154,100 155.5,114 L166,398 L114,398 L111,122 Z" fill={h.cloak} stroke={parseInt(h.cloak.slice(1, 3), 16) > 180 ? '#bdb5a4' : '#000'} strokeWidth="0.8" />
+              <path d="M58,150 L46,396 M142,150 L154,396 M72,140 L64,396 M128,140 L136,396" stroke={parseInt(h.cloak.slice(1, 3), 16) > 180 ? '#d9d2c2' : '#ffffff1f'} strokeWidth="1" fill="none" />
+            </g>
+          )}
+          {/* The hood: on a short cape that covers both shoulders, or lying alone at the neck */}
+          {(() => {
+            const fill = h.cloak && h.cloakHood ? h.cloak : scap;
+            const pale = parseInt(fill.slice(1, 3), 16) > 180;
+            const line = pale ? '#c9c1b0' : fill === '#16161a' || parseInt(fill.slice(1, 3), 16) < 40 ? '#3a3a40' : '#00000055';
+            return h.capuce === 'cape' ? (
+              <g>
+                <path d="M86,85 Q100,94 114,85 L131,88 Q149,92 151,108 Q147,118 130,122 Q114,125 106,131 Q102,134 100,134 Q98,134 94,131 Q86,125 70,122 Q53,118 49,108 Q51,92 69,88 Z" fill={fill} stroke={line} strokeWidth="0.7" />
+                {/* The hood itself, folded at the back of the neck, shows as a soft roll around the collar */}
+                <path d="M84,86 Q100,98 116,86" stroke={line} strokeWidth="0.9" fill="none" />
+                <path d="M72,106 Q76,114 80,121 M128,106 Q124,114 120,121 M60,100 Q62,108 64,118 M140,100 Q138,108 136,118" stroke={line} strokeWidth="0.6" fill="none" />
+              </g>
+            ) : (
+              <g>
+                <path d="M80,89 Q100,106 120,89 Q129,96 122,104 Q100,120 78,104 Q71,96 80,89 Z" fill={fill} stroke={line} strokeWidth="0.7" />
+                <path d="M86,96 Q100,108 114,96" stroke={line} strokeWidth="0.6" fill="none" />
+              </g>
+            );
+          })()}
         </g>
       )}
     </g>

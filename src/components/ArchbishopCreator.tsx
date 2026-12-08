@@ -100,7 +100,11 @@ export default function ArchbishopCreator({ value, look, onChange, onLook, testM
               <div className="shop-slot-options">
                 <button className={!a.order ? 'active' : ''} title="A priest of a diocese: one of the diocesan priests, who know him as their own kind." onClick={() => onChange({ ...a, order: undefined, religiousName: undefined, background: bg.religiousOnly ? 'suffragan' : a.background, seminary: a.seminary === 'order' ? 'nac' : a.seminary })}>Diocesan priest</button>
                 {ORDERS.map((o) => (
-                  <button key={o.id} className={a.order === o.id ? 'active' : ''} title={`${o.tip} Dress: ${o.habitLabel}.`} onClick={() => onChange({ ...a, order: o.id })}>{o.postnominal}: {o.name}</button>
+                  <button key={o.id} className={a.order === o.id ? 'active' : ''} title={`${o.tip} Dress: ${o.habitLabel}.`} onClick={() => {
+                    onChange({ ...a, order: o.id });
+                    // Capuchins wear the beard by custom; it can still be changed below.
+                    if (o.id === 'cap' && look.beard === 'none') onLook({ ...look, beard: 'full' });
+                  }}>{o.postnominal}: {o.name}</button>
                 ))}
               </div>
               <p className="muted small">
@@ -118,6 +122,12 @@ export default function ArchbishopCreator({ value, look, onChange, onLook, testM
             <button className={a.choirHabit !== false ? 'active' : ''} title="As many religious bishops have done since 1969: the habit, with the zucchetto and pectoral cross." onClick={() => onChange({ ...a, choirHabit: true })}>His habit</button>
             <button className={a.choirHabit === false ? 'active' : ''} title="The rochet, violet mozzetta, sash, and biretta of a bishop (CE 1199)." onClick={() => onChange({ ...a, choirHabit: false })}>The bishop’s choir dress</button>
           </span>
+          {order.cloak && a.choirHabit !== false && (
+            <span className="shop-slot-options" style={{ display: 'inline-flex', marginLeft: '0.5rem' }}>
+              <button className={a.cloakInChoir !== false ? 'active' : ''} title={order.cloak.when} onClick={() => onChange({ ...a, cloakInChoir: true })}>With {order.cloak.label}</button>
+              <button className={a.cloakInChoir === false ? 'active' : ''} title="The habit alone." onClick={() => onChange({ ...a, cloakInChoir: false })}>Without it</button>
+            </span>
+          )}
         </div>
       )}
       <details className="creator-look">

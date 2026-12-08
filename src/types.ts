@@ -429,6 +429,12 @@ export interface HabitInfo {
   scapular?: boolean;
   scapularColor?: string;
   choir: boolean;
+  /** The order's cloak, drawn over the habit when worn (in choir, if he chooses). */
+  cloak?: string;
+  /** Whether the cloak has its own hood over the shoulders. */
+  cloakHood?: boolean;
+  /** The hood on a short shoulder cape, or alone. */
+  capuce?: 'cape' | 'hood';
 }
 
 export type Rite = 'mass' | 'vespers' | 'benediction' | 'choir' | 'house';
@@ -752,6 +758,8 @@ export interface Archbishop {
   bonusPoints?: number;
   /** A religious with a habit: wear it in choir too, as many religious bishops do since 1969 (default), or the bishop's choir dress. */
   choirHabit?: boolean;
+  /** A Dominican or Carmelite: wear the order's cloak over the habit in choir (default). */
+  cloakInChoir?: boolean;
 }
 
 /** A man who has asked to begin formation for the priesthood. */

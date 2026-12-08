@@ -132,7 +132,7 @@ export function setArchbishop(state: GameState, a: Archbishop, mode: 'new' | 'se
   let next = a;
   if (mode === 'edit') {
     if (!prev) return state;
-    next = { ...prev, given: a.given, surname: a.surname, religiousName: a.religiousName, patron: a.patron, motto: a.motto, choirHabit: a.choirHabit };
+    next = { ...prev, given: a.given, surname: a.surname, religiousName: a.religiousName, patron: a.patron, motto: a.motto, choirHabit: a.choirHabit, cloakInChoir: a.cloakInChoir };
     if (!next.given.trim() || !next.surname.trim() || !next.motto.trim()) return state;
   } else if (problems(a).length) {
     return state;
@@ -178,12 +178,12 @@ export function advanceArchbishop(state: GameState): GameState {
   return addLog(s, `The feast of ${p.name}, your patron: your name day. Your priests send their greetings, and some come to dinner.`, 'good');
 }
 
-/** His habit, if he is a religious whose order wears one: for the vestments and his portrait. */
-export function habitInfo(state: GameState): HabitInfo | undefined {
+/** His habit, if he is a religious whose order wears one: for the vestments and his portrait. In choir, his order's cloak too. */
+export function habitInfo(state: GameState, rite?: string): HabitInfo | undefined {
   const a = state.archbishop;
   const o = a && orderOf(a);
   if (!a || !o?.habit) return undefined;
-  return { color: o.habit, label: o.habitLabel, order: o.postnominal, belt: o.belt, scapular: o.scapular, scapularColor: o.scapularColor, choir: a.choirHabit ?? true };
+  return { color: o.habit, label: o.habitLabel, order: o.postnominal, belt: o.belt, scapular: o.scapular, scapularColor: o.scapularColor, choir: a.choirHabit ?? true, cloak: rite === 'choir' && (a.choirHabit ?? true) && (a.cloakInChoir ?? true) ? o.cloak?.color : undefined, cloakHood: o.cloak?.hood, capuce: o.capuce };
 }
 
 export { DEFAULT_LOOK, MOTTOS };

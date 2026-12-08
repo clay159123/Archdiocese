@@ -83,6 +83,16 @@ describe('the religious habit', () => {
     expect(habit.garments.map((g) => g.id)).not.toContain('fascia');
   });
 
+  it('a Dominican’s black cappa, or a Carmelite’s white cloak, in choir only, by his choice', () => {
+    const op = withHim({ ...defaultArchbishop(), order: 'op' });
+    expect(habitInfo(op, 'choir')?.cloak).toBe('#16161a');
+    expect(habitInfo(op, 'house')?.cloak).toBeUndefined();
+    expect(habitInfo(op, 'mass')?.cloak).toBeUndefined();
+    expect(habitInfo(withHim({ ...defaultArchbishop(), order: 'op', cloakInChoir: false }), 'choir')?.cloak).toBeUndefined();
+    expect(habitInfo(withHim({ ...defaultArchbishop(), order: 'ocarm' }), 'choir')?.cloak).toBe('#f2efe6');
+    expect(habitInfo(withHim({ ...defaultArchbishop(), order: 'ofm' }), 'choir')?.cloak).toBeUndefined();
+  });
+
   it('Jesuits have no habit', () => {
     expect(habitInfo(withHim({ ...defaultArchbishop(), order: 'sj' }))).toBeUndefined();
   });

@@ -123,10 +123,13 @@ and it will be fixed and cited.
   a Capuchin cardinal in his habit); *Ut sive sollicite* (1969) gives religious bishops the same cassocks as others,
   and many have since simply worn the habit in choir; the older usage was the habit with a mozzetta and no rochet,
   taking off the mozzetta and putting on a surplice for sacred functions. The full text of the instruction could not
-  be read here; the habit-in-choir option is marked custom. Habits are simplified: Franciscan and Capuchin brown with
-  the white cord (Capuchins' long hood not shown), Dominican white with scapular and hood (the black cappa omitted),
-  Benedictine black with scapular, Carmelite brown with scapular (the white cloak omitted), Redemptorist black with
-  the rosary at the belt; Jesuits wear the cassock. Patron images on shop items are simple emblems (Clare's monstrance,
+  be read here; the habit-in-choir option is marked custom. Habits, as seen from the front: Franciscan brown with
+  the white cord and the hood on a short shoulder cape; Capuchin brown with the cord and the hood alone (its long point
+  hangs at the back, not drawn since there is no back view), and a beard by custom; Dominican white with scapular and
+  caped hood, and in choir the black cappa with its own black capuce (traditionally All Saints to Easter; shown in
+  choir by default, his choice); Benedictine black with scapular; Carmelite brown with scapular and caped hood, and in
+  choir the white cloak beneath the brown capuce (his choice); Redemptorist black with the rosary at the belt; Jesuits
+  wear the cassock. Cloaks come off to vest; under the vestments nothing of the habit shows. Patron images on shop items are simple emblems (Clare's monstrance,
   Patrick's crozier, Anthony's lily, Boniface's book, Serra's cross).
 - The sees (5g-2): fictional, except San Antonio. Its principal patron, St. Anthony of Padua (June 13), is from the
   archdiocese's own site; San Fernando is its cathedral (treated in the game as the pro-cathedral until you build anew);

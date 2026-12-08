@@ -106,6 +106,7 @@ export function vestFor(order: ClericalOrder, day: LiturgicalDay, opts: VestingO
     const permanentDeacon = order === 'deacon' && (opts.deaconKind ?? 'permanent') === 'permanent';
     if (isBishop && habit?.choir) {
       g.push({ id: 'pectoral-cross', rule: 'LAW', note: 'On a cord of green and gold (CE 1199).' });
+      if (habit.cloak) notes.push('Over the habit, his order’s cloak, open in front, as its members wear it in choir.');
       notes.push(`In choir he wears his habit (${habit.label}) with the zucchetto and pectoral cross, as many religious bishops have done since 1969; the older custom was the habit with a mozzetta and no rochet. The bishop’s choir dress (rochet, mozzetta) may be chosen instead.`);
     } else if (isBishop) {
       g.push({ id: 'fascia', rule: 'CUSTOM', note: 'Violet silk sash with fringed ends (Ut sive sollicite, 1969; CE 1199).' });

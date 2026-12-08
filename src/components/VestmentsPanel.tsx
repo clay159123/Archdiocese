@@ -211,7 +211,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
   const [step, setStep] = useState<number | null>(null);
   const [rite, setRite] = useState<Rite>('mass');
   // A religious archbishop wears his order's habit in place of the cassock (5g-3).
-  const habit = habitInfo(state);
+  const habit = habitInfo(state, rite);
   const [view, setView] = useState<'vesting' | 'altar' | 'planner'>('vesting');
   // The planner's "Customize" opens the designer at this garment's step.
   const [jumpTo, setJumpTo] = useState<GarmentId | null>(null);
@@ -269,7 +269,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
       return v;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [date, shownColor, solemn, order, design.chasubleCut, shownRite, mode, state.sacristy, deaconKind, shownTier, man?.monsignor, man?.monsignorRank, habit?.color, habit?.choir],
+    [date, shownColor, solemn, order, design.chasubleCut, shownRite, mode, state.sacristy, deaconKind, shownTier, man?.monsignor, man?.monsignorRank, habit?.color, habit?.choir, habit?.cloak],
   );
   const copeDesign = mode === 'sacristy' ? ownedCopeDesign(state.sacristy, order, vesting.color, shownTier) ?? undefined : undefined;
   const sacristyNote =
