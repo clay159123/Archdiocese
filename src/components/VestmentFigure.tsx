@@ -797,59 +797,84 @@ function Fascia() {
   );
 }
 
-/** Lace at a hem: a band of open work, deeper for deep lace. */
-function LaceBand({ y, x0, x1, deep, id }: { y: number; x0: number; x1: number; deep: boolean; id: string }) {
-  const h = deep ? 60 : 16;
+/**
+ * A white choir garment (surplice or rochet). Linen above; below the lace line, open-work lace through which the
+ * black cassock shows, as real lace does. `laceTop` and `sleeveLaceTop` are where the lace begins (999 for none).
+ */
+function ChoirLinen({ body, sleeves, laceTop, sleeveLaceTop, neck, ids, name }: {
+  body: string; sleeves: string; laceTop: number; sleeveLaceTop: number; neck: string; ids: Ids; name: string;
+}) {
+  const above = (y: number) => `M0,-40 H200 V${y} H0 Z`;
+  const below = (y: number) => `M0,${y} H200 V440 H0 Z`;
+  const cut = (label: string) => `${ids.lace}-${name}-${label}`;
   return (
     <g>
-      <rect x={x0} y={y - h} width={x1 - x0} height={h} fill={`url(#${id})`} opacity="0.9" />
-      <path d={`M${x0},${y} ${Array.from({ length: Math.round((x1 - x0) / 6) }, (_, i) => `Q${x0 + i * 6 + 3},${y + 4} ${x0 + i * 6 + 6},${y}`).join(' ')}`} fill="none" stroke={LINEN_EDGE} />
+      <defs>
+        <clipPath id={cut('body-linen')}><path d={above(laceTop)} /></clipPath>
+        <clipPath id={cut('body-lace')}><path d={below(laceTop)} /></clipPath>
+        <clipPath id={cut('sleeve-linen')}><path d={above(sleeveLaceTop)} /></clipPath>
+        <clipPath id={cut('sleeve-lace')}><path d={below(sleeveLaceTop)} /></clipPath>
+      </defs>
+      {/* Sleeves first, then the body over them */}
+      <g clipPath={`url(#${cut('sleeve-linen')})`}><path d={sleeves} fill={LINEN} stroke={LINEN_EDGE} /></g>
+      {sleeveLaceTop < 999 && (
+        <g clipPath={`url(#${cut('sleeve-lace')})`}>
+          <path d={sleeves} fill={`url(#${ids.lace})`} />
+          <path d={sleeves} fill="none" stroke={LINEN} strokeWidth="1.6" />
+        </g>
+      )}
+      <g clipPath={`url(#${cut('body-linen')})`}>
+        <path d={body} fill={LINEN} stroke={LINEN_EDGE} />
+        {/* Soft folds falling from the yoke */}
+        <path d="M86,120 L80,300 M100,118 L100,300 M114,120 L120,300" stroke={LINEN_EDGE} strokeWidth="0.8" fill="none" />
+      </g>
+      {laceTop < 999 && (
+        <g clipPath={`url(#${cut('body-lace')})`}>
+          <path d={body} fill={`url(#${ids.lace})`} />
+          <path d={body} fill="none" stroke={LINEN} strokeWidth="1.6" />
+        </g>
+      )}
+      {/* The band where linen meets lace */}
+      {laceTop < 999 && <line x1="30" x2="170" y1={laceTop} y2={laceTop} stroke={LINEN} strokeWidth="2.5" clipPath={`url(#${cut('band')})`} />}
+      <defs><clipPath id={cut('band')}><path d={body} /></clipPath></defs>
+      {/* The neckline: a round yoke, low enough that the cassock's collar shows above it */}
+      <path d={neck} fill="none" stroke={LINEN_EDGE} strokeWidth="1" />
     </g>
   );
 }
 
-/** The surplice: white, wide-sleeved, to the knee. */
+/** The surplice: white, wide bell sleeves, to the knee. */
 function Surplice({ lace, ids }: { lace: string; ids: Ids }) {
-  return (
-    <g>
-      <path d="M78,90 L122,90 L150,300 L50,300 Z" fill={LINEN} stroke={LINEN_EDGE} />
-      <path d="M78,92 L36,150 L26,236 L70,232 L80,140 Z M122,92 L164,150 L174,236 L130,232 L120,140 Z" fill={LINEN} stroke={LINEN_EDGE} />
-      <path d="M86,86 Q100,94 114,86 L116,96 Q100,104 84,96 Z" fill={LINEN} stroke={LINEN_EDGE} />
-      {lace !== 'plain' && (
-        <g>
-          <LaceBand y={300} x0={50} x1={150} deep={lace === 'deep'} id={ids.lace} />
-          <LaceBand y={236} x0={26} x1={70} deep={false} id={ids.lace} />
-          <LaceBand y={236} x0={130} x1={174} deep={false} id={ids.lace} />
-        </g>
-      )}
-    </g>
-  );
+  // Shoulders wide enough to cover the cassock's, with a round yoke at the neck.
+  const body = 'M84,90 Q100,100 116,90 L132,91 Q144,95 146,112 L154,300 L46,300 L54,112 Q56,95 68,91 Z';
+  const sleeves =
+    'M72,90 Q52,92 44,110 L24,232 Q46,242 72,236 L78,150 Z ' +
+    'M128,90 Q148,92 156,110 L176,232 Q154,242 128,236 L122,150 Z';
+  const laceTop = lace === 'deep' ? 232 : lace === 'edged' ? 284 : 999;
+  const sleeveLaceTop = lace === 'deep' ? 200 : lace === 'edged' ? 222 : 999;
+  return <ChoirLinen body={body} sleeves={sleeves} laceTop={laceTop} sleeveLaceTop={sleeveLaceTop} neck="M84,90 Q100,100 116,90" ids={ids} name="surplice" />;
 }
 
-/** The rochet: white, narrow-sleeved, to the knee, usually with lace. */
+/** The rochet: white, narrow sleeves to the wrist, to the knee; lace is usual, and may reach the waist. */
 function Rochet({ lace, ids }: { lace: string; ids: Ids }) {
-  return (
-    <g>
-      <path d="M76,90 L124,90 L144,304 L56,304 Z" fill={LINEN} stroke={LINEN_EDGE} />
-      <path d="M76,92 L58,98 L44,248 L60,252 L76,140 Z M124,92 L142,98 L156,248 L140,252 L124,140 Z" fill={LINEN} stroke={LINEN_EDGE} />
-      {lace !== 'plain' && (
-        <g>
-          <LaceBand y={304} x0={56} x1={144} deep={lace === 'deep'} id={ids.lace} />
-          <LaceBand y={250} x0={44} x1={60} deep={lace === 'deep'} id={ids.lace} />
-          <LaceBand y={250} x0={140} x1={156} deep={lace === 'deep'} id={ids.lace} />
-        </g>
-      )}
-    </g>
-  );
+  const body = 'M84,90 Q100,100 116,90 L130,91 Q140,95 140,112 L148,304 L52,304 L60,112 Q60,95 70,91 Z';
+  const sleeves =
+    'M72,90 Q56,92 52,104 L38,252 L60,256 L74,140 Z ' +
+    'M128,90 Q144,92 148,104 L162,252 L140,256 L126,140 Z';
+  const laceTop = lace === 'deep' ? 196 : lace === 'edged' ? 288 : 999;
+  const sleeveLaceTop = lace === 'deep' ? 186 : lace === 'edged' ? 236 : 999;
+  return <ChoirLinen body={body} sleeves={sleeves} laceTop={laceTop} sleeveLaceTop={sleeveLaceTop} neck="M84,90 Q100,100 116,90" ids={ids} name="rochet" />;
 }
 
-/** The violet mozzetta: a cape to the elbows, buttoned down the front. */
+/** The violet mozzetta: a cape to the elbows, buttoned down the front, below the cassock's collar. */
 function Mozzetta() {
   return (
     <g>
-      <path d="M84,84 Q100,92 116,84 Q150,96 156,152 Q130,162 100,160 Q70,162 44,152 Q50,96 84,84 Z" fill="#6b2d8a" stroke="#4a1f60" />
-      <line x1="100" y1="92" x2="100" y2="160" stroke="#4a1f60" strokeWidth="1.2" />
-      {Array.from({ length: 7 }, (_, i) => <circle key={i} cx="100" cy={98 + i * 9} r="1.4" fill="#b0183a" />)}
+      <path d="M84,89 Q100,99 116,89 Q148,96 160,154 Q130,166 100,164 Q70,166 40,154 Q52,96 84,89 Z" fill="#6b2d8a" stroke="#4a1f60" />
+      <path d="M84,89 Q100,99 116,89" fill="none" stroke="#4a1f60" strokeWidth="1.2" />
+      <line x1="100" y1="96" x2="100" y2="164" stroke="#4a1f60" strokeWidth="1.2" />
+      {Array.from({ length: 7 }, (_, i) => <circle key={i} cx="100" cy={102 + i * 9} r="1.4" fill="#b0183a" />)}
+      <path d="M58,120 Q66,140 64,158 M142,120 Q134,140 136,158" stroke="#4a1f60" strokeWidth="0.6" fill="none" />
     </g>
   );
 }
