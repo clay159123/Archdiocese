@@ -323,11 +323,11 @@ function Habit({ h, covered }: { h: HabitInfo; covered: boolean }) {
               <path d="M100,100 V394" stroke={fold} strokeWidth="0.8" />
             </g>
           )}
-          {/* The order's cloak, open in front, with its own hood over the shoulders */}
+          {/* The order's cloak, open in front; it hangs from beneath the caped hood, which covers the shoulders */}
           {h.cloak && (
             <g>
-              <path d="M86,88 L69,87.5 L54,92.5 Q46,100 44.5,114 L34,398 L86,398 L89,122 Z" fill={h.cloak} stroke={parseInt(h.cloak.slice(1, 3), 16) > 180 ? '#bdb5a4' : '#000'} strokeWidth="0.8" />
-              <path d="M114,88 L131,87.5 L146,92.5 Q154,100 155.5,114 L166,398 L114,398 L111,122 Z" fill={h.cloak} stroke={parseInt(h.cloak.slice(1, 3), 16) > 180 ? '#bdb5a4' : '#000'} strokeWidth="0.8" />
+              <path d="M86,100 L62,100 L50,112 L34,398 L86,398 L89,122 Z" fill={h.cloak} stroke={parseInt(h.cloak.slice(1, 3), 16) > 180 ? '#bdb5a4' : '#000'} strokeWidth="0.8" />
+              <path d="M114,100 L138,100 L150,112 L166,398 L114,398 L111,122 Z" fill={h.cloak} stroke={parseInt(h.cloak.slice(1, 3), 16) > 180 ? '#bdb5a4' : '#000'} strokeWidth="0.8" />
               <path d="M58,150 L46,396 M142,150 L154,396 M72,140 L64,396 M128,140 L136,396" stroke={parseInt(h.cloak.slice(1, 3), 16) > 180 ? '#d9d2c2' : '#ffffff1f'} strokeWidth="1" fill="none" />
             </g>
           )}
