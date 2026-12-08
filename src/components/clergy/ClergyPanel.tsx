@@ -5,6 +5,9 @@ import { traitById } from '../../data/clergy/traits';
 import { APPEARANCE } from '../../data/vestments/options';
 import Portrait from './Portrait';
 import ZoomFrame from '../ZoomFrame';
+import AssignmentsPanel from './AssignmentsPanel';
+import { termEndIn, isPastorRole } from '../../engine/assignments';
+import { toYMD } from '../../engine/calendar/dates';
 
 // The clergy of the archdiocese: a roster by role, and each man's profile.
 
@@ -39,6 +42,7 @@ function groups(clergy: Cleric[]): { label: string; members: Cleric[] }[] {
 
 export default function ClergyPanel({ state, dispatch }: { state: GameState; dispatch: Dispatch<GameAction> }) {
   const [selected, setSelected] = useState(state.clergy[0]?.id ?? '');
+  const [tab, setTab] = useState<'roster' | 'assignments'>('roster');
   const c = state.clergy.find((x) => x.id === selected) ?? state.clergy[0];
   const priests = state.clergy.filter((x) => isPriest(x) && x.status === 'active').length;
   const deacons = state.clergy.filter((x) => !isPriest(x) && x.status === 'active').length;
@@ -51,6 +55,13 @@ export default function ClergyPanel({ state, dispatch }: { state: GameState; dis
           {state.clergy.filter((x) => x.status === 'retired').length} retired priests still help where they can.
         </div>
       </div>
+      <div className="cath-views">
+        <button className={tab === 'roster' ? 'active' : ''} onClick={() => setTab('roster')}>The clergy</button>
+        <button className={tab === 'assignments' ? 'active' : ''} onClick={() => setTab('assignments')}>
+          Assignments{state.personnel && !state.personnel.done && state.personnel.moves.some((m) => m.status === 'pending') ? ' ●' : ''}
+        </button>
+      </div>
+      {tab === 'assignments' ? <AssignmentsPanel state={state} dispatch={dispatch} /> : (
       <div className="clergy-workspace">
         <aside className="clergy-roster">
           {groups(state.clergy).map((g) => (
@@ -70,6 +81,7 @@ export default function ClergyPanel({ state, dispatch }: { state: GameState; dis
         </aside>
         {c && <Profile c={c} state={state} dispatch={dispatch} />}
       </div>
+      )}
     </div>
   );
 }
@@ -90,6 +102,10 @@ function Profile({ c, state, dispatch }: { c: Cleric; state: GameState; dispatch
         <div>
           <h3>{titleOf(c)}</h3>
           <div>{roleLabel(c, state.parishes)}{c.assignment.since ? ` since ${c.assignment.since}` : ''}</div>
+          {isPastorRole(c.assignment.role) && <div className="small">Term ends July 1, {termEndIn(c, toYMD(state.weekStart).year)} (six years, renewable)</div>}
+          {state.personnel && !state.personnel.done && state.personnel.moves.filter((m) => m.clericId === c.id && m.status !== 'declined').map((m) => (
+            <div key={m.id} className="small move-note">{m.status === 'accepted' ? 'Moving' : 'Proposed'} on July 1: {m.role === 'pastor' || m.role === 'rector' ? 'pastor' : m.role} of {state.parishes.find((p) => p.id === m.parishId)?.name}</div>
+          ))}
           <div className="muted">{kindLabel(c)}</div>
           <div className="small">
             Age {age} · {isPriest(c) ? 'ordained a priest' : 'ordained a deacon'} {c.ordained} ({c.ordained - c.born} years old)

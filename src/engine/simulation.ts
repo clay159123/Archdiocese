@@ -7,6 +7,7 @@ import { advanceProject } from './cathedralProject';
 import { advanceLife, lifeWeek } from './cathedralLife';
 import { advanceGrowth } from './cathedralGrowth';
 import { advanceClergy } from './clergy';
+import { advancePersonnel, parishEffect } from './assignments';
 
 // Tuning constants. The treasury is the consolidated finances of the archdiocese and its parishes.
 export const WEEKS_PER_MONTH = 4.33;
@@ -52,7 +53,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
 
   const { faith, engagement } = state.resources;
   let income = Math.round(
-    state.parishes.reduce((sum, p) => sum + weeklyCollection(p), 0) * collectionMultiplier(state.weekStart),
+    state.parishes.reduce((sum, p) => sum + weeklyCollection(p) * parishEffect(state, p).collection, 0) * collectionMultiplier(state.weekStart),
   );
   let expenses =
     state.parishes.reduce((sum, p) => sum + weeklyOperatingCost(p), 0) + CHANCERY_OVERHEAD_PER_WEEK;
@@ -62,9 +63,11 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
   const parishes = state.parishes.map((p) => {
     // A dedicated cathedral draws people to its own parish.
     const bonus = p.id === 'cathedral' && state.cathedral.stage === 'dedicated' ? lifeWeek(state).attendance : 0;
-    const target = targetAttendance(p, faith, engagement) + bonus;
+    // What its clergy do for it (5b).
+    const fx = parishEffect(state, p);
+    const target = targetAttendance(p, faith, engagement) + bonus + fx.attendance;
     const attendance = clamp(p.attendance + (target - p.attendance) * 0.025 + roll(-0.25, 0.25), 2, 60);
-    const condition = clamp(p.condition - roll(0.1, 0.45), 0, 100);
+    const condition = clamp(p.condition - roll(0.1, 0.45) * fx.decay, 0, 100);
     const growth = (engagement - 50) / 17_000 + roll(-0.001, 0.001);
     const families = Math.max(50, Math.round(p.families * (1 + growth)));
     return { ...p, attendance: Math.round(attendance * 10) / 10, condition: Math.round(condition * 10) / 10, families };
@@ -77,10 +80,11 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
     }
   }
 
+  const clergyEngagement = state.parishes.reduce((sum, p) => sum + parishEffect(state, p).engagement, 0);
   const resources = {
     faith: Math.round(clamp(faith + (FAITH_BASELINE - faith) * DRIFT_PER_WEEK + roll(-0.25, 0.25), 0, 100) * 10) / 10,
     engagement: Math.round(
-      clamp(engagement + (ENGAGEMENT_BASELINE - engagement) * DRIFT_PER_WEEK + roll(-0.25, 0.25), 0, 100) * 10,
+      clamp(engagement + (ENGAGEMENT_BASELINE - engagement) * DRIFT_PER_WEEK + clergyEngagement + roll(-0.25, 0.25), 0, 100) * 10,
     ) / 10,
     treasury: state.resources.treasury + income - expenses,
   };
@@ -95,6 +99,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
   next = advanceProject(next);
   next = advanceGrowth(next);
   next = advanceClergy(next);
+  next = advancePersonnel(next);
   const life = advanceLife(next);
   next = life.state;
   income += life.income;

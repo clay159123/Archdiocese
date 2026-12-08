@@ -475,3 +475,20 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 @media (max-width: 800px) { .clergy-workspace, .clergy-columns, .clergy-profile-head { grid-template-columns: 1fr; } }
 
 .clergy .cath-meter { grid-template-columns: 8.5rem 1fr 2rem; }
+
+.moves { list-style: none; padding: 0; margin: 0.3rem 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.move { display: flex; justify-content: space-between; gap: 0.6rem; align-items: center; padding: 0.4rem 0.6rem; border: 1px solid var(--border); border-radius: 6px; background: #fffdf8; }
+.move-accepted { border-color: #6a9a5a; background: #f1f7ec; }
+.move-declined { opacity: 0.55; }
+.move-buttons { display: flex; gap: 0.3rem; flex: none; }
+.move-buttons button, .plan-move button, .plan-move select { font: inherit; padding: 0.25rem 0.6rem; border: 1px solid var(--border); border-radius: 5px; background: #fffdf8; cursor: pointer; }
+.move-buttons button.active { background: var(--accent); color: white; border-color: var(--accent); }
+.plan-move .primary { background: var(--accent); color: white; border-color: var(--accent); font-weight: bold; }
+.plan-move button:disabled { opacity: 0.45; cursor: default; }
+.assign-parishes { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 0.8rem; margin-top: 0.8rem; }
+.assign-parish h4 { margin: 0 0 0.4rem; }
+.assign-row { display: flex; gap: 0.4rem; align-items: center; margin: 0.2rem 0; }
+.assign-effect { margin-top: 0.4rem; border-top: 1px dashed var(--border); padding-top: 0.3rem; }
+.assign-effect .good { color: #3f7a3f; }
+.assign-effect .bad { color: #9b3b3b; }
+.move-note { color: #6b4a12; }

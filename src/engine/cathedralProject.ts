@@ -243,7 +243,8 @@ function dedicate(state: GameState): GameState {
     `You dedicate the new ${name}. ${relics && relics.id !== 'none' ? `${relics.label} are placed beneath the altar. ` : ''}You anoint the altar and the walls with sacred chrism, incense rises from the altar, the church is lit, and you celebrate the first Mass at the new altar, to ${music}. For the first time you sit in the cathedra of the new cathedral. The old church is again Immaculate Conception Parish.`,
     'good',
   );
-  return log(s, `The anniversary of the dedication enters the calendar of the archdiocese: a Solemnity in the cathedral, a Feast in every other church.`);
+  s = log(s, `The anniversary of the dedication enters the calendar of the archdiocese: a Solemnity in the cathedral, a Feast in every other church.`);
+  return log(s, 'Immaculate Conception Parish has no pastor of its own now. Name one in the Clergy tab, under Assignments: at once, or for July 1.', 'bad');
 }
 
 /** What a minor basilica needs, and whether the cathedral has it (Domus Ecclesiae, 1989). */

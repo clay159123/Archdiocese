@@ -88,7 +88,7 @@ See [cathedral design](docs/design/cathedral.md).
 Every cleric an individual: about 14 for 5 parishes. See [clergy design](docs/design/clergy.md).
 - **5a (done):** the roster and profiles: diocesan, religious, and international priests, permanent and transitional
   deacons, retired priests; portraits; skills, languages, health, morale, traits; history.
-- **5b:** assignments and the yearly personnel cycle (proposals in spring, changes July 1; emergency moves cost
+- **5b (done):** assignments and the yearly personnel cycle (proposals in spring, changes July 1; emergency moves cost
   morale); pastors' effects on their parishes; six-year terms.
 - **5c:** curia roles (Vicar General, Judicial Vicar, Chancellor, Finance Officer, Moderator of the Curia, cathedral
   rector, vocations director) and their effects.

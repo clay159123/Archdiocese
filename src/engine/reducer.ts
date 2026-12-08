@@ -10,6 +10,7 @@ import { startAddition, translateArchbishops } from './cathedralGrowth';
 import { ADDITIONS } from '../data/cathedral/additions';
 import { setClericAppearance } from './clergy';
 import { clearMine, setParishDesign } from './vestmentDesign';
+import { cancelMove, decideMove, planMove, reassignNow } from './assignments';
 import { setCathedral } from './cathedral';
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
@@ -66,6 +67,15 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return action.key === 'shop' ? toggleShop(state, action.value) : setLife(state, action.key, action.value);
     case 'SET_CLERIC_APPEARANCE':
       return setClericAppearance(state, action.id, action.key, action.value);
+    case 'PERSONNEL':
+      switch (action.op) {
+        case 'accept': return decideMove(state, action.id ?? '', true);
+        case 'decline': return decideMove(state, action.id ?? '', false);
+        case 'plan': return planMove(state, action.clericId ?? '', action.parishId, action.role ?? 'vicar');
+        case 'cancel': return cancelMove(state, action.id ?? '');
+        case 'now': return reassignNow(state, action.clericId ?? '', action.parishId, action.role ?? 'vicar');
+        default: return state;
+      }
     case 'NEW_GAME':
       return createStartingState();
   }
