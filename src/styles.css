@@ -492,3 +492,11 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 .assign-effect .good { color: #3f7a3f; }
 .assign-effect .bad { color: #9b3b3b; }
 .move-note { color: #6b4a12; }
+
+.role-name { text-decoration: underline dotted #b8a888; text-underline-offset: 2px; cursor: help; }
+.role-legend { margin: 0.4rem 0 0.8rem; border: 1px solid var(--border); border-radius: 6px; padding: 0.4rem 0.7rem; background: #fffdf8; }
+.role-legend summary { cursor: pointer; font-weight: bold; color: #6b4a12; }
+.role-legend dl { margin: 0.4rem 0 0; }
+.role-legend dl > div { margin-bottom: 0.4rem; }
+.role-legend dt { font-weight: bold; }
+.role-legend dd { margin: 0 0 0 1rem; font-size: 0.9rem; }

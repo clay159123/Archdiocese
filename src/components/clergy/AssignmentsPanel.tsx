@@ -5,6 +5,12 @@ import { isPriest, titleOf } from '../../engine/clergy';
 import { toYMD } from '../../engine/calendar/dates';
 import { shortDate } from '../../engine/time';
 import Portrait from './Portrait';
+import { ROLE_INFO } from '../../data/clergy/roles';
+
+/** A role's name, with what it means on hover. */
+function Role({ role }: { role: ClericRole }) {
+  return <abbr className="role-name" title={ROLE_INFO[role].text}>{ROLE_INFO[role].name}</abbr>;
+}
 
 const ROLE_NAME: Record<ClericRole, string> = { pastor: 'Pastor', rector: 'Rector', vicar: 'Parochial vicar', deacon: 'Deacon', residence: 'In residence', none: 'No assignment' };
 
@@ -27,6 +33,14 @@ export default function AssignmentsPanel({ state, dispatch }: { state: GameState
         they all take effect. A pastor serves six years, renewable. In an emergency you may move a man at once, but it costs his morale
         and unsettles the parishes. <strong>{next.what}: {shortDate(next.when)}.</strong>
       </p>
+      <details className="role-legend">
+        <summary>What the roles mean</summary>
+        <dl>
+          {(['pastor', 'rector', 'vicar', 'residence', 'deacon'] as ClericRole[]).map((r) => (
+            <div key={r}><dt>{ROLE_INFO[r].name}</dt><dd>{ROLE_INFO[r].text}</dd></div>
+          ))}
+        </dl>
+      </details>
 
       {cycle && (
         <div className="step-panel">
@@ -36,7 +50,7 @@ export default function AssignmentsPanel({ state, dispatch }: { state: GameState
             {cycle.moves.map((m) => (
               <li key={m.id} className={`move move-${m.status}`}>
                 <div>
-                  <strong>{name(m.clericId)}</strong> → {ROLE_NAME[m.role]}{m.parishId ? ` of ${parishName(m.parishId)}` : ''}
+                  <strong>{name(m.clericId)}</strong> → <Role role={m.role} />{m.parishId ? ` of ${parishName(m.parishId)}` : ''}
                   <div className="muted small">{m.source === 'board' ? 'The Personnel Board: ' : ''}{m.reason}</div>
                 </div>
                 <div className="move-buttons">
@@ -75,7 +89,7 @@ export default function AssignmentsPanel({ state, dispatch }: { state: GameState
                 <div key={c.id} className="assign-row">
                   <Portrait c={c} size={30} />
                   <span>
-                    <strong>{titleOf(c)}</strong> <span className="muted small">{ROLE_NAME[c.assignment.role]} since {c.assignment.since}</span>
+                    <strong>{titleOf(c)}</strong> <span className="muted small"><Role role={c.assignment.role} /> since {c.assignment.since}</span>
                     {isPastorRole(c.assignment.role) && (
                       <span className="muted small"> · fit {pastorFit(c, p)} · term ends {termEndIn(c, year)}</span>
                     )}
@@ -120,7 +134,7 @@ function PlanMove({ state, dispatch }: { state: GameState; dispatch: Dispatch<Ga
         </select>
         <span>as</span>
         <select value={role} onChange={(e) => setRole(e.target.value as ClericRole)}>
-          {roles.map((r) => <option key={r} value={r}>{ROLE_NAME[r]}</option>)}
+          {roles.map((r) => <option key={r} value={r} title={ROLE_INFO[r].text}>{ROLE_NAME[r]}</option>)}
         </select>
         <span>at</span>
         <select value={where} onChange={(e) => setWhere(e.target.value)}>
@@ -128,6 +142,7 @@ function PlanMove({ state, dispatch }: { state: GameState; dispatch: Dispatch<Ga
           {state.parishes.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
       </div>
+      <p className="muted small">{ROLE_INFO[effectiveRole].name}: {ROLE_INFO[effectiveRole].text}</p>
       {c && where && isPastorRole(effectiveRole) && (
         <p className="small">His fit as pastor there: <strong>{pastorFit(c, state.parishes.find((p) => p.id === where)!)}</strong> of 10.</p>
       )}

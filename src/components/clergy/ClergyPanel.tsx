@@ -6,6 +6,7 @@ import { APPEARANCE } from '../../data/vestments/options';
 import Portrait from './Portrait';
 import ZoomFrame from '../ZoomFrame';
 import AssignmentsPanel from './AssignmentsPanel';
+import { ROLE_INFO } from '../../data/clergy/roles';
 import { termEndIn, isPastorRole } from '../../engine/assignments';
 import { toYMD } from '../../engine/calendar/dates';
 
@@ -101,7 +102,7 @@ function Profile({ c, state, dispatch }: { c: Cleric; state: GameState; dispatch
         </div>
         <div>
           <h3>{titleOf(c)}</h3>
-          <div>{roleLabel(c, state.parishes)}{c.assignment.since ? ` since ${c.assignment.since}` : ''}</div>
+          <div title={c.status === 'active' ? ROLE_INFO[c.assignment.role].text : undefined} className={c.status === 'active' ? 'role-name' : undefined}>{roleLabel(c, state.parishes)}{c.assignment.since ? ` since ${c.assignment.since}` : ''}</div>
           {isPastorRole(c.assignment.role) && <div className="small">Term ends July 1, {termEndIn(c, toYMD(state.weekStart).year)} (six years, renewable)</div>}
           {state.personnel && !state.personnel.done && state.personnel.moves.filter((m) => m.clericId === c.id && m.status !== 'declined').map((m) => (
             <div key={m.id} className="small move-note">{m.status === 'accepted' ? 'Moving' : 'Proposed'} on July 1: {m.role === 'pastor' || m.role === 'rector' ? 'pastor' : m.role} of {state.parishes.find((p) => p.id === m.parishId)?.name}</div>
