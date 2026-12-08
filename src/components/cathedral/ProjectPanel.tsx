@@ -7,6 +7,8 @@ import {
 import { estimate } from '../../engine/cathedral';
 import { formatMoney } from '../../engine/log';
 import { parseMoney } from '../ResourceBar';
+import { CONSENT_ABOVE, additionOffers, growthOf } from '../../engine/cathedralGrowth';
+import { ADDITIONS, FORMER_ARCHBISHOPS } from '../../data/cathedral/additions';
 import { toYMD } from '../../engine/calendar/dates';
 import { shortDate, weekDays } from '../../engine/time';
 import { cathedralName } from '../../engine/cathedral';
@@ -108,7 +110,7 @@ export function ProjectBar({ state, dispatch, testMode }: { state: GameState; di
         {['consents', 'permits', 'ready'].includes(p.stage) && (
           <button onClick={() => window.confirm('Reopen the design? The consents lapse and the permits must be sought again.') && go('reopen')}>Reopen the design</button>
         )}
-        {testMode && !(p.stage === 'dedicated' && p.basilica) && !p.decision && (
+        {testMode && !(p.stage === 'dedicated' && p.basilica && !p.growth?.current) && !p.decision && (
           <button className="test-button" onClick={() => go('test-skip')}>Test: skip to the next step</button>
         )}
       </div>
@@ -137,6 +139,8 @@ export default function ProjectPanel({ state, dispatch, testMode = false }: { st
   const [sunday, setSunday] = useState<number | ''>('');
   const sundays = p.stage === 'complete' && p.decree && p.dedicationWeek === undefined ? dedicationSundays(state) : [];
   const checks = p.stage === 'dedicated' ? basilicaChecks(state) : [];
+  const growth = growthOf(state);
+  const offers = additionOffers(state);
   return (
     <div className="cath-building">
       {(p.stage === 'complete' || p.stage === 'dedicated') && (
@@ -205,7 +209,7 @@ export default function ProjectPanel({ state, dispatch, testMode = false }: { st
             <tr><td>Received to date</td><td>{formatMoney(f.received)}</td></tr>
           </tbody>
         </table>
-        {started && p.stage !== 'complete' && p.stage !== 'dedicated' && (
+        {started && p.stage !== 'complete' && (
           <>
           <div className="cath-buttons">
             <span className="muted small">From the treasury ({formatMoney(state.resources.treasury)}):</span>
@@ -252,7 +256,7 @@ export default function ProjectPanel({ state, dispatch, testMode = false }: { st
             </p>
             <div className="pips-track"><span className="pips-fill" style={{ width: `${(100 * p.campaign.paid) / p.campaign.total}%` }} /></div>
           </>
-        ) : started && (p.stage === 'complete' || p.stage === 'dedicated') ? (
+        ) : started && p.stage === 'complete' ? (
           <p className="muted small">No campaign is open. {f.balance > 0 ? `What is left in the fund (${formatMoney(f.balance)}) stays for the cathedral: for its upkeep and for what is added later.` : ''}</p>
         ) : started ? (
           <>
@@ -290,6 +294,59 @@ export default function ProjectPanel({ state, dispatch, testMode = false }: { st
             ))}
             <span className="muted small">Up to {formatMoney(loanRoom)} against the pledges.</span>
           </div>
+        </div>
+      )}
+
+      {p.stage === 'dedicated' && (
+        <div className="step-panel">
+          <h3>Add to the cathedral</h3>
+          <p className="muted small">
+            One addition at a time, paid from the building fund (launch a new campaign above to fill it). Building into a finished church costs
+            about a quarter more than building it new; above {formatMoney(CONSENT_ABOVE)}, the councils meet to consent first.
+          </p>
+          {growth.current && (() => {
+            const a = ADDITIONS.find((x) => x.id === growth.current!.id)!;
+            const waiting = weeksUntil(state, growth.current.start);
+            return (
+              <div className="cath-current">
+                <strong>Under way: {a.label}</strong>
+                <span className="pips-track"><span className="pips-fill" style={{ width: `${(100 * growth.current.spent) / growth.current.cost}%` }} /></span>
+                <span className="muted small">
+                  {formatMoney(growth.current.spent)} of {formatMoney(growth.current.cost)}
+                  {waiting ? ` · the councils meet in ${waiting} week(s)` : ''}
+                  {growth.current.stalled ? ' · slowed: the building fund is empty' : ''}
+                </span>
+              </div>
+            );
+          })()}
+          <div className="option-grid">
+            {offers.map((o) => (
+              <button key={o.addition.id} className="option-card" disabled={!!o.blocked} onClick={() => go('add', ADDITIONS.indexOf(o.addition))}>
+                <span className="option-name">{o.addition.label}</span>
+                <span className="option-cost">
+                  {formatMoney(o.cost)} · about {Math.round(o.weeks / 4.33)} months
+                  {o.addition.weekly ? ` · ${o.addition.weekly > 0 ? `${formatMoney(o.addition.weekly)} a week to run` : `brings in ${formatMoney(-o.addition.weekly)} a week`}` : ''}
+                </span>
+                <span className="option-mood mood-versatile">{o.addition.effect}</span>
+                <span className="option-desc">{o.addition.description}</span>
+                {o.blocked && <span className="option-note">{o.blocked}</span>}
+              </button>
+            ))}
+          </div>
+          {growth.built.length > 0 && (
+            <p className="small">Added since the dedication: {growth.built.map((id) => ADDITIONS.find((a) => a.id === id)?.label.toLowerCase()).join('; ')}.</p>
+          )}
+          <h4>The crypt</h4>
+          {p.design.crypt === 'none' ? (
+            <p className="muted small">The cathedral has no crypt. Open a crypt church above, and the former archbishops can be laid to rest in it.</p>
+          ) : growth.translated ? (
+            <p className="small">The former archbishops rest in the crypt: {FORMER_ARCHBISHOPS.join('; ')}.</p>
+          ) : (
+            <p className="small">
+              The former archbishops lie in the old cemetery. Diocesan bishops may be buried in their own cathedral (c. 1242).{' '}
+              <button onClick={() => go('translate')}>Lay them to rest in the crypt ($250,000)</button>
+            </p>
+          )}
         </div>
       )}
 

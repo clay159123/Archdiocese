@@ -338,7 +338,7 @@ function Tower({ x, w, top, style, wall, roof, pattern, level = 1, glass = GLASS
 }
 
 /** `age`: years since the cathedral was finished (copper roofs turn green). */
-export default function FacadeFigure({ d, age = 0, built, condition = 100, crowd = 0 }: { d: CathedralDesign; age?: number; built?: number; condition?: number; crowd?: number }) {
+export default function FacadeFigure({ d, age = 0, built, condition = 100, crowd = 0, added: built2 = [] }: { d: CathedralDesign; age?: number; built?: number; condition?: number; crowd?: number; added?: string[] }) {
   // The top of the finished building, measured once drawn, so construction can rise to it.
   const contentRef = useRef<SVGGElement>(null);
   const [topY, setTopY] = useState(-170);
@@ -445,7 +445,7 @@ export default function FacadeFigure({ d, age = 0, built, condition = 100, crowd
         <path d={`M${200 - W * 0.22},${eave - W * 0.26} A${W * 0.22},${W * 0.2} 0 0 1 ${200 + W * 0.22},${eave - W * 0.26} Z`} fill={roof} />
       )}
 
-      <SideBuildings d={d} x0={x0} x1={x1} tw={tw} wall={wall} pattern={pattern} left={200 - vbW / 2} right={200 + vbW / 2} />
+      <SideBuildings d={d} x0={x0} x1={x1} tw={tw} wall={wall} pattern={pattern} left={200 - vbW / 2} right={200 + vbW / 2} built={built2} />
       <Massing plan={d.plan} x0={x0} x1={x1} W={W} eave={eave} hs={hs} wall={wall} roof={roof} style={style} pattern={pattern} />
       <OrnamentBack g={geo} />
 

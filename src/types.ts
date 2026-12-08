@@ -181,7 +181,7 @@ export type GameAction =
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
   | { type: 'NEW_GAME' }
   | { type: 'SET_CATHEDRAL_LIFE'; key: 'upkeep' | 'visitors' | 'music' | 'hours' | 'shop'; value: string }
-  | { type: 'CATHEDRAL_PROJECT'; op: 'consents' | 'reopen' | 'campaign' | 'ground' | 'loan' | 'transfer' | 'decide' | 'test-skip' | 'decree' | 'schedule' | 'basilica' | 'endow'; value?: number; tithe?: boolean };
+  | { type: 'CATHEDRAL_PROJECT'; op: 'consents' | 'reopen' | 'campaign' | 'ground' | 'loan' | 'transfer' | 'decide' | 'test-skip' | 'decree' | 'schedule' | 'basilica' | 'endow' | 'add' | 'translate'; value?: number; tithe?: boolean };
 
 // TODO: clergy (priests, deacons, bishops), assignments, ordinations.
 export interface Clergy {
@@ -487,6 +487,16 @@ export interface CathedralProject {
   basilicaRefusal?: string;
   /** How the cathedral is kept and run after its dedication. */
   life?: CathedralLife;
+  /** What has been added since the dedication, and what is being added. */
+  growth?: CathedralGrowth;
+}
+
+export interface CathedralGrowth {
+  /** Ids of additions finished (data/cathedral/additions.ts). */
+  built: string[];
+  current?: { id: string; cost: number; weeks: number; spent: number; start: number; stalled?: boolean };
+  /** The former archbishops have been laid in the crypt. */
+  translated?: boolean;
 }
 
 /** The cathedral after its dedication. The four choices are ids from data/cathedral/life.ts. */

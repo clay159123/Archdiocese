@@ -440,3 +440,5 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 .cath-shop-item.unavailable { opacity: 0.5; cursor: default; }
 .cath-building .good { color: #3f7a3f; }
 .cath-building .bad { color: #9b3b3b; }
+
+.cath-current { display: flex; flex-direction: column; gap: 0.2rem; margin: 0.4rem 0 0.6rem; padding: 0.4rem 0.6rem; border: 1px solid var(--gold); border-radius: 6px; background: #fff8e6; }

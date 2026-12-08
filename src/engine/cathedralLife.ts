@@ -47,35 +47,43 @@ export function lifeWeek(state: GameState): LifeWeek {
   const b = clamp((e.beauty - 5) / 5, -1, 1);
   const cf = life.condition / 100;
   const basilica = p.basilica ? 1 : 0;
+  // Buildings added since the dedication.
+  const built = p.growth?.built ?? [];
+  const has = (id: string) => (built.includes(id) ? 1 : 0);
+  const pilgrimCenter = has('pilgrim') && life.visitors === 'pilgrims' ? 1 : 0;
   const cost = (p.budget ?? e.cost) + p.costAdjust;
 
   const visitorMult = { open: 1, tours: 1.6, pilgrims: 2.3 }[life.visitors] ?? 1;
   const musicVisitors = { volunteer: 1, concerts: 1.15, professional: 1.1 }[life.music] ?? 1;
-  const visitors = Math.round((1500 + e.seats * 1.2) * (1 + 0.6 * b) * (1 + 0.5 * basilica) * cf * visitorMult * musicVisitors);
+  const visitors = Math.round((1500 + e.seats * 1.2) * (1 + 0.6 * b) * (1 + 0.5 * basilica) * cf * visitorMult * musicVisitors * (1 + 0.2 * has('museum')) * (1 + 0.25 * pilgrimCenter));
+  const museumPerVisitor = has('museum') * 1.5;
   // The shop opens with tours or a pilgrim program; recordings need a professional choir.
   const shopOpen = life.visitors !== 'open';
   const stock = shopOpen ? SHOP_ITEMS.filter((i) => (life.shop ?? []).includes(i.id) && (!i.needs || life.music === i.needs)) : [];
   const shopPerVisitor = stock.reduce((sum, i) => sum + i.perVisitor, 0);
   const shopCost = stock.reduce((sum, i) => sum + i.cost, 0);
-  const perVisitor = 1.5 + (life.visitors === 'tours' ? 2 : life.visitors === 'pilgrims' ? 2.5 : 0) + shopPerVisitor;
+  const perVisitor = museumPerVisitor + 1.5 + (life.visitors === 'tours' ? 2 : life.visitors === 'pilgrims' ? 2.5 : 0) + shopPerVisitor;
   const tickets = life.music === 'concerts' ? 3_000 : 0;
+  // The mausoleum's crypts and niches; the museum's admissions.
+  const additionsIncome = has('mausoleum') * 10_000;
+  const additionsCost = has('museum') * 3_000 + has('pilgrim') * 2_000 + has('choirSchool') * 8_000;
   const endowmentIncome = Math.round((life.endowment * ENDOWMENT_RATE) / 52);
   const upkeep = Math.round((cost * opt('upkeep', life.upkeep).cost) / 52);
-  const programs = opt('visitors', life.visitors).cost + opt('music', life.music).cost + opt('hours', life.hours).cost + shopCost;
+  const programs = opt('visitors', life.visitors).cost + opt('music', life.music).cost + opt('hours', life.hours).cost + shopCost + additionsCost;
 
   const faith = 1.5 * cf * (0.012 + 0.012 * b + 0.005 * basilica
     + ({ volunteer: 0.002, concerts: 0.002, professional: 0.01 }[life.music] ?? 0)
     + ({ sunday: 0, daily: 0.008, adoration: 0.016 }[life.hours] ?? 0)
-    + (life.visitors === 'pilgrims' ? 0.004 : 0));
+    + (life.visitors === 'pilgrims' ? 0.004 : 0) + 0.004 * pilgrimCenter + 0.008 * has('choirSchool'));
   const engagement = 1.5 * cf * (0.008 + 0.006 * b + 0.004 * basilica
     + (life.music === 'concerts' ? 0.012 : 0)
-    + ({ open: 0, tours: 0.004, pilgrims: 0.008 }[life.visitors] ?? 0));
+    + ({ open: 0, tours: 0.004, pilgrims: 0.008 }[life.visitors] ?? 0) + 0.006 * has('choirSchool'));
   const attendance = cf * (2 + 3 * b + 1.5 * basilica + (life.hours === 'sunday' ? 0 : 1));
-  const vocationChance = clamp(cf * 0.02 * (1 + b * 0.8) * (life.music === 'professional' ? 1.3 : 1) * ({ sunday: 1, daily: 1.4, adoration: 1.8 }[life.hours] ?? 1), 0, 0.2);
+  const vocationChance = clamp(cf * 0.02 * (1 + b * 0.8) * (life.music === 'professional' ? 1.3 : 1) * ({ sunday: 1, daily: 1.4, adoration: 1.8 }[life.hours] ?? 1) * (1 + 0.4 * has('choirSchool')), 0, 0.2);
 
   return {
     visitors,
-    income: Math.round(visitors * perVisitor) + tickets + endowmentIncome,
+    income: Math.round(visitors * perVisitor) + tickets + endowmentIncome + additionsIncome,
     costs: upkeep + programs,
     upkeep,
     endowmentIncome,

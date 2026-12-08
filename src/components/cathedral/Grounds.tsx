@@ -87,7 +87,7 @@ function Baptistery({ x, wall, roof }: { x: number; wall: Wall; roof: string }) 
 }
 
 /** Behind the people and the front: the side buildings. */
-export function SideBuildings({ d, x0, x1, tw, wall, pattern, left, right }: { d: CathedralDesign; x0: number; x1: number; tw: number; wall: Wall; pattern: string; left: number; right: number }) {
+export function SideBuildings({ d, x0, x1, tw, wall, pattern, left, right, built = [] }: { d: CathedralDesign; x0: number; x1: number; tw: number; wall: Wall; pattern: string; left: number; right: number; built?: string[] }) {
   const style = d.style as CathedralStyle;
   const roof = roofFor(style);
   const out: JSX.Element[] = [];
@@ -98,6 +98,10 @@ export function SideBuildings({ d, x0, x1, tw, wall, pattern, left, right }: { d
   if (d.residence !== 'none') houses.push({ w: 52, h: 38, floors: 2, kind: style === 'modern' ? 'flat' : 'gable' });
   if (d.residence === 'residence' || d.residence === 'close') houses.push({ w: 64, h: 46, floors: 3, kind: style === 'modern' ? 'flat' : 'hip' });
   if (d.residence === 'close') houses.push({ w: 76, h: 52, floors: 3, kind: 'flat' }, { w: 48, h: 30, floors: 1, kind: style === 'modern' ? 'flat' : 'gable' });
+  // Buildings added since the dedication: the museum, the pilgrim center, the choir school.
+  if (built.includes('museum')) houses.push({ w: 70, h: 40, floors: 2, kind: 'flat' });
+  if (built.includes('pilgrim')) houses.push({ w: 84, h: 30, floors: 1, kind: style === 'modern' ? 'flat' : 'gable' });
+  if (built.includes('choirSchool')) houses.push({ w: 60, h: 46, floors: 3, kind: style === 'modern' ? 'flat' : 'hip' });
   if (houses.length) {
     const need = houses.reduce((s, h) => s + h.w + 6, 0);
     const k = Math.min(1, (right - rx - 4) / need);

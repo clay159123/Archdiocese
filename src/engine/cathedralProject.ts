@@ -2,6 +2,7 @@ import type { CathedralProject, GameState, ProjectDecision } from '../types';
 import { CATHEDRAL_SLOTS, DEFAULT_CATHEDRAL } from '../data/cathedral/options';
 import { cathedralName, estimate } from './cathedral';
 import { newLife } from './cathedralLife';
+import { testFinishAddition } from './cathedralGrowth';
 import { setCathedralDedication } from '../data/calendar/archdiocese';
 import { toYMD } from './calendar/dates';
 import { shortDate, weekDays } from './time';
@@ -126,7 +127,7 @@ export function reopenDesign(state: GameState): GameState {
 
 export function launchCampaign(state: GameState, tithe: boolean): GameState {
   const p = state.cathedral;
-  if (!['permits', 'ready', 'building'].includes(p.stage) || p.campaign) return state;
+  if (!['permits', 'ready', 'building', 'dedicated'].includes(p.stage) || p.campaign) return state;
   const total = campaignPotential(state);
   let s = withProject(state, {
     campaign: { started: state.weekStart, total, paid: 0, tithe },
@@ -146,7 +147,7 @@ export function launchCampaign(state: GameState, tithe: boolean): GameState {
 /** Gives money from the archdiocese's treasury to the building fund. It cannot come back. */
 export function transferToFund(state: GameState, amount: number): GameState {
   const a = Math.min(amount, Math.max(0, state.resources.treasury));
-  if (a <= 0 || state.cathedral.stage === 'design' || state.cathedral.stage === 'complete') return state;
+  if (a <= 0 || state.cathedral.stage === 'design') return state;
   const s = withFund({ ...state, resources: { ...state.resources, treasury: state.resources.treasury - a } }, { balance: state.cathedral.fund.balance + a });
   return log(s, `${formatMoney(a)} from the treasury given to the cathedral building fund.`);
 }
@@ -660,6 +661,7 @@ export function testSkip(state: GameState): GameState {
       }
       return dedicate(log(state, 'Test mode: the dedication takes place this week.'));
     case 'dedicated':
+      if (p.growth?.current) return testFinishAddition(state);
       if (!p.basilica) {
         const t = renameCathedralParish(withProject(state, { basilica: true, basilicaWeek: undefined, basilicaRefusal: undefined }));
         syncCalendar(t);

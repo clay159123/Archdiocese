@@ -129,7 +129,7 @@ export default function CathedralPanel({ state, dispatch, testMode = false }: { 
         <aside className="cath-stage">
           <ZoomFrame key={view}>
           {view === 'plan' ? (
-            <FloorPlanFigure d={d} />
+            <FloorPlanFigure d={d} added={state.cathedral.growth?.built} />
           ) : view === 'sanctuary' ? (
             <InteriorFigure d={d} basilica={state.cathedral.basilica} />
           ) : view === 'windows' ? (
@@ -147,6 +147,7 @@ export default function CathedralPanel({ state, dispatch, testMode = false }: { 
               age={aged ? 30 : 0}
               built={state.cathedral.stage === 'building' ? built : undefined}
               condition={state.cathedral.life?.condition ?? 100}
+              added={state.cathedral.growth?.built}
               crowd={view === 'life' && state.cathedral.stage === 'dedicated' ? lifeWeek(state).visitors : 0}
             />
           )}

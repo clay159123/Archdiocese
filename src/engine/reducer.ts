@@ -6,6 +6,8 @@ import { applyPreset, clearOverride, commission, copyDesign, deliverOne, orderSe
 import { addLog, formatMoney } from './log';
 import { breakGround, decide, launchCampaign, petitionBasilica, reopenDesign, requestDecree, scheduleDedication, seekConsents, takeLoan, testSkip, transferToFund } from './cathedralProject';
 import { endow, setLife, toggleShop } from './cathedralLife';
+import { startAddition, translateArchbishops } from './cathedralGrowth';
+import { ADDITIONS } from '../data/cathedral/additions';
 import { setCathedral } from './cathedral';
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
@@ -73,6 +75,8 @@ function cathedralProject(state: GameState, op: string, value: number, tithe: bo
     case 'schedule': return scheduleDedication(state, value);
     case 'basilica': return petitionBasilica(state);
     case 'endow': return endow(state, value);
+    case 'translate': return translateArchbishops(state);
+    case 'add': return startAddition(state, ADDITIONS[value]?.id ?? '');
     default: return state;
   }
 }

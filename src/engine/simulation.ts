@@ -5,6 +5,7 @@ import { notableDays, weekDays, weekHasNotableDay } from './time';
 import { deliverCommissions } from './vestmentDesign';
 import { advanceProject } from './cathedralProject';
 import { advanceLife, lifeWeek } from './cathedralLife';
+import { advanceGrowth } from './cathedralGrowth';
 
 // Tuning constants. The treasury is the consolidated finances of the archdiocese and its parishes.
 export const WEEKS_PER_MONTH = 4.33;
@@ -91,6 +92,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
 
   next = deliverCommissions(next);
   next = advanceProject(next);
+  next = advanceGrowth(next);
   const life = advanceLife(next);
   next = life.state;
   income += life.income;

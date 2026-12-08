@@ -82,7 +82,7 @@ interface Spot {
   dy: number;
 }
 
-export default function FloorPlanFigure({ d }: { d: CathedralDesign }) {
+export default function FloorPlanFigure({ d, added = [] }: { d: CathedralDesign; added?: string[] }) {
   const s = SCALE[d.size] ?? 0.86;
   const front = 415;
   const cx = 160;
@@ -321,6 +321,26 @@ export default function FloorPlanFigure({ d }: { d: CathedralDesign }) {
     extra.push(building(rx, ry, 70, 34, 'rectory', 'r1'));
   }
 
+  const resW0 = d.residence === 'close' ? 104 : d.residence === 'none' ? 0 : 70;
+  // ---- Buildings added since the dedication, in a column beyond the residence ----
+  const ax = rx + (resW0 ? resW0 + 14 : 0);
+  const addedRooms = [
+    added.includes('museum') && { label: 'museum and treasury', h: 40 },
+    added.includes('pilgrim') && { label: 'pilgrim center', h: 34 },
+    added.includes('choirSchool') && { label: 'choir school', h: 44 },
+  ].filter(Boolean) as { label: string; h: number }[];
+  let ay = 170;
+  for (const r of addedRooms) {
+    extra.push(building(ax, ay, 66, r.h, r.label, `add-${r.label}`));
+    ay += r.h + 10;
+  }
+  if (added.includes('mausoleum')) {
+    extra.push(
+      <rect key="maus" x={cx - frontWidth / 2 + 6} y={entrance - 150} width={frontWidth - 12} height="100" fill="none" stroke="#5a6a7a" strokeWidth="1.3" strokeDasharray="5 3" />,
+      <Label key="mausl" x={cx} y={entrance - 54} size={5.5}>mausoleum (below)</Label>,
+    );
+  }
+
   // ---- Forecourt and cloister ----
   if (d.forecourt === 'plaza') {
     extra.push(
@@ -363,7 +383,7 @@ export default function FloorPlanFigure({ d }: { d: CathedralDesign }) {
   const bottom = entrance + (d.forecourt === 'atrium' ? 95 : d.forecourt === 'plaza' ? 65 : 30);
   const baptX = d.plan === 'centralized' ? cx - 118 * s * 0.6 - 22 : cx - frontWidth / 2 - 18;
   // Widen the frame, if need be, to hold everything drawn beside the church.
-  const resW = d.residence === 'close' ? 110 : d.residence === 'none' ? 0 : 76;
+  const resW = (d.residence === 'close' ? 110 : d.residence === 'none' ? 0 : 76) + (addedRooms.length ? (resW0 ? 14 : 0) + 66 : 0);
   const xs = [
     -110, 430,
     edge.left - 40, edge.right + 40, baptX - 30,
