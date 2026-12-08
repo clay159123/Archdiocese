@@ -111,11 +111,12 @@ Every cleric an individual: about 14 for 5 parishes. See [clergy design](docs/de
     (a real see, growing Sun Belt; the game's own parishes and clergy), New Bremen (rural midwestern), Mission Bay
     (western coastal). Each with its own parishes, languages, treasury, giving and costs, faith, engagement, principal
     patron (a Feast in the calendar), the old cathedral's title and dedication anniversary, and the see's arms on your
-    shield. Name the city and the pro-cathedral's title yourself if you like. Later: Saint Clare items in the shop and
-    the bell names to follow the see's patron.
+    shield. Name the city and the pro-cathedral's title yourself if you like.
   - **5g-3:** what his gifts and traits do in play; the religious habit as his everyday and choir dress, in his
     order's colors, drawn to sit under the vestments without showing (to research: the choir dress of religious
-    bishops under *Ut sive sollicite*, 1969; rochet and mozzetta over the habit; zucchetto colors).
+    bishops under *Ut sive sollicite*, 1969; rochet and mozzetta over the habit; zucchetto colors). Also: the cathedral
+    shop's Saint Clare items (medal, prayer card) and the bell named Clare follow the see's own patron, so they fit
+    Kingsbridge, San Antonio, New Bremen, and Mission Bay.
 - **Vestments, three sets (done):** yours (with your insignia), one shared by your cathedral's priests and deacons
   (the real men assigned there, shown automatically), and a simpler one for every priest outside the cathedral.
 
