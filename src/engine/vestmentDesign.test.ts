@@ -350,3 +350,39 @@ describe('tips and the recommended style agree', () => {
     }
   });
 });
+
+describe('three sets: yours, the cathedral clergy’s, and the parishes’', () => {
+  it('keeps your own set apart from the cathedral’s', async () => {
+    const { designFor } = await import('./vestmentDesign');
+    let s = createStartingState();
+    s = gameReducer(s, { type: 'SET_DESIGN', order: 'archbishop', color: 'violet', tier: 'standard', key: 'fabric', value: 'brocade', scope: 'mine' });
+    // Yours, in every color of that set
+    expect(designFor(s.designs, 'archbishop', 'green', 'standard').fabric).toBe('brocade');
+    // Not the clergy's
+    expect(designFor(s.designs, 'priest', 'green', 'standard').fabric).not.toBe('brocade');
+    // The cathedral set changes the clergy's, and yours only where you have not chosen
+    s = gameReducer(s, { type: 'SET_DESIGN', order: 'priest', color: 'green', tier: 'standard', key: 'fabric', value: 'moire', scope: 'style' });
+    expect(designFor(s.designs, 'priest', 'green', 'standard').fabric).toBe('moire');
+    expect(designFor(s.designs, 'archbishop', 'green', 'standard').fabric).toBe('brocade');
+    s = gameReducer(s, { type: 'CLEAR_MINE', tier: 'standard', key: 'fabric' });
+    expect(designFor(s.designs, 'archbishop', 'green', 'standard').fabric).toBe('moire');
+  });
+
+  it('gives the parishes one design, with single colors changed', async () => {
+    const { parishDesignFor } = await import('./vestmentDesign');
+    let s = createStartingState();
+    s = gameReducer(s, { type: 'SET_PARISH_DESIGN', key: 'chasubleCut', value: 'roman' });
+    s = gameReducer(s, { type: 'SET_PARISH_DESIGN', color: 'violet', key: 'chasubleCut', value: 'gothic' });
+    expect(parishDesignFor(s.designs, 'green').chasubleCut).toBe('roman');
+    expect(parishDesignFor(s.designs, 'violet').chasubleCut).toBe('gothic');
+    // Only the simple choices
+    expect(gameReducer(s, { type: 'SET_PARISH_DESIGN', key: 'morse', value: 'gilt' }).designs).toBe(s.designs);
+  });
+
+  it('shows the real men at the cathedral', async () => {
+    const { cathedralPriest, cathedralDeacon } = await import('./clergy');
+    const s = createStartingState();
+    expect(cathedralPriest(s)!.id).toBe('doyle');
+    expect(['schneider', 'nguyen']).toContain(cathedralDeacon(s)!.id);
+  });
+});

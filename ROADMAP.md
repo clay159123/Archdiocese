@@ -99,10 +99,10 @@ Every cleric an individual: about 14 for 5 parishes. See [clergy design](docs/de
 - **5f:** salaries and the retired priests' fund; person-centered events (illness, death, burnout, leave,
   laicization requests, recalls by an order or a home bishop).
 - **5g:** the Archbishop: a character creator at the start of a new game (name, age, appearance, birthplace,
-  seminary, degrees, skills, motto with the coat of arms); your skills affect your own Masses and preaching, the
+  seminary, degrees, skills, motto with the coat of arms), and choosing (or naming) the archdiocese he is over; your skills affect your own Masses and preaching, the
   chancery, and the rest; existing saves are asked to set him up once.
-- **Vestments, three sets:** yours (with your insignia), one shared by your cathedral's priests and deacons (the real
-  men assigned there, shown automatically), and a simpler one for every priest outside the cathedral.
+- **Vestments, three sets (done):** yours (with your insignia), one shared by your cathedral's priests and deacons
+  (the real men assigned there, shown automatically), and a simpler one for every priest outside the cathedral.
 
 ## Stage 6: Crises and events
 Choice cards, some running over months. Administrative (buildings, audits, mergers after consulting

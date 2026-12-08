@@ -87,3 +87,19 @@ export function setClericAppearance(state: GameState, id: string, key: Appearanc
   if (!APPEARANCE[key]?.options.some((o) => o.id === value)) return state;
   return { ...state, clergy: state.clergy.map((c) => (c.id === id ? { ...c, appearance: { ...c.appearance, [key]: value } } : c)) };
 }
+
+/** The priest shown in the cathedral's vestments: its rector (or pastor), or another priest serving there. */
+export function cathedralPriest(state: GameState): Cleric | undefined {
+  const at = state.clergy.filter((c) => c.status === 'active' && isPriest(c) && c.assignment.parishId === 'cathedral');
+  return at.find((c) => c.assignment.role === 'rector' || c.assignment.role === 'pastor') ?? at[0];
+}
+
+/** The deacon shown in the cathedral's vestments: a deacon serving there. */
+export function cathedralDeacon(state: GameState): Cleric | undefined {
+  return state.clergy.find((c) => c.status === 'active' && !isPriest(c) && c.assignment.parishId === 'cathedral');
+}
+
+/** A priest to show the parishes' vestments on: the first pastor outside the cathedral. */
+export function parishPriest(state: GameState): Cleric | undefined {
+  return state.clergy.find((c) => c.status === 'active' && isPriest(c) && c.assignment.role === 'pastor' && c.assignment.parishId !== 'cathedral');
+}

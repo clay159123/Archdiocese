@@ -178,6 +178,8 @@ export type GameAction =
   | { type: 'DELIVER_NOW'; id: number }
   | { type: 'ORDER_SET'; color: LiturgicalColor; tier: Tier; pieces: SetPiece[]; rush?: boolean }
   | { type: 'SET_DEACON_KIND'; kind: DeaconKind }
+  | { type: 'SET_PARISH_DESIGN'; color?: LiturgicalColor; key: DesignKey; value: string }
+  | { type: 'CLEAR_MINE'; tier: Tier; key: DesignKey }
   | { type: 'SET_APPEARANCE'; order: ClericalOrder; key: AppearanceKey; value: string }
   | { type: 'COPY_DESIGN'; order: ClericalOrder; color: LiturgicalColor; tier: Tier; to: 'colors' | 'clerics' | 'tiers' }
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
@@ -375,7 +377,7 @@ export type AltarKey = `${LiturgicalColor}:${Tier}`;
  * Where a design change goes: the set style (one per tier, for every color, cleric, cope, and altar),
  * an override for one color, or an override for one cleric in one color.
  */
-export type DesignScope = 'style' | 'color' | 'cleric';
+export type DesignScope = 'style' | 'color' | 'cleric' | 'mine';
 export type PresetId = 'gothic' | 'roman' | 'simple' | 'recommended';
 
 export interface DesignBook {
@@ -397,6 +399,10 @@ export interface DesignBook {
   deaconKind?: DeaconKind;
   /** How each cleric looks (cosmetic). */
   appearance?: Partial<Record<ClericalOrder, Partial<Appearance>>>;
+  /** The Archbishop's own set, by tier: his choices over the cathedral's set, in every color. */
+  mine?: Partial<Record<Tier, Partial<VestmentDesign>>>;
+  /** The one design for every priest outside the cathedral: for all colors, and changes for single colors. */
+  parish?: { all?: Partial<VestmentDesign>; colors?: Partial<Record<LiturgicalColor, Partial<VestmentDesign>>> };
 }
 
 export type AppearanceKey = 'skin' | 'hair' | 'hairStyle' | 'beard' | 'glasses';

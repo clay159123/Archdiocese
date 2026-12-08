@@ -58,6 +58,8 @@ import { formatMoney } from '../engine/log';
 import VestmentFigure from './VestmentFigure';
 import SacristyPlanner from './SacristyPlanner';
 import ZoomFrame from './ZoomFrame';
+import { cathedralDeacon, cathedralPriest, roleLabel, titleOf } from '../engine/clergy';
+import ParishVestments from './ParishVestments';
 import AltarFigure from './AltarFigure';
 
 const ORDER_LABEL: Record<ClericalOrder, string> = { deacon: 'Deacon', priest: 'Priest', archbishop: 'You (Archbishop)' };
@@ -196,14 +198,24 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
   const [mode, setMode] = useState<Mode>('design');
   const [color, setColor] = useState<LiturgicalColor | undefined>();
   const [solemn, setSolemn] = useState(defaultSolemn(day));
-  const [order, setOrder] = useState<ClericalOrder>('archbishop');
+  // Whose vestments: yours, your cathedral's clergy (one set for its priests and deacons), or the parishes'.
+  const [whose, setWhose] = useState<'me' | 'clergy' | 'parishes'>('me');
+  const [clergyOrder, setClergyOrder] = useState<ClericalOrder>('priest');
+  const order: ClericalOrder = whose === 'me' ? 'archbishop' : clergyOrder;
+  // The real men at the cathedral, shown in its vestments.
+  const priestShown = cathedralPriest(state);
+  const deaconShown = cathedralDeacon(state);
+  const man = order === 'priest' ? priestShown : order === 'deacon' ? deaconShown : undefined;
+  const look = man ? man.appearance : appearanceFor(state.designs, order);
   const [step, setStep] = useState<number | null>(null);
   const [rite, setRite] = useState<Rite>('mass');
   const [view, setView] = useState<'vesting' | 'altar' | 'planner'>('vesting');
   // The planner's "Customize" opens the designer at this garment's step.
   const [jumpTo, setJumpTo] = useState<GarmentId | null>(null);
   const [pickedTier, setTier] = useState<Tier | undefined>();
-  const [scope, setScope] = useState<DesignScope>('style');
+  const [scope, setScope] = useState<DesignScope>('mine');
+  // Each set has its own natural scope: your own set, or the cathedral's set for its clergy.
+  useEffect(() => setScope(whose === 'me' && view !== 'altar' ? 'mine' : 'style'), [whose, view]);
 
   useEffect(() => setDate(weekStart), [weekStart]);
   useEffect(() => {
@@ -226,7 +238,8 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
 
   // The altar is always shown as for Mass; Benediction is always in white.
   const shownRite: Rite = view === 'altar' ? 'mass' : rite;
-  const deaconKind = state.designs.deaconKind ?? 'permanent';
+  // Whether the deacon is permanent or transitional comes from who he is.
+  const deaconKind = deaconShown?.kind === 'transitional-deacon' ? 'transitional' : 'permanent';
   const shownColor: LiturgicalColor = shownRite === 'benediction' ? 'white' : wanted;
   // The set the day calls for; in Design you can switch to another set to work on it.
   const dayTier = tierFor(day, shownRite);
@@ -311,18 +324,29 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
       </div>
 
       <div className="vest-controls">
-        <span className="mode-switch">
+        <span className="mode-switch" hidden={whose === 'parishes' && view === 'vesting'}>
           <button className={mode === 'design' ? 'active' : ''} onClick={() => setMode('design')}>Design</button>
           <button className={mode === 'sacristy' ? 'active' : ''} onClick={() => setMode('sacristy')}>What the sacristy has</button>
         </span>
         <span>
-          {ORDER_IDS.map((o) => (
-            <button key={o} className={o === order && view === 'vesting' ? 'active' : ''} onClick={() => { setOrder(o); setView('vesting'); }}>{ORDER_LABEL[o]}</button>
-          ))}
+          <span className="whose-switch">
+            <button className={whose === 'me' && view === 'vesting' ? 'active' : ''} onClick={() => { setWhose('me'); setView('vesting'); }}>Me</button>
+            <button className={whose === 'clergy' && view === 'vesting' ? 'active' : ''} onClick={() => { setWhose('clergy'); setView('vesting'); }}>My cathedral’s clergy</button>
+            <button className={whose === 'parishes' ? 'active' : ''} onClick={() => { setWhose('parishes'); setView('vesting'); }}>The parishes</button>
+          </span>
+          {whose === 'clergy' && view === 'vesting' && (
+            <span className="clergy-switch">
+              {(['priest', 'deacon'] as ClericalOrder[]).map((o) => (
+                <button key={o} className={o === clergyOrder ? 'active' : ''} onClick={() => setClergyOrder(o)}>
+                  {o === 'priest' ? (priestShown ? titleOf(priestShown) : 'Priest') : deaconShown ? titleOf(deaconShown) : 'Deacon'}
+                </button>
+              ))}
+            </span>
+          )}
           <button className={view === 'altar' ? 'active' : ''} onClick={() => setView('altar')}>The altar</button>
           <button className={`planner-btn ${view === 'planner' ? 'active' : ''}`} onClick={() => setView('planner')}>Sacristy planner</button>
         </span>
-        {view === 'vesting' && (
+        {view === 'vesting' && whose !== 'parishes' && (
           <span>
             {(Object.keys(RITE_NAMES) as Rite[])
               // Benediction is always in white: in Design it is offered only while designing white.
@@ -333,7 +357,9 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
           </span>
         )}
       </div>
-      {view === 'planner' ? (
+      {whose === 'parishes' && view === 'vesting' ? (
+        <ParishVestments state={state} dispatch={dispatch} />
+      ) : view === 'planner' ? (
         <SacristyPlanner
           state={state}
           dispatch={dispatch}
@@ -427,13 +453,15 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
         <div className="scope-panel">
           <div className="scope-row">
             <span className="muted">Changes apply to:</span>
-            {(view === 'altar' ? (['style', 'color'] as DesignScope[]) : (['style', 'color', 'cleric'] as DesignScope[])).map((sc) => (
+            {(view === 'altar' ? (['style', 'color'] as DesignScope[]) : order === 'archbishop' ? (['mine', 'cleric'] as DesignScope[]) : (['style', 'color', 'cleric'] as DesignScope[])).map((sc) => (
               <button key={sc} className={scope === sc ? 'active' : ''} onClick={() => setScope(sc)}>
-                {sc === 'style'
-                  ? `The ${TIER_NAME[shownTier].toLowerCase()} style: every color and cleric`
-                  : sc === 'color'
-                    ? `${colorName} only`
-                    : `${order === 'archbishop' ? 'Your' : `The ${order}’s`} ${colorName.toLowerCase()} only`}
+                {sc === 'mine'
+                  ? `Your own ${TIER_NAME[shownTier].toLowerCase()} set: every color`
+                  : sc === 'style'
+                    ? `The cathedral’s ${TIER_NAME[shownTier].toLowerCase()} set: every color, priests and deacons`
+                    : sc === 'color'
+                      ? `${colorName} only`
+                      : `${order === 'archbishop' ? 'Your' : `The ${order}’s`} ${colorName.toLowerCase()} only`}
               </button>
             ))}
           </div>
@@ -454,9 +482,11 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
             ))}
           </div>
           <div className="muted small">
-            One set style each for lavish, standard, and plain is shared by every color, by the deacon, priest, and you, and by
-            the cope and altar. Rank adds grandeur: your vestments are a step richer in embroidery and edging, the deacon&rsquo;s a
-            step simpler in edging. Change a single color or cleric only when you want to.
+            {order === 'archbishop'
+              ? <>Your vestments start from the cathedral&rsquo;s set, a step richer in embroidery and edging. Change anything here and it
+                  becomes your own, in every color, whatever the cathedral&rsquo;s clergy wear.</>
+              : <>One set each for lavish, standard, and plain is shared by the cathedral&rsquo;s priests and deacons in every color, and by
+                  the cope and altar; the deacon&rsquo;s is a step simpler in edging. You wear it too, except where you have made your own.</>}
           </div>
         </div>
       )}
@@ -473,7 +503,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
                 design={design}
                 copeDesign={copeDesign}
                 arms={state.arms}
-                appearance={appearanceFor(state.designs, order)}
+                appearance={look}
                 step={Math.min(s, total)}
                 highlight={current?.id ?? null}
               />
@@ -535,15 +565,10 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
           {s === 0 && (
             <div className="step-panel">
               <h3>Before vesting</h3>
-              {order === 'deacon' && (
-                <div className="appearance-row">
-                  <span className="muted">This deacon is:</span>
-                  {(['permanent', 'transitional'] as const).map((k) => (
-                    <button key={k} className={deaconKind === k ? 'active' : ''} onClick={() => dispatch({ type: 'SET_DEACON_KIND', kind: k })}>
-                      {k === 'permanent' ? 'Permanent deacon' : 'Transitional deacon (to be ordained a priest)'}
-                    </button>
-                  ))}
-                </div>
+              {man && (
+                <p className="muted">
+                  {titleOf(man)}, {man.kind === 'permanent-deacon' ? 'a permanent deacon' : man.kind === 'transitional-deacon' ? 'a transitional deacon' : roleLabel(man, state.parishes).toLowerCase()}, wears the cathedral&rsquo;s vestments here. Whoever is assigned to the cathedral is shown.
+                </p>
               )}
               <p>
                 {order === 'deacon' && deaconKind === 'permanent'
@@ -556,15 +581,15 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
               )}
               {mode === 'design' && (
                 <div className="appearance">
-                  <h4>Appearance <span className="slot-scope">the {order === 'archbishop' ? 'archbishop (you)' : order}</span></h4>
+                  <h4>Appearance <span className="slot-scope">{man ? titleOf(man) : 'you'}</span></h4>
                   {(Object.keys(APPEARANCE) as AppearanceKey[]).map((k) => (
                     <div key={k} className="appearance-row">
                       <span className="muted">{APPEARANCE[k].label}:</span>
                       {APPEARANCE[k].options.map((o) => (
                         <button
                           key={o.id}
-                          className={appearanceFor(state.designs, order)[k] === o.id ? 'active' : ''}
-                          onClick={() => dispatch({ type: 'SET_APPEARANCE', order, key: k, value: o.id })}
+                          className={look[k] === o.id ? 'active' : ''}
+                          onClick={() => dispatch(man ? { type: 'SET_CLERIC_APPEARANCE', id: man.id, key: k, value: o.id } : { type: 'SET_APPEARANCE', order, key: k, value: o.id })}
                         >
                           {o.swatch && <span className="swatch" style={{ background: o.swatch }} />} {o.label}
                         </button>
@@ -750,6 +775,7 @@ function SourceTag({ state, dispatch, order, color, tier, k }: Props & { order: 
   return (
     <span className={`source-tag source-${src}`}>
       {src === 'cleric' && <>changed for {order === 'archbishop' ? 'you' : `the ${order}`} in {cname} · {reset('cleric')}</>}
+      {src === 'mine' && <>your own set · <button className="link-btn" onClick={() => dispatch({ type: 'CLEAR_MINE', tier, key: k })}>follow the cathedral&rsquo;s</button></>}
       {src === 'color' && <>changed for {cname} · {reset('color')}</>}
       {src === 'rank' && <>from the {TIER_NAME[tier].toLowerCase()} style, a step {order === 'archbishop' ? 'richer for you' : 'simpler for the deacon'}</>}
       {(src === 'style' || src === 'default') && <>from the {TIER_NAME[tier].toLowerCase()} style{others ? ` (changed in ${others} color${others === 1 ? '' : 's'})` : ''}</>}

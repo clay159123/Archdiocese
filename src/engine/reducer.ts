@@ -9,6 +9,7 @@ import { endow, setLife, setShopDesign, toggleShop } from './cathedralLife';
 import { startAddition, translateArchbishops } from './cathedralGrowth';
 import { ADDITIONS } from '../data/cathedral/additions';
 import { setClericAppearance } from './clergy';
+import { clearMine, setParishDesign } from './vestmentDesign';
 import { setCathedral } from './cathedral';
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
@@ -41,6 +42,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return orderSet(state, action.color, action.tier, action.pieces, action.rush);
     case 'DELIVER_NOW':
       return deliverOne(state, action.id, true);
+    case 'SET_PARISH_DESIGN':
+      return setParishDesign(state, action.color, action.key, action.value);
+    case 'CLEAR_MINE':
+      return clearMine(state, action.tier, action.key);
     case 'SET_DEACON_KIND':
       return { ...state, designs: { ...state.designs, deaconKind: action.kind } };
     case 'SET_CATHEDRAL':

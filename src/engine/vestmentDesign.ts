@@ -178,7 +178,31 @@ export function designFor(book: DesignBook, order: ClericalOrder, color: Liturgi
     ...DEFAULT_DESIGN, ...book.linens[order], ...book.insignia, ...book.veil,
     ...book.styles?.[tier], ...book.colorOverrides?.[altarKey(color, tier)],
   };
-  return allowed({ ...rankAdjusted(base, order), ...book.colored[colorKey(order, color, tier)] }, order);
+  // The Archbishop's own set is his explicit choice: it comes after the step of grandeur rank adds.
+  const mine = order === 'archbishop' ? book.mine?.[tier] : undefined;
+  return allowed({ ...rankAdjusted(base, order), ...mine, ...book.colored[colorKey(order, color, tier)] }, order);
+}
+
+/** The design of every priest outside the cathedral: one design, with changes for single colors. */
+export const PARISH_KEYS: DesignKey[] = ['chasubleCut', 'fabric', 'orphrey', 'orphreyColor', 'symbol'];
+export function parishDesignFor(book: DesignBook, color: LiturgicalColor): VestmentDesign {
+  return allowed({ ...DEFAULT_DESIGN, ...book.parish?.all, ...book.parish?.colors?.[color] }, 'priest');
+}
+export function setParishDesign(state: GameState, color: LiturgicalColor | undefined, key: DesignKey, value: string): GameState {
+  if (!PARISH_KEYS.includes(key) || !optionsFor('priest', key).some((o) => o.id === value)) return state;
+  const p = state.designs.parish ?? {};
+  const parish = color
+    ? { ...p, colors: { ...p.colors, [color]: { ...p.colors?.[color], [key]: value } } }
+    : { ...p, all: { ...p.all, [key]: value } };
+  return { ...state, designs: { ...state.designs, parish } };
+}
+
+/** Removes the Archbishop's own choice, so it follows the cathedral's set again. */
+export function clearMine(state: GameState, tier: Tier, key: DesignKey): GameState {
+  const book = state.designs;
+  const t = { ...book.mine?.[tier] };
+  delete t[key];
+  return { ...state, designs: { ...book, mine: { ...book.mine, [tier]: t } } };
 }
 
 const EMBROIDERY_STEPS = ['machine', 'applique', 'goldwork'];
@@ -222,6 +246,7 @@ export function rankFit(order: ClericalOrder, key: DesignKey, opt: VestOption, c
 /** Which layer a choice comes from, for showing and resetting overrides. */
 export function sourceOf(book: DesignBook, order: ClericalOrder, color: LiturgicalColor, tier: Tier, key: DesignKey): 'default' | 'rank' | DesignScope {
   if (book.colored[colorKey(order, color, tier)]?.[key] !== undefined) return 'cleric';
+  if (order === 'archbishop' && book.mine?.[tier]?.[key] !== undefined) return 'mine';
   const base = { ...DEFAULT_DESIGN, ...book.styles?.[tier], ...book.colorOverrides?.[altarKey(color, tier)] };
   if (rankAdjusted(base, order)[key] !== base[key]) return 'rank';
   if (book.colorOverrides?.[altarKey(color, tier)]?.[key] !== undefined) return 'color';
@@ -820,7 +845,11 @@ export function setDesign(
     return { ...state, designs: { ...book, linens: { ...book.linens, [order]: { ...book.linens[order], [key]: value } } } };
   }
   // The altar is not a cleric's: its narrowest layer is the color.
-  const level = group === 'altar' && scope === 'cleric' ? 'color' : scope;
+  // The altar is not anyone's own: your own set never reaches it.
+  const level = group === 'altar' && (scope === 'cleric' || scope === 'mine') ? (scope === 'mine' ? 'style' : 'color') : scope;
+  if (level === 'mine') {
+    return { ...state, designs: { ...book, mine: { ...book.mine, [tier]: { ...book.mine?.[tier], [key]: value } } } };
+  }
   if (level === 'style') {
     return { ...state, designs: { ...book, styles: { ...book.styles, [tier]: { ...book.styles?.[tier], [key]: value } } } };
   }
