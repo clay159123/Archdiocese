@@ -122,6 +122,10 @@ Every cleric an individual: about 14 for 5 parishes. See [clergy design](docs/de
 - **Vestments, three sets (done):** yours (with your insignia), one shared by your cathedral's priests and deacons
   (the real men assigned there, shown automatically), and a simpler one for every priest outside the cathedral.
 
+## To fix next
+- Vestments, sacristy planner: "Recommended for each season" seems to apply to every color and set even when a
+  narrower choice (e.g. "standard green only") is selected. Check the planner's scope before applying.
+
 ## Stage 6: Crises and events (in progress)
 Choice cards on your agenda, some over several steps or months; deciding never uses the weekly decision; the usual
 course is taken if you do not decide in time. Crises come about every 4 to 6 weeks (more in a troubled see), with
