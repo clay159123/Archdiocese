@@ -11,7 +11,9 @@ import { OFFICES } from '../data/clergy/curia';
 
 export const TERM_YEARS = 6;
 /** Parishes whose people need a priest who speaks their language. */
+/** Older saves: the language of a parish's people, before parishes carried it (5g-2). */
 export const PARISH_LANGUAGE: Record<string, string> = { 'ol-guadalupe': 'Spanish' };
+export const languageOf = (p: Parish): string | undefined => p.language ?? PARISH_LANGUAGE[p.id];
 
 const active = (c: Cleric) => c.status === 'active';
 export const isPastorRole = (r: ClericRole) => r === 'pastor' || r === 'rector';
@@ -36,7 +38,7 @@ export const roleAt = (parishId: string, role: ClericRole): ClericRole => (role 
 export function pastorFit(c: Cleric, parish: Parish): number {
   const s = c.skills;
   let fit = (s.preaching * 0.3 + s.pastoral * 0.35 + s.administration * 0.25 + s.liturgy * 0.1);
-  const lang = PARISH_LANGUAGE[parish.id];
+  const lang = languageOf(parish);
   if (lang && !c.languages.includes(lang)) fit -= 3;
   if (c.traits.includes('builder') && parish.condition < 60) fit += 0.8;
   if (c.traits.includes('finances')) fit -= 0.8;
@@ -72,7 +74,7 @@ export function parishEffect(state: GameState, parish: Parish): ParishEffect {
   const m = 0.6 + 0.4 * (pastor.morale / 100) * (pastor.health > 40 ? 1 : 0.6);
   let attendance = ((pastor.skills.preaching + pastor.skills.pastoral - 10) / 2) * m;
   why.push(`${titleOf(pastor)}: preaching ${pastor.skills.preaching}, pastoral care ${pastor.skills.pastoral}, morale ${Math.round(pastor.morale)}.`);
-  const lang = PARISH_LANGUAGE[parish.id];
+  const lang = languageOf(parish);
   if (lang && !pastor.languages.includes(lang)) {
     attendance -= 3;
     why.push(`He does not speak ${lang}, the language of many of his people.`);

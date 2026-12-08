@@ -33,7 +33,7 @@ export default function CoatOfArmsPanel({ state, dispatch }: { state: GameState;
         </ZoomFrame>
         <p className="blazon"><em>Blazon:</em> {blazon(a)}</p>
         <p className="muted small">
-          Impaled with the arms of the Archdiocese of Port Saint Clare (Azure, a monstrance Or: St. Clare&rsquo;s emblem), on the
+          Impaled with the arms of the {state.archdioceseName} ({a.see?.blazon ?? 'Azure, a monstrance Or: St. Clare’s emblem'}), on the
           dexter side (the viewer&rsquo;s left), as is usual for a diocesan bishop.
         </p>
       </div>

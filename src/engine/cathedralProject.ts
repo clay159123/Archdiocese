@@ -4,7 +4,7 @@ import { cathedralName, estimate } from './cathedral';
 import { newLife } from './cathedralLife';
 import { testFinishAddition } from './cathedralGrowth';
 import { petitionWeeksSaved } from './curia';
-import { setCathedralDedication } from '../data/calendar/archdiocese';
+import { setCathedralDedication, setSeeProper } from '../data/calendar/archdiocese';
 import { toYMD } from './calendar/dates';
 import { shortDate, weekDays } from './time';
 import { addLog, clamp, formatMoney } from './log';
@@ -230,7 +230,7 @@ function dedicate(state: GameState): GameState {
             ? { ...x, name, families: Math.round(x.families * share), condition: 100, attendance: Math.min(60, x.attendance + 6) }
             : x,
         ),
-        { id: 'immaculate-conception', name: 'Immaculate Conception Parish', families: Math.round(old.families * (1 - share)), attendance: old.attendance, condition: old.condition },
+        { id: 'immaculate-conception', name: oldChurchName(state), families: Math.round(old.families * (1 - share)), attendance: old.attendance, condition: old.condition },
       ]
     : state.parishes;
   let s: GameState = {
@@ -241,11 +241,11 @@ function dedicate(state: GameState): GameState {
   syncCalendar(s);
   s = log(
     s,
-    `You dedicate the new ${name}. ${relics && relics.id !== 'none' ? `${relics.label} are placed beneath the altar. ` : ''}You anoint the altar and the walls with sacred chrism, incense rises from the altar, the church is lit, and you celebrate the first Mass at the new altar, to ${music}. For the first time you sit in the cathedra of the new cathedral. The old church is again Immaculate Conception Parish.`,
+    `You dedicate the new ${name}. ${relics && relics.id !== 'none' ? `${relics.label} are placed beneath the altar. ` : ''}You anoint the altar and the walls with sacred chrism, incense rises from the altar, the church is lit, and you celebrate the first Mass at the new altar, to ${music}. For the first time you sit in the cathedra of the new cathedral. The old church is again ${oldChurchName(state)}.`,
     'good',
   );
   s = log(s, `The anniversary of the dedication enters the calendar of the archdiocese: a Solemnity in the cathedral, a Feast in every other church.`);
-  return log(s, 'Immaculate Conception Parish has no pastor of its own now. Name one in the Clergy tab, under Assignments: at once, or for July 1.', 'bad');
+  return log(s, `${oldChurchName(state)} has no pastor of its own now. Name one in the Clergy tab, under Assignments: at once, or for July 1.`, 'bad');
 }
 
 /** What a minor basilica needs, and whether the cathedral has it (Domus Ecclesiae, 1989). */
@@ -274,7 +274,14 @@ function renameCathedralParish(s: GameState): GameState {
 }
 
 /** The archdiocese's calendar follows the cathedral: the anniversary of its dedication. */
+/** The old church, once the new cathedral is dedicated: "Immaculate Conception Parish", "Saint Patrick Parish". */
+export function oldChurchName(state: GameState): string {
+  const t = (state.see?.proCathedral ?? 'the Immaculate Conception').replace(/^the /, '');
+  return `${t.charAt(0).toUpperCase()}${t.slice(1)} Parish`;
+}
+
 export function syncCalendar(state: GameState): void {
+  setSeeProper(state.see ? { patron: state.see.patron, proCathedral: state.see.proCathedral, dedication: state.see.dedication } : null);
   const p = state.cathedral;
   if (p.stage === 'dedicated' && p.dedicated !== undefined) {
     const { month, day } = toYMD(p.dedicated);

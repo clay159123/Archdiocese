@@ -4,7 +4,7 @@ import { useOpenPerson } from './clergy/people';
 import { weeklyCollection } from '../engine/simulation';
 import { formatMoney } from '../engine/log';
 
-export default function ParishList({ parishes, clergy = [] }: { parishes: Parish[]; clergy?: Cleric[] }) {
+export default function ParishList({ parishes, clergy = [], giving = 1 }: { parishes: Parish[]; clergy?: Cleric[]; giving?: number }) {
   const open = useOpenPerson();
   return (
     <div className="parish-list">
@@ -22,7 +22,7 @@ export default function ParishList({ parishes, clergy = [] }: { parishes: Parish
           <div className="parish-stats">
             <span><span className="muted">Families</span> {p.families.toLocaleString('en-US')}</span>
             <span><span className="muted">Mass attendance</span> {p.attendance.toFixed(1)}%</span>
-            <span><span className="muted">Weekly collection</span> {formatMoney(weeklyCollection(p))}</span>
+            <span><span className="muted">Weekly collection</span> {formatMoney(weeklyCollection(p) * giving)}</span>
           </div>
           <div className="condition">
             <span className="muted">Building</span>

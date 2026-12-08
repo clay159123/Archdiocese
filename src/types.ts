@@ -110,6 +110,8 @@ export interface Parish {
   attendance: number;
   /** Building condition, 0-100. */
   condition: number;
+  /** The language of many of its people (5g-2). Older saves: see PARISH_LANGUAGE. */
+  language?: string;
 }
 
 export type ActionType = 'repair' | 'mission' | 'outreach' | 'appeal';
@@ -219,6 +221,8 @@ export interface GameState {
     waiting?: Applicant[];
     ordination?: { year: number; date: number; motto: string; done?: boolean };
   };
+  /** The see you were sent to (5g-2): its preset, patron, and the old cathedral's dedication. Older saves: Port Saint Clare. */
+  see?: SeeState;
   /** You (5g). Older saves are asked to set him up once. */
   archbishop?: Archbishop;
   /** Matters about individual clergy awaiting your decision (5f). */
@@ -571,6 +575,8 @@ export interface Arms {
   /** 1, or 3 arranged two and one. */
   count: 1 | 3;
   motto: string;
+  /** The arms of the see, impaled on the dexter (5g-2). Older saves: Port Saint Clare's. */
+  see?: { field: Tincture; charge: string; tincture: Tincture; blazon: string };
 }
 
 // ---------- The new cathedral ----------
@@ -691,9 +697,21 @@ export interface CathedralLife {
 export interface NewGameOptions {
   /** The curia staffed as usual, or every office vacant. */
   curia?: 'default' | 'empty';
+  /** The archdiocese: a preset, and optionally your own names for the city and the pro-cathedral (5g-2). */
+  see?: { preset: string; city?: string; proCathedral?: string };
   /** Your Archbishop, from the character creator (5g). */
   archbishop?: Archbishop;
   appearance?: Appearance;
+}
+
+export interface SeeState {
+  preset: string;
+  /** Giving per attending family, and parish running costs, against Port Saint Clare's. */
+  giving?: number;
+  costs?: number;
+  proCathedral: string;
+  dedication: { month: number; day: number };
+  patron: { id: string; title: string; month: number; day: number; replaces?: string };
 }
 
 /** You, the Archbishop (5g). His look is kept with the vestment designs (designs.appearance.archbishop). */

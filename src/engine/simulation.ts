@@ -60,11 +60,11 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
 
   const { faith, engagement } = state.resources;
   let income = Math.round(
-    state.parishes.reduce((sum, p) => sum + weeklyCollection(p) * parishEffect(state, p).collection, 0) * collectionMultiplier(state.weekStart),
+    state.parishes.reduce((sum, p) => sum + weeklyCollection(p) * parishEffect(state, p).collection, 0) * collectionMultiplier(state.weekStart) * (state.see?.giving ?? 1),
   );
   // The curia: the Moderator trims the chancery's overhead, the Finance Officer all expenses; lay officers are paid.
   let expenses = Math.round(
-    (state.parishes.reduce((sum, p) => sum + weeklyOperatingCost(p), 0) + CHANCERY_OVERHEAD_PER_WEEK * overheadFactor(state)) * expenseFactor(state),
+    (state.parishes.reduce((sum, p) => sum + weeklyOperatingCost(p), 0) * (state.see?.costs ?? 1) + CHANCERY_OVERHEAD_PER_WEEK * overheadFactor(state)) * expenseFactor(state),
   ) + curiaSalaries(state) + seminaryCosts(state);
 
   let next: GameState = state;

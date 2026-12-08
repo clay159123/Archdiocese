@@ -1,3 +1,4 @@
+import { oldChurchName } from '../../engine/cathedralProject';
 import { useState, type Dispatch } from 'react';
 import type { GameAction, GameState } from '../../types';
 import { allowedIn, CATHEDRAL_SLOTS, NAMINGS, STYLE_NAMES, TITLES, type CathedralKey, type CathedralStyle } from '../../data/cathedral/options';
@@ -74,7 +75,7 @@ export default function CathedralPanel({ state, dispatch, testMode = false }: { 
         <h2>{state.cathedral.stage === 'dedicated' ? 'The' : 'The new'} {cathedralName(d, state.cathedral.basilica)}</h2>
         <div className="muted">
           {state.cathedral.stage === 'dedicated'
-            ? <>Dedicated {shortDate(state.cathedral.dedicated!)}. The seat of the Archbishop; the old church is again Immaculate Conception Parish.</>
+            ? <>Dedicated {shortDate(state.cathedral.dedicated!)}. The seat of the Archbishop; the old church is again {oldChurchName(state)}.</>
             : <>{locked ? 'The design is fixed' : 'Design stage'} &middot; Until it is dedicated, the old church serves as the <strong>pro-cathedral</strong>, the seat of the
           archbishop in the meantime.</>}
         </div>

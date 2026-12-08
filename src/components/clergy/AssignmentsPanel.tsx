@@ -1,6 +1,6 @@
 import { useState, type Dispatch } from 'react';
 import type { ClericRole, GameAction, GameState } from '../../types';
-import { canHold, isPastorRole, moveProblems, nextPersonnelDate, parishEffect, pastorFit, PARISH_LANGUAGE, roleAt, nextTermEnd } from '../../engine/assignments';
+import { canHold, isPastorRole, moveProblems, nextPersonnelDate, parishEffect, pastorFit, languageOf, roleAt, nextTermEnd } from '../../engine/assignments';
 import { isPriest, titleOf } from '../../engine/clergy';
 import { shortDate } from '../../engine/time';
 import Portrait from './Portrait';
@@ -110,7 +110,7 @@ export default function AssignmentsPanel({ state, dispatch }: { state: GameState
           const here = state.clergy.filter((c) => c.status === 'active' && c.assignment.parishId === p.id);
           const retired = state.clergy.filter((c) => c.status === 'retired' && c.assignment.parishId === p.id);
           const fx = parishEffect(state, p);
-          const lang = PARISH_LANGUAGE[p.id];
+          const lang = languageOf(p);
           return (
             <div key={p.id} className="step-panel assign-parish">
               <h4>

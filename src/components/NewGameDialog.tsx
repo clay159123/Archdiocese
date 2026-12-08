@@ -3,6 +3,59 @@ import type { Appearance, Archbishop, NewGameOptions } from '../types';
 import { defaultArchbishop, problems } from '../engine/archbishop';
 import { DEFAULT_APPEARANCE } from '../data/vestments/options';
 import ArchbishopCreator from './ArchbishopCreator';
+import { SEES, seeById } from '../data/sees';
+import { TITLES } from '../data/cathedral/options';
+import { formatMoney } from '../engine/log';
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** Choosing the see: a preset, and your own names for the city and the old cathedral if you like. */
+function SeeChooser({ value, onChange }: { value: { preset: string; city: string; proCathedral: string }; onChange: (v: { preset: string; city: string; proCathedral: string }) => void }) {
+  const chosen = seeById(value.preset);
+  const titles = [chosen.proCathedral, ...TITLES.map((t) => t.name).filter((t) => t !== chosen.proCathedral)];
+  return (
+    <div className="creator">
+      <div className="creator-cards see-cards">
+        {SEES.map((s) => {
+          const ps = Object.values(s.parishes);
+          const families = ps.reduce((n, p) => n + p.families, 0);
+          const attending = Math.round(ps.reduce((n, p) => n + p.families * p.attendance, 0) / families);
+          const langs = [...new Set(ps.map((p) => p.language).filter(Boolean))];
+          return (
+            <button key={s.id} className={`creator-card ${value.preset === s.id ? 'active' : ''}`} title={`${s.blurb} Gains: ${s.gain} Costs: ${s.cost}`}
+              onClick={() => onChange({ preset: s.id, city: '', proCathedral: '' })}>
+              <strong>Archdiocese of {s.city}</strong>
+              <span className="muted">{s.region}</span>
+              <span className="good">+ {s.gain}</span>
+              <span className="bad">− {s.cost}</span>
+              <span className="see-stats">
+                {families.toLocaleString('en-US')} families · {attending}% at Mass · {formatMoney(s.treasury)} · faith {s.faith} · engagement {s.engagement}
+                {langs.length ? ` · ${langs.join(', ')}` : ''}
+              </span>
+              <span className="muted">Matters most: {s.favors.join(', ')}</span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="small">{chosen.blurb}</p>
+      <p className="muted small">
+        Principal patron: {chosen.patron.title.replace(/, Principal Patron of the Archdiocese$/, '')} ({MONTHS[chosen.patron.month]} {chosen.patron.day}), kept as a Feast. Arms of the see: {chosen.arms.blazon}.
+        The parishes: {Object.values(chosen.parishes).map((p) => p.name).join('; ')}.
+      </p>
+      <div className="creator-row">
+        <label title="Leave empty to keep the see's own name.">Name the city yourself
+          <input value={value.city} maxLength={30} placeholder={chosen.city} onChange={(e) => onChange({ ...value, city: e.target.value })} />
+        </label>
+        <label className="creator-select" title="The title of the old cathedral, the pro-cathedral until you build a new one.">Title of the pro-cathedral
+          <select value={value.proCathedral || chosen.proCathedral} onChange={(e) => onChange({ ...value, proCathedral: e.target.value === chosen.proCathedral ? '' : e.target.value })}>
+            {titles.map((t) => <option key={t} value={t}>Pro-Cathedral of {t}</option>)}
+          </select>
+        </label>
+      </div>
+      <p className="muted small">Archdiocese of {value.city.trim() || chosen.city} · Pro-Cathedral of {value.proCathedral || chosen.proCathedral}</p>
+    </div>
+  );
+}
 
 // Starting a new game: your Archbishop (5g) and the curia. The same creator sets up the Archbishop of an older save.
 
@@ -17,6 +70,8 @@ export default function NewGameDialog({ onStart, onCancel, testMode, setup, init
   fresh?: boolean;
 }) {
   const [curia, setCuria] = useState<'default' | 'empty'>('default');
+  const [see, setSee] = useState({ preset: 'port-saint-clare', city: '', proCathedral: '' });
+  const full = !setup || fresh;
   const [archbishop, setArchbishop] = useState<Archbishop>(defaultArchbishop());
   const [look, setLook] = useState<Appearance>({ ...DEFAULT_APPEARANCE.archbishop, ...initialLook });
   const issues = problems(archbishop);
@@ -31,11 +86,17 @@ export default function NewGameDialog({ onStart, onCancel, testMode, setup, init
               ? 'Your game began before you could make the Archbishop your own. Choose who he is; this is asked once, and your game goes on as it was.'
               : 'Unsaved progress in the current game will be lost.'}
         </p>
+        {full && (
+          <fieldset>
+            <legend>The archdiocese</legend>
+            <SeeChooser value={see} onChange={setSee} />
+          </fieldset>
+        )}
         <fieldset>
           <legend>Your Archbishop</legend>
           <ArchbishopCreator value={archbishop} look={look} onChange={setArchbishop} onLook={setLook} testMode={testMode} />
         </fieldset>
-        {!setup && (
+        {full && (
           <fieldset>
             <legend>The curia</legend>
             <label className={curia === 'default' ? 'active' : ''}>
@@ -57,7 +118,7 @@ export default function NewGameDialog({ onStart, onCancel, testMode, setup, init
         <div className="new-game-buttons">
           {issues.length > 0 && <span className="muted small">{issues.length === 1 ? 'One thing to settle above.' : `${issues.length} things to settle above.`}</span>}
           <button onClick={onCancel}>{setup ? 'Not now' : 'Cancel'}</button>
-          <button className="primary" disabled={issues.length > 0} onClick={() => onStart({ curia, archbishop, appearance: look })}>
+          <button className="primary" disabled={issues.length > 0} onClick={() => onStart({ curia, archbishop, appearance: look, see: { preset: see.preset, city: see.city.trim() || undefined, proCathedral: see.proCathedral || undefined } })}>
             {fresh ? 'Begin' : setup ? 'This is who I am' : 'Start the new game'}
           </button>
         </div>

@@ -603,3 +603,7 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
   .creator-skill { grid-template-columns: 8rem 1.8rem 1fr 1.8rem 3.6rem; }
   .creator-skill-tip { display: none; }
 }
+
+/* 5g-2: the see */
+.see-cards { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+.see-stats { font-size: 0.78rem; color: #4a3f30; background: #f3ece0; border-radius: 4px; padding: 0.1rem 0.3rem; }

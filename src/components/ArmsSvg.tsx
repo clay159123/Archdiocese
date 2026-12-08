@@ -167,7 +167,8 @@ function Coat({ arms, w, h }: { arms: Arms; w: number; h: number }) {
 /** The shield: the see's arms impaled with the archbishop's own (see on the dexter, the viewer's left). */
 export function Shield({ arms, w = 100, h = 120, impaled = true }: { arms: Arms; w?: number; h?: number; impaled?: boolean }) {
   const clip = `shield${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const see: Arms = { ...arms, field: SEE_ARMS.field, division: 'plain', charge: SEE_ARMS.charge, chargeTincture: SEE_ARMS.tincture, count: 1 };
+  const seeArms = arms.see ?? SEE_ARMS;
+  const see: Arms = { ...arms, field: seeArms.field, division: 'plain', charge: seeArms.charge, chargeTincture: seeArms.tincture, count: 1 };
   return (
     <g>
       <clipPath id={clip}>

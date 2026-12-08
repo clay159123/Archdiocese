@@ -118,6 +118,11 @@ and it will be fixed and cited.
   of a Prelate of Honor is simplified to that of a Chaplain of His Holiness with red piping; biretta tufts by rank;
   candidates for bishop "not past 70" and Monsignors "twenty-five years a priest" are game rules, not law; the
   chance a listed priest is named a bishop (8% a year) is the game's.
+- The sees (5g-2): fictional, except San Antonio. Its principal patron, St. Anthony of Padua (June 13), is from the
+  archdiocese's own site; San Fernando is its cathedral (treated in the game as the pro-cathedral until you build anew);
+  the November 11 dedication anniversary is from one listing and unverified; its arms are simplified to a cross Or on
+  gules (the real arms bear a great cross with St. Anthony's Tau). Its parishes and clergy are the game's own. Giving
+  per family and running costs by see are game figures.
 - The Archbishop (5g-1): c. 378 §1 (35 or older, five years a priest, a licentiate or doctorate in Scripture, theology,
   or canon law, or truly expert) is enforced; "truly expert" is the game's test (preaching and governance at least 13).
   Ordination at 27 (29 for a religious) and the years each background spent as a bishop are typical, not law. Diplomats

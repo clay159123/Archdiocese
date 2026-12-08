@@ -79,7 +79,9 @@ export default function App() {
           initialLook={state.designs.appearance?.archbishop}
           onCancel={() => setSetupLater(true)}
           onStart={(o) => {
-            if (o.archbishop) dispatch({ type: 'SET_ARCHBISHOP', archbishop: o.archbishop, appearance: o.appearance, mode: fresh ? 'new' : 'setup' });
+            // The very first game begins anew in the see you chose; an older save keeps its own.
+            if (fresh) dispatch({ type: 'NEW_GAME', options: o });
+            else if (o.archbishop) dispatch({ type: 'SET_ARCHBISHOP', archbishop: o.archbishop, appearance: o.appearance, mode: 'setup' });
           }}
         />
       )}
@@ -143,7 +145,7 @@ export default function App() {
       <main className="layout" hidden={tab !== 'dashboard'}>
         <section className="panel parishes">
           <h2>Parishes</h2>
-          <ParishList parishes={state.parishes} clergy={state.clergy} />
+          <ParishList parishes={state.parishes} clergy={state.clergy} giving={state.see?.giving} />
         </section>
         <section className="panel actions">
           <ActionPanel state={state} dispatch={dispatch} />

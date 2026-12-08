@@ -107,8 +107,12 @@ Every cleric an individual: about 14 for 5 parishes. See [clergy design](docs/de
     background (eight paths, each with gains and costs), seminary and degrees (bonuses; c. 378 §1 enforced), six skills
     on a rising point cost, one or two strengths and one weakness, patron saint (name day), and a motto from a list of
     32 with sources (also in the coat of arms designer). His personnel card; test-mode extra points.
-  - **5g-2:** the archdiocese: four presets (old northeastern, growing Sun Belt, rural midwestern, western coastal),
-    each with its own parishes, languages, treasury, faith, and engagement; or name your own.
+  - **5g-2 (done):** the archdiocese: Port Saint Clare (balanced), Kingsbridge (old northeastern), San Antonio, Texas
+    (a real see, growing Sun Belt; the game's own parishes and clergy), New Bremen (rural midwestern), Mission Bay
+    (western coastal). Each with its own parishes, languages, treasury, giving and costs, faith, engagement, principal
+    patron (a Feast in the calendar), the old cathedral's title and dedication anniversary, and the see's arms on your
+    shield. Name the city and the pro-cathedral's title yourself if you like. Later: Saint Clare items in the shop and
+    the bell names to follow the see's patron.
   - **5g-3:** what his gifts and traits do in play; the religious habit as his everyday and choir dress, in his
     order's colors, drawn to sit under the vestments without showing (to research: the choir dress of religious
     bishops under *Ut sive sollicite*, 1969; rochet and mozzetta over the habit; zucchetto colors).

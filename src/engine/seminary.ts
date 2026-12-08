@@ -45,7 +45,7 @@ export function addApplicant(state: GameState, from: string, rnd: () => number):
   const year = yearOf(state);
   // Most men who apply today are in their mid-twenties to mid-thirties, some later in life.
   const age = rnd() < 0.15 ? 36 + Math.floor(rnd() * 10) : 23 + Math.floor(rnd() * 13);
-  const spanish = from.includes('Guadalupe') || rnd() < 0.2;
+  const spanish = state.parishes.find((p) => p.name === from)?.language === 'Spanish' || from.includes('Guadalupe') || rnd() < 0.2;
   const opt = (k: keyof typeof APPEARANCE) => pick(APPEARANCE[k].options).id;
   const a: Applicant = {
     id: `app-${state.weekStart}-${Math.floor(rnd() * 1e6)}`,
