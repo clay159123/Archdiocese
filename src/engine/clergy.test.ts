@@ -5,7 +5,7 @@ import { isPriest, titleOf } from './clergy';
 import { TRAITS } from '../data/clergy/traits';
 
 describe('the clergy', () => {
-  const s = createStartingState();
+  const s = createStartingState(1);
 
   it('were ordained at the ages the Church requires (c. 1031)', () => {
     for (const c of s.clergy) {

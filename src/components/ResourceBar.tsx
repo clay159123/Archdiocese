@@ -80,7 +80,7 @@ export default function ResourceBar({ resources, report, onSetTreasury }: Props)
         {report && (
           <div className="report">
             {report.weeks === 1 ? 'Last week' : `Last ${report.weeks} weeks`}: collections {formatMoney(report.income)},
-            expenses {formatMoney(report.expenses)}{' '}
+            expenses {formatMoney(report.expenses)}{report.clergy ? <span className="muted"> (clergy pay {formatMoney(report.clergy)})</span> : null}{' '}
             <span className={net >= 0 ? 'good' : 'bad'}>({net >= 0 ? '+' : ''}{formatMoney(net)})</span>
           </div>
         )}

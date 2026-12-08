@@ -11,7 +11,7 @@ const act = (s: GameState, a: GameAction) => gameReducer(s, a);
 const op = (s: GameState, o: Extract<GameAction, { type: 'CATHEDRAL_PROJECT' }>['op'], value?: number) => act(s, { type: 'CATHEDRAL_PROJECT', op: o, value });
 const add = (s: GameState, id: string) => op(s, 'add', ADDITIONS.findIndex((a) => a.id === id));
 function dedicated(sets: [string, string][] = []): GameState {
-  let s = createStartingState();
+  let s = createStartingState(1);
   for (const [k, v] of sets) s = act(s, { type: 'SET_CATHEDRAL', key: k as never, value: v });
   for (let i = 0; i < 30 && s.cathedral.stage !== 'dedicated'; i++) s = op({ ...s, cathedral: { ...s.cathedral, decision: undefined } }, 'test-skip');
   return { ...s, cathedral: { ...s.cathedral, basilica: true, fund: { ...s.cathedral.fund, balance: 500_000_000 } } };

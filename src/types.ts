@@ -128,6 +128,52 @@ export interface WeekReport {
   weeks: number;
   income: number;
   expenses: number;
+  /** Of the expenses: clergy salaries, and the archdiocese's payments into the priests' retirement fund. */
+  clergy?: number;
+}
+
+/** Something about one man that needs the Archbishop's decision (5f). */
+export type MatterKind = 'illness' | 'funeral' | 'burnout' | 'discernment' | 'laicization' | 'recall' | 'agreement';
+
+export interface Matter {
+  id: string;
+  clericId: string;
+  kind: MatterKind;
+  /** The week it arose, and the week a default is taken if you have not decided. */
+  week: number;
+  due: number;
+  /** For a funeral: the parish he last served. */
+  parishId?: string;
+}
+
+export type PayLevel = 'modest' | 'standard' | 'generous';
+
+/** How the archdiocese pays its priests and supports its retired ones. */
+export interface PaySettings {
+  salary: PayLevel;
+  pension: PayLevel;
+  /** What the archdiocese pays into the retirement fund for each active diocesan priest. */
+  contribution: 'none' | PayLevel;
+}
+
+export interface PensionFund {
+  balance: number;
+  /** The last year the Retirement Fund collection was taken, and the Sunday it is announced for. */
+  collectedYear?: number;
+  collectionWeek?: number;
+  /** The funded level last warned about, so each warning is given once. */
+  warned?: 'under' | 'critical';
+}
+
+/** A priest or deacon of the archdiocese who has died. */
+export interface Necrology {
+  id: string;
+  name: string;
+  title: string;
+  born: number;
+  died: number;
+  ordained: number;
+  deacon: boolean;
 }
 
 export interface GameState {
@@ -173,6 +219,13 @@ export interface GameState {
     waiting?: Applicant[];
     ordination?: { year: number; date: number; motto: string; done?: boolean };
   };
+  /** Matters about individual clergy awaiting your decision (5f). */
+  matters?: Matter[];
+  pay?: PaySettings;
+  /** The retirement fund for diocesan priests. */
+  pensionFund?: PensionFund;
+  /** The clergy who have died, remembered at Mass each year in November. */
+  necrology?: Necrology[];
   curia?: Partial<Record<'vicarGeneral' | 'moderator' | 'judicialVicar' | 'chancellor' | 'financeOfficer' | 'vocations', string>>;
 }
 
@@ -212,6 +265,10 @@ export type GameAction =
   | { type: 'COPY_DESIGN'; order: ClericalOrder; color: LiturgicalColor; tier: Tier; to: 'colors' | 'clerics' | 'tiers' }
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
   | { type: 'NEW_GAME'; options?: NewGameOptions }
+  | { type: 'MATTER'; id: string; choice: string }
+  | { type: 'TEST_MATTER'; kind: MatterKind; id?: string }
+  | { type: 'SET_PAY'; key: keyof PaySettings; value: string }
+  | { type: 'PENSION_FUND'; op: 'collection' | 'transfer'; amount?: number }
   | { type: 'RETIREMENT'; id: string; choice: 'now' | 'july' | 'stay' }
   | { type: 'PETITION_MONSIGNOR'; id: string }
   | { type: 'BISHOP_LIST'; id: string }
@@ -276,6 +333,12 @@ export interface Cleric {
   monsignor?: boolean;
   /** Which papal honor: a Prelate of Honor (red piping, as a bishop's) or, since 2013 the only one for diocesan priests, a Chaplain of His Holiness (purple piping). */
   monsignorRank?: 'prelate' | 'chaplain';
+  /** Away from his assignment until a week: to recover, to rest, to discern, or awaiting the Holy See's answer. */
+  leave?: { until: number; kind: 'illness' | 'sabbatical' | 'discernment' | 'petition' };
+  /** He will leave the archdiocese that week (a friar recalled, a priest going home). */
+  leaving?: { week: number; why: string; replace?: boolean };
+  /** For an extern priest: the year his agreement ends, on July 1. */
+  agreementUntil?: number;
 }
 
 // ---------- Vestments ----------

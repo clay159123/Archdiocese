@@ -38,7 +38,9 @@ export function loadGame(): GameState | null {
       cathedral: normalizeProject(parsed.cathedral),
       // Saves from before the clergy (Stage 5) receive the starting clergy.
       // Monsignors from before ranks were kept (Dec 2026): Msgr. Flanagan was named a Prelate of Honor in 1994.
-      clergy: (parsed.clergy ?? startingClergy()).map((c: Cleric) => (c.monsignor && !c.monsignorRank ? { ...c, monsignorRank: c.id === 'flanagan' ? 'prelate' : 'chaplain' } : c.id === 'nguyen' && c.kind === 'transitional-deacon' && c.ordained === 2025 ? { ...c, ordained: 2026 } : c)),
+      clergy: (parsed.clergy ?? startingClergy()).map((c: Cleric) => (c.monsignor && !c.monsignorRank ? { ...c, monsignorRank: c.id === 'flanagan' ? 'prelate' : 'chaplain' } : c.id === 'nguyen' && c.kind === 'transitional-deacon' && c.ordained === 2025 ? { ...c, ordained: 2026 } : c))
+        // Priests lent by their bishops, from before agreements had an end (5f): five years from when he came.
+        .map((c) => (c.kind === 'extern' && !c.agreementUntil ? { ...c, agreementUntil: (c.id === 'okafor' ? 2024 : c.assignment.since) + 5 } : c) as Cleric),
       curia: parsed.curia ?? startingCuria(),
       seminary: parsed.seminary ?? startingSeminary(),
       parishes: parsed.parishes.map((p) =>

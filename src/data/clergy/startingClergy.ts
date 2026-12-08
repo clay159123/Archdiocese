@@ -59,7 +59,7 @@ export const STARTING_CLERGY: Cleric[] = [
   // ---- An international priest, lent by his bishop ----
   c('okafor', 'Chinedu Okafor', 'extern', 41, 28, [9, 6, 7, 7], ['English', 'Igbo', 'Latin'], look('dark', 'black', 'short', 'none', 'rect'),
     { parishId: 'st-joseph', role: 'vicar', since: 2024 }, ['devout', 'lonely'],
-    { community: 'a diocese in Nigeria', known: [], history: [{ year: 2013, text: 'Ordained a priest in Nigeria' }, { year: 2024, text: 'Lent by his bishop for five years; parochial vicar of St. Joseph the Worker' }] }),
+    { community: 'a diocese in Nigeria', agreementUntil: 2029, known: [], history: [{ year: 2013, text: 'Ordained a priest in Nigeria' }, { year: 2024, text: 'Lent by his bishop for five years; parochial vicar of St. Joseph the Worker' }] }),
 
   // ---- Retired priests ----
   c('flanagan', 'Edward Flanagan', 'diocesan', 84, 25, [7, 5, 8, 7], ['English', 'Latin'], look('fair', 'white', 'receding', 'none', 'round'),

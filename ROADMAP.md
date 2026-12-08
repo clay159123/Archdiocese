@@ -96,8 +96,11 @@ Every cleric an individual: about 14 for 5 parishes. See [clergy design](docs/de
   seminary, Stage 7).
 - **5e (done):** retirement at 75 (c. 538), promotion to Monsignor when earned (Chaplain of His Holiness, 65+) with
   Monsignor's choir dress in the vestment designer, recommending bishops (c. 377).
-- **5f:** salaries and the retired priests' fund; person-centered events (illness, death, burnout, leave,
-  laicization requests, recalls by an order or a home bishop).
+- **5f (done):** salaries (paid by the parishes; permanent deacons unpaid; modest, standard, or generous) and the
+  priests' retirement fund (funded status, contributions, the yearly Retirement Fund collection, transfers, bequests);
+  matters needing your decision: illness, death and funeral (with an In memoriam list), burnout, a leave of absence,
+  a request for laicization (c. 290-292), a friar recalled by his provincial (c. 682), a lent priest's agreement
+  ending (c. 271), with incardination after five years (c. 268 §1).
 - **5g:** the Archbishop: a character creator at the start of a new game (name, age, appearance, birthplace,
   seminary, degrees, skills, motto with the coat of arms), and choosing (or naming) the archdiocese he is over; your skills affect your own Masses and preaching, the
   chancery, and the rest; existing saves are asked to set him up once.

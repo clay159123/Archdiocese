@@ -552,3 +552,20 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 .honor-btn { font: inherit; padding: 0.25rem 0.6rem; border: 1px solid var(--accent); border-radius: 5px; background: var(--accent); color: white; cursor: pointer; }
 .honor-btn:disabled { opacity: 0.45; cursor: default; background: #fffdf8; color: inherit; border-color: var(--border); }
 .move-buttons { flex-wrap: wrap; }
+
+/* 5f: matters, pay and pensions */
+.matters h3 { margin: 0.6rem 0 0.2rem; color: #6b4a12; }
+.test-row { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; margin: 0.4rem 0; color: #7a5a20; }
+.test-row button { font: inherit; padding: 0.15rem 0.5rem; border: 1px dashed #b8892b; border-radius: 5px; background: #fffbea; cursor: pointer; }
+.pay-table { border-collapse: collapse; width: 100%; margin: 0.3rem 0 0.6rem; font-size: 0.92rem; }
+.pay-table td { padding: 0.15rem 0.3rem; border-bottom: 1px dotted var(--border); }
+.pay-table td:last-child { text-align: right; white-space: nowrap; }
+.pay-table .pay-total td { font-weight: bold; border-top: 1px solid var(--border); }
+.fund-status { margin: 0.2rem 0; }
+.fund-good strong { color: #3f7a3f; }
+.fund-mixed strong { color: #9a6b12; }
+.fund-bad strong { color: #9b3b3b; }
+.fund-meter { position: relative; display: block; height: 10px; overflow: visible; margin: 0.2rem 0 0.4rem; }
+.fund-line { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #3f7a3f; }
+.pay-list { list-style: none; padding: 0; columns: 2; column-gap: 1.5rem; }
+.pay-list li { display: flex; justify-content: space-between; gap: 0.5rem; break-inside: avoid; padding: 0.1rem 0; }

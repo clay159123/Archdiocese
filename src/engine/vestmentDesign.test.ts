@@ -354,7 +354,7 @@ describe('tips and the recommended style agree', () => {
 describe('three sets: yours, the cathedral clergy’s, and the parishes’', () => {
   it('keeps your own set apart from the cathedral’s', async () => {
     const { designFor } = await import('./vestmentDesign');
-    let s = createStartingState();
+    let s = createStartingState(1);
     s = gameReducer(s, { type: 'SET_DESIGN', order: 'archbishop', color: 'violet', tier: 'standard', key: 'fabric', value: 'brocade', scope: 'mine' });
     // Yours, in every color of that set
     expect(designFor(s.designs, 'archbishop', 'green', 'standard').fabric).toBe('brocade');
@@ -370,7 +370,7 @@ describe('three sets: yours, the cathedral clergy’s, and the parishes’', () 
 
   it('gives the parishes one design, with single colors changed', async () => {
     const { parishDesignFor } = await import('./vestmentDesign');
-    let s = createStartingState();
+    let s = createStartingState(1);
     s = gameReducer(s, { type: 'SET_PARISH_DESIGN', key: 'chasubleCut', value: 'roman' });
     s = gameReducer(s, { type: 'SET_PARISH_DESIGN', color: 'violet', key: 'chasubleCut', value: 'gothic' });
     expect(parishDesignFor(s.designs, 'green').chasubleCut).toBe('roman');
@@ -381,7 +381,7 @@ describe('three sets: yours, the cathedral clergy’s, and the parishes’', () 
 
   it('shows the real men at the cathedral', async () => {
     const { cathedralPriest, cathedralDeacon } = await import('./clergy');
-    const s = createStartingState();
+    const s = createStartingState(1);
     expect(cathedralPriest(s)!.id).toBe('doyle');
     expect(['schneider', 'nguyen']).toContain(cathedralDeacon(s)!.id);
   });

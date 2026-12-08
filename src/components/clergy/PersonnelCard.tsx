@@ -16,6 +16,8 @@ import { bishopChecks, monsignorChecks } from '../../engine/honors';
 import { isPriest } from '../../engine/clergy';
 import { shortDate } from '../../engine/time';
 import type { PersonRef } from './people';
+import { MatterCard } from './MattersPanel';
+import { drawsPension, payOf, PENSION, salaryOf } from '../../engine/clergyLife';
 
 // A personnel card: everything about one person, and his look, which you may change.
 
@@ -115,7 +117,7 @@ function ClericCard({ c, state, dispatch }: { c: Cleric; state: GameState; dispa
         editing={editing}
         lines={[
           <span title={c.status === 'active' ? ROLE_INFO[c.assignment.role].text : undefined} className={c.status === 'active' ? 'role-name' : undefined}>
-            {roleLabel(c, state.parishes)}{c.assignment.since ? ` since ${c.assignment.since}` : ''}
+            {roleLabel(c, state.parishes)}{c.assignment.since && c.status !== 'leave' ? ` since ${c.assignment.since}` : ''}
           </span>,
           offices.length > 0 && <strong>{offices.map((o) => OFFICES.find((x) => x.id === o)!.label).join(', ')}</strong>,
           isPastorRole(c.assignment.role) && `Term ends July 1, ${nextTermEnd(c, state.weekStart)} (six years, renewable)`,
@@ -123,10 +125,15 @@ function ClericCard({ c, state, dispatch }: { c: Cleric; state: GameState; dispa
           <span className="muted">{kindLabel(c)}</span>,
           `Age ${ageOf(c, state)} · ${c.kind.includes('deacon') ? 'ordained a deacon' : 'ordained a priest'} ${c.ordained} (${c.ordained - c.born} years old)${c.degrees.length ? ` · ${c.degrees.join(', ')}` : ''}`,
           `Speaks ${c.languages.join(', ')}`,
+          c.leave && (c.leave.kind === 'petition' ? `The Holy See’s answer is expected about ${shortDate(c.leave.until)}` : `Expected back about ${shortDate(c.leave.until)}`),
+          c.leaving && <strong>Leaves the archdiocese {shortDate(c.leaving.week)}: {c.leaving.why}</strong>,
+          c.kind === 'extern' && !!c.agreementUntil && !c.leaving && `Serves here by agreement with his bishop until July 1, ${c.agreementUntil} (c. 271)`,
+          salaryOf(c, state) > 0 ? `Paid ${formatMoney(salaryOf(c, state))} a week${c.kind === 'religious' ? ', to his community' : ''}` : drawsPension(c) ? `Pension ${formatMoney(PENSION[payOf(state).pension])} a week, from the retirement fund` : c.kind === 'permanent-deacon' ? 'Serves without pay' : null,
           c.monsignor && `Monsignor: ${c.monsignorRank === 'prelate' ? 'a Prelate of Honor of His Holiness (red piping, as a bishop’s)' : 'a Chaplain of His Holiness (purple piping)'}`,
         ]}
       />
       {editing && <AppearanceEditor look={c.appearance} onPick={(k, v) => dispatch({ type: 'SET_CLERIC_APPEARANCE', id: c.id, key: k, value: v })} />}
+      {(state.matters ?? []).filter((m) => m.clericId === c.id).map((m) => <MatterCard key={m.id} m={m} state={state} dispatch={dispatch} />)}
       <div className="clergy-columns">
         <div className="step-panel">
           <h4>Gifts</h4>

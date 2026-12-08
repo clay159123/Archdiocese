@@ -15,7 +15,7 @@ const parish = (s: GameState, id: string) => s.parishes.find((p) => p.id === id)
 
 describe('assignments', () => {
   it('lets only priests be pastors or vicars, and deacons serve as deacons (c. 521, 546)', () => {
-    const s = createStartingState();
+    const s = createStartingState(1);
     expect(canHold(who(s, 'schneider'), 'pastor')).toMatch(/Only a priest/);
     expect(canHold(who(s, 'schneider'), 'deacon')).toBeNull();
     expect(canHold(who(s, 'reyes'), 'deacon')).not.toBeNull();
@@ -25,7 +25,7 @@ describe('assignments', () => {
   });
 
   it('a pastor’s gifts, language, and helpers shape his parish; a parish without one suffers', () => {
-    const s = createStartingState();
+    const s = createStartingState(1);
     const olg = parish(s, 'ol-guadalupe');
     const withReyes = parishEffect(s, olg).attendance;
     // Swap in a pastor who does not speak Spanish
@@ -40,14 +40,14 @@ describe('assignments', () => {
   });
 
   it('an emergency move takes effect at once and costs morale', () => {
-    const s = createStartingState();
+    const s = createStartingState(1);
     const t = act(s, { type: 'PERSONNEL', op: 'now', clericId: 'tran', parishId: 'st-therese', role: 'vicar' });
     expect(who(t, 'tran').assignment.parishId).toBe('st-therese');
     expect(who(t, 'tran').morale).toBe(who(s, 'tran').morale - 10);
   });
 
   it('the board proposes in March; the accepted moves take effect July 1', () => {
-    let s = createStartingState();
+    let s = createStartingState(1); // a fixed seed: no one dies or is recalled meanwhile
     s = weeksTo(s, dn(2027, 2, 8));
     expect(s.personnel?.year).toBe(2027);
     // Vicars of three years or more are proposed for new postings
@@ -64,14 +64,14 @@ describe('assignments', () => {
   });
 
   it('a new pastor’s predecessor steps down to live in residence', () => {
-    const s = act(createStartingState(), { type: 'PERSONNEL', op: 'now', clericId: 'okafor', parishId: 'st-therese', role: 'pastor' });
+    const s = act(createStartingState(1), { type: 'PERSONNEL', op: 'now', clericId: 'okafor', parishId: 'st-therese', role: 'pastor' });
     expect(who(s, 'okafor').assignment.role).toBe('pastor');
     expect(who(s, 'omalley').assignment.role).toBe('residence');
     expect(pastorOf(s, 'st-therese')!.id).toBe('okafor');
   });
 
   it('fills a parish left without a pastor', () => {
-    const s = act(createStartingState(), { type: 'PERSONNEL', op: 'now', clericId: 'omalley', parishId: 'st-brigid', role: 'residence' });
+    const s = act(createStartingState(1), { type: 'PERSONNEL', op: 'now', clericId: 'omalley', parishId: 'st-brigid', role: 'residence' });
     const fill = boardProposals(s).find((m) => m.parishId === 'st-therese' && m.role === 'pastor');
     expect(fill).toBeTruthy();
   });
@@ -80,7 +80,7 @@ describe('assignments', () => {
 describe('pastors’ terms', () => {
   it('a term that ended this July 1 shows as renewed to six years on', async () => {
     const { nextTermEnd } = await import('./assignments');
-    const s = createStartingState();
+    const s = createStartingState(1);
     const reyes = who(s, 'reyes'); // pastor since 2020: his first term ends July 1, 2026
     expect(nextTermEnd(reyes, dn(2026, 2, 1))).toBe(2026);
     expect(nextTermEnd(reyes, dn(2026, 7, 5))).toBe(2032);

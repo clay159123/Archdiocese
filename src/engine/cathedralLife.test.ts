@@ -8,7 +8,7 @@ const act = (s: GameState, a: GameAction) => gameReducer(s, a);
 const life = (s: GameState, key: 'upkeep' | 'visitors' | 'music' | 'hours' | 'shop', value: string) => act(s, { type: 'SET_CATHEDRAL_LIFE', key, value });
 /** A dedicated cathedral, with no events interrupting. */
 function dedicated(sets: [string, string][] = []): GameState {
-  let s = createStartingState();
+  let s = createStartingState(1);
   for (const [k, v] of sets) s = act(s, { type: 'SET_CATHEDRAL', key: k as never, value: v });
   for (let i = 0; i < 30 && s.cathedral.stage !== 'dedicated'; i++) {
     s = { ...s, cathedral: { ...s.cathedral, decision: undefined } };
@@ -23,7 +23,7 @@ const weeks = (s: GameState, n: number) => {
 
 describe('the life of the cathedral', () => {
   it('starts at its dedication, and cannot be run before', () => {
-    expect(life(createStartingState(), 'music', 'professional').cathedral.life).toBeUndefined();
+    expect(life(createStartingState(1), 'music', 'professional').cathedral.life).toBeUndefined();
     const s = dedicated();
     expect(s.cathedral.stage).toBe('dedicated');
     expect(s.cathedral.life!.condition).toBe(100);

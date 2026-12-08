@@ -118,6 +118,13 @@ and it will be fixed and cited.
   of a Prelate of Honor is simplified to that of a Chaplain of His Holiness with red piping; biretta tufts by rank;
   candidates for bishop "not past 70" and Monsignors "twenty-five years a priest" are game rules, not law; the
   chance a listed priest is named a bishop (8% a year) is the game's.
+- Clergy (5f), game figures to check: salaries of $620-760 a week for priests ($32,000-40,000 a year, plus room and
+  board) and $380 for a transitional deacon; pensions of $440-620 a week; contributions of $90-260 a week per active
+  diocesan priest; the fund earns 4.5% a year and starts at about 70% funded (many US diocesan plans are underfunded);
+  the fund's liability is a rough present value, not an actuarial one. The chances of illness, burnout, death, and
+  recall, the six-month wait for a rescript (real ones often take longer), the 70% chance a home bishop extends an
+  agreement, and the $15,000 gift to his diocese are the game's. Funerals of priests are paid by the archdiocese;
+  a deacon's family usually arranges his. "Calvary Cemetery" is fictional for this archdiocese.
 - Cathedral life (4f), game figures to check: upkeep at 0.4% / 1% / 1.6% of construction cost a year; visitors
   about 1,500 + 1.2 per seat a week before multipliers (large US cathedrals report a few hundred thousand a year);
   visitor offerings $1.50 each; endowment spending at 4% a year; shop margins of $0.10-0.40 per visitor per item.

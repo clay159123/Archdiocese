@@ -18,7 +18,7 @@ const weeks = (s: GameState, n: number, decideFirst = true) => {
 
 describe('building the cathedral', () => {
   it('fixes the design while the councils consider it, and they consent to a modest one', () => {
-    let s = op(createStartingState(), 'consents');
+    let s = op(createStartingState(1), 'consents');
     expect(s.cathedral.stage).toBe('consents');
     expect(s.cathedral.budget).toBeGreaterThan(20_000_000);
     expect(act(s, { type: 'SET_CATHEDRAL', key: 'size', value: '2500' }).cathedral.design.size).toBe(s.cathedral.design.size);
@@ -27,7 +27,7 @@ describe('building the cathedral', () => {
   });
 
   it('refuses a design far beyond what the archdiocese can raise', () => {
-    let s = createStartingState();
+    let s = createStartingState(1);
     for (const [k, v] of [['style', 'gothic'], ['size', '10000'], ['ornament', 'magnificent'], ['material', 'marble'], ['glass', 'master']] as const) {
       s = act(s, { type: 'SET_CATHEDRAL', key: k, value: v });
     }
@@ -37,7 +37,7 @@ describe('building the cathedral', () => {
   });
 
   it('raises pledges in a campaign, paid into the building fund over time', () => {
-    let s = op(createStartingState(), 'test-skip');
+    let s = op(createStartingState(1), 'test-skip');
     s = op(s, 'test-skip');
     expect(s.cathedral.stage).toBe('permits');
     const potential = campaignPotential(s);
@@ -50,7 +50,7 @@ describe('building the cathedral', () => {
   });
 
   it('breaks ground only with enough in hand or pledged, and builds in phases to completion', () => {
-    let s = op(op(createStartingState(), 'test-skip'), 'test-skip');
+    let s = op(op(createStartingState(1), 'test-skip'), 'test-skip');
     s = op(s, 'test-skip'); // permits granted
     expect(s.cathedral.stage).toBe('ready');
     expect(op(s, 'ground').cathedral.stage).toBe('ready'); // nothing raised yet
@@ -63,7 +63,7 @@ describe('building the cathedral', () => {
   });
 
   it('slows when the fund runs dry, and waits for a decision', () => {
-    let s = op(op(op(op(createStartingState(), 'test-skip'), 'test-skip'), 'test-skip'), 'test-skip');
+    let s = op(op(op(op(createStartingState(1), 'test-skip'), 'test-skip'), 'test-skip'), 'test-skip');
     s = { ...s, cathedral: { ...s.cathedral, fund: { ...s.cathedral.fund, balance: 0, pledged: 0 }, nextEvent: s.weekStart + 7 * 100 } };
     // Advance without answering anything: a benefactor who turns up would refill the fund.
     for (let i = 0; i < 3; i++) {
@@ -83,7 +83,7 @@ describe('building the cathedral', () => {
   });
 
   it('needs the Holy See for a large loan, and moves treasury money only one way', () => {
-    let s = op(op(op(createStartingState(), 'test-skip'), 'test-skip'), 'test-skip');
+    let s = op(op(op(createStartingState(1), 'test-skip'), 'test-skip'), 'test-skip');
     s = op(s, 'campaign');
     s = { ...s, cathedral: { ...s.cathedral, fund: { ...s.cathedral.fund, pledged: 40_000_000 } } };
     s = op(s, 'loan', HOLY_SEE_LIMIT + 5_000_000);
@@ -99,13 +99,13 @@ describe('building the cathedral', () => {
 
 describe('dedicating the cathedral', () => {
   const built = () => {
-    let s = createStartingState();
+    let s = createStartingState(1);
     for (let i = 0; i < 4 + PHASES.length; i++) s = op(s, 'test-skip');
     return s;
   };
 
   it('lays the cornerstone with its inscription at groundbreaking', () => {
-    let s = act(createStartingState(), { type: 'SET_CATHEDRAL', key: 'inscription', value: 'nisi' });
+    let s = act(createStartingState(1), { type: 'SET_CATHEDRAL', key: 'inscription', value: 'nisi' });
     for (let i = 0; i < 4; i++) s = op(s, 'test-skip');
     expect(s.log.some((l) => /foundation stone.*Nisi Dominus/.test(l.text))).toBe(true);
   });

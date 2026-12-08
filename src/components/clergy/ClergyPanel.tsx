@@ -5,6 +5,8 @@ import Portrait from './Portrait';
 import AssignmentsPanel from './AssignmentsPanel';
 import CuriaPanel from './CuriaPanel';
 import SeminariansPanel from './SeminariansPanel';
+import MattersPanel from './MattersPanel';
+import PayPanel from './PayPanel';
 import { useOpenPerson } from './people';
 
 // The clergy of the archdiocese: a roster by role, and each man's profile.
@@ -22,7 +24,7 @@ function groups(clergy: Cleric[]): { label: string; members: Cleric[] }[] {
 
 export default function ClergyPanel({ state, dispatch, testMode = false }: { state: GameState; dispatch: Dispatch<GameAction>; testMode?: boolean }) {
   const open = useOpenPerson();
-  const [tab, setTab] = useState<'roster' | 'assignments' | 'curia' | 'seminarians'>('roster');
+  const [tab, setTab] = useState<'roster' | 'assignments' | 'curia' | 'seminarians' | 'pay'>('roster');
   const priests = state.clergy.filter((x) => isPriest(x) && x.status === 'active').length;
   const deacons = state.clergy.filter((x) => !isPriest(x) && x.status === 'active').length;
   return (
@@ -43,8 +45,10 @@ export default function ClergyPanel({ state, dispatch, testMode = false }: { sta
         <button className={tab === 'seminarians' ? 'active' : ''} onClick={() => setTab('seminarians')}>
           Seminarians{state.seminary?.applicants.length ? ' ●' : ''}
         </button>
+        <button className={tab === 'pay' ? 'active' : ''} onClick={() => setTab('pay')}>Pay and pensions</button>
       </div>
-      {tab === 'seminarians' ? <SeminariansPanel state={state} dispatch={dispatch} testMode={testMode} /> : tab === 'curia' ? <CuriaPanel state={state} dispatch={dispatch} /> : tab === 'assignments' ? <AssignmentsPanel state={state} dispatch={dispatch} /> : (
+      <MattersPanel state={state} dispatch={dispatch} testMode={testMode} />
+      {tab === 'pay' ? <PayPanel state={state} dispatch={dispatch} /> : tab === 'seminarians' ? <SeminariansPanel state={state} dispatch={dispatch} testMode={testMode} /> : tab === 'curia' ? <CuriaPanel state={state} dispatch={dispatch} /> : tab === 'assignments' ? <AssignmentsPanel state={state} dispatch={dispatch} /> : (
       <div className="clergy-roster">
         <p className="muted small">Click anyone for his personnel card.</p>
         {groups(state.clergy).map((g) => (

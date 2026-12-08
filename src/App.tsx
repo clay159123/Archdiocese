@@ -83,6 +83,11 @@ export default function App() {
         report={state.lastReport}
         onSetTreasury={testMode ? (amount) => dispatch({ type: 'TEST_SET_FUNDS', amount }) : undefined}
       />
+      {(state.matters ?? []).length > 0 && tab !== 'clergy' && (
+        <button className="cath-alert" onClick={() => setTab('clergy')}>
+          ⚑ {state.matters!.length === 1 ? 'A matter concerning one of your clergy needs' : `${state.matters!.length} matters concerning your clergy need`} your decision
+        </button>
+      )}
       {state.cathedral.decision && tab !== 'cathedral' && (
         <button className="cath-alert" onClick={() => setTab('cathedral')}>⚑ The cathedral project needs your decision</button>
       )}

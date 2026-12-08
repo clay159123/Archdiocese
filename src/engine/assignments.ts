@@ -65,6 +65,8 @@ export function parishEffect(state: GameState, parish: Parish): ParishEffect {
   const pastor = here.find((c) => isPastorRole(c.assignment.role));
   const why: string[] = [];
   if (!pastor) {
+    const away = state.clergy.find((c) => c.status === 'leave' && c.leave?.kind !== 'petition' && c.assignment.parishId === parish.id && isPastorRole(c.assignment.role));
+    if (away) return { attendance: -1.5, collection: 0.97, decay: 1.05, engagement: 0, why: [`${titleOf(away)} is on leave; neighboring priests cover his Masses until he returns.`] };
     return { attendance: -4, collection: 0.9, decay: 1.2, engagement: -0.01, why: ['No pastor: Masses are covered by visiting priests, and the parish drifts.'] };
   }
   const m = 0.6 + 0.4 * (pastor.morale / 100) * (pastor.health > 40 ? 1 : 0.6);
@@ -196,6 +198,8 @@ export function boardProposals(state: GameState): PersonnelMove[] {
   // 1. Every parish needs a pastor: the best available vicar or priest in residence.
   for (const p of state.parishes) {
     if (pastorOf(state, p.id)) continue;
+    // A pastor on leave is still the pastor.
+    if (state.clergy.some((c) => c.status === 'leave' && c.leave?.kind !== 'petition' && c.assignment.parishId === p.id && isPastorRole(c.assignment.role))) continue;
     const pick = priests
       .filter((c) => !used(c.id) && !isPastorRole(c.assignment.role))
       .sort((a, b) => pastorFit(b, p) - pastorFit(a, p))[0];

@@ -11,11 +11,14 @@ import { advancePersonnel, parishEffect } from './assignments';
 import { curiaSalaries, expenseFactor, overheadFactor, tribunalEngagement } from './curia';
 import { advanceHonors } from './honors';
 import { advanceSeminary, seminaryCosts } from './seminary';
+import { advanceClergyLife } from './clergyLife';
 
 // Tuning constants. The treasury is the consolidated finances of the archdiocese and its parishes.
 export const WEEKS_PER_MONTH = 4.33;
 const GIVING_PER_ATTENDING_FAMILY = 30; // dollars per week
 const CHANCERY_OVERHEAD_PER_WEEK = 4_600;
+// Parish running costs, less the clergy's pay, which is counted on its own (5f).
+const PARISH_BASE_PER_MONTH = 6_000;
 const FAITH_BASELINE = 45; // faith drifts toward this without effort
 const ENGAGEMENT_BASELINE = 40;
 const DRIFT_PER_WEEK = 0.007;
@@ -25,7 +28,7 @@ export function weeklyCollection(p: Parish): number {
 }
 
 export function weeklyOperatingCost(p: Parish): number {
-  return Math.round((15_000 + p.families * 20 + (100 - p.condition) * 120) / WEEKS_PER_MONTH);
+  return Math.round((PARISH_BASE_PER_MONTH + p.families * 20 + (100 - p.condition) * 120) / WEEKS_PER_MONTH);
 }
 
 function targetAttendance(p: Parish, faith: number, engagement: number): number {
@@ -46,7 +49,7 @@ function collectionMultiplier(weekStart: number): number {
 }
 
 /** Plays out the current week and starts the next one. */
-export function advanceWeek(state: GameState): { state: GameState; income: number; expenses: number } {
+export function advanceWeek(state: GameState): { state: GameState; income: number; expenses: number; clergy: number } {
   let seed = state.rngSeed;
   const roll = (min: number, max: number): number => {
     const [v, next] = randomRange(seed, min, max);
@@ -107,6 +110,10 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
   next = advancePersonnel(next);
   next = advanceSeminary(next);
   next = advanceHonors(next);
+  const clergyLife = advanceClergyLife(next);
+  next = clergyLife.state;
+  next = { ...next, resources: { ...next.resources, treasury: next.resources.treasury - clergyLife.cost } };
+  expenses += clergyLife.cost;
   const life = advanceLife(next);
   next = life.state;
   income += life.income;
@@ -118,7 +125,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
     next,
     `${sunday.title}.` + (notable.length ? ` This week: ${notable.map((d) => d.title).join('; ')}.` : ''),
   );
-  return { state: next, income, expenses };
+  return { state: next, income, expenses, clergy: clergyLife.cost };
 }
 
 const MAX_WEEKS: Record<AdvanceMode, number> = { week: 1, month: 4, feast: 26 };
@@ -126,14 +133,17 @@ const MAX_WEEKS: Record<AdvanceMode, number> = { week: 1, month: 4, feast: 26 };
 /** Advances one or more weeks. Multi-week skips stop at the first week with a major celebration. */
 export function advance(state: GameState, mode: AdvanceMode): GameState {
   let s = state;
-  const report: WeekReport = { weeks: 0, income: 0, expenses: 0 };
+  const report: WeekReport = { weeks: 0, income: 0, expenses: 0, clergy: 0 };
   for (let i = 0; i < MAX_WEEKS[mode]; i++) {
     const r = advanceWeek(s);
     s = r.state;
     report.weeks++;
     report.income += r.income;
     report.expenses += r.expenses;
-    if (mode !== 'week' && weekHasNotableDay(s.weekStart)) break;
+    report.clergy! += r.clergy;
+    // A skip also stops when something about one of the clergy needs your decision.
+    const fresh = (s.matters ?? []).some((m) => m.week === s.weekStart);
+    if (mode !== 'week' && (weekHasNotableDay(s.weekStart) || fresh)) break;
   }
   return { ...s, lastReport: report };
 }

@@ -32,7 +32,8 @@ describe('weekly turns', () => {
       expect(s.lastReport?.weeks).toBe(weeks);
       // Every week skipped over had no major celebration; the stopping week has one (or the cap was hit).
       for (let w = 1; w < weeks; w++) expect(weekHasNotableDay(before + 7 * w)).toBe(false);
-      expect(weekHasNotableDay(s.weekStart) || weeks === 26).toBe(true);
+      const matter = (s.matters ?? []).some((m) => m.week === s.weekStart);
+      expect(weekHasNotableDay(s.weekStart) || matter || weeks === 26).toBe(true);
     }
   });
 
@@ -67,6 +68,6 @@ describe('test mode treasury', () => {
     expect(parseMoney('1.5b')).toBe(1_500_000_000);
     expect(parseMoney('-2m')).toBe(-2_000_000);
     expect(parseMoney('lots')).toBeNull();
-    expect(gameReducer(createStartingState(), { type: 'TEST_SET_FUNDS', amount: 42_000_000 }).resources.treasury).toBe(42_000_000);
+    expect(gameReducer(createStartingState(1), { type: 'TEST_SET_FUNDS', amount: 42_000_000 }).resources.treasury).toBe(42_000_000);
   });
 });

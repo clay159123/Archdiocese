@@ -15,6 +15,7 @@ import { appoint } from './curia';
 import { acceptApplicant, ordainNow, refuseApplicant, setOrdination, setSeminarianAppearance } from './seminary';
 import { decideRetirement, petitionMonsignor, toggleBishopList } from './honors';
 import { setCathedral } from './cathedral';
+import { announceCollection, decideMatter, setPay, testMatter, transferToPensions } from './clergyLife';
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
@@ -93,6 +94,14 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         case 'ordain-now': return ordainNow(state);
         default: return state;
       }
+    case 'MATTER':
+      return decideMatter(state, action.id, action.choice);
+    case 'TEST_MATTER':
+      return testMatter(state, action.kind, action.id);
+    case 'SET_PAY':
+      return setPay(state, action.key, action.value);
+    case 'PENSION_FUND':
+      return action.op === 'collection' ? announceCollection(state) : transferToPensions(state, action.amount ?? 0);
     case 'RETIREMENT':
       return decideRetirement(state, action.id, action.choice);
     case 'PETITION_MONSIGNOR':

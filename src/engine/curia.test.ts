@@ -5,7 +5,7 @@ import { candidates, curiaSalaries, decisionsPerWeek, eligible, expenseFactor, h
 import { parishEffect } from './assignments';
 
 describe('the curia', () => {
-  const s = createStartingState();
+  const s = createStartingState(1);
 
   it('holds to the canons on who may hold each office', () => {
     expect(eligible(s, 'judicialVicar', 'whitaker')).toBeNull(); // JCL, 58
