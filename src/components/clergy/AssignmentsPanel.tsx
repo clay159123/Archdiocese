@@ -1,11 +1,11 @@
 import { useState, type Dispatch } from 'react';
 import type { ClericRole, GameAction, GameState } from '../../types';
-import { canHold, isPastorRole, moveProblems, nextPersonnelDate, parishEffect, pastorFit, PARISH_LANGUAGE, roleAt, termEndIn } from '../../engine/assignments';
+import { canHold, isPastorRole, moveProblems, nextPersonnelDate, parishEffect, pastorFit, PARISH_LANGUAGE, roleAt, nextTermEnd } from '../../engine/assignments';
 import { isPriest, titleOf } from '../../engine/clergy';
-import { toYMD } from '../../engine/calendar/dates';
 import { shortDate } from '../../engine/time';
 import Portrait from './Portrait';
 import { ROLE_INFO } from '../../data/clergy/roles';
+import { useOpenPerson } from './people';
 
 /** A role's name, with what it means on hover. */
 function Role({ role }: { role: ClericRole }) {
@@ -15,7 +15,7 @@ function Role({ role }: { role: ClericRole }) {
 const ROLE_NAME: Record<ClericRole, string> = { pastor: 'Pastor', rector: 'Rector', vicar: 'Parochial vicar', deacon: 'Deacon', residence: 'In residence', none: 'No assignment' };
 
 export default function AssignmentsPanel({ state, dispatch }: { state: GameState; dispatch: Dispatch<GameAction> }) {
-  const year = toYMD(state.weekStart).year;
+  const open = useOpenPerson();
   const next = nextPersonnelDate(state);
   const cycle = state.personnel && !state.personnel.done ? state.personnel : undefined;
   const accepted = cycle?.moves.filter((m) => m.status === 'accepted') ?? [];
@@ -50,7 +50,7 @@ export default function AssignmentsPanel({ state, dispatch }: { state: GameState
             {cycle.moves.map((m) => (
               <li key={m.id} className={`move move-${m.status}`}>
                 <div>
-                  <strong>{name(m.clericId)}</strong> → <Role role={m.role} />{m.parishId ? ` of ${parishName(m.parishId)}` : ''}
+                  <button className="person-link" onClick={() => open({ kind: 'cleric', id: m.clericId })}>{name(m.clericId)}</button> → <Role role={m.role} />{m.parishId ? ` of ${parishName(m.parishId)}` : ''}
                   <div className="muted small">{m.source === 'board' ? 'The Personnel Board: ' : ''}{m.reason}</div>
                 </div>
                 <div className="move-buttons">
@@ -87,19 +87,19 @@ export default function AssignmentsPanel({ state, dispatch }: { state: GameState
               {here.length === 0 && <p className="cath-problem">No clergy assigned.</p>}
               {[...here].sort((a, b) => Number(isPastorRole(b.assignment.role)) - Number(isPastorRole(a.assignment.role))).map((c) => (
                 <div key={c.id} className="assign-row">
-                  <Portrait c={c} size={30} />
+                  <button className="person-portrait" onClick={() => open({ kind: 'cleric', id: c.id })}><Portrait c={c} size={30} /></button>
                   <span>
-                    <strong>{titleOf(c)}</strong> <span className="muted small"><Role role={c.assignment.role} /> since {c.assignment.since}</span>
+                    <button className="person-link" onClick={() => open({ kind: 'cleric', id: c.id })}>{titleOf(c)}</button> <span className="muted small"><Role role={c.assignment.role} /> since {c.assignment.since}</span>
                     {isPastorRole(c.assignment.role) && (
-                      <span className="muted small"> · fit {pastorFit(c, p)} · term ends {termEndIn(c, year)}</span>
+                      <span className="muted small"> · fit {pastorFit(c, p)} · term ends {nextTermEnd(c, state.weekStart)}</span>
                     )}
                   </span>
                 </div>
               ))}
               {retired.map((c) => (
                 <div key={c.id} className="assign-row muted">
-                  <Portrait c={c} size={30} />
-                  <span>{titleOf(c)} <span className="small">retired, lives here</span></span>
+                  <button className="person-portrait" onClick={() => open({ kind: 'cleric', id: c.id })}><Portrait c={c} size={30} /></button>
+                  <span><button className="person-link" onClick={() => open({ kind: 'cleric', id: c.id })}>{titleOf(c)}</button> <span className="small">retired, lives here</span></span>
                 </div>
               ))}
               <div className="assign-effect small">

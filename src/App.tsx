@@ -13,6 +13,8 @@ import CoatOfArmsPanel from './components/CoatOfArmsPanel';
 import { syncCalendar } from './engine/cathedralProject';
 import ClergyPanel from './components/clergy/ClergyPanel';
 import NewGameDialog from './components/NewGameDialog';
+import PersonnelCard from './components/clergy/PersonnelCard';
+import { OpenPerson, type PersonRef } from './components/clergy/people';
 import CathedralPanel from './components/cathedral/CathedralPanel';
 
 /** Test mode is a setting of this browser, not part of the saved game. */
@@ -22,6 +24,8 @@ export default function App() {
   const [state, dispatch] = useReducer(gameReducer, undefined, () => loadGame() ?? createStartingState());
   const [notice, setNotice] = useState<string | null>(null);
   const [newGame, setNewGame] = useState(false);
+  // A personnel card open over the game.
+  const [person, setPerson] = useState<PersonRef | null>(null);
   // The calendar follows the game: the anniversary of the new cathedral's dedication, once there is one.
   syncCalendar(state);
   const [testMode, setTestMode] = useState(() => localStorage.getItem(TEST_MODE_KEY) === '1');
@@ -39,7 +43,9 @@ export default function App() {
   };
 
   return (
+    <OpenPerson.Provider value={setPerson}>
     <div className="app">
+      {person && <PersonnelCard person={person} state={state} dispatch={dispatch} onClose={() => setPerson(null)} />}
       <Header
         state={state}
         onSave={() => {
@@ -127,5 +133,6 @@ export default function App() {
         </section>
       </main>
     </div>
+    </OpenPerson.Provider>
   );
 }

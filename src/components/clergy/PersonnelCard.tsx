@@ -1,0 +1,244 @@
+import { useEffect, useState, type Dispatch } from 'react';
+import type { Applicant, AppearanceKey, Cleric, GameAction, GameState, Seminarian } from '../../types';
+import { ageOf, kindLabel, roleLabel, titleOf } from '../../engine/clergy';
+import { traitById } from '../../data/clergy/traits';
+import { APPEARANCE } from '../../data/vestments/options';
+import { OFFICES, LAY_CANDIDATES, type CuriaOffice } from '../../data/clergy/curia';
+import { ROLE_INFO } from '../../data/clergy/roles';
+import { DIACONATE_AFTER, FORMATION_YEARS, SEMINARIES } from '../../data/clergy/seminary';
+import { officesOf } from '../../engine/curia';
+import { isPastorRole, nextTermEnd } from '../../engine/assignments';
+import { toYMD } from '../../engine/calendar/dates';
+import { formatMoney } from '../../engine/log';
+import Portrait from './Portrait';
+import ZoomFrame from '../ZoomFrame';
+import type { PersonRef } from './people';
+
+// A personnel card: everything about one person, and his look, which you may change.
+
+const SKILLS: { key: keyof Cleric['skills']; label: string }[] = [
+  { key: 'preaching', label: 'Preaching' },
+  { key: 'pastoral', label: 'Pastoral care' },
+  { key: 'administration', label: 'Administration' },
+  { key: 'liturgy', label: 'Liturgy and music' },
+];
+
+export function Bar({ label, value, max = 10 }: { label: string; value: number; max?: number }) {
+  const pct = (100 * value) / max;
+  return (
+    <div className="cath-meter">
+      <span>{label}</span>
+      <span className="pips-track"><span className="pips-fill" style={{ width: `${pct}%`, background: max === 100 && value < 40 ? '#b05a3a' : undefined }} /></span>
+      <span>{Math.round(value)}</span>
+    </div>
+  );
+}
+
+/** A seminarian or applicant, drawn with a portrait. */
+export const asCleric = (a: Applicant): Cleric => ({
+  id: a.id, name: a.name, kind: 'diocesan', status: 'active', born: a.born, ordained: 0, skills: a.skills, languages: a.languages,
+  degrees: [], health: 90, morale: 80, traits: a.traits, known: a.traits, appearance: a.appearance, assignment: { role: 'none', since: 0 }, history: [],
+});
+
+const STAGE = (y: number) => (y <= 1 ? 'propaedeutic stage' : y <= 3 ? 'discipleship (philosophy)' : 'configuration (theology)');
+
+function AppearanceEditor({ look, onPick }: { look: Cleric['appearance']; onPick: (k: AppearanceKey, v: string) => void }) {
+  return (
+    <div className="clergy-appearance">
+      {(Object.keys(APPEARANCE) as AppearanceKey[]).map((k) => (
+        <div key={k} className="shop-slot">
+          <div className="small"><strong>{APPEARANCE[k].label}</strong></div>
+          <div className="shop-slot-options">
+            {APPEARANCE[k].options.map((o) => (
+              <button key={o.id} className={look[k] === o.id ? 'active' : ''} onClick={() => onPick(k, o.id)}>
+                {o.swatch && <span className="swatch" style={{ background: o.swatch }} />} {o.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Head({ portrait, title, lines, onEdit, editing }: { portrait: Cleric | null; title: string; lines: (string | JSX.Element | false | null | undefined)[]; onEdit?: () => void; editing?: boolean }) {
+  return (
+    <div className="clergy-profile-head">
+      <div className="clergy-portrait">
+        {portrait ? (
+          <ZoomFrame key={portrait.id}>
+            <Portrait c={portrait} size={180} />
+          </ZoomFrame>
+        ) : (
+          <div className="avatar avatar-large">{title.replace(/^Sr\. /, '').split(' ').map((w) => w[0]).slice(0, 2).join('')}</div>
+        )}
+        {onEdit && <button className="small" onClick={onEdit}>{editing ? 'Done' : 'Edit appearance'}</button>}
+      </div>
+      <div>
+        <h3>{title}</h3>
+        {lines.filter(Boolean).map((l, i) => <div key={i} className={i === 0 ? '' : 'small'}>{l}</div>)}
+      </div>
+    </div>
+  );
+}
+
+function Traits({ traits, known }: { traits: string[]; known: string[] }) {
+  const hidden = traits.length - known.length;
+  return (
+    <div className="step-panel">
+      <h4>What you know of him</h4>
+      {known.length === 0 && <p className="muted small">Nothing yet beyond his record.</p>}
+      <ul className="clergy-traits">
+        {known.map((t) => {
+          const tr = traitById(t);
+          return tr ? <li key={t} className={`trait-${tr.tone}`}><strong>{tr.label}.</strong> {tr.description}</li> : null;
+        })}
+      </ul>
+      {hidden > 0 && <p className="muted small">There is more to learn about him; it will show itself in time.</p>}
+    </div>
+  );
+}
+
+function ClericCard({ c, state, dispatch }: { c: Cleric; state: GameState; dispatch: Dispatch<GameAction> }) {
+  const [editing, setEditing] = useState(false);
+  const offices = officesOf(state, c.id);
+  const moves = state.personnel && !state.personnel.done ? state.personnel.moves.filter((m) => m.clericId === c.id && m.status !== 'declined') : [];
+  return (
+    <>
+      <Head
+        portrait={c}
+        title={titleOf(c)}
+        onEdit={() => setEditing(!editing)}
+        editing={editing}
+        lines={[
+          <span title={c.status === 'active' ? ROLE_INFO[c.assignment.role].text : undefined} className={c.status === 'active' ? 'role-name' : undefined}>
+            {roleLabel(c, state.parishes)}{c.assignment.since ? ` since ${c.assignment.since}` : ''}
+          </span>,
+          offices.length > 0 && <strong>{offices.map((o) => OFFICES.find((x) => x.id === o)!.label).join(', ')}</strong>,
+          isPastorRole(c.assignment.role) && `Term ends July 1, ${nextTermEnd(c, state.weekStart)} (six years, renewable)`,
+          ...moves.map((m) => `${m.status === 'accepted' ? 'Moving' : 'Proposed'} on July 1: ${ROLE_INFO[m.role].name.toLowerCase()} of ${state.parishes.find((p) => p.id === m.parishId)?.name}`),
+          <span className="muted">{kindLabel(c)}</span>,
+          `Age ${ageOf(c, state)} · ${c.kind.includes('deacon') ? 'ordained a deacon' : 'ordained a priest'} ${c.ordained} (${c.ordained - c.born} years old)${c.degrees.length ? ` · ${c.degrees.join(', ')}` : ''}`,
+          `Speaks ${c.languages.join(', ')}`,
+          c.monsignor && `Monsignor: ${c.monsignorRank === 'prelate' ? 'a Prelate of Honor of His Holiness (red piping, as a bishop’s)' : 'a Chaplain of His Holiness (purple piping)'}`,
+        ]}
+      />
+      {editing && <AppearanceEditor look={c.appearance} onPick={(k, v) => dispatch({ type: 'SET_CLERIC_APPEARANCE', id: c.id, key: k, value: v })} />}
+      <div className="clergy-columns">
+        <div className="step-panel">
+          <h4>Gifts</h4>
+          {SKILLS.map((s) => <Bar key={s.key} label={s.label} value={c.skills[s.key]} />)}
+        </div>
+        <div className="step-panel">
+          <h4>Health and spirits</h4>
+          <Bar label="Health" value={c.health} max={100} />
+          <Bar label="Morale" value={c.morale} max={100} />
+        </div>
+      </div>
+      <Traits traits={c.traits} known={c.known} />
+      <div className="step-panel">
+        <h4>His record</h4>
+        <ul className="clergy-history">
+          <li><span>{c.born}</span> Born</li>
+          {c.history.map((h, i) => <li key={i}><span>{h.year}</span> {h.text}</li>)}
+        </ul>
+      </div>
+    </>
+  );
+}
+
+function SeminarianCard({ m, state, dispatch, applicant }: { m: Seminarian | Applicant; state: GameState; dispatch: Dispatch<GameAction>; applicant: boolean }) {
+  const [editing, setEditing] = useState(false);
+  const d = toYMD(state.weekStart);
+  const s = 'year' in m ? m : null;
+  const info = s ? SEMINARIES.find((x) => x.id === s.seminary) : undefined;
+  const deaconYear = s ? d.year + Math.max(0, DIACONATE_AFTER - s.year) + (d.month >= 7 ? 1 : 0) : 0;
+  return (
+    <>
+      <Head
+        portrait={asCleric(m)}
+        title={m.name}
+        onEdit={() => setEditing(!editing)}
+        editing={editing}
+        lines={[
+          applicant ? 'Applicant for the priesthood' : `Seminarian, year ${s!.year} of ${FORMATION_YEARS}: ${STAGE(s!.year)}`,
+          info && `${info.name} · ${formatMoney(info.cost)} a week`,
+          `Of ${m.from} · age ${d.year - m.born}`,
+          `Speaks ${m.languages.join(', ')}`,
+          s && `Deacon in June ${deaconYear}, a priest in June ${deaconYear + 1}, God willing.`,
+        ]}
+      />
+      {editing && <AppearanceEditor look={m.appearance} onPick={(k, v) => dispatch({ type: 'SET_SEMINARIAN_APPEARANCE', id: m.id, key: k, value: v })} />}
+      <div className="step-panel">
+        <h4>Gifts, as his formators see them</h4>
+        {SKILLS.map((k) => <Bar key={k.key} label={k.label} value={m.skills[k.key]} />)}
+      </div>
+      <Traits traits={m.traits} known={m.traits} />
+      {s && (
+        <div className="step-panel">
+          <h4>His formation</h4>
+          <div className="pips-track"><span className="pips-fill" style={{ width: `${(100 * s.year) / FORMATION_YEARS}%` }} /></div>
+          <p className="small muted">
+            Propaedeutic year, then philosophy (discipleship), then theology (configuration). Candidacy after the third year (c. 1034),
+            lector and acolyte after the fourth (c. 1035), the diaconate at the end of the sixth (at 23 or older), the priesthood a year
+            later (at 25 or older; c. 1031).
+          </p>
+        </div>
+      )}
+    </>
+  );
+}
+
+function LayCard({ id, state }: { id: string; state: GameState }) {
+  const p = LAY_CANDIDATES.find((x) => x.id === id);
+  if (!p) return null;
+  const offices = (Object.keys(state.curia ?? {}) as CuriaOffice[]).filter((k) => state.curia?.[k] === id);
+  return (
+    <>
+      <Head
+        portrait={null}
+        title={`${p.name}, ${p.credentials}`}
+        lines={[offices.length ? `${offices.map((o) => OFFICES.find((x) => x.id === o)!.label).join(', ')}` : 'Not in office', p.about, `${formatMoney(p.salary)} a week when employed`]}
+      />
+      <div className="step-panel">
+        <h4>Gifts</h4>
+        <Bar label="Administration" value={p.administration} />
+        <Bar label="Finance" value={p.finance} />
+      </div>
+    </>
+  );
+}
+
+/** The card, in a window over the game. */
+export default function PersonnelCard({ person, state, dispatch, onClose }: { person: PersonRef; state: GameState; dispatch: Dispatch<GameAction>; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  let body: JSX.Element | null = null;
+  if (person.kind === 'cleric') {
+    const c = state.clergy.find((x) => x.id === person.id);
+    body = c ? <ClericCard c={c} state={state} dispatch={dispatch} /> : null;
+  } else if (person.kind === 'seminarian' || person.kind === 'applicant') {
+    const list = person.kind === 'seminarian' ? state.seminary?.seminarians : state.seminary?.applicants;
+    const m = list?.find((x) => x.id === person.id);
+    // An applicant accepted, or a seminarian ordained, while the card is open: show him where he is now.
+    const c = !m ? state.clergy.find((x) => x.id === person.id) : undefined;
+    const s = !m ? state.seminary?.seminarians.find((x) => x.id === person.id) : undefined;
+    body = m ? <SeminarianCard m={m} state={state} dispatch={dispatch} applicant={person.kind === 'applicant'} />
+      : c ? <ClericCard c={c} state={state} dispatch={dispatch} />
+      : s ? <SeminarianCard m={s} state={state} dispatch={dispatch} applicant={false} /> : null;
+  } else {
+    body = <LayCard id={person.id} state={state} />;
+  }
+  return (
+    <div className="zoom-overlay" role="dialog" aria-modal="true" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="personnel-card">
+        <button className="zoom-close" onClick={onClose} aria-label="Close">✕</button>
+        <div className="personnel-label">Personnel card</div>
+        <div className="clergy-profile">{body ?? <p className="muted">No longer on the rolls.</p>}</div>
+      </div>
+    </div>
+  );
+}

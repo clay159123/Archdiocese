@@ -1,9 +1,11 @@
 import type { Cleric, Parish } from '../types';
 import { titleOf } from '../engine/clergy';
+import { useOpenPerson } from './clergy/people';
 import { weeklyCollection } from '../engine/simulation';
 import { formatMoney } from '../engine/log';
 
 export default function ParishList({ parishes, clergy = [] }: { parishes: Parish[]; clergy?: Cleric[] }) {
+  const open = useOpenPerson();
   return (
     <div className="parish-list">
       {parishes.map((p) => (
@@ -13,7 +15,7 @@ export default function ParishList({ parishes, clergy = [] }: { parishes: Parish
             const pastor = clergy.find((c) => c.status === 'active' && c.assignment.parishId === p.id && (c.assignment.role === 'pastor' || c.assignment.role === 'rector'));
             return (
               <div className="small muted">
-                {pastor ? `${pastor.assignment.role === 'rector' ? 'Rector' : 'Pastor'}: ${titleOf(pastor)}` : 'No pastor assigned'}
+                {pastor ? <>{pastor.assignment.role === 'rector' ? 'Rector' : 'Pastor'}: <button className="person-link" onClick={() => open({ kind: 'cleric', id: pastor.id })}>{titleOf(pastor)}</button></> : 'No pastor assigned'}
               </div>
             );
           })()}

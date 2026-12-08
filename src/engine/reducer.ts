@@ -12,7 +12,7 @@ import { setClericAppearance } from './clergy';
 import { clearMine, setParishDesign } from './vestmentDesign';
 import { cancelMove, decideMove, planMove, reassignNow } from './assignments';
 import { appoint } from './curia';
-import { acceptApplicant, ordainNow, refuseApplicant, setOrdination } from './seminary';
+import { acceptApplicant, ordainNow, refuseApplicant, setOrdination, setSeminarianAppearance } from './seminary';
 import { setCathedral } from './cathedral';
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
@@ -67,6 +67,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return setShopDesign(state, action.item, action.key, action.value);
     case 'SET_CATHEDRAL_LIFE':
       return action.key === 'shop' ? toggleShop(state, action.value) : setLife(state, action.key, action.value);
+    case 'SET_SEMINARIAN_APPEARANCE':
+      return setSeminarianAppearance(state, action.id, action.key, action.value);
     case 'SET_CLERIC_APPEARANCE':
       return setClericAppearance(state, action.id, action.key, action.value);
     case 'PERSONNEL':

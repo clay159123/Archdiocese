@@ -114,6 +114,14 @@ export function termEndIn(c: Cleric, year: number): number | null {
   return c.assignment.since + TERM_YEARS * Math.max(1, Math.ceil(served / TERM_YEARS) || 1);
 }
 
+/** When a pastor's term next ends, as seen on a given week: once July 1 of the year it ended has passed, it was renewed. */
+export function nextTermEnd(c: Cleric, weekStart: number): number | null {
+  const { year, month } = toYMD(weekStart);
+  const end = termEndIn(c, year);
+  if (end === null) return null;
+  return end === year && month >= 6 ? end + TERM_YEARS : end;
+}
+
 /** Moves one man now. Returns the new state. */
 function move(state: GameState, id: string, parishId: string | undefined, role: ClericRole, year: number, note?: string): GameState {
   return {

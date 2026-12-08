@@ -526,3 +526,14 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 .sem-info .pips-track { display: block; max-width: 16rem; }
 .seminarians select, .seminarians button { font: inherit; padding: 0.25rem 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: #fffdf8; }
 .seminarians .primary { background: var(--accent); color: white; border-color: var(--accent); font-weight: bold; }
+
+.person-link { font: inherit; font-weight: bold; color: inherit; background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline dotted #b8a888; text-underline-offset: 2px; text-align: left; }
+.person-link:hover { color: var(--accent); }
+.person-portrait { background: none; border: none; padding: 0; cursor: pointer; flex: none; }
+.person-portrait:disabled { cursor: default; }
+.clergy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0.4rem; }
+.personnel-card { position: relative; background: #fbf8f0; border-radius: 10px; padding: 1rem 1.2rem; width: min(52rem, 96vw); max-height: 92vh; overflow-y: auto; box-shadow: 0 10px 40px #0005; }
+.personnel-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #9b8b70; margin-bottom: 0.4rem; }
+.avatar-large { width: 180px; height: 199px; font-size: 3rem; }
+
+.personnel-card .cath-meter { grid-template-columns: 8.5rem 1fr 2rem; }

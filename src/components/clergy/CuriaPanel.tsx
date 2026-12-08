@@ -4,6 +4,7 @@ import { LAY_CANDIDATES, OFFICES, type CuriaOffice } from '../../data/clergy/cur
 import { candidates, curiaSalaries, decisionsPerWeek, endowmentBonus, expenseFactor, holderName, holderOf, overheadFactor, petitionWeeksSaved, vocationsFactor } from '../../engine/curia';
 import { formatMoney } from '../../engine/log';
 import Portrait from './Portrait';
+import { useOpenPerson, type PersonRef } from './people';
 
 /** What an office is doing now, in a line. */
 function effectNow(state: GameState, office: CuriaOffice): string {
@@ -27,6 +28,7 @@ function Avatar({ state, office }: { state: GameState; office: CuriaOffice }) {
 }
 
 export default function CuriaPanel({ state, dispatch }: { state: GameState; dispatch: Dispatch<GameAction> }) {
+  const open = useOpenPerson();
   return (
     <div className="curia">
       <p className="muted">
@@ -41,12 +43,19 @@ export default function CuriaPanel({ state, dispatch }: { state: GameState; disp
           return (
             <div key={o.id} className="step-panel curia-office">
               <div className="curia-head">
-                <Avatar state={state} office={o.id} />
-                <div>
-                  <h4>{o.label}</h4>
-                  <div>{h ? holderName(h) : <span className="muted">Vacant</span>}</div>
-                  {h?.kind === 'lay' && <div className="muted small">{h.person.about}</div>}
-                </div>
+                {(() => {
+                  const ref: PersonRef | null = h ? (h.kind === 'cleric' ? { kind: 'cleric', id: h.cleric.id } : { kind: 'lay', id: h.person.id }) : null;
+                  return (
+                    <>
+                      <button className="person-portrait" disabled={!ref} onClick={() => ref && open(ref)}><Avatar state={state} office={o.id} /></button>
+                      <div>
+                        <h4>{o.label}</h4>
+                        <div>{h ? <button className="person-link" onClick={() => ref && open(ref)}>{holderName(h)}</button> : <span className="muted">Vacant</span>}</div>
+                        {h?.kind === 'lay' && <div className="muted small">{h.person.about}</div>}
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
               <div className="small">{o.about}</div>
               <div className="small curia-effect"><strong>Now:</strong> {effectNow(state, o.id)}</div>
@@ -68,7 +77,7 @@ export default function CuriaPanel({ state, dispatch }: { state: GameState; disp
       <details className="role-legend">
         <summary>Lay men and women who could serve</summary>
         <ul className="small">
-          {LAY_CANDIDATES.map((p) => <li key={p.id}><strong>{p.name}, {p.credentials}</strong>: {p.about} Administration {p.administration}, finance {p.finance}; {formatMoney(p.salary)} a week.</li>)}
+          {LAY_CANDIDATES.map((p) => <li key={p.id}><button className="person-link" onClick={() => open({ kind: 'lay', id: p.id })}>{p.name}, {p.credentials}</button>: {p.about} Administration {p.administration}, finance {p.finance}; {formatMoney(p.salary)} a week.</li>)}
         </ul>
       </details>
     </div>

@@ -210,6 +210,7 @@ export type GameAction =
   | { type: 'APPOINT'; office: 'vicarGeneral' | 'moderator' | 'judicialVicar' | 'chancellor' | 'financeOfficer' | 'vocations'; id: string | null }
   | { type: 'PERSONNEL'; op: 'accept' | 'decline' | 'plan' | 'cancel' | 'now'; id?: string; clericId?: string; parishId?: string; role?: ClericRole }
   | { type: 'SET_CLERIC_APPEARANCE'; id: string; key: AppearanceKey; value: string }
+  | { type: 'SET_SEMINARIAN_APPEARANCE'; id: string; key: AppearanceKey; value: string }
   | { type: 'SET_SHOP_DESIGN'; item: 'rosaries' | 'cards' | 'medals' | 'guide'; key: string; value: string }
   | { type: 'SET_CATHEDRAL_LIFE'; key: 'upkeep' | 'visitors' | 'music' | 'hours' | 'shop'; value: string }
   | { type: 'CATHEDRAL_PROJECT'; op: 'consents' | 'reopen' | 'campaign' | 'ground' | 'loan' | 'transfer' | 'decide' | 'test-skip' | 'decree' | 'schedule' | 'basilica' | 'endow' | 'add' | 'translate'; value?: number; tithe?: boolean };

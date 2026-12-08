@@ -209,6 +209,14 @@ export function advanceSeminary(state: GameState): GameState {
   return { ...s, rngSeed: seed };
 }
 
+/** Changes how a seminarian or applicant looks. */
+export function setSeminarianAppearance(state: GameState, id: string, key: keyof Applicant['appearance'], value: string): GameState {
+  const sem = state.seminary;
+  if (!sem || !APPEARANCE[key]?.options.some((o) => o.id === value)) return state;
+  const fix = <T extends Applicant>(list: T[]) => list.map((x) => (x.id === id ? { ...x, appearance: { ...x.appearance, [key]: value } } : x));
+  return { ...state, seminary: { ...sem, seminarians: fix(sem.seminarians), applicants: fix(sem.applicants) } };
+}
+
 /** Test mode: hold this year's ordinations at once. */
 export function ordainNow(state: GameState): GameState {
   // The next June's class, held at once.

@@ -76,3 +76,13 @@ describe('assignments', () => {
     expect(fill).toBeTruthy();
   });
 });
+
+describe('pastors’ terms', () => {
+  it('a term that ended this July 1 shows as renewed to six years on', async () => {
+    const { nextTermEnd } = await import('./assignments');
+    const s = createStartingState(); // late November 2026
+    const reyes = who(s, 'reyes'); // pastor since 2020
+    expect(nextTermEnd(reyes, s.weekStart)).toBe(2032);
+    expect(nextTermEnd(reyes, dn(2026, 2, 1))).toBe(2026);
+  });
+});

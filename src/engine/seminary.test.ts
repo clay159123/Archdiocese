@@ -61,3 +61,12 @@ describe('seminarians and ordinations', () => {
     expect(years.every((y) => y >= 2)).toBe(true);
   });
 });
+
+describe('personal customization of seminarians', () => {
+  it('changes how a seminarian looks, and refuses what does not exist', () => {
+    const s = createStartingState(1);
+    const t = gameReducer(s, { type: 'SET_SEMINARIAN_APPEARANCE', id: 'byrne', key: 'beard', value: 'full' });
+    expect(t.seminary!.seminarians.find((m) => m.id === 'byrne')!.appearance.beard).toBe('full');
+    expect(gameReducer(s, { type: 'SET_SEMINARIAN_APPEARANCE', id: 'byrne', key: 'beard', value: 'braided' })).toBe(s);
+  });
+});

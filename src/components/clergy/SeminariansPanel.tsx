@@ -1,5 +1,5 @@
 import { useState, type Dispatch } from 'react';
-import type { Applicant, Cleric, GameAction, GameState } from '../../types';
+import type { GameAction, GameState } from '../../types';
 import { CLASS_MOTTOS, DIACONATE_AFTER, FORMATION_YEARS, SEMINARIES } from '../../data/clergy/seminary';
 import { juneSaturdays, ordinands, ordinationYear, seminaryCosts } from '../../engine/seminary';
 import { toYMD } from '../../engine/calendar/dates';
@@ -7,17 +7,15 @@ import { shortDate } from '../../engine/time';
 import { formatMoney } from '../../engine/log';
 import { traitById } from '../../data/clergy/traits';
 import Portrait from './Portrait';
+import { asCleric } from './PersonnelCard';
+import { useOpenPerson } from './people';
 
 /** The stage of formation in a year (Ratio Fundamentalis, 2016). */
 const STAGE = (y: number) => (y <= 1 ? 'propaedeutic stage' : y <= 3 ? 'discipleship (philosophy)' : 'configuration (theology)');
 
-/** A seminarian or applicant drawn as a portrait. */
-const asCleric = (a: Applicant): Cleric => ({
-  id: a.id, name: a.name, kind: 'diocesan', status: 'active', born: a.born, ordained: 0, skills: a.skills, languages: a.languages,
-  degrees: [], health: 90, morale: 80, traits: a.traits, known: a.traits, appearance: a.appearance, assignment: { role: 'none', since: 0 }, history: [],
-});
 
 export default function SeminariansPanel({ state, dispatch, testMode = false }: { state: GameState; dispatch: Dispatch<GameAction>; testMode?: boolean }) {
+  const open = useOpenPerson();
   const year = toYMD(state.weekStart).year;
   const sem = state.seminary;
   // The next June's ordinations.
@@ -41,8 +39,8 @@ export default function SeminariansPanel({ state, dispatch, testMode = false }: 
         ) : (
           <>
             <ul className="small">
-              {priests.map((c) => <li key={c.id}>To the priesthood: <strong>Deacon {c.name}</strong>, {june - c.born} by then</li>)}
-              {deacons.map((m) => <li key={m.id}>To the diaconate: <strong>{m.name}</strong>, {june - m.born} by then</li>)}
+              {priests.map((c) => <li key={c.id}>To the priesthood: <button className="person-link" onClick={() => open({ kind: 'cleric', id: c.id })}>Deacon {c.name}</button>, {june - c.born} by then</li>)}
+              {deacons.map((m) => <li key={m.id}>To the diaconate: <button className="person-link" onClick={() => open({ kind: 'seminarian', id: m.id })}>{m.name}</button>, {june - m.born} by then</li>)}
             </ul>
             {ord?.done ? (
               <p>Ordained on {shortDate(ord.date)}.</p>
@@ -70,9 +68,9 @@ export default function SeminariansPanel({ state, dispatch, testMode = false }: 
           <h3>Applicants</h3>
           {sem.applicants.map((a) => (
             <div key={a.id} className="sem-row">
-              <Portrait c={asCleric(a)} size={44} />
+              <button className="person-portrait" onClick={() => open({ kind: 'applicant', id: a.id })}><Portrait c={asCleric(a)} size={44} /></button>
               <div className="sem-info">
-                <div><strong>{a.name}</strong>, {year - a.born}, of {a.from}</div>
+                <div><button className="person-link" onClick={() => open({ kind: 'applicant', id: a.id })}>{a.name}</button>, {year - a.born}, of {a.from}</div>
                 <div className="small muted">
                   Speaks {a.languages.join(', ')} · preaching {a.skills.preaching}, pastoral {a.skills.pastoral}, administration {a.skills.administration}, liturgy {a.skills.liturgy}
                   {a.traits.map((t) => ` · ${traitById(t)?.label.toLowerCase()}`)}
@@ -100,9 +98,9 @@ export default function SeminariansPanel({ state, dispatch, testMode = false }: 
           const deaconYear = year + Math.max(0, DIACONATE_AFTER - m.year) + (toYMD(state.weekStart).month >= 7 ? 1 : 0);
           return (
             <div key={m.id} className="sem-row">
-              <Portrait c={asCleric(m)} size={44} />
+              <button className="person-portrait" onClick={() => open({ kind: 'seminarian', id: m.id })}><Portrait c={asCleric(m)} size={44} /></button>
               <div className="sem-info">
-                <div><strong>{m.name}</strong>, {year - m.born}, of {m.from}</div>
+                <div><button className="person-link" onClick={() => open({ kind: 'seminarian', id: m.id })}>{m.name}</button>, {year - m.born}, of {m.from}</div>
                 <div className="small">
                   Year {m.year} of {FORMATION_YEARS}: {STAGE(m.year)} · {SEMINARIES.find((x) => x.id === m.seminary)?.name}
                 </div>
