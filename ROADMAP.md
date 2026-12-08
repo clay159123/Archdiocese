@@ -98,6 +98,8 @@ Every cleric an individual: about 14 for 5 parishes. See [clergy design](docs/de
   Monsignor's choir dress in the vestment designer, recommending bishops (c. 377).
 - **5f:** salaries and the retired priests' fund; person-centered events (illness, death, burnout, leave,
   laicization requests, recalls by an order or a home bishop).
+- **To fix next:** choir dress drawing: the shoulders and neck area (where the surplice, rochet, and mozzetta meet
+  the collar and the cassock's shoulders show at the sides).
 - **5g:** the Archbishop: a character creator at the start of a new game (name, age, appearance, birthplace,
   seminary, degrees, skills, motto with the coat of arms), and choosing (or naming) the archdiocese he is over; your skills affect your own Masses and preaching, the
   chancery, and the rest; existing saves are asked to set him up once.
