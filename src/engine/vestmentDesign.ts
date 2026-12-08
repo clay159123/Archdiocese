@@ -53,7 +53,7 @@ const VESTMENT_KEYS: DesignKey[] = COLORED_KEYS.filter((k) => k !== 'copeHood' &
 
 export type Storage = 'colored' | 'linens' | 'insignia' | 'altar' | 'veil';
 export function storageOf(key: DesignKey): Storage {
-  if (LINEN_KEYS.includes(key)) return 'linens';
+  if (LINEN_KEYS.includes(key) || key === 'choirLace') return 'linens';
   if (INSIGNIA_KEYS.includes(key)) return 'insignia';
   if (ALTAR_KEYS.includes(key)) return 'altar';
   if (VEIL_KEYS.includes(key)) return 'veil';
@@ -63,7 +63,7 @@ export function storageOf(key: DesignKey): Storage {
 /** Which item in the sacristy a garment belongs to. */
 export function itemForGarment(garment: GarmentId): CommissionItem | null {
   switch (garment) {
-    case 'amice': case 'alb': case 'cincture': return 'linens';
+    case 'amice': case 'alb': case 'cincture': case 'surplice': case 'rochet': return 'linens';
     case 'pectoral-cross': case 'mitre': case 'crosier': case 'ring': return 'insignia';
     case 'stole': case 'dalmatic': case 'chasuble': return 'vestments';
     case 'cope': return 'cope';
@@ -290,6 +290,7 @@ export function slotsFor(order: ClericalOrder, garment: GarmentId): DesignKey[] 
   switch (garment) {
     case 'amice': return ['amice'];
     case 'alb': return ['albStyle', 'laceUnderlay'];
+    case 'surplice': case 'rochet': return ['choirLace'];
     case 'cincture': return ['cincture'];
     case 'pectoral-cross': return ['pectoralCross'];
     case 'stole': return ['stoleShape', 'stoleEnds', 'stoleEmblem'];

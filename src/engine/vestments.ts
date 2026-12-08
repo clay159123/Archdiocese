@@ -54,6 +54,7 @@ export const RITE_NAMES: Record<Rite, string> = {
   mass: 'Mass',
   vespers: 'Vespers (Evening Prayer)',
   benediction: 'Exposition and Benediction',
+  choir: 'Choir dress',
 };
 
 export function vestFor(order: ClericalOrder, day: LiturgicalDay, opts: VestingOptions): Vesting {
@@ -74,11 +75,37 @@ export function vestFor(order: ClericalOrder, day: LiturgicalDay, opts: VestingO
         ? 'Black with amaranth-red piping and buttons, as for a bishop.'
         : order === 'deacon'
           ? 'Black. A transitional deacon is a cleric bound to clerical dress (c. 284); the cassock is customary beneath the alb.'
-          : 'Black. Customary beneath the alb, though not itself a vestment.',
+          : opts.monsignor === 'chaplain'
+            ? 'Black with violet piping and buttons, as a Chaplain of His Holiness.'
+            : opts.monsignor === 'prelate'
+              ? 'Black with red piping and buttons, as a Prelate of Honor.'
+              : 'Black. Customary beneath the alb, though not itself a vestment.',
     });
   }
   if (isBishop && rite !== 'benediction') {
-    g.push({ id: 'zucchetto', rule: 'LAW', note: 'Violet. Worn under the mitre; removed from the Preface until after Communion.' });
+    g.push({ id: 'zucchetto', rule: 'LAW', note: rite === 'choir' ? 'Violet, worn in choir.' : 'Violet. Worn under the mitre; removed from the Preface until after Communion.' });
+  }
+  // Choir dress: worn by clergy who attend a liturgy without celebrating it, or at the Liturgy of the Hours in choir.
+  if (rite === 'choir') {
+    const permanentDeacon = order === 'deacon' && (opts.deaconKind ?? 'permanent') === 'permanent';
+    if (isBishop) {
+      g.push({ id: 'fascia', rule: 'CUSTOM', note: 'Violet silk sash with fringed ends (Ut sive sollicite, 1969; CE 1199).' });
+      g.push({ id: 'rochet', rule: 'CUSTOM', note: 'The bishop’s white linen tunic with narrow sleeves, often with lace (CE 1199).' });
+      g.push({ id: 'mozzetta', rule: 'CUSTOM', note: 'Violet cape to the elbows, buttoned in front: worn by a bishop within his own diocese (CE 1199).' });
+      g.push({ id: 'pectoral-cross', rule: 'LAW', note: 'Over the mozzetta, on a cord of green and gold (CE 1199).' });
+      g.push({ id: 'biretta', rule: 'CUSTOM', note: 'Violet, with a violet tuft (CE 1199).' });
+      notes.push('In choir dress a bishop’s cassock is violet (CE 1199); shown here in black for clarity of drawing.');
+    } else if (permanentDeacon) {
+      g.push({ id: 'alb', rule: 'CUSTOM', note: 'In most US dioceses a permanent deacon in choir wears the alb rather than cassock and surplice.' });
+      g.push({ id: 'cincture', rule: 'CUSTOM', note: 'With the alb.' });
+    } else {
+      if (order === 'priest' && opts.monsignor) {
+        g.push({ id: 'fascia', rule: 'CUSTOM', note: opts.monsignor === 'chaplain' ? 'Violet sash of a Chaplain of His Holiness (Ut sive sollicite, 1969).' : 'Violet sash of a Prelate of Honor (Ut sive sollicite, 1969).' });
+      }
+      g.push({ id: 'surplice', rule: 'CUSTOM', note: 'White, wide-sleeved, worn over the cassock by clergy in choir.' });
+      if (order === 'priest') g.push({ id: 'biretta', rule: 'CUSTOM', note: 'Black, optional. Worn seated and in procession.' });
+    }
+    return { order, occasion: RITE_NAMES.choir, color, colorOptions, garments: g, mitre: undefined, notes };
   }
   g.push({ id: 'amice', rule: 'LAW', note: 'Required when the alb does not cover the collar (GIRM 336).' });
   g.push({ id: 'alb', rule: 'LAW', note: 'Common vestment of all ministers (GIRM 336).' });

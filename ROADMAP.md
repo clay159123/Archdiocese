@@ -94,7 +94,7 @@ Every cleric an individual: about 14 for 5 parishes. See [clergy design](docs/de
   rector, vocations director) and their effects.
 - **5d (done):** ordinations at canonical ages (c. 1031) and a simple seminarian pipeline from vocation inquiries (until the
   seminary, Stage 7).
-- **5e:** retirement at 75 (c. 538), promotion to Monsignor when earned (Chaplain of His Holiness, 65+) with
+- **5e (done):** retirement at 75 (c. 538), promotion to Monsignor when earned (Chaplain of His Holiness, 65+) with
   Monsignor's choir dress in the vestment designer, recommending bishops (c. 377).
 - **5f:** salaries and the retired priests' fund; person-centered events (illness, death, burnout, leave,
   laicization requests, recalls by an order or a home bishop).

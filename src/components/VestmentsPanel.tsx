@@ -257,7 +257,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
   const vesting = useMemo(
     () => {
       const v = vestFor(order, day, {
-        color: shownColor, anyColor: true, solemn, rite: shownRite, deaconKind,
+        color: shownColor, anyColor: true, solemn, rite: shownRite, deaconKind, monsignor: order === 'priest' && man?.monsignor ? man.monsignorRank ?? 'chaplain' : undefined,
         chasubleStyle: design.chasubleCut as ChasubleStyle,
       });
       // From the sacristy: without a cope in this color, the priest presides in alb and stole.
@@ -265,7 +265,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
       return v;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [date, shownColor, solemn, order, design.chasubleCut, shownRite, mode, state.sacristy, deaconKind, shownTier],
+    [date, shownColor, solemn, order, design.chasubleCut, shownRite, mode, state.sacristy, deaconKind, shownTier, man?.monsignor, man?.monsignorRank],
   );
   const copeDesign = mode === 'sacristy' ? ownedCopeDesign(state.sacristy, order, vesting.color, shownTier) ?? undefined : undefined;
   const sacristyNote =
@@ -506,6 +506,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
                 appearance={look}
                 step={Math.min(s, total)}
                 highlight={current?.id ?? null}
+                monsignor={order === 'priest' && man?.monsignor ? man.monsignorRank ?? 'chaplain' : undefined}
               />
             )}
           </div>

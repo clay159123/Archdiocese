@@ -12,6 +12,9 @@ import { toYMD } from '../../engine/calendar/dates';
 import { formatMoney } from '../../engine/log';
 import Portrait from './Portrait';
 import ZoomFrame from '../ZoomFrame';
+import { bishopChecks, monsignorChecks } from '../../engine/honors';
+import { isPriest } from '../../engine/clergy';
+import { shortDate } from '../../engine/time';
 import type { PersonRef } from './people';
 
 // A personnel card: everything about one person, and his look, which you may change.
@@ -136,6 +139,7 @@ function ClericCard({ c, state, dispatch }: { c: Cleric; state: GameState; dispa
         </div>
       </div>
       <Traits traits={c.traits} known={c.known} />
+      {isPriest(c) && <Honors c={c} state={state} dispatch={dispatch} />}
       <div className="step-panel">
         <h4>His record</h4>
         <ul className="clergy-history">
@@ -144,6 +148,37 @@ function ClericCard({ c, state, dispatch }: { c: Cleric; state: GameState; dispa
         </ul>
       </div>
     </>
+  );
+}
+
+function Honors({ c, state, dispatch }: { c: Cleric; state: GameState; dispatch: Dispatch<GameAction> }) {
+  const mChecks = monsignorChecks(state, c);
+  const pending = state.honors?.find((h) => h.clericId === c.id);
+  const bChecks = bishopChecks(state, c);
+  const listed = state.bishopList?.includes(c.id);
+  const full = (state.bishopList ?? []).length >= 3;
+  return (
+    <div className="step-panel">
+      <h4>Honors</h4>
+      {c.monsignor ? (
+        <p className="small">Already a Monsignor.</p>
+      ) : (
+        <>
+          <div className="small"><strong>Monsignor</strong> (Chaplain of His Holiness): you petition, the Holy See grants.</div>
+          <ul className="cath-checks">{mChecks.map((x) => <li key={x.label} className={x.ok ? 'ok' : ''}>{x.ok ? '✓' : '✗'} {x.label}</li>)}</ul>
+          {pending ? (
+            <p className="small">Petition sent; the answer is expected {shortDate(pending.week)}.</p>
+          ) : (
+            <button className="small honor-btn" disabled={mChecks.some((x) => !x.ok)} onClick={() => dispatch({ type: 'PETITION_MONSIGNOR', id: c.id })}>Petition for him to be named a Monsignor</button>
+          )}
+        </>
+      )}
+      <div className="small" style={{ marginTop: '0.6rem' }}><strong>A candidate for bishop</strong>: the bishops of the province keep a secret list of priests suitable for the episcopate (c. 377 §2). The Pope appoints; a priest named a bishop leaves the archdiocese.</div>
+      <ul className="cath-checks">{bChecks.map((x) => <li key={x.label} className={x.ok ? 'ok' : ''}>{x.ok ? '✓' : '✗'} {x.label}</li>)}</ul>
+      <button className="small honor-btn" disabled={!listed && (full || bChecks.some((x) => !x.ok))} onClick={() => dispatch({ type: 'BISHOP_LIST', id: c.id })}>
+        {listed ? 'Take him off the list' : full ? 'Your list is full (three names)' : 'Put his name on the list'}
+      </button>
+    </div>
   );
 }
 

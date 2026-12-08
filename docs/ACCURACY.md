@@ -114,6 +114,10 @@ and it will be fixed and cited.
   - Campaign yields are deliberately generous (about $5,000 a family at average Faith and Engagement); real diocesan
     capital campaigns often raise less. Pledges paid over five years, about 7% unfulfilled, about 5% campaign costs.
   - Groundbreaking at 30% in hand or pledged is a common rule of thumb, not law.
+- Clergy (5e), to check: a bishop's choir cassock is violet (CE 1199) but is drawn black for now; the choir dress
+  of a Prelate of Honor is simplified to that of a Chaplain of His Holiness with red piping; biretta tufts by rank;
+  candidates for bishop "not past 70" and Monsignors "twenty-five years a priest" are game rules, not law; the
+  chance a listed priest is named a bishop (8% a year) is the game's.
 - Cathedral life (4f), game figures to check: upkeep at 0.4% / 1% / 1.6% of construction cost a year; visitors
   about 1,500 + 1.2 per seat a week before multipliers (large US cathedrals report a few hundred thousand a year);
   visitor offerings $1.50 each; endowment spending at 4% a year; shop margins of $0.10-0.40 per visitor per item.

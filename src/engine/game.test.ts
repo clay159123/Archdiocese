@@ -8,7 +8,7 @@ import { weekHasNotableDay } from './time';
 describe('weekly turns', () => {
   it('starts on the First Sunday of Advent 2026', () => {
     const s = createStartingState(1);
-    expect(s.weekStart).toBe(dn(2026, 10, 29));
+    expect(s.weekStart).toBe(dn(2025, 11, 28));
     expect(weekday(s.weekStart)).toBe(0);
   });
 

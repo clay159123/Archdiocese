@@ -9,6 +9,7 @@ import { advanceGrowth } from './cathedralGrowth';
 import { advanceClergy } from './clergy';
 import { advancePersonnel, parishEffect } from './assignments';
 import { curiaSalaries, expenseFactor, overheadFactor, tribunalEngagement } from './curia';
+import { advanceHonors } from './honors';
 import { advanceSeminary, seminaryCosts } from './seminary';
 
 // Tuning constants. The treasury is the consolidated finances of the archdiocese and its parishes.
@@ -105,6 +106,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
   next = advanceClergy(next);
   next = advancePersonnel(next);
   next = advanceSeminary(next);
+  next = advanceHonors(next);
   const life = advanceLife(next);
   next = life.state;
   income += life.income;

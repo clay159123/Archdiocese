@@ -13,6 +13,7 @@ import { clearMine, setParishDesign } from './vestmentDesign';
 import { cancelMove, decideMove, planMove, reassignNow } from './assignments';
 import { appoint } from './curia';
 import { acceptApplicant, ordainNow, refuseApplicant, setOrdination, setSeminarianAppearance } from './seminary';
+import { decideRetirement, petitionMonsignor, toggleBishopList } from './honors';
 import { setCathedral } from './cathedral';
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
@@ -92,6 +93,12 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         case 'ordain-now': return ordainNow(state);
         default: return state;
       }
+    case 'RETIREMENT':
+      return decideRetirement(state, action.id, action.choice);
+    case 'PETITION_MONSIGNOR':
+      return petitionMonsignor(state, action.id);
+    case 'BISHOP_LIST':
+      return toggleBishopList(state, action.id);
     case 'NEW_GAME':
       return createStartingState(Date.now(), action.options);
   }

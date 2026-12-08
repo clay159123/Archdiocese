@@ -122,6 +122,16 @@ export const SLOTS: Record<DesignKey, ChoiceSlot> = {
       o('goldwork', 'Hand goldwork', 4.0, 8, 8, 'Metallic thread laid and couched by hand. Months of work by skilled embroiderers, and it lasts for generations.'),
     ],
   },
+  choirLace: {
+    key: 'choirLace',
+    label: 'Surplice and rochet',
+    help: 'The white garments of choir dress: the surplice for priests and deacons, the rochet for the bishop.',
+    options: [
+      o('plain', 'Plain linen', 180, 5, 7, 'Simple and serviceable.'),
+      o('edged', 'A lace edge', 450, 7, 5, 'A narrow band of lace at the hem and sleeves.'),
+      o('deep', 'Deep lace', 1200, 9, 3, 'Lace from the hem to the knee and on the sleeves, in the Roman manner. Delicate.'),
+    ],
+  },
   albStyle: {
     key: 'albStyle',
     label: 'Alb',
@@ -345,6 +355,7 @@ export const MOOD_WORD = (m: number) =>
   m >= 1.5 ? 'Festive' : m >= 0.5 ? 'Rich' : m > -0.5 ? 'Versatile' : m > -1.5 ? 'Simple' : 'Restrained';
 
 export const DEFAULT_DESIGN: VestmentDesign = {
+  choirLace: 'plain',
   chasubleCut: 'gothic',
   dalmaticCut: 'gothic',
   stoleShape: 'straight',

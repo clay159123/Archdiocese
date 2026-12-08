@@ -257,7 +257,7 @@ function Base({ suit = false }: { suit?: boolean }) {
   );
 }
 
-function Cassock({ bishop }: { bishop: boolean }) {
+function Cassock({ bishop, piping }: { bishop: boolean; piping?: string }) {
   return (
     <g>
       <path d="M72,92 L128,92 L150,404 L50,404 Z" fill={BLACK} />
@@ -265,11 +265,11 @@ function Cassock({ bishop }: { bishop: boolean }) {
       <path d="M72,94 L74,140 M128,94 L126,140" stroke="#000" />
       <path d="M86,84 Q100,92 114,84 L114,91 Q100,99 86,91 Z" fill={BLACK} />
       <rect x="97" y="88" width="6" height="5" fill="#fff" />
-      {bishop ? (
+      {bishop || piping ? (
         <g>
-          <path d="M86,91 Q100,99 114,91" stroke="#b0183a" strokeWidth="1.5" fill="none" />
-          <line x1="100" y1="95" x2="100" y2="404" stroke="#b0183a" strokeWidth="1.5" />
-          {Array.from({ length: 31 }, (_, i) => <circle key={i} cx="100" cy={98 + i * 10} r="1.6" fill="#b0183a" />)}
+          <path d="M86,91 Q100,99 114,91" stroke={piping ?? '#b0183a'} strokeWidth="1.5" fill="none" />
+          <line x1="100" y1="95" x2="100" y2="404" stroke={piping ?? '#b0183a'} strokeWidth="1.5" />
+          {Array.from({ length: 31 }, (_, i) => <circle key={i} cx="100" cy={98 + i * 10} r="1.6" fill={piping ?? '#b0183a'} />)}
         </g>
       ) : (
         Array.from({ length: 31 }, (_, i) => <circle key={i} cx="100" cy={98 + i * 10} r="1.3" fill="#3a3a3a" />)
@@ -786,6 +786,92 @@ function Monstrance() {
   );
 }
 
+/** The violet sash, its fringed ends hanging at the left side. */
+function Fascia() {
+  return (
+    <g>
+      <path d="M66,196 Q100,204 134,196 L134,210 Q100,218 66,210 Z" fill="#6b2d8a" />
+      <path d="M70,206 L66,276 L80,276 L80,208 Z M80,208 L82,268 L94,268 L90,210 Z" fill="#5e2779" />
+      {[68, 72, 76, 84, 88].map((x) => <line key={x} x1={x} y1={x < 80 ? 276 : 268} x2={x} y2={x < 80 ? 284 : 276} stroke="#6b2d8a" strokeWidth="1.2" />)}
+    </g>
+  );
+}
+
+/** Lace at a hem: a band of open work, deeper for deep lace. */
+function LaceBand({ y, x0, x1, deep, id }: { y: number; x0: number; x1: number; deep: boolean; id: string }) {
+  const h = deep ? 60 : 16;
+  return (
+    <g>
+      <rect x={x0} y={y - h} width={x1 - x0} height={h} fill={`url(#${id})`} opacity="0.9" />
+      <path d={`M${x0},${y} ${Array.from({ length: Math.round((x1 - x0) / 6) }, (_, i) => `Q${x0 + i * 6 + 3},${y + 4} ${x0 + i * 6 + 6},${y}`).join(' ')}`} fill="none" stroke={LINEN_EDGE} />
+    </g>
+  );
+}
+
+/** The surplice: white, wide-sleeved, to the knee. */
+function Surplice({ lace, ids }: { lace: string; ids: Ids }) {
+  return (
+    <g>
+      <path d="M78,90 L122,90 L150,300 L50,300 Z" fill={LINEN} stroke={LINEN_EDGE} />
+      <path d="M78,92 L36,150 L26,236 L70,232 L80,140 Z M122,92 L164,150 L174,236 L130,232 L120,140 Z" fill={LINEN} stroke={LINEN_EDGE} />
+      <path d="M86,86 Q100,94 114,86 L116,96 Q100,104 84,96 Z" fill={LINEN} stroke={LINEN_EDGE} />
+      {lace !== 'plain' && (
+        <g>
+          <LaceBand y={300} x0={50} x1={150} deep={lace === 'deep'} id={ids.lace} />
+          <LaceBand y={236} x0={26} x1={70} deep={false} id={ids.lace} />
+          <LaceBand y={236} x0={130} x1={174} deep={false} id={ids.lace} />
+        </g>
+      )}
+    </g>
+  );
+}
+
+/** The rochet: white, narrow-sleeved, to the knee, usually with lace. */
+function Rochet({ lace, ids }: { lace: string; ids: Ids }) {
+  return (
+    <g>
+      <path d="M76,90 L124,90 L144,304 L56,304 Z" fill={LINEN} stroke={LINEN_EDGE} />
+      <path d="M76,92 L58,98 L44,248 L60,252 L76,140 Z M124,92 L142,98 L156,248 L140,252 L124,140 Z" fill={LINEN} stroke={LINEN_EDGE} />
+      {lace !== 'plain' && (
+        <g>
+          <LaceBand y={304} x0={56} x1={144} deep={lace === 'deep'} id={ids.lace} />
+          <LaceBand y={250} x0={44} x1={60} deep={lace === 'deep'} id={ids.lace} />
+          <LaceBand y={250} x0={140} x1={156} deep={lace === 'deep'} id={ids.lace} />
+        </g>
+      )}
+    </g>
+  );
+}
+
+/** The violet mozzetta: a cape to the elbows, buttoned down the front. */
+function Mozzetta() {
+  return (
+    <g>
+      <path d="M84,84 Q100,92 116,84 Q150,96 156,152 Q130,162 100,160 Q70,162 44,152 Q50,96 84,84 Z" fill="#6b2d8a" stroke="#4a1f60" />
+      <line x1="100" y1="92" x2="100" y2="160" stroke="#4a1f60" strokeWidth="1.2" />
+      {Array.from({ length: 7 }, (_, i) => <circle key={i} cx="100" cy={98 + i * 9} r="1.4" fill="#b0183a" />)}
+    </g>
+  );
+}
+
+/** The biretta: a squarish cap; seen from the front, two of its curved ridges stand at the corners, and a tuft
+ *  sits in the middle. */
+function Biretta({ violet }: { violet: boolean }) {
+  const fill = violet ? '#6b2d8a' : '#1b1b1b';
+  const edge = violet ? '#4a1f60' : '#000';
+  const tuft = violet ? '#8b3dab' : '#2a2a2a';
+  return (
+    <g>
+      {/* The cap, fitting the crown of the head */}
+      <path d="M81,46 L83,33 Q100,30 117,33 L119,46 Q100,49 81,46 Z" fill={fill} stroke={edge} strokeWidth="0.6" />
+      {/* Two ridges, curving up from the top edge at the corners */}
+      <path d="M84,33 Q84,25 92,24 L93,31.5 Z" fill={fill} stroke={edge} strokeWidth="0.6" />
+      <path d="M116,33 Q116,25 108,24 L107,31.5 Z" fill={fill} stroke={edge} strokeWidth="0.6" />
+      <circle cx="100" cy="29" r="2.8" fill={tuft} stroke={edge} strokeWidth="0.4" />
+    </g>
+  );
+}
+
 function Zucchetto() {
   return <path d="M83,44 Q100,30 117,44 Q100,40 83,44 Z" fill="#6b2d8a" stroke="#4d1f63" />;
 }
@@ -935,9 +1021,11 @@ interface Props {
   step?: number;
   highlight?: GarmentId | null;
   title?: string;
+  /** A Monsignor's rank, for the piping of his cassock. */
+  monsignor?: 'prelate' | 'chaplain';
 }
 
-export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, appearance, arms, copeDesign, step, highlight, title }: Props) {
+export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, appearance, arms, copeDesign, step, highlight, title, monsignor }: Props) {
   const look = appearance ?? DEFAULT_APPEARANCE[vesting.order];
   const ids = makeIds(useId());
   const shown = vesting.garments.slice(0, step ?? vesting.garments.length);
@@ -952,7 +1040,12 @@ export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, appea
   const apparel = design.amice === 'apparel';
 
   const layer: Record<GarmentId, () => JSX.Element | null> = {
-    cassock: () => <Cassock bishop={vesting.order === 'archbishop'} />,
+    cassock: () => <Cassock bishop={vesting.order === 'archbishop'} piping={monsignor === 'chaplain' ? '#6b2d8a' : monsignor === 'prelate' ? '#b0183a' : undefined} />,
+    fascia: () => <Fascia />,
+    surplice: () => <Surplice lace={design.choirLace} ids={ids} />,
+    rochet: () => <Rochet lace={design.choirLace} ids={ids} />,
+    mozzetta: () => <Mozzetta />,
+    biretta: () => null,
     zucchetto: () => null,
     amice: () => <Amice apparel={apparel} color={vesting.color} ids={ids} />,
     alb: () => (
@@ -999,7 +1092,10 @@ export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, appea
         </g>
       ))}
       <Head look={look} />
-      {has('zucchetto') && !has('mitre') && (
+      {has('biretta') && (
+        <g className={highlight === 'biretta' ? 'garment highlighted' : 'garment'}><Biretta violet={vesting.order === 'archbishop'} /></g>
+      )}
+      {has('zucchetto') && !has('mitre') && !has('biretta') && (
         <g className={highlight === 'zucchetto' ? 'garment highlighted' : 'garment'}><Zucchetto /></g>
       )}
       {has('mitre') && vesting.mitre && (

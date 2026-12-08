@@ -5,6 +5,7 @@ import { isPriest, titleOf } from '../../engine/clergy';
 import { shortDate } from '../../engine/time';
 import Portrait from './Portrait';
 import { ROLE_INFO } from '../../data/clergy/roles';
+import { toYMD } from '../../engine/calendar/dates';
 import { useOpenPerson } from './people';
 
 /** A role's name, with what it means on hover. */
@@ -41,6 +42,37 @@ export default function AssignmentsPanel({ state, dispatch }: { state: GameState
           ))}
         </dl>
       </details>
+
+      {(state.retirements ?? []).filter((r) => r.status !== 'stay').length > 0 && (
+        <div className="step-panel">
+          <h3>Resignations offered</h3>
+          <p className="muted small">
+            A pastor who has completed his seventy-fifth year is asked to offer his resignation, and the Archbishop decides whether to accept
+            it (c. 538 §3). A priest whose health fails may ask to retire sooner.
+          </p>
+          <ul className="moves">
+            {(state.retirements ?? []).filter((r) => r.status !== 'stay').map((r) => {
+              const c = state.clergy.find((x) => x.id === r.clericId);
+              if (!c) return null;
+              return (
+                <li key={r.clericId} className={`move ${r.status === 'july' ? 'move-accepted' : ''}`}>
+                  <div>
+                    <button className="person-link" onClick={() => open({ kind: 'cleric', id: c.id })}>{name(c.id)}</button>, {toYMD(state.weekStart).year - c.born}, health {Math.round(c.health)}
+                    <div className="muted small">{r.reason === 'age' ? 'Offers his resignation at 75.' : 'Asks to retire for his health.'} {r.status === 'july' ? 'Accepted, effective July 1.' : ''}</div>
+                  </div>
+                  {r.status === 'pending' && (
+                    <div className="move-buttons">
+                      <button onClick={() => dispatch({ type: 'RETIREMENT', id: c.id, choice: 'now' })}>Accept now</button>
+                      <button onClick={() => dispatch({ type: 'RETIREMENT', id: c.id, choice: 'july' })}>From July 1</button>
+                      <button onClick={() => dispatch({ type: 'RETIREMENT', id: c.id, choice: 'stay' })}>Ask him to stay a year</button>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
 
       {cycle && (
         <div className="step-panel">

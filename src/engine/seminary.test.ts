@@ -18,13 +18,13 @@ describe('seminarians and ordinations', () => {
     expect(seminaryCosts(s)).toBe(1_050 + 950 + 1_000);
   });
 
-  it('ordains Deacon Nguyen a priest in June 2027, at 25 or older and six months after his diaconate (c. 1031)', () => {
+  it('ordains Deacon Nguyen a priest in June 2026, at 25 or older and six months after his diaconate (c. 1031)', () => {
     let s = createStartingState(7);
-    expect(ordinands(s, 2027).priests.map((c) => c.id)).toEqual(['nguyen']);
-    s = weeksTo(s, dn(2027, 5, 30));
+    expect(ordinands(s, 2026).priests.map((c) => c.id)).toEqual(['nguyen']);
+    s = weeksTo(s, dn(2026, 5, 30));
     const n = s.clergy.find((c) => c.id === 'nguyen')!;
     expect(n.kind).toBe('diocesan');
-    expect(n.ordained).toBe(2027);
+    expect(n.ordained).toBe(2026);
     expect(n.assignment.role).toBe('vicar');
     expect(s.log.some((l) => /lay hands/.test(l.text))).toBe(true);
   });
@@ -32,8 +32,8 @@ describe('seminarians and ordinations', () => {
   it('ordains a sixth-year seminarian a deacon only at 23 or older', () => {
     let s = createStartingState(3);
     s = { ...s, seminary: { ...s.seminary!, seminarians: [{ ...s.seminary!.seminarians[0], year: 6, born: 2005 }, { ...s.seminary!.seminarians[1], year: 6, born: 2000 }] } };
-    const { deacons } = ordinands(s, 2027);
-    expect(deacons.map((d) => d.born)).toEqual([2000]); // 22 is too young
+    const { deacons } = ordinands(s, 2026);
+    expect(deacons.map((d) => d.born)).toEqual([2000]); // 21 is too young
     s = act(s, { type: 'SEMINARY', op: 'ordain-now' });
     const d = s.clergy.find((c) => c.born === 2000 && c.kind === 'transitional-deacon');
     expect(d).toBeTruthy();
@@ -55,7 +55,7 @@ describe('seminarians and ordinations', () => {
 
   it('turns the academic year in August, with candidacy and the ministries on the way', () => {
     let s = createStartingState(5);
-    s = weeksTo(s, dn(2027, 7, 22));
+    s = weeksTo(s, dn(2026, 7, 22));
     const years = s.seminary!.seminarians.map((m) => m.year);
     // Each who stays has moved up a year (Byrne 5 → 6 unless he left)
     expect(years.every((y) => y >= 2)).toBe(true);

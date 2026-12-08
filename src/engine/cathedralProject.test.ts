@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createStartingState } from '../data/startingState';
 import { gameReducer } from './reducer';
 import type { GameAction, GameState } from '../types';
+import { dn } from './calendar/dates';
 import { GROUNDBREAKING_SHARE, HOLY_SEE_LIMIT, PHASES, campaignPotential, progress } from './cathedralProject';
 
 const act = (s: GameState, a: GameAction) => gameReducer(s, a);
@@ -128,7 +129,10 @@ describe('dedicating the cathedral', () => {
   });
 
   it('makes the new church the cathedral, the old one a parish, and puts the anniversary in the calendar', async () => {
-    let s = op(op(built(), 'test-skip'), 'test-skip');
+    // Dedicated in the autumn, away from the Christmas octave, where a diocesan feast is always outranked.
+    let s = built();
+    s = { ...s, weekStart: dn(2026, 8, 13) };
+    s = op(op(s, 'test-skip'), 'test-skip');
     expect(s.cathedral.stage).toBe('dedicated');
     const cath = s.parishes.find((x) => x.id === 'cathedral')!;
     expect(cath.name).toBe('Cathedral of the Immaculate Conception');

@@ -160,6 +160,12 @@ export interface GameState {
   /** This year's personnel cycle: the board's proposals and your own moves for July 1. */
   personnel?: { year: number; moves: PersonnelMove[]; done?: boolean };
   /** Who holds each office of the curia: a cleric's or lay person's id (data/clergy/curia.ts). */
+  /** Resignations offered at 75 (c. 538 §3) or for ill health, and what you decided. */
+  retirements?: { clericId: string; year: number; status: 'pending' | 'july' | 'stay'; reason: 'age' | 'health' }[];
+  /** Petitions to make a priest a Monsignor, and the week the answer comes. */
+  honors?: { clericId: string; week: number }[];
+  /** Priests on the province's list of candidates for the episcopate (c. 377 §2). */
+  bishopList?: string[];
   /** Applicants, seminarians, and the June ordinations. */
   seminary?: {
     seminarians: Seminarian[];
@@ -206,6 +212,9 @@ export type GameAction =
   | { type: 'COPY_DESIGN'; order: ClericalOrder; color: LiturgicalColor; tier: Tier; to: 'colors' | 'clerics' | 'tiers' }
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
   | { type: 'NEW_GAME'; options?: NewGameOptions }
+  | { type: 'RETIREMENT'; id: string; choice: 'now' | 'july' | 'stay' }
+  | { type: 'PETITION_MONSIGNOR'; id: string }
+  | { type: 'BISHOP_LIST'; id: string }
   | { type: 'SEMINARY'; op: 'accept' | 'wait' | 'decline' | 'date' | 'motto' | 'ordain-now'; id?: string; seminary?: string; date?: number; motto?: string }
   | { type: 'APPOINT'; office: 'vicarGeneral' | 'moderator' | 'judicialVicar' | 'chancellor' | 'financeOfficer' | 'vocations'; id: string | null }
   | { type: 'PERSONNEL'; op: 'accept' | 'decline' | 'plan' | 'cancel' | 'now'; id?: string; clericId?: string; parishId?: string; role?: ClericRole }
@@ -286,6 +295,11 @@ export type GarmentId =
   | 'zucchetto'
   | 'mitre'
   | 'crosier'
+  | 'fascia'
+  | 'surplice'
+  | 'rochet'
+  | 'mozzetta'
+  | 'biretta'
   | 'ring'
   | 'cope'
   | 'humeral-veil';
@@ -329,11 +343,13 @@ export interface VestingOptions {
   chasubleStyle: ChasubleStyle;
   /** A stational or more solemn Mass (dalmatic under the chasuble and pallium for the archbishop). */
   solemn: boolean;
-  /** Which liturgy: Mass (default), solemn Vespers, or Exposition and Benediction. */
+  /** Which liturgy: Mass (default), solemn Vespers, or Exposition and Benediction; or choir dress. */
   rite?: Rite;
+  /** A priest who is a Monsignor, for his choir dress. */
+  monsignor?: 'prelate' | 'chaplain';
 }
 
-export type Rite = 'mass' | 'vespers' | 'benediction';
+export type Rite = 'mass' | 'vespers' | 'benediction' | 'choir';
 export type DeaconKind = 'permanent' | 'transitional';
 
 /** One piece of a matching set: a cleric's vestments or cope, or the altar. */
@@ -355,6 +371,7 @@ export interface Vesting {
 // ---------- Vestment design and the sacristy ----------
 
 export type DesignKey =
+  | 'choirLace'
   | 'chasubleCut'
   | 'dalmaticCut'
   | 'stoleShape'

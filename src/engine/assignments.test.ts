@@ -80,9 +80,9 @@ describe('assignments', () => {
 describe('pastors’ terms', () => {
   it('a term that ended this July 1 shows as renewed to six years on', async () => {
     const { nextTermEnd } = await import('./assignments');
-    const s = createStartingState(); // late November 2026
-    const reyes = who(s, 'reyes'); // pastor since 2020
-    expect(nextTermEnd(reyes, s.weekStart)).toBe(2032);
+    const s = createStartingState();
+    const reyes = who(s, 'reyes'); // pastor since 2020: his first term ends July 1, 2026
     expect(nextTermEnd(reyes, dn(2026, 2, 1))).toBe(2026);
+    expect(nextTermEnd(reyes, dn(2026, 7, 5))).toBe(2032);
   });
 });

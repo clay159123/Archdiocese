@@ -19,12 +19,12 @@ const startingParishes: Parish[] = [
   { id: 'st-therese', name: 'St. Thérèse of Lisieux Parish', families: 900, attendance: 17, condition: 81 },
 ];
 
-/** A new game begins on the First Sunday of Advent 2026, the start of the liturgical year. */
+/** A new game begins in the week of January 1, 2026 (Sunday, December 28, 2025, to Saturday, January 3). */
 export function createStartingState(seed: number = Date.now(), options: NewGameOptions = {}): GameState {
   return {
     version: 2,
     archdioceseName: 'Archdiocese of Port Saint Clare',
-    weekStart: dn(2026, 10, 29),
+    weekStart: dn(2025, 11, 28),
     resources: { faith: 50, treasury: 250_000, engagement: 45 },
     parishes: startingParishes.map((p) => ({ ...p })),
     actionsUsed: 0,
@@ -35,8 +35,8 @@ export function createStartingState(seed: number = Date.now(), options: NewGameO
     log: [
       {
         id: 0,
-        date: 'Nov 29, 2026',
-        text: 'You have been installed as Archbishop. The liturgical year begins with the First Sunday of Advent.',
+        date: 'Dec 28, 2025',
+        text: 'You have been installed as Archbishop. The new year, 2026, begins this week with the Solemnity of Mary, the Holy Mother of God.',
         tone: 'neutral',
       },
     ],

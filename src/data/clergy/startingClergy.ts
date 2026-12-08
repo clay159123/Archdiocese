@@ -86,7 +86,7 @@ export const STARTING_CLERGY: Cleric[] = [
   c('brooks', 'Samuel Brooks', 'permanent-deacon', 67, 52, [7, 5, 8, 6], ['English'], look('dark', 'gray', 'bald', 'short', 'round'),
     { parishId: 'st-brigid', role: 'deacon', since: 2011 }, ['confessor'],
     { history: [{ year: 2011, text: 'Ordained a permanent deacon' }, { year: 2021, text: 'Widowed' }] }),
-  c('nguyen', 'Peter Nguyen', 'transitional-deacon', 29, 29, [6, 5, 7, 7], ['English', 'Vietnamese'], look('light', 'black', 'short'),
-    { parishId: 'cathedral', role: 'deacon', since: 2026 }, ['youth'],
-    { morale: 85, health: 95, history: [{ year: 2026, text: 'Ordained a transitional deacon; to be ordained a priest next June' }] }),
+  c('nguyen', 'Peter Nguyen', 'transitional-deacon', 29, 28, [6, 5, 7, 7], ['English', 'Vietnamese'], look('light', 'black', 'short'),
+    { parishId: 'cathedral', role: 'deacon', since: 2025 }, ['youth'],
+    { morale: 85, health: 95, history: [{ year: 2025, text: 'Ordained a transitional deacon; to be ordained a priest next June' }] }),
 ];

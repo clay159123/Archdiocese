@@ -8,6 +8,36 @@ import type { GarmentDef, GarmentId } from '../../types';
 export const PRAYER_SOURCE = 'Traditional vesting prayer (Missale Romanum); optional in the current Missal';
 
 export const GARMENTS: Record<GarmentId, GarmentDef> = {
+  fascia: {
+    id: 'fascia',
+    name: 'Sash (fascia)',
+    description: 'A broad silk sash worn around the waist over the cassock, with fringed ends hanging at the left. Violet for bishops and for Monsignors.',
+    source: 'Ut sive sollicite (1969)',
+  },
+  surplice: {
+    id: 'surplice',
+    name: 'Surplice',
+    description: 'A white tunic with wide sleeves, reaching to the knee or below, worn over the cassock by clergy and servers in choir and for sacraments outside Mass.',
+    source: 'GIRM 339',
+  },
+  rochet: {
+    id: 'rochet',
+    name: 'Rochet',
+    description: 'A white linen tunic with narrow sleeves, often trimmed with lace, proper to bishops and certain prelates in choir dress.',
+    source: 'CE 1199',
+  },
+  mozzetta: {
+    id: 'mozzetta',
+    name: 'Mozzetta',
+    description: 'A short cape reaching the elbows, buttoned in front. A bishop wears the violet mozzetta over the rochet within his own diocese.',
+    source: 'CE 1199; Ut sive sollicite (1969)',
+  },
+  biretta: {
+    id: 'biretta',
+    name: 'Biretta',
+    description: 'A square cap with three ridges and a tuft, worn by clergy in choir: violet for a bishop, black for priests and deacons.',
+    source: 'Ut sive sollicite (1969); CE 1199',
+  },
   cassock: {
     id: 'cassock',
     name: 'Cassock',
