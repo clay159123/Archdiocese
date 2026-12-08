@@ -50,7 +50,7 @@ the vestment customizer (cut, fabric, orphreys, embroidery, lace); sacristy inve
 commissioning, blessing, wear and retirement; clerical dress by rank.
 See [vestments design](docs/design/vestments.md).
 
-## Stage 4: The cathedral (in progress)
+## Stage 4: The cathedral (done)
 A new cathedral, designed and built from scratch; meanwhile the old Immaculate Conception church serves as the
 pro-cathedral. Four views (exterior facade, floor plan, sanctuary interior, windows and chapels), each with choices.
 - **4a (done):** title (only those c. 1218 allows) and name (Cathedral, Metropolitan Cathedral, Archcathedral);
@@ -77,7 +77,7 @@ pro-cathedral. Four views (exterior facade, floor plan, sanctuary interior, wind
   adoration); an endowment from what is left in the building fund. Each week beauty, condition, basilica status, and
   these choices raise Faith, Engagement, and the cathedral parish's attendance, bring visitors' offerings, and
   awaken vocation inquiries (counted for Stage 5).
-- **4g:** growing the cathedral after dedication: burials of the archbishops in the crypt (c. 1242), new chapels, towers, a crypt church, a cloister, a museum and
+- **4g (done):** growing the cathedral after dedication: burials of the archbishops in the crypt (c. 1242), new chapels, towers, a crypt church, a cloister, a museum and
   treasury, a pilgrim center, a choir school, and enlargements, each a project of its own.
   A designer for the cathedral shop's own items, like the vestment designer: rosaries (beads, cord or chain,
   crucifix and centerpiece), holy cards (the cathedral, its windows, its patron, your arms), medals of the

@@ -442,3 +442,12 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 .cath-building .bad { color: #9b3b3b; }
 
 .cath-current { display: flex; flex-direction: column; gap: 0.2rem; margin: 0.4rem 0 0.6rem; padding: 0.4rem 0.6rem; border: 1px solid var(--gold); border-radius: 6px; background: #fff8e6; }
+
+.shop-designer { margin-top: 0.8rem; border-top: 1px dashed var(--border); padding-top: 0.5rem; }
+.shop-designer-body { display: grid; grid-template-columns: minmax(10rem, 14rem) 1fr; gap: 0.8rem; align-items: start; margin-top: 0.4rem; }
+.shop-item-figure { width: 100%; height: auto; display: block; }
+.shop-slot { margin-bottom: 0.4rem; }
+.shop-slot-options { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.15rem; }
+.shop-slot-options button { font: inherit; font-size: 0.82rem; padding: 0.2rem 0.5rem; border: 1px solid var(--border); border-radius: 999px; background: #fffdf8; cursor: pointer; }
+.shop-slot-options button.active { background: var(--accent); color: white; border-color: var(--accent); }
+@media (max-width: 700px) { .shop-designer-body { grid-template-columns: 1fr; } }

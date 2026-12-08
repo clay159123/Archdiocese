@@ -180,6 +180,7 @@ export type GameAction =
   | { type: 'COPY_DESIGN'; order: ClericalOrder; color: LiturgicalColor; tier: Tier; to: 'colors' | 'clerics' | 'tiers' }
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
   | { type: 'NEW_GAME' }
+  | { type: 'SET_SHOP_DESIGN'; item: 'rosaries' | 'cards' | 'medals' | 'guide'; key: string; value: string }
   | { type: 'SET_CATHEDRAL_LIFE'; key: 'upkeep' | 'visitors' | 'music' | 'hours' | 'shop'; value: string }
   | { type: 'CATHEDRAL_PROJECT'; op: 'consents' | 'reopen' | 'campaign' | 'ground' | 'loan' | 'transfer' | 'decide' | 'test-skip' | 'decree' | 'schedule' | 'basilica' | 'endow' | 'add' | 'translate'; value?: number; tithe?: boolean };
 
@@ -507,6 +508,8 @@ export interface CathedralLife {
   hours: string;
   /** What the shop stocks. */
   shop: string[];
+  /** The shop's own items as designed: item -> slot -> option (data/cathedral/shopDesign.ts). */
+  shopDesign?: Partial<Record<string, Record<string, string>>>;
   /** 0-100: the state of the building. */
   condition: number;
   /** An endowment whose income keeps the cathedral. */

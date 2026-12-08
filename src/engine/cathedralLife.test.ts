@@ -58,6 +58,18 @@ describe('the life of the cathedral', () => {
     expect(lifeWeek(life(rec, 'music', 'professional')).income).toBeGreaterThan(lifeWeek(life(s, 'music', 'professional')).income);
   });
 
+  it('designs the shop’s own items: finer ones cost more to stock and earn more', () => {
+    let s = life(life(dedicated(), 'visitors', 'tours'), 'shop', 'rosaries');
+    const plain = lifeWeek(s);
+    s = act(s, { type: 'SET_SHOP_DESIGN', item: 'rosaries', key: 'beads', value: 'silver' });
+    s = act(s, { type: 'SET_SHOP_DESIGN', item: 'rosaries', key: 'crucifix', value: 'silver' });
+    const fine = lifeWeek(s);
+    expect(fine.costs).toBeGreaterThan(plain.costs);
+    expect(fine.income).toBeGreaterThan(plain.income);
+    // Nonsense is refused
+    expect(act(s, { type: 'SET_SHOP_DESIGN', item: 'rosaries', key: 'beads', value: 'gold-plated-plastic' }).cathedral.life!.shopDesign!.rosaries!.beads).toBe('silver');
+  });
+
   it('needs a chapel for perpetual adoration', () => {
     expect(life(dedicated(), 'hours', 'adoration').cathedral.life!.hours).toBe('sunday');
     expect(life(dedicated([['chapels', 'two']]), 'hours', 'adoration').cathedral.life!.hours).toBe('adoration');

@@ -5,7 +5,7 @@ import { applyAction } from './actions';
 import { applyPreset, clearOverride, commission, copyDesign, deliverOne, orderSet, rushOrder, setAppearance, setDesign } from './vestmentDesign';
 import { addLog, formatMoney } from './log';
 import { breakGround, decide, launchCampaign, petitionBasilica, reopenDesign, requestDecree, scheduleDedication, seekConsents, takeLoan, testSkip, transferToFund } from './cathedralProject';
-import { endow, setLife, toggleShop } from './cathedralLife';
+import { endow, setLife, setShopDesign, toggleShop } from './cathedralLife';
 import { startAddition, translateArchbishops } from './cathedralGrowth';
 import { ADDITIONS } from '../data/cathedral/additions';
 import { setCathedral } from './cathedral';
@@ -54,6 +54,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return commission(state, action.item, action.order, action.color, action.tier);
     case 'CATHEDRAL_PROJECT':
       return cathedralProject(state, action.op, action.value ?? 0, action.tithe ?? false);
+    case 'SET_SHOP_DESIGN':
+      return setShopDesign(state, action.item, action.key, action.value);
     case 'SET_CATHEDRAL_LIFE':
       return action.key === 'shop' ? toggleShop(state, action.value) : setLife(state, action.key, action.value);
     case 'NEW_GAME':

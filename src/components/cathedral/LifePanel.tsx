@@ -5,6 +5,9 @@ import { ENDOWMENT_RATE, adorationPossible, lifeWeek, newLife } from '../../engi
 import { estimate } from '../../engine/cathedral';
 import { formatMoney } from '../../engine/log';
 import { parseMoney } from '../ResourceBar';
+import ShopItemFigure from './ShopItemFigure';
+import { SHOP_DESIGN, designEffect, designOf, type DesignItem } from '../../data/cathedral/shopDesign';
+import { cathedralName } from '../../engine/cathedral';
 
 const perYear = (weekly: number) => Math.round(weekly * 52 * 10) / 10;
 
@@ -12,6 +15,7 @@ const perYear = (weekly: number) => Math.round(weekly * 52 * 10) / 10;
 export default function LifePanel({ state, dispatch }: { state: GameState; dispatch: Dispatch<GameAction> }) {
   const p = state.cathedral;
   const [amount, setAmount] = useState('');
+  const [designing, setDesigning] = useState<DesignItem>('rosaries');
   if (p.stage !== 'dedicated') {
     return (
       <div className="step-panel">
@@ -123,6 +127,7 @@ export default function LifePanel({ state, dispatch }: { state: GameState; dispa
                       })}
                     </div>
                     <p className="muted small">{SHOP_NOTE}</p>
+                    <ShopDesigner state={state} dispatch={dispatch} item={designing} setItem={setDesigning} />
                   </>
                 )}
               </div>
@@ -130,6 +135,61 @@ export default function LifePanel({ state, dispatch }: { state: GameState; dispa
           </div>
         );
       })}
+    </div>
+  );
+}
+
+/** Designing the shop's own rosaries, holy cards, medals, and guidebook. */
+function ShopDesigner({ state, dispatch, item, setItem }: { state: GameState; dispatch: Dispatch<GameAction>; item: DesignItem; setItem: (i: DesignItem) => void }) {
+  const p = state.cathedral;
+  const life = p.life ?? newLife();
+  const design = designOf(life.shopDesign, item);
+  const fx = designEffect(life.shopDesign, item);
+  const base = SHOP_ITEMS.find((i) => i.id === item)!;
+  const title = p.design.title;
+  const ctx = {
+    cathedral: p.design,
+    arms: state.arms,
+    marian: /immaculate|assumption|mother|guadalupe|queen|star/.test(title),
+    name: cathedralName(p.design, p.basilica),
+  };
+  const stocked = life.shop.includes(item);
+  return (
+    <div className="shop-designer">
+      <h4>Design the shop’s own items</h4>
+      <div className="cath-views">
+        {(Object.keys(SHOP_DESIGN) as DesignItem[]).map((i) => (
+          <button key={i} className={i === item ? 'active' : ''} onClick={() => setItem(i)}>{SHOP_DESIGN[i].label}</button>
+        ))}
+      </div>
+      <div className="shop-designer-body">
+        <div>
+          <ShopItemFigure item={item} design={design} ctx={ctx} />
+          <div className="small">
+            Quality {fx.quality} · stock {formatMoney(Math.round(base.cost * fx.cost))} a week · earns about ${(base.perVisitor * fx.earn).toFixed(2)} a visitor
+            {stocked ? '' : <span className="muted"> · not on the shelves yet: tick it above</span>}
+          </div>
+        </div>
+        <div>
+          {SHOP_DESIGN[item].slots.map((slot) => (
+            <div key={slot.key} className="shop-slot">
+              <div className="small"><strong>{slot.label}</strong></div>
+              <div className="shop-slot-options">
+                {slot.options.map((o) => (
+                  <button
+                    key={o.id}
+                    className={design[slot.key] === o.id ? 'active' : ''}
+                    onClick={() => dispatch({ type: 'SET_SHOP_DESIGN', item, key: slot.key, value: o.id })}
+                    title={`Quality ${o.beauty}; stock cost ×${o.cost}`}
+                  >
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

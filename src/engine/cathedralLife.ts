@@ -1,5 +1,6 @@
 import type { CathedralLife, GameState } from '../types';
 import { DEFAULT_LIFE, LIFE_SLOTS, SHOP_ITEMS, type LifeKey } from '../data/cathedral/life';
+import { SHOP_DESIGN, designEffect, type DesignItem } from '../data/cathedral/shopDesign';
 import { estimate } from './cathedral';
 import { addLog, clamp, formatMoney } from './log';
 import { randomRange } from './rng';
@@ -60,8 +61,10 @@ export function lifeWeek(state: GameState): LifeWeek {
   // The shop opens with tours or a pilgrim program; recordings need a professional choir.
   const shopOpen = life.visitors !== 'open';
   const stock = shopOpen ? SHOP_ITEMS.filter((i) => (life.shop ?? []).includes(i.id) && (!i.needs || life.music === i.needs)) : [];
-  const shopPerVisitor = stock.reduce((sum, i) => sum + i.perVisitor, 0);
-  const shopCost = stock.reduce((sum, i) => sum + i.cost, 0);
+  // Items of the shop's own design earn and cost according to how finely they are made.
+  const fx = (id: string) => (id in SHOP_DESIGN ? designEffect(life.shopDesign, id as DesignItem) : { cost: 1, earn: 1 });
+  const shopPerVisitor = stock.reduce((sum, i) => sum + i.perVisitor * fx(i.id).earn, 0);
+  const shopCost = stock.reduce((sum, i) => sum + Math.round(i.cost * fx(i.id).cost), 0);
   const perVisitor = museumPerVisitor + 1.5 + (life.visitors === 'tours' ? 2 : life.visitors === 'pilgrims' ? 2.5 : 0) + shopPerVisitor;
   const tickets = life.music === 'concerts' ? 3_000 : 0;
   // The mausoleum's crypts and niches; the museum's admissions.
@@ -134,6 +137,16 @@ export function advanceLife(state: GameState): { state: GameState; income: numbe
   }
   if (life.condition >= 60 && condition < 60) s = addLog(s, 'The cathedral’s stone is stained and its roof leaks in places: the deferred upkeep shows.', 'bad');
   return { state: s, income: w.income, expenses: w.costs };
+}
+
+/** Changes one part of the design of one of the shop's own items. */
+export function setShopDesign(state: GameState, item: DesignItem, key: string, value: string): GameState {
+  const p = state.cathedral;
+  const slot = SHOP_DESIGN[item]?.slots.find((s) => s.key === key);
+  if (p.stage !== 'dedicated' || !slot?.options.some((o) => o.id === value)) return state;
+  const life = p.life ?? newLife();
+  const shopDesign = { ...life.shopDesign, [item]: { ...life.shopDesign?.[item], [key]: value } };
+  return { ...state, cathedral: { ...p, life: { ...life, shopDesign } } };
 }
 
 /** Adds an item to the shop's stock, or takes it off the shelves. */
