@@ -118,6 +118,14 @@ and it will be fixed and cited.
   of a Prelate of Honor is simplified to that of a Chaplain of His Holiness with red piping; biretta tufts by rank;
   candidates for bishop "not past 70" and Monsignors "twenty-five years a priest" are game rules, not law; the
   chance a listed priest is named a bishop (8% a year) is the game's.
+- The Archbishop's year (6a): the Chrism Mass on Holy Thursday morning or moved to another day near Easter (Roman
+  Missal, rubric for the Chrism Mass); the Rite of Election on the First Sunday of Lent (OCIA); the bishop the ordinary
+  minister of Confirmation, the faculty given to priests (c. 882, 884 §1), the US age between the age of discretion and
+  about sixteen (USCCB complementary norm), the "restored order" as practiced in several US dioceses; the pallium
+  placed by the Pope himself in Rome on June 29, as Leo XIV did in 2025 (from 2015 to 2024 it was blessed in Rome and
+  imposed at home); the quinquennial report and ad limina visit every five years (c. 399-400; the year for this
+  province is the game's); visitation each year so all is visited in five (c. 396 §1). The Red Mass is a US custom.
+  Numbers of catechumens and confirmands, and every effect, are the game's.
 - The Archbishop in play (5g-3): every effect size is the game's. Religious bishops' dress: that a religious bishop
   keeps his habit as everyday dress, with the zucchetto of his rank, pectoral cross, and ring, is well attested (e.g.
   a Capuchin cardinal in his habit); *Ut sive sollicite* (1969) gives religious bishops the same cassocks as others,

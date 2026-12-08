@@ -134,6 +134,24 @@ export interface WeekReport {
   clergy?: number;
 }
 
+/** An event or crisis waiting on your decision (Stage 6). Some run over several steps. */
+export interface GameEvent {
+  id: string;
+  kind: string;
+  week: number;
+  /** The week the usual course is taken if you have not decided. */
+  due: number;
+  step?: number;
+  data?: Record<string, string | number>;
+}
+
+/** Something that will happen on a later week because of a decision. */
+export interface ScheduledEffect {
+  week: number;
+  kind: string;
+  data?: Record<string, string | number>;
+}
+
 /** Something about one man that needs the Archbishop's decision (5f). */
 export type MatterKind = 'illness' | 'funeral' | 'burnout' | 'discernment' | 'laicization' | 'recall' | 'agreement';
 
@@ -225,6 +243,18 @@ export interface GameState {
   see?: SeeState;
   /** You (5g). Older saves are asked to set him up once. */
   archbishop?: Archbishop;
+  /** Events and crises awaiting your decision (Stage 6), and their bookkeeping. */
+  events?: GameEvent[];
+  /** Effects that land on a later week: an Easter Vigil, a verdict, a settlement. */
+  scheduled?: ScheduledEffect[];
+  /** The year each calendar event last happened, by kind. */
+  calendarDone?: Record<string, number>;
+  /** The year you last made a canonical visitation of each parish (c. 396). */
+  visitations?: Record<string, number>;
+  /** The age for Confirmation in the archdiocese, once set. */
+  confirmationAge?: 'restored' | 'middle' | 'high';
+  /** Those received into the Church each Easter. */
+  converts?: { year: number; count: number }[];
   /** Matters about individual clergy awaiting your decision (5f). */
   matters?: Matter[];
   pay?: PaySettings;
@@ -272,6 +302,8 @@ export type GameAction =
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
   | { type: 'NEW_GAME'; options?: NewGameOptions }
   | { type: 'MATTER'; id: string; choice: string }
+  | { type: 'EVENT'; id: string; choice: string }
+  | { type: 'TEST_EVENT'; kind: string }
   | { type: 'SET_ARCHBISHOP'; archbishop: Archbishop; appearance?: Appearance; mode: 'new' | 'setup' | 'edit' }
   | { type: 'TEST_MATTER'; kind: MatterKind; id?: string }
   | { type: 'SET_PAY'; key: keyof PaySettings; value: string }

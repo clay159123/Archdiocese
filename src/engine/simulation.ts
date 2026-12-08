@@ -14,6 +14,8 @@ import { advanceSeminary, seminaryCosts } from './seminary';
 import { advanceClergyLife } from './clergyLife';
 import { advanceArchbishop } from './archbishop';
 import { archbishopFx, languageBonus } from './archbishopEffects';
+import { advanceEvents } from './events';
+import './calendarEvents';
 
 // Tuning constants. The treasury is the consolidated finances of the archdiocese and its parishes.
 export const WEEKS_PER_MONTH = 4.33;
@@ -116,6 +118,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
   next = advanceSeminary(next);
   next = advanceHonors(next);
   next = advanceArchbishop(next);
+  next = advanceEvents(next);
   const clergyLife = advanceClergyLife(next);
   next = clergyLife.state;
   next = { ...next, resources: { ...next.resources, treasury: next.resources.treasury - clergyLife.cost } };
@@ -148,7 +151,7 @@ export function advance(state: GameState, mode: AdvanceMode): GameState {
     report.expenses += r.expenses;
     report.clergy! += r.clergy;
     // A skip also stops when something about one of the clergy needs your decision.
-    const fresh = (s.matters ?? []).some((m) => m.week === s.weekStart);
+    const fresh = (s.matters ?? []).some((m) => m.week === s.weekStart) || (s.events ?? []).some((e) => e.week === s.weekStart);
     if (mode !== 'week' && (weekHasNotableDay(s.weekStart) || fresh)) break;
   }
   return { ...s, lastReport: report };

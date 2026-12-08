@@ -16,6 +16,8 @@ import { acceptApplicant, ordainNow, refuseApplicant, setOrdination, setSeminari
 import { decideRetirement, petitionMonsignor, toggleBishopList } from './honors';
 import { setCathedral } from './cathedral';
 import { setArchbishop } from './archbishop';
+import { decideEvent, testEvent } from './events';
+import './calendarEvents';
 import { announceCollection, decideMatter, setPay, testMatter, transferToPensions } from './clergyLife';
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
@@ -102,6 +104,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       }
     case 'SET_ARCHBISHOP':
       return setArchbishop(state, action.archbishop, action.mode, action.appearance);
+    case 'EVENT':
+      return decideEvent(state, action.id, action.choice);
+    case 'TEST_EVENT':
+      return testEvent(state, action.kind);
     case 'MATTER':
       return decideMatter(state, action.id, action.choice);
     case 'TEST_MATTER':

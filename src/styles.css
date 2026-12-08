@@ -610,3 +610,9 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 
 .fx-list { margin: 0.2rem 0; padding-left: 1.2rem; }
 .fx-list li { margin: 0.1rem 0; }
+
+/* Stage 6: the agenda */
+.agenda { margin-bottom: 1rem; }
+.agenda h2 { margin-top: 0; }
+.agenda-soon { margin: 0.4rem 0; padding: 0.35rem 0.5rem; background: #f3ece0; border-radius: 6px; }
+.event-card.event-calendar { border-color: #8a6d2a; background: #fbf6ea; }

@@ -16,6 +16,7 @@ import NewGameDialog from './components/NewGameDialog';
 import PersonnelCard from './components/clergy/PersonnelCard';
 import { OpenPerson, type PersonRef } from './components/clergy/people';
 import CathedralPanel from './components/cathedral/CathedralPanel';
+import AgendaPanel from './components/AgendaPanel';
 
 /** Test mode is a setting of this browser, not part of the saved game. */
 const TEST_MODE_KEY = 'archdiocese-test-mode';
@@ -101,6 +102,11 @@ export default function App() {
         report={state.lastReport}
         onSetTreasury={testMode ? (amount) => dispatch({ type: 'TEST_SET_FUNDS', amount }) : undefined}
       />
+      {(state.events ?? []).length > 0 && tab !== 'dashboard' && (
+        <button className="cath-alert" onClick={() => setTab('dashboard')}>
+          ⚑ {state.events!.length === 1 ? 'An item on your agenda needs' : `${state.events!.length} items on your agenda need`} your decision
+        </button>
+      )}
       {(state.matters ?? []).length > 0 && tab !== 'clergy' && (
         <button className="cath-alert" onClick={() => setTab('clergy')}>
           ⚑ {state.matters!.length === 1 ? 'A matter concerning one of your clergy needs' : `${state.matters!.length} matters concerning your clergy need`} your decision
@@ -148,6 +154,7 @@ export default function App() {
           <ParishList parishes={state.parishes} clergy={state.clergy} giving={state.see?.giving} />
         </section>
         <section className="panel actions">
+          <AgendaPanel state={state} dispatch={dispatch} testMode={testMode} />
           <ActionPanel state={state} dispatch={dispatch} />
         </section>
         <section className="panel log">

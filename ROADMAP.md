@@ -122,12 +122,24 @@ Every cleric an individual: about 14 for 5 parishes. See [clergy design](docs/de
 - **Vestments, three sets (done):** yours (with your insignia), one shared by your cathedral's priests and deacons
   (the real men assigned there, shown automatically), and a simpler one for every priest outside the cathedral.
 
-## Stage 6: Crises and events
-Choice cards, some running over months. Administrative (buildings, audits, mergers after consulting
-the Presbyteral Council, lawsuits); theological and pastoral (heterodox preaching, liturgical abuses,
-Latin Mass requests, invalid sacramental formulas, alleged apparitions under the 2024 DDF norms);
-abuse allegations handled realistically under *Vos estis lux mundi* and the US Charter; calendar
-events (Chrism Mass, Confirmations, ordinations, canonical visitations).
+## Stage 6: Crises and events (in progress)
+Choice cards on your agenda, some over several steps or months; deciding never uses the weekly decision; the usual
+course is taken if you do not decide in time. Crises come about every 4 to 6 weeks (more in a troubled see), with
+quiet stretches; your choices sway how they end. Councils are simple stand-ins until Stage 9.
+- **6a (done):** the Archbishop's year: the Chrism Mass (the day, then your homily), the Rite of Election and the
+  Easter Vigil (converts join the parishes), Confirmation (the age, once; then how you confirm each spring), the
+  pallium from the Pope in Rome (first June), the quinquennial report and ad limina visit (every five years),
+  canonical visitation (a parish each autumn; c. 396), the Red Mass, the priests' jubilees. An agenda with what is
+  coming up.
+- **6b:** administrative crises: buildings (roof, fire, asbestos), embezzlement found by audit, parish mergers and
+  closings (c. 515 §2, c. 1222 §2, with recourse to Rome), alienation (c. 1277, 1292), lawsuits; settlements can reach
+  millions and Chapter 11 is possible.
+- **6c:** doctrine and liturgy: heterodox preaching (correction, warning c. 1339, penal precept), liturgical abuses
+  (c. 838 §4), an invalid baptismal formula (DDF 2020: tracing and re-baptizing), an alleged apparition under the
+  2024 DDF norms (six verdicts; Rome confirms).
+- **6d:** abuse allegations under the US Charter and Essential Norms (civil report, leave, review board, c. 1717,
+  referral to the DDF, permanent removal) and *Vos estis lux mundi*; sober, never graphic; some allegations are false;
+  any priest may be involved; can be turned off in the New Game screen.
 
 ## Stage 7: Seminary
 Sending seminarians elsewhere first, then founding your own; vocations; the four formation stages
@@ -136,7 +148,8 @@ diaconate program.
 
 ## Stage 8: The Latin Mass (1962)
 Validate against a 1962 Ordo (a 2026-27 Traditional Latin Mass Ordo is available for testing).
-Authorization under *Traditionis custodes*; the 1962 calendar; Extraordinary Form vestments
+Authorization under *Traditionis custodes* (requests from groups and priests, moved here from Stage 6, with the
+2023 rescript reserving some permissions to Rome); the 1962 calendar; Extraordinary Form vestments
 (maniple, tunicle, folded chasubles, pontificals) and color rules.
 
 ## Stage 9: The wider archdiocese

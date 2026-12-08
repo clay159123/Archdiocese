@@ -1,0 +1,53 @@
+import type { Dispatch } from 'react';
+import type { GameAction, GameEvent, GameState } from '../types';
+import { allEvents, eventDef } from '../engine/events';
+import { comingUp } from '../engine/calendarEvents';
+import { shortDate } from '../engine/time';
+
+// Your agenda (Stage 6): what needs your decision now, and what is coming. Deciding never uses your weekly decision.
+
+export function EventCard({ ev, state, dispatch }: { ev: GameEvent; state: GameState; dispatch: Dispatch<GameAction> }) {
+  const def = eventDef(ev.kind);
+  if (!def) return null;
+  return (
+    <div className={`cath-decision event-card event-${def.category}`}>
+      <div className="cath-decision-title">⚑ {def.title(ev, state)}</div>
+      <p className="small">{def.text(ev, state)}</p>
+      <div className="cath-decision-options">
+        {def.options(ev, state).map((o) => (
+          <button key={o.id} disabled={!!o.disabled} title={o.disabled ?? o.detail} onClick={() => dispatch({ type: 'EVENT', id: ev.id, choice: o.id })}>
+            <strong>{o.label}</strong>
+            <span className="small muted">{o.disabled ?? o.detail}</span>
+          </button>
+        ))}
+      </div>
+      <div className="muted small">Decide by {shortDate(ev.due)}, or the usual course is taken.</div>
+    </div>
+  );
+}
+
+export default function AgendaPanel({ state, dispatch, testMode }: { state: GameState; dispatch: Dispatch<GameAction>; testMode?: boolean }) {
+  const open = state.events ?? [];
+  const soon = comingUp(state);
+  return (
+    <div className="agenda">
+      <h2>Your agenda</h2>
+      {open.length === 0 && <p className="muted small">Nothing waits on you this week.</p>}
+      {open.map((ev) => <EventCard key={ev.id} ev={ev} state={state} dispatch={dispatch} />)}
+      {soon.length > 0 && (
+        <div className="agenda-soon small">
+          <strong>Coming up:</strong>{' '}
+          {soon.map((c, i) => <span key={c.kind}>{i ? ' · ' : ''}{c.title} ({shortDate(c.day)})</span>)}
+        </div>
+      )}
+      {testMode && (
+        <div className="test-row small">
+          Test mode: put on the agenda now:{' '}
+          {allEvents().map((d) => (
+            <button key={d.kind} onClick={() => dispatch({ type: 'TEST_EVENT', kind: d.kind })}>{d.title({ id: '', kind: d.kind, week: state.weekStart, due: state.weekStart, data: { year: 2026, day: state.weekStart + 14 } }, state)}</button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

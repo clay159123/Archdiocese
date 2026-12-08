@@ -32,7 +32,7 @@ describe('weekly turns', () => {
       expect(s.lastReport?.weeks).toBe(weeks);
       // Every week skipped over had no major celebration; the stopping week has one (or the cap was hit).
       for (let w = 1; w < weeks; w++) expect(weekHasNotableDay(before + 7 * w)).toBe(false);
-      const matter = (s.matters ?? []).some((m) => m.week === s.weekStart);
+      const matter = (s.matters ?? []).some((m) => m.week === s.weekStart) || (s.events ?? []).some((e) => e.week === s.weekStart);
       expect(weekHasNotableDay(s.weekStart) || matter || weeks === 26).toBe(true);
     }
   });
