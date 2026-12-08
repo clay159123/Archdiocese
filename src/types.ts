@@ -198,7 +198,7 @@ export type GameAction =
   | { type: 'SET_APPEARANCE'; order: ClericalOrder; key: AppearanceKey; value: string }
   | { type: 'COPY_DESIGN'; order: ClericalOrder; color: LiturgicalColor; tier: Tier; to: 'colors' | 'clerics' | 'tiers' }
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
-  | { type: 'NEW_GAME' }
+  | { type: 'NEW_GAME'; options?: NewGameOptions }
   | { type: 'APPOINT'; office: 'vicarGeneral' | 'moderator' | 'judicialVicar' | 'chancellor' | 'financeOfficer' | 'vocations'; id: string | null }
   | { type: 'PERSONNEL'; op: 'accept' | 'decline' | 'plan' | 'cancel' | 'now'; id?: string; clericId?: string; parishId?: string; role?: ClericRole }
   | { type: 'SET_CLERIC_APPEARANCE'; id: string; key: AppearanceKey; value: string }
@@ -591,4 +591,10 @@ export interface CathedralLife {
   vocations: number;
   visitorsTotal: number;
   lastWeek?: { visitors: number; income: number; costs: number };
+}
+
+/** Choices made when starting a new game. */
+export interface NewGameOptions {
+  /** The curia staffed as usual, or every office vacant. */
+  curia?: 'default' | 'empty';
 }

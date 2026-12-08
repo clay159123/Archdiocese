@@ -81,9 +81,11 @@ export const LAY_CANDIDATES: LayPerson[] = [
   { id: 'greene', name: 'Thomas Greene', credentials: 'MBA', administration: 7, finance: 7, salary: 1_900, about: 'A retired bank officer who wants to give his last working years to the Church.' },
 ];
 
+/** The usual staff at the start. The Moderator is left open: the office is optional (c. 473 §2). */
 export const DEFAULT_CURIA: Partial<Record<CuriaOffice, string>> = {
   vicarGeneral: 'doyle',
   judicialVicar: 'whitaker',
   chancellor: 'walsh',
   financeOfficer: 'hale',
+  vocations: 'hernandez',
 };

@@ -4,6 +4,7 @@ import { startingSacristy } from '../engine/vestmentDesign';
 import { DEFAULT_ARMS } from './heraldry';
 import { startingClergy } from '../engine/clergy';
 import { startingCuria } from '../engine/curia';
+import type { NewGameOptions } from '../types';
 import { newProject } from '../engine/cathedralProject';
 
 export const ACTIONS_PER_WEEK = 1;
@@ -18,7 +19,7 @@ const startingParishes: Parish[] = [
 ];
 
 /** A new game begins on the First Sunday of Advent 2026, the start of the liturgical year. */
-export function createStartingState(seed: number = Date.now()): GameState {
+export function createStartingState(seed: number = Date.now(), options: NewGameOptions = {}): GameState {
   return {
     version: 2,
     archdioceseName: 'Archdiocese of Port Saint Clare',
@@ -45,6 +46,6 @@ export function createStartingState(seed: number = Date.now()): GameState {
     arms: { ...DEFAULT_ARMS },
     cathedral: newProject(),
     clergy: startingClergy(),
-    curia: startingCuria(),
+    curia: options.curia === 'empty' ? {} : startingCuria(),
   };
 }

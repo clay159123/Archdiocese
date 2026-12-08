@@ -39,3 +39,13 @@ describe('the curia', () => {
     expect(parishEffect(u, reyesParish).attendance).toBeLessThan(before);
   });
 });
+
+describe('a new game', () => {
+  it('starts with the usual staff, or with every office empty', () => {
+    expect(createStartingState(1).curia).toMatchObject({ vicarGeneral: 'doyle', vocations: 'hernandez' });
+    expect(createStartingState(1).curia!.moderator).toBeUndefined();
+    const empty = gameReducer(createStartingState(1), { type: 'NEW_GAME', options: { curia: 'empty' } });
+    expect(empty.curia).toEqual({});
+    expect(decisionsPerWeek(empty)).toBe(1);
+  });
+});

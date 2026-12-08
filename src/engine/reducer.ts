@@ -80,7 +80,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'APPOINT':
       return appoint(state, action.office, action.id);
     case 'NEW_GAME':
-      return createStartingState();
+      return createStartingState(Date.now(), action.options);
   }
 }
 

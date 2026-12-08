@@ -12,6 +12,7 @@ import VestmentsPanel from './components/VestmentsPanel';
 import CoatOfArmsPanel from './components/CoatOfArmsPanel';
 import { syncCalendar } from './engine/cathedralProject';
 import ClergyPanel from './components/clergy/ClergyPanel';
+import NewGameDialog from './components/NewGameDialog';
 import CathedralPanel from './components/cathedral/CathedralPanel';
 
 /** Test mode is a setting of this browser, not part of the saved game. */
@@ -20,6 +21,7 @@ const TEST_MODE_KEY = 'archdiocese-test-mode';
 export default function App() {
   const [state, dispatch] = useReducer(gameReducer, undefined, () => loadGame() ?? createStartingState());
   const [notice, setNotice] = useState<string | null>(null);
+  const [newGame, setNewGame] = useState(false);
   // The calendar follows the game: the anniversary of the new cathedral's dedication, once there is one.
   syncCalendar(state);
   const [testMode, setTestMode] = useState(() => localStorage.getItem(TEST_MODE_KEY) === '1');
@@ -53,17 +55,23 @@ export default function App() {
             flash('No saved game found.');
           }
         }}
-        onNewGame={() => {
-          if (window.confirm('Start a new game? Unsaved progress will be lost.')) {
-            dispatch({ type: 'NEW_GAME' });
-          }
-        }}
+        onNewGame={() => setNewGame(true)}
         canLoad={hasSave()}
         testMode={testMode}
         onToggleTestMode={toggleTestMode}
       />
       {testMode && <div className="test-banner">Test mode: type any amount into the treasury; vestment orders can be rushed.</div>}
       {notice && <div className="notice">{notice}</div>}
+      {newGame && (
+        <NewGameDialog
+          onCancel={() => setNewGame(false)}
+          onStart={(options) => {
+            setNewGame(false);
+            dispatch({ type: 'NEW_GAME', options });
+            flash('A new game has begun.');
+          }}
+        />
+      )}
       <ResourceBar
         resources={state.resources}
         report={state.lastReport}
