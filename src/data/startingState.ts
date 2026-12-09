@@ -21,7 +21,7 @@ const attendanceOf = (p: SeePreset) => {
 import type { Cleric, SeeState } from '../types';
 
 export const ACTIONS_PER_WEEK = 1;
-export const MAX_LOG_ENTRIES = 40;
+export { MAX_LOG_ENTRIES } from '../engine/log';
 
 const SLOTS: Slot[] = ['cathedral', 'st-brigid', 'st-joseph', 'ol-guadalupe', 'st-therese'];
 

@@ -4,13 +4,15 @@ import { contemplativeOf } from '../data/religious';
 import { activeOf, WORKS, type WorkKind } from '../data/activeOrders';
 import { activeStateOf } from './activeFx';
 import { eventDef } from './events';
-import { isCrisis } from './crisisEvents';
+import { isCrisis } from './crisisKinds';
 import { lawDef } from '../data/laws';
+import { dicasteryOf } from '../data/rome';
+import { taskTitle } from '../data/rome';
 
 // Big moments (a red hat, an ordination, a community arriving) shown as a card you must see, not only a line in the
 // Chancery Log. Found by comparing the archdiocese before and after each week, so every system is covered.
 
-export type AnnounceGo = 'rite' | 'agenda' | 'rome' | 'religious' | 'parishes' | 'synod' | 'vestments' | 'arms';
+export type AnnounceGo = 'rite' | 'rome-scene' | 'agenda' | 'rome' | 'religious' | 'parishes' | 'synod' | 'vestments' | 'arms';
 export interface Announcement { id: string; title: string; text: string; go?: AnnounceGo; goLabel?: string; tone?: 'good' | 'bad' }
 
 export const announcementsOn = (s: GameState) => !s.announceOff;
@@ -63,6 +65,18 @@ export function announceChanges(before: GameState, after: GameState): GameState 
   for (const w of Object.keys(a0) as WorkKind[]) {
     const c = a0[w];
     if (c && !a1[w]) s = push(s, { title: `The ${activeOf(c.order)?.name ?? 'community'} withdraw`, text: `Their agreement for ${WORKS[w].label.toLowerCase()} has ended.${w === 'parish' ? ' The parish will need a diocesan pastor.' : ''}`, go: 'religious', goLabel: 'See religious life', tone: 'bad' });
+  }
+  // A cardinal's duties (11b).
+  const r0: Partial<import('./cardinal').Rome> = before.rome ?? {};
+  const r1: Partial<import('./cardinal').Rome> = after.rome ?? {};
+  if (!r0.dicasteries && r1.dicasteries) s = push(s, { title: 'Named to the dicasteries', text: `The Holy Father names you a member of the ${r1.dicasteries.map((d) => dicasteryOf(d)?.name).join(' and the ')}. Each meets in plenary about once a year; you will be summoned.`, go: 'rome', goLabel: 'See Rome', tone: 'good' });
+  if (r1.task && (!r0.task || r0.task.week !== r1.task.week)) s = push(s, { title: 'You leave for Rome', text: `${taskTitle(r1.task)}. The vicar general and the curia carry the see by your delegation until you return.`, go: 'rome-scene', goLabel: 'Take your place', tone: 'good' });
+  const had0 = new Set((before.events ?? []).map((e) => e.id));
+  for (const ev of after.events ?? []) {
+    if (ev.kind === 'rome-summons' && !had0.has(ev.id)) {
+      const def = eventDef(ev.kind)!;
+      s = push(s, { title: def.title(ev, after), text: def.text(ev, after), go: 'agenda', goLabel: 'Decide it now', tone: 'good' });
+    }
   }
   // A crisis opens.
   const had = new Set((before.events ?? []).map((e) => e.id));

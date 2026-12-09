@@ -1,3 +1,4 @@
+import { CRISIS_KINDS } from './crisisKinds';
 import type { GameState, Parish } from '../types';
 import { addLog, clamp, formatMoney } from './log';
 import { bump, openEvent, registerEvent, registerOpener, registerScheduled, schedule } from './events';
@@ -15,11 +16,10 @@ export interface CrisisKind {
 }
 
 const CRISES: CrisisKind[] = [];
-/** Whether a kind of event is a crisis (for the pop-up when one opens). */
-export const isCrisis = (kind: string) => CRISES.some((c) => c.kind === kind);
 /** Adds a kind of crisis to those that may come (6b-6d). */
 export function registerCrisis(c: CrisisKind): void {
   CRISES.push(c);
+  CRISIS_KINDS.add(c.kind);
   registerOpener(c.kind, c.open);
 }
 

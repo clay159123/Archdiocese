@@ -160,6 +160,8 @@ export function appoint(state: GameState, office: CuriaOffice, id: string | null
 
 /** How many decisions you can make each week: two with a capable Vicar General. */
 export function decisionsPerWeek(state: GameState): number {
+  // In Rome (11b), no decisions of the week at home.
+  if (state.rome?.away && state.weekStart < state.rome.away.until) return 0;
   return skill(holderOf(state, 'vicarGeneral'), 'administration') >= 6 ? 2 : 1;
 }
 

@@ -20,11 +20,19 @@ export default function DutiesPanel({ state, dispatch }: { state: GameState; dis
   const [open, setOpen] = useState(false);
   const go = (a: Omit<Extract<GameAction, { type: 'SCENE' }>, 'type'>) => dispatch({ type: 'SCENE', ...a });
   const target = parish || nextVisit(state);
-  const all = Object.keys(DUTY_NAMES) as DutyKind[];
+  const all = (Object.keys(DUTY_NAMES) as DutyKind[]).filter((k) => k !== 'rome' || !!state.archbishop?.cardinal);
+  const away = !!state.rome?.away && state.weekStart < state.rome.away.until;
   return (
     <div className="duties">
       <h2>Your own duties</h2>
-      {dutyMode(state, 'mass') === 'play' && (
+      {away && (
+        <div className="duty-offer">
+          <strong>In Rome until {shortDate(state.rome!.away!.until)}:</strong> {state.rome!.away!.why}.{' '}
+          {state.rome?.task && <button className="primary" onClick={() => go({ op: 'start', kind: 'rome' })}>Take your place</button>}
+          <span className="muted small"> (left unplayed, it takes its course from your gifts)</span>
+        </div>
+      )}
+      {!away && dutyMode(state, 'mass') === 'play' && (
         <div className="duty-offer">
           This Sunday you could celebrate Mass at{' '}
           <select value={target} onChange={(e) => setParish(e.target.value)}>

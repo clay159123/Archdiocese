@@ -14,6 +14,15 @@ export interface Rome {
   nextConsistory: number;
   /** Rites of a cardinal waiting their turn behind another rite (the consistory, taking possession). */
   rites?: PendingRite[];
+  /** 11b: your dicasteries and when each next meets; your standing in Rome (0-100); a trip under way; the next
+   *  extraordinary consistory and mission. */
+  dicasteries?: string[];
+  plenaries?: Record<string, number>;
+  influence?: number;
+  away?: { until: number; why: string };
+  task?: import('./romeDuties').RomeTask;
+  nextExtraordinary?: number;
+  nextLegation?: number;
 }
 
 const DAY = 86_400_000;

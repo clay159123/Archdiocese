@@ -26,7 +26,8 @@ export default function ActionPanel({ state, dispatch, testMode, onGo }: Props) 
 
   return (
     <div>
-      <h2>This Week&rsquo;s {decisionsPerWeek(state) > 1 ? 'Decisions' : 'Decision'} <span className="muted">({remaining === 0 ? 'made' : `${remaining} available`})</span></h2>
+      <h2>This Week&rsquo;s {decisionsPerWeek(state) > 1 ? 'Decisions' : 'Decision'} <span className="muted">({decisionsPerWeek(state) === 0 ? 'none: you are in Rome' : remaining === 0 ? 'made' : `${remaining} available`})</span></h2>
+      {state.rome?.away && state.weekStart < state.rome.away.until && <p className="muted small">You are away in Rome: the curia carries the see this week.</p>}
       <label className="parish-select">
         Parish:{' '}
         <select value={parishId} onChange={(e) => setParishId(e.target.value)}>

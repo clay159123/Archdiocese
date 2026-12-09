@@ -89,7 +89,9 @@ export function advanceProvince(state: GameState): GameState {
       // At 75 his resignation is accepted in time (c. 401 §1); a bishop may also die in office.
       if ((age >= 75 && rnd() < 1 / 30) || rnd() < (age >= 70 ? 1 / 2500 : 1 / 6000) + (see.bishop.style === 'ailing' ? 1 / 400 : 0)) {
         vacated.push(see);
-        see = { ...see, bishop: null, newBishopWeek: state.weekStart + 7 * Math.round(26 + rnd() * 34) };
+        // A cardinal with standing in Rome hastens the choice (11b).
+        const haste = state.archbishop?.cardinal ? 1.15 - (state.rome?.influence ?? 30) / 200 : 1;
+        see = { ...see, bishop: null, newBishopWeek: state.weekStart + 7 * Math.round((26 + rnd() * 34) * haste) };
       }
     } else if (see.newBishopWeek && state.weekStart >= see.newBishopWeek) {
       const used = new Set(p.sees.map((y) => y.bishop?.name));

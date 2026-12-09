@@ -423,6 +423,23 @@ The duties and travel of a cardinal are big enough for a stage of their own.
     scarlet choir dress (cassock, sash, mozzetta, zucchetto, the biretta without a tuft), scarlet trim in everyday
     dress, and the cappa magna in scarlet wool (Ut sive sollicite, 1969); a little more given and a little more
     attention each week.
+- **11b (done):** a cardinal's duties.
+  - **Dicasteries:** named to two at once, where your gifts are (c. 356): Divine Worship, Clergy, Bishops,
+    Evangelization, Christian Unity, or the Doctrine of the Faith. Each meets in plenary about once a year.
+  - **Summonses,** each a card on your agenda: a plenary (go, or send a written opinion), an extraordinary consistory
+    every three to five years (go, or ask to be excused), a mission as the Holy Father's special envoy every two or
+    three years (accept or decline; c. 358).
+  - **In Rome,** as a scene with hints: two questions put to the plenary; the Holy Father's question to the consistory
+    and the press at the door; an envoy's letter, homily, and the Apostolic Blessing; an evening at your titular
+    church. Left unplayed, it takes its course from your gifts.
+  - **Away:** one or two weeks. What you would decide goes to those you delegated it to (crises over your limit
+    wait); no decisions of the week at home; $8,000 for travel.
+  - **Standing in Rome** (0-100): grows with service, in person most; falls when you stay away. It hastens bishops
+    for your province's vacant sees, and will count in the conclave (11c).
+  - **"A cardinal's duties in Rome"** under "How your duties are handled": I'll do it myself (every summons asks),
+    only the important ones (written opinions to the plenaries), let it happen (all from your gifts).
+  - **Pop-ups** for the summons, for leaving for Rome, and for being named to the dicasteries; also for any crisis
+    opening and for the synod's decrees awaiting signature.
 - **Notes:**
 - **Becoming one:**
   - A chance to be created a cardinal by the Pope at a consistory (c. 351). It can't be sought, and it depends on the

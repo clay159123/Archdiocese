@@ -1,6 +1,8 @@
 import type { GameState, LogTone } from '../types';
-import { MAX_LOG_ENTRIES } from '../data/startingState';
 import { shortDate } from './time';
+
+/** How many entries the Chancery Log keeps. Here, not in startingState, so the log imports nothing of the game. */
+export const MAX_LOG_ENTRIES = 40;
 
 /** Adds an entry to the front of the log, keeping only the most recent entries. */
 export function addLog(state: GameState, text: string, tone: LogTone = 'neutral'): GameState {

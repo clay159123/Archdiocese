@@ -19,7 +19,7 @@ export default function AnnouncementCard({ state, dispatch, onGo }: { state: Gam
         <p>{a.text}</p>
         <div className="announcement-buttons">
           {a.go && (
-            <button className="primary" onClick={() => { close(); if (a.go === 'rite') dispatch({ type: 'SCENE', op: 'start', kind: 'rites' }); else onGo(a.go!); }}>
+            <button className="primary" onClick={() => { close(); if (a.go === 'rite') dispatch({ type: 'SCENE', op: 'start', kind: 'rites' }); else if (a.go === 'rome-scene') dispatch({ type: 'SCENE', op: 'start', kind: 'rome' }); else onGo(a.go!); }}>
               {a.goLabel ?? 'Go there'}
             </button>
           )}

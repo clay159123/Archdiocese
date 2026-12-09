@@ -13,14 +13,14 @@ import { habitInfo } from './archbishop';
 // Practice slowly raises his own skills (up to +2 each). Each kind of duty can be played, played only on great
 // occasions, or left to take its course from his skills.
 
-export type DutyKind = 'mass' | 'letters' | 'confession' | 'questions' | 'teaching' | 'rites';
+export type DutyKind = 'mass' | 'letters' | 'confession' | 'questions' | 'teaching' | 'rites' | 'rome';
 export type DutyMode = 'play' | 'important' | 'auto';
 
 export const DUTY_NAMES: Record<DutyKind, string> = {
-  mass: 'Celebrating Mass', letters: 'Letters and decrees', confession: 'Hearing confessions', questions: 'Questions about the faith', teaching: 'Teaching', rites: 'The great rites',
+  mass: 'Celebrating Mass', letters: 'Letters and decrees', confession: 'Hearing confessions', questions: 'Questions about the faith', teaching: 'Teaching', rites: 'The great rites', rome: 'A cardinal’s duties in Rome',
 };
 /** Built so far; the rest come in 12b-12d. */
-export const DUTIES_BUILT: DutyKind[] = ['mass', 'letters', 'confession', 'questions', 'teaching', 'rites'];
+export const DUTIES_BUILT: DutyKind[] = ['mass', 'letters', 'confession', 'questions', 'teaching', 'rites', 'rome'];
 
 /** `text`: for a document being drawn up, the words this choice adds to it. */
 export interface SceneChoice { label: string; score?: number; note?: string; next?: string; text?: string }

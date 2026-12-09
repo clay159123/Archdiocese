@@ -54,6 +54,8 @@ export const PRESETS: Record<'all' | 'balanced' | 'most', { label: string; modes
 };
 
 export const DEFAULT_LIMIT = 250_000;
+/** While you are in Rome (11b), what you would decide goes to those you delegated it to. */
+const awayMode = (s: GameState, m: DelegationMode): DelegationMode => (m === 'ask' && s.rome?.away && s.weekStart < s.rome.away.until ? 'delegate' : m);
 export const modeOf = (s: GameState, k: DelegationKey): DelegationMode => s.delegation?.modes?.[k] ?? 'ask';
 export const limitOf = (s: GameState) => s.delegation?.limit ?? DEFAULT_LIMIT;
 
@@ -136,7 +138,7 @@ export function applyDelegation(state: GameState): GameState {
     for (const ev of s.events ?? []) {
       const key = eventKey(ev.kind);
       if (!key) continue;
-      const mode = modeOf(s, key);
+      const mode = awayMode(s, modeOf(s, key));
       if (mode === 'ask') continue;
       const def = eventDef(ev.kind);
       if (!def) continue;
@@ -164,7 +166,7 @@ export function applyDelegation(state: GameState): GameState {
       const key: DelegationKey = m.kind === 'funeral' ? 'funerals' : 'clergy';
       // A request to leave the priesthood is always yours.
       if (m.kind === 'laicization') continue;
-      const mode = modeOf(s, key);
+      const mode = awayMode(s, modeOf(s, key));
       if (mode === 'ask') continue;
       const def = MATTERS[m.kind];
       if (mode === 'auto') {

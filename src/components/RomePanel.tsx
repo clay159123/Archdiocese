@@ -1,6 +1,9 @@
 import type { GameState } from '../types';
 import { CARDINAL_SEES, titularOf } from '../data/cardinal';
 import { redHatOutlook, romeOf, seeTradition } from '../engine/cardinal';
+import { dicasteryOf } from '../data/rome';
+import { influenceOf, isAway } from '../engine/romeDuties';
+import { shortDate } from '../engine/time';
 
 // Rome (Stage 11): the red hat; later, a cardinal's duties there.
 
@@ -24,6 +27,21 @@ export default function RomePanel({ state }: { state: GameState }) {
           <p className="muted">
             You promote its good by counsel and patronage, without power of governance over it (c. 357 §1). You assist the Holy Father with the
             College, in consistories, and as he asks (c. 349, 356).
+          </p>
+          {isAway(state) && <p className="good">In Rome until {shortDate(romeOf(state).away!.until)}: {romeOf(state).away!.why}.</p>}
+          <h4>Your dicasteries</h4>
+          {(romeOf(state).dicasteries ?? []).length ? (
+            <ul>
+              {romeOf(state).dicasteries!.map((d) => (
+                <li key={d}><strong>{dicasteryOf(d)?.name}</strong>: {dicasteryOf(d)?.about} <span className="muted">Next plenary about {shortDate(romeOf(state).plenaries?.[d] ?? state.weekStart)}.</span></li>
+              ))}
+            </ul>
+          ) : <p className="muted">The Holy Father will name you to dicasteries shortly.</p>}
+          <h4>Your standing in Rome</h4>
+          <div className="meter"><div className="meter-fill" style={{ width: `${influenceOf(state)}%` }} /></div>
+          <p className="muted">
+            {Math.round(influenceOf(state))} of 100. It grows when you serve well in Rome (in person counts most) and falls when you stay away.
+            It counts in a conclave, and hastens bishops for the vacant sees of your province.
           </p>
         </div>
       ) : (
