@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type Dispatch } from 'react';
 import type { GameAction, GameState } from '../types';
 import { DUTIES_BUILT, DUTY_NAMES, dutyMode, nextVisit, type DutyKind, type DutyMode } from '../engine/scenes';
+import { docsOf, letterOccasion, sealOf, type Seal } from '../engine/letters';
+import { shortDate } from '../engine/time';
+import SealSvg from './SealSvg';
 
 // The Archbishop's own duties (Stage 12): the scenes on offer, how each kind is handled, and the scene being played.
 
@@ -30,6 +33,24 @@ export default function DutiesPanel({ state, dispatch }: { state: GameState; dis
           <button className="primary" onClick={() => go({ op: 'start', kind: 'mass', target })}>Celebrate it yourself</button>
         </div>
       )}
+      {docsOf(state).pending.length > 0 && (
+        <div className="duty-offer">
+          <strong>On your desk ({docsOf(state).pending.length}):</strong>
+          {docsOf(state).pending.map((d) => (
+            <div key={d.id} className="small duty-doc">
+              {d.title}{' '}
+              <button onClick={() => go({ op: 'start', kind: 'letters', target: d.id })}>Draw it up</button>{' '}
+              <button onClick={() => dispatch({ type: 'DOCUMENT', op: 'chancellor', id: d.id })} title="He prepares it for your signature; left a month, he does so anyway.">Let the Chancellor prepare it</button>
+            </div>
+          ))}
+        </div>
+      )}
+      {dutyMode(state, 'letters') !== 'auto' && letterOccasion(state) && (
+        <div className="duty-offer small">
+          {letterOccasion(state) === 'advent' ? 'It is Advent: ' : letterOccasion(state) === 'lent' ? 'It is Lent: ' : ''}a pastoral letter to be read at every Mass?{' '}
+          <button onClick={() => go({ op: 'start', kind: 'letters', target: 'letter' })}>Write a pastoral letter</button>
+        </div>
+      )}
       <button className="link-button small" onClick={() => setOpen(!open)}>{open ? '▾' : '▸'} How your duties are handled</button>
       {open && (
         <div className="duty-modes small">
@@ -45,9 +66,10 @@ export default function DutiesPanel({ state, dispatch }: { state: GameState; dis
               ) : <span className="muted">coming in Stage 12</span>}
             </div>
           ))}
-          <p className="muted">Practice raises your own skills a little (up to +2 each). Left to take its course, you still visit a parish each month, as well as your skills allow.</p>
+          <p className="muted">Practice raises your own skills a little (up to +2 each). Left to take its course, you still visit a parish each month, as well as your skills allow; documents are prepared by the Chancellor.</p>
         </div>
       )}
+      <SealAndArchive state={state} dispatch={dispatch} />
       {state.scene && <SceneView state={state} dispatch={dispatch} />}
     </div>
   );
@@ -88,6 +110,7 @@ function SceneView({ state, dispatch }: { state: GameState; dispatch: Dispatch<G
               {allEqual ? 'Any choice will do here.' : <>The best choice is <strong>{best + 1}. {node.choices[best].label}</strong>.</>}
             </p>
           )}
+          {sc.doc && sc.doc.length > 0 && <DocumentView lines={sc.doc} sealed={!!sc.done && sc.doc.includes('[L.S.]')} state={state} />}
           {sc.done && <p className="scene-end"><strong>{sc.outcome}</strong> (score {Math.round((sc.score / sc.max) * 100)}%)</p>}
           <div ref={end} />
         </div>
@@ -107,6 +130,54 @@ function SceneView({ state, dispatch }: { state: GameState; dispatch: Dispatch<G
               </>}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** A document as drawn up: its lines, and the seal pressed at the foot. */
+function DocumentView({ lines, sealed, state }: { lines: string[]; sealed: boolean; state: GameState }) {
+  return (
+    <div className="document">
+      {lines.filter((l) => l !== '[L.S.]').map((l, i) => <p key={i} className={i === 0 ? 'doc-head' : l.startsWith('+ ') ? 'doc-sign' : ''}>{l}</p>)}
+      {sealed && <div className="doc-seal"><SealSvg seal={sealOf(state)} arms={state.arms} size={90} /></div>}
+    </div>
+  );
+}
+
+/** Your seal, and the archive of what you have signed. */
+function SealAndArchive({ state, dispatch }: { state: GameState; dispatch: Dispatch<GameAction> }) {
+  const [open, setOpen] = useState(false);
+  const [view, setView] = useState<number | null>(null);
+  const seal = sealOf(state);
+  const set = (patch: Partial<Seal>) => dispatch({ type: 'SEAL', patch });
+  const archive = docsOf(state).archive;
+  return (
+    <div>
+      <button className="link-button small" onClick={() => setOpen(!open)}>{open ? '▾' : '▸'} Your seal, and the archive ({archive.length})</button>
+      {open && (
+        <div className="seal-designer small">
+          <SealSvg seal={seal} arms={state.arms} size={150} />
+          <div className="seal-controls">
+            <label>Shape <select value={seal.shape} onChange={(e) => set({ shape: e.target.value as Seal['shape'] })}><option value="vesica">Pointed oval (vesica), as clergy use</option><option value="round">Round</option></select></label>
+            <label>At the center <select value={seal.center} onChange={(e) => set({ center: e.target.value as Seal['center'] })}><option value="arms">Your arms</option><option value="patron">Your patron saint</option><option value="lamb">The Lamb of God</option><option value="chi-rho">The Chi-Rho</option></select></label>
+            <label>Border <select value={seal.border} onChange={(e) => set({ border: e.target.value as Seal['border'] })}><option value="single">Single</option><option value="double">Double</option><option value="beaded">Beaded</option></select></label>
+            <label>Wax <select value={seal.wax} onChange={(e) => set({ wax: e.target.value as Seal['wax'] })}><option value="red">Red</option><option value="green">Green</option><option value="black">Black</option></select></label>
+            <label>Legend <input value={seal.legend} maxLength={80} onChange={(e) => set({ legend: e.target.value.toUpperCase() })} /></label>
+          </div>
+          {archive.length > 0 && (
+            <div className="doc-archive">
+              <strong>Signed and filed</strong>
+              {archive.map((d, i) => (
+                <div key={i}>
+                  <button className="link-button" onClick={() => setView(view === i ? null : i)}>{shortDate(d.week)}: {d.title}</button>
+                  <span className="muted"> ({d.by === 'you' ? 'drawn up by you' : 'prepared by the Chancellor'})</span>
+                  {view === i && <DocumentView lines={d.text} sealed={d.text.includes('[L.S.]')} state={state} />}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

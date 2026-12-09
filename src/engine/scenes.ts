@@ -20,9 +20,10 @@ export const DUTY_NAMES: Record<DutyKind, string> = {
   mass: 'Celebrating Mass', letters: 'Letters and decrees', confession: 'Hearing confessions', questions: 'Questions about the faith', teaching: 'Teaching', rites: 'The great rites',
 };
 /** Built so far; the rest come in 12b-12d. */
-export const DUTIES_BUILT: DutyKind[] = ['mass'];
+export const DUTIES_BUILT: DutyKind[] = ['mass', 'letters'];
 
-export interface SceneChoice { label: string; score?: number; note?: string; next?: string }
+/** `text`: for a document being drawn up, the words this choice adds to it. */
+export interface SceneChoice { label: string; score?: number; note?: string; next?: string; text?: string }
 /** `hint`: what the Hint button explains here; without one, it names the best choice and why. */
 export interface SceneNode { text: string; choices: SceneChoice[]; hint?: string }
 export interface Scene {
@@ -35,6 +36,8 @@ export interface Scene {
   /** What has happened so far, as the player reads it. */
   transcript: string[];
   data: Record<string, string | number>;
+  /** A document being drawn up in the scene: its lines so far. */
+  doc?: string[];
   done?: boolean;
   outcome?: string;
 }
@@ -195,10 +198,20 @@ export function nextVisit(s: GameState): string {
   return [...s.parishes].filter((p) => !p.church).sort((a, b) => (seen[a.id] ?? 0) - (seen[b.id] ?? 0))[0]?.id ?? s.parishes[0].id;
 }
 
+/** Other kinds of duty register how a scene is built and what it does when it ends (letters.ts, and the rest). */
+const BUILDERS: Partial<Record<DutyKind, (s: GameState, target?: string) => Scene | null>> = {};
+const OUTCOMES: Partial<Record<DutyKind, (s: GameState, sc: Scene, ratio: number) => GameState>> = {};
+export function registerDuty(kind: DutyKind, build: (s: GameState, target?: string) => Scene | null, outcome: (s: GameState, sc: Scene, ratio: number) => GameState): void {
+  BUILDERS[kind] = build;
+  OUTCOMES[kind] = outcome;
+}
+export { practise };
+
 export function startScene(s: GameState, kind: DutyKind, target?: string): GameState {
   if (s.scene && !s.scene.done) return s;
   if (kind === 'mass') return { ...s, scene: buildMass(s, target ?? nextVisit(s)) };
-  return s;
+  const sc = BUILDERS[kind]?.(s, target);
+  return sc ? { ...s, scene: sc } : s;
 }
 
 export function chooseInScene(s: GameState, index: number): GameState {
@@ -209,11 +222,13 @@ export function chooseInScene(s: GameState, index: number): GameState {
   if (!c) return s;
   const transcript = [...sc.transcript, `> ${c.label}`, ...(c.note ? [c.note] : [])];
   const score = sc.score + (c.score ?? 0);
-  if (c.next && sc.nodes[c.next]) return { ...s, scene: { ...sc, node: c.next, score, transcript: [...transcript, sc.nodes[c.next].text] } };
+  const doc = c.text !== undefined ? [...(sc.doc ?? []), ...(c.text ? [c.text] : [])] : sc.doc;
+  if (c.next && sc.nodes[c.next]) return { ...s, scene: { ...sc, node: c.next, score, doc, transcript: [...transcript, sc.nodes[c.next].text] } };
   // The end: the outcome in the simulation.
   const ratio = clamp(score / sc.max, 0, 1);
-  let next: GameState = { ...s, scene: { ...sc, score, transcript, done: true } };
+  let next: GameState = { ...s, scene: { ...sc, score, transcript, doc, done: true } };
   if (sc.kind === 'mass') next = massOutcome(next, String(sc.data.parish), ratio, true);
+  else next = OUTCOMES[sc.kind]?.(next, next.scene!, ratio) ?? next;
   const outcome = next.log[0]?.text ?? '';
   return { ...next, scene: { ...next.scene!, outcome } };
 }

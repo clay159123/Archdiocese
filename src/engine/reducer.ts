@@ -1,3 +1,8 @@
+import { letChancellorDraft, queueDoc, setSeal } from './letters';
+import { holderName, holderOf } from './curia';
+import { OFFICES } from '../data/clergy/curia';
+import { titleOf } from './clergy';
+import { lawDef } from '../data/laws';
 import { chooseInScene, closeScene, setDutyMode, startScene } from './scenes';
 import { callSynod, decreeLaw, dissolveSynod, promulgate, setAgenda } from './synod';
 import { closeSchool, hireDirector, openSchool, setLever, setTuition, type Tuition } from './institutions';
@@ -132,7 +137,11 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       switch (action.op) {
         case 'call': return callSynod(state);
         case 'agenda': return setAgenda(state, action.agenda ?? []);
-        case 'sign': return promulgate(state, action.signed ?? []);
+        case 'sign': {
+          const next = promulgate(state, action.signed ?? []);
+          const enacted = (state.synod?.agenda ?? []).filter((a) => (action.signed ?? []).includes(a.law)).map((a) => lawDef(a.law)?.title.toLowerCase() ?? a.law);
+          return next !== state && enacted.length ? queueDoc(next, 'synod', 'Promulgation of the synodal decrees', { laws: enacted.join('; ') }) : next;
+        }
         case 'dissolve': return dissolveSynod(state);
         case 'decree': return action.law && action.option ? decreeLaw(state, action.law, action.option) : state;
       }
@@ -149,8 +158,21 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'PARISHES':
       switch (action.op) {
         case 'assessment': return setAssessment(state, action.value ?? 8);
-        case 'found': return action.spec ? foundParish(state, action.spec) : state;
-        case 'merge': return decreeMerger(state, action.from ?? '', action.into ?? '');
+        case 'found': {
+          if (!action.spec) return state;
+          const next = foundParish(state, action.spec);
+          if (next === state) return next;
+          const born = next.parishes[next.parishes.length - 1];
+          const pastor = next.clergy.find((c) => c.id === action.spec!.pastor);
+          return queueDoc(next, 'founding', `Decree of erection: ${born.name}`, { name: born.name, pastor: pastor ? titleOf(pastor) : 'its pastor', where: `near ${state.parishes.find((p) => p.id === action.spec!.from)?.name ?? 'the city'}` });
+        }
+        case 'merge': {
+          const next = decreeMerger(state, action.from ?? '', action.into ?? '');
+          if (next === state) return next;
+          const from = state.parishes.find((p) => p.id === action.from)?.name ?? 'the parish';
+          const into = state.parishes.find((p) => p.id === action.into)?.name ?? 'the parish';
+          return queueDoc(next, 'merger', `Decree of merger: ${from} into ${into}`, { from, into });
+        }
         case 'build': return buildChurch(state, action.parishId ?? '');
         case 'care': return setCare(state, action.care ?? {});
       }
@@ -164,8 +186,18 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         case 'finish': return finishSetup(state);
       }
       return state;
-    case 'APPOINT':
-      return appoint(state, action.office, action.id);
+    case 'APPOINT': {
+      const next = appoint(state, action.office, action.id);
+      if (next === state || !action.id) return next;
+      // Put in writing (12b).
+      const h = holderOf(next, action.office);
+      const label = OFFICES.find((o) => o.id === action.office)?.label ?? 'an office';
+      return queueDoc(next, 'appointment', `Decree of appointment: ${h ? holderName(h) : 'N.'}, ${label}`, { name: h ? holderName(h) : 'N.', office: label });
+    }
+    case 'SEAL':
+      return setSeal(state, action.patch);
+    case 'DOCUMENT':
+      return letChancellorDraft(state, action.id);
     case 'SEMINARY':
       switch (action.op) {
         case 'accept': return acceptApplicant(state, action.id ?? '', action.seminary ?? 'kenrick');

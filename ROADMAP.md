@@ -412,6 +412,24 @@ The duties and travel of a cardinal are big enough for a stage of their own.
   - **Afterward:** greeting the people.
   - **Outcome:** the parish's attendance and the Faith rise; practice in liturgy and preaching. Number keys choose.
     Left to take its course, you visit a parish each month as your skills allow.
+- **12b (done):** letters, decrees, and the seal.
+  - **Decrees:** your acts go "on your desk" to be put in writing: appointments to the curia, founding or merging a
+    parish, promulgating synodal decrees. You draw each up part by part:
+    - the heading with your full title
+    - its reasons (c. 51)
+    - the consultation the law requires (e.g. c. 515 §2, c. 494; a wrong canon is marked down)
+    - the operative words
+    - place and date
+    - your signature with the Chancellor's countersignature (needed for validity, c. 474)
+    - your seal
+  - **The finished decree** is shown sealed and kept in an archive.
+  - **The Chancellor:** he prepares any document for you; left a month, he does it anyway. "Only the important ones"
+    hands him the appointments.
+  - **Pastoral letters:** once a season (Advent, Lent, or as you judge). Subject, voice, and length are weighed against
+    the archdiocese's needs.
+  - **The seal designer:** pointed oval or round; your arms, patron, the Lamb, or the Chi-Rho; border; wax; a Latin
+    legend that fits itself to the seal.
+  - **Hints** cover every step.
 - **Worth adding (your "anything worthwhile"):** blessing a church's new bells; a radio or newspaper interview; sitting
   as judge on a tribunal case; anointing the sick at a hospital; a prison visit; a school visit; dinner with
   benefactors; meeting the mayor about the city's poor; a priest in trouble coming to you at night.

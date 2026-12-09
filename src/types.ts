@@ -263,7 +263,11 @@ export interface GameState {
   /** A scene of the Archbishop's own duties being played (Stage 12). */
   scene?: import('./engine/scenes').Scene;
   /** How each kind of duty is handled, and whom you have visited. */
-  duties?: { modes?: Partial<Record<import('./engine/scenes').DutyKind, import('./engine/scenes').DutyMode>>; lastVisit?: Record<string, number> };
+  duties?: { modes?: Partial<Record<import('./engine/scenes').DutyKind, import('./engine/scenes').DutyMode>>; lastVisit?: Record<string, number>; lastLetter?: number };
+  /** Acts to be put in writing, and the archive of signed documents (12b). */
+  documents?: { pending: import('./engine/letters').PendingDoc[]; archive: import('./engine/letters').ArchivedDoc[] };
+  /** Your episcopal seal (12b). */
+  seal?: Partial<import('./engine/letters').Seal>;
   /** A diocesan synod under way (9e). */
   synod?: import('./engine/synod').Synod;
   /** The archdiocese's particular laws (9e): what you have changed from how things stood. */
@@ -363,6 +367,8 @@ export type GameAction =
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
   | { type: 'NEW_GAME'; options?: NewGameOptions }
   | { type: 'COUNCIL'; op: 'add' | 'remove' | 'pastoral' | 'elect'; body?: 'finance' | 'presbyteral' | 'consultors'; id?: string; on?: boolean }
+  | { type: 'SEAL'; patch: Partial<import('./engine/letters').Seal> }
+  | { type: 'DOCUMENT'; op: 'chancellor'; id: string }
   | { type: 'SCENE'; op: 'start' | 'choose' | 'close' | 'mode'; kind?: import('./engine/scenes').DutyKind; target?: string; index?: number; mode?: import('./engine/scenes').DutyMode }
   | { type: 'SYNOD'; op: 'call' | 'agenda' | 'sign' | 'dissolve' | 'decree'; agenda?: { law: string; option: string }[]; signed?: string[]; law?: string; option?: string }
   | { type: 'INSTITUTIONS'; op: 'hire' | 'lever' | 'tuition' | 'open' | 'close'; agency?: import('./data/institutions').AgencyId; id?: string | null; key?: 'charities' | 'perpetual'; value?: string; parishId?: string }
