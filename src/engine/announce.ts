@@ -27,6 +27,7 @@ const RITE: Record<string, { title: string; text: string }> = {
   dedication: { title: 'The new cathedral is dedicated', text: 'The new cathedral is dedicated to God. Celebrate the rite yourself, or let it take its course.' },
   abbatial: { title: 'The blessing of an abbot', text: 'The new abbey awaits the blessing of its first superior, at your hands.' },
   possession: { title: 'Your titular church in Rome', text: 'The day has come to take possession of your titular church.' },
+  funeral: { title: 'Your predecessor has died', text: 'The Archbishop Emeritus has died. Celebrate his funeral at the cathedral; he will be laid in the tomb he chose, or one you design for him (Cathedral tab).' },
   farewell: { title: 'The Holy Father accepts your resignation', text: 'It takes effect in four weeks. Celebrate your farewell Mass at the cathedral, or let it take its course.' },
 };
 
@@ -71,10 +72,17 @@ export function announceChanges(before: GameState, after: GameState): GameState 
   const r0: Partial<import('./cardinal').Rome> = before.rome ?? {};
   const r1: Partial<import('./cardinal').Rome> = after.rome ?? {};
   if (!r0.dicasteries && r1.dicasteries) s = push(s, { title: 'Named to the dicasteries', text: `The Holy Father names you a member of the ${r1.dicasteries.map((d) => dicasteryOf(d)?.name).join(' and the ')}. Each meets in plenary about once a year; you will be summoned.`, go: 'rome', goLabel: 'See Rome', tone: 'good' });
-  if (r1.task && (!r0.task || r0.task.week !== r1.task.week)) s = push(s, { title: 'You leave for Rome', text: `${taskTitle(r1.task)}. The vicar general and the curia carry the see by your delegation until you return.`, go: 'rome-scene', goLabel: 'Take your place', tone: 'good' });
+  if (r1.task && r1.task.kind !== 'congregation' && (!r0.task || r0.task.week !== r1.task.week)) {
+    const hosting = r1.task.kind === 'visit' && r1.task.ref === 'host';
+    s = push(s, {
+      title: hosting ? 'The Holy Father arrives' : r1.task.kind === 'visit' ? 'You join the Holy Father' : 'You leave for Rome',
+      text: hosting ? `${taskTitle(r1.task)}: the day you have prepared for.` : `${taskTitle(r1.task)}. The vicar general and the curia carry the see by your delegation until you return.`,
+      go: 'rome-scene', goLabel: hosting ? 'Welcome him' : 'Take your place', tone: 'good',
+    });
+  }
   const had0 = new Set((before.events ?? []).map((e) => e.id));
   for (const ev of after.events ?? []) {
-    if (ev.kind === 'rome-summons' && !had0.has(ev.id)) {
+    if ((ev.kind === 'rome-summons' || ev.kind === 'rome-synod' || ev.kind === 'papal-visit') && !had0.has(ev.id)) {
       const def = eventDef(ev.kind)!;
       s = push(s, { title: def.title(ev, after), text: def.text(ev, after), go: 'agenda', goLabel: 'Decide it now', tone: 'good' });
     }

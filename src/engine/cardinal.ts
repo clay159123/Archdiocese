@@ -25,6 +25,10 @@ export interface Rome {
   nextLegation?: number;
   /** 11c: the reigning Pope (unnamed at the start), and a vacancy of the See with its conclave. */
   pope?: import('./conclave').Pope;
+  /** The next assembly of the Synod of Bishops, and the next papal visit to the country; a grand visit. */
+  nextSynod?: number;
+  nextVisit?: number;
+  visitGrand?: number;
   vacancy?: import('./conclave').Vacancy;
 }
 

@@ -1,3 +1,4 @@
+import { selfInterred, type PredecessorInfo } from './tomb';
 import type { GameState, NewGameOptions } from '../types';
 import { setArchbishop, styleOf } from './archbishop';
 import { addLog } from './log';
@@ -13,6 +14,8 @@ export function succeed(state: GameState, o: NewGameOptions): GameState {
   if (!prev || !o.archbishop) return state;
   const year = new Date(state.weekStart * 86_400_000).getUTCFullYear();
   const pope = romeOf(state).pope;
+  const me = selfInterred(state)!;
+  const info: PredecessorInfo = { ...me, style: styleOf(prev), kind: state.ended?.kind === 'pope' ? 'pope' : 'emeritus', tomb: state.tomb };
   let s: GameState = {
     ...state,
     ended: undefined,
@@ -21,6 +24,9 @@ export function succeed(state: GameState, o: NewGameOptions): GameState {
     seal: undefined,
     // His resignation and coadjutor were his own.
     myResignation: undefined,
+    // His tomb, as he designed it, waits for him; yours is yet to be designed.
+    predecessorInfo: info,
+    tomb: undefined,
     predecessor: state.ended?.kind === 'pope' ? `${state.ended.title} (formerly ${styleOf(prev)})` : `${styleOf(prev)}, Archbishop Emeritus`,
     // The red hat, the dicasteries, and Rome's summonses were his; the reigning Pope remains.
     rome: { nextConsistory: state.weekStart + 60 * 7, pope },

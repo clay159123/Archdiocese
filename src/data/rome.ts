@@ -208,13 +208,85 @@ export const MISSIONS: { id: string; occasion: string; place: string }[] = [
   { id: 'martyrs', occasion: 'the beatification of martyrs', place: 'Southeast Asia' },
 ];
 
-export type RomeTaskKind = 'plenary' | 'extraordinary' | 'legation' | 'congregation';
+export type RomeTaskKind = 'plenary' | 'extraordinary' | 'legation' | 'congregation' | 'synod' | 'visit';
 export interface RomeTask { kind: RomeTaskKind; ref: string; week: number }
 
 export function taskTitle(t: RomeTask): string {
   if (t.kind === 'congregation') return 'The General Congregations of the College of Cardinals';
+  if (t.kind === 'synod') return `The Synod of Bishops, on ${SYNOD_TOPICS.find((x) => x.id === t.ref)?.theme ?? 'the life of the Church'}`;
+  if (t.kind === 'visit') return t.ref === 'host' ? 'The Holy Father comes to your city' : 'The Holy Father’s visit to your country';
   if (t.kind === 'plenary') return `The plenary of the ${dicasteryOf(t.ref)?.name ?? 'dicastery'}`;
   if (t.kind === 'extraordinary') return `An extraordinary consistory on ${EXTRAORDINARY.find((e) => e.id === t.ref)?.topic ?? 'a grave question'}`;
   const m = MISSIONS.find((x) => x.id === t.ref);
   return `Special envoy to ${m?.occasion ?? 'a celebration'}${m ? `, in ${m.place}` : ''}`;
 }
+
+/** Assemblies of the Synod of Bishops (c. 342-348; Episcopalis communio, 2018): a theme, and what is put to the members. */
+export const SYNOD_TOPICS: { id: string; theme: string; questions: RomeQuestion[] }[] = [
+  {
+    id: 'eucharist', theme: 'the Eucharist, source and summit of the Church’s life',
+    questions: [
+      {
+        text: 'In your small group, the moderator asks why so many Catholics no longer believe Christ is truly present in the Eucharist. What do you say?',
+        hint: 'Catechesis, the beauty and reverence of the liturgy, and adoration, as the National Eucharistic Revival in the United States tried.',
+        options: [
+          { label: 'Teach it plainly, celebrate it reverently, and give people time before the Blessed Sacrament', score: 1, note: 'The group puts it into its report.' },
+          { label: 'Stop speaking of the Real Presence, since it confuses people', score: 0, note: 'The group is aghast: it is the faith of the Church (CCC 1374).' },
+          { label: 'Leave it to the theologians', score: 0, note: 'The group moves on.' },
+        ],
+      },
+      {
+        text: 'A paragraph of the final document on Sunday Mass is put to the vote. It needs two-thirds. How do you vote?',
+        hint: 'The paragraph restates the Sunday obligation (c. 1247) and asks pastors to make Sunday Mass worth coming to.',
+        options: [
+          { label: 'Placet: it is sound and pastoral', score: 1, note: 'It passes with a large majority.' },
+          { label: 'Non placet: it should drop the obligation', score: 0, note: 'The obligation is the Church’s law (c. 1247); your vote is in a small minority.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'young', theme: 'young people, the faith, and vocational discernment',
+    questions: [
+      {
+        text: 'In your small group: what keeps young people in the Church?',
+        hint: 'Christus vivit (2019): friendship with Christ, real community, mentors, and a mission to give themselves to.',
+        options: [
+          { label: 'Friendship with Christ, a real community, adults who walk with them, and something worth giving their lives to', score: 1, note: 'The young auditors in the hall applaud.' },
+          { label: 'Entertainment, to compete with their phones', score: 0, note: 'The young auditors look unconvinced.' },
+          { label: 'Stricter rules', score: 0, note: 'The group is doubtful.' },
+        ],
+      },
+      {
+        text: 'A paragraph on vocations to the priesthood and religious life is put to the vote. How do you vote?',
+        hint: 'It asks every parish to pray for vocations and propose them openly; most bishops support it.',
+        options: [
+          { label: 'Placet', score: 1, note: 'It passes.' },
+          { label: 'Non placet: vocations are a private matter', score: 0, note: 'A small minority votes with you.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'mission', theme: 'the mission of the Church in a secular age',
+    questions: [
+      {
+        text: 'In your small group: how should the Church speak to a culture that no longer shares her assumptions?',
+        hint: 'Evangelii nuntiandi and Evangelii gaudium: the witness of life, the plain proclamation of Christ, and dialogue without losing the Gospel.',
+        options: [
+          { label: 'With the witness of lives changed by Christ, the plain proclamation, and respectful dialogue', score: 1, note: 'Your phrase is taken up in the report.' },
+          { label: 'By adopting the culture’s views to seem relevant', score: 0, note: 'The group objects: salt that loses its taste (Mt 5:13).' },
+          { label: 'By withdrawing from public life', score: 0, note: 'The group objects: the Church is sent (Mt 28:19).' },
+        ],
+      },
+      {
+        text: 'A paragraph urging every diocese to form lay missionaries is put to the vote. How do you vote?',
+        hint: 'The laity share in the Church’s mission by baptism (c. 225).',
+        options: [
+          { label: 'Placet', score: 1, note: 'It passes easily.' },
+          { label: 'Non placet: mission belongs to the clergy', score: 0, note: 'c. 225: all the baptized are called to it. Your vote is noted.' },
+        ],
+      },
+    ],
+  },
+];

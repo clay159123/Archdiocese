@@ -3,6 +3,8 @@ import { formatMoney } from '../engine/log';
 import { lawsOf } from '../engine/synod';
 import { isPriest } from '../engine/clergy';
 import { titularOf } from '../data/cardinal';
+import TombFigure from './TombFigure';
+import { PLACES, selfInterred } from '../engine/tomb';
 
 // The end of a game (11c, 11d): a chronicle of your years, and what comes next.
 
@@ -39,6 +41,12 @@ export default function Epilogue({ state, onSucceed, onAfresh, onLook }: { state
         </p>
         <h4>A chronicle of your years</h4>
         <ul className="chronicle">{lines.map((l) => <li key={l}>{l}</li>)}</ul>
+        {state.tomb && e.kind === 'retired' && (
+          <div className="epilogue-tomb">
+            <TombFigure d={state.tomb} p={selfInterred(state)!} />
+            <p className="muted small">The tomb you chose waits for you: {PLACES[state.tomb.place].toLowerCase()}.</p>
+          </div>
+        )}
         <p className="muted small">
           {e.kind === 'pope' ? `In the next game, ${e.title} reigns in Rome.` : `In the next game, ${e.formerly.replace(/^The /, 'the ').replace(/^His /, 'his ')} is remembered as your predecessor.`}
         </p>

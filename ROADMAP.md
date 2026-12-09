@@ -470,6 +470,20 @@ The duties and travel of a cardinal are big enough for a stage of their own.
     (the old Archbishop now emeritus) or a new game elsewhere.
   - **Eighty:** a cardinal leaves the dicasteries and the electors (Ingravescentem aetatem, 1970; UDG 33); he remains
     a cardinal and may attend the General Congregations.
+- **Extras (done):**
+  - **The Synod of Bishops** (c. 342-348): an assembly every three or four years. A cardinal is named by the Pope;
+    otherwise the conference may elect you. Three weeks in Rome, as a scene: the small group, a four-minute
+    intervention, the vote on a paragraph of the final document. Three themes.
+  - **A papal visit,** about once a decade: to your city (more likely for a cardinal, or if the Pope was once
+    Archbishop here) or elsewhere in the country. Host it, modestly or grandly, as a scene (the welcome, your
+    greeting at the Mass, the gift, a word in the car), or join him elsewhere with a pilgrimage.
+  - **Your tomb** (Cathedral tab, "The crypt"): a floor slab, a wall monument, a sarcophagus, or a sarcophagus with
+    effigy; five stones; arms carved or painted, with the galero for a cardinal; a cross or Chi-Rho; the Latin
+    epitaph ("Hic iacet", "Hic in pace quiescit", "Exspecto resurrectionem mortuorum"), with his motto and dates in
+    Roman numerals; the crypt, a side chapel (c. 1242), or the cemetery. Shown in the chronicle.
+  - **Your predecessor's funeral,** in a successor's game: the Archbishop Emeritus dies in old age; the funeral as a
+    scene (the rite in order, where he is buried); he is laid in the tomb he designed (or one you design for him); a
+    cardinal's galero is hung from the vault. A Pope who was once Archbishop here is remembered when he dies.
 - **Stage 11 complete.**
 - **Notes:**
 - **Becoming one:**

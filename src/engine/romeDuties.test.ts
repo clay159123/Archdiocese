@@ -74,6 +74,8 @@ describe('a cardinal’s duties (11b)', () => {
 
   it('only a cardinal is summoned', () => {
     const s = { ...cardinal(), archbishop: defaultArchbishop() };
-    expect(advanceRomeDuties(s).rome).toBeUndefined();
+    const after = advanceRomeDuties(s);
+    expect(romeOf(after).dicasteries).toBeUndefined();
+    expect((after.events ?? []).some((e) => e.kind === 'rome-summons')).toBe(false);
   });
 });

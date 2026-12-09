@@ -1,3 +1,4 @@
+import { setTomb } from './tomb';
 import { askCoadjutor } from './resignation';
 import { announceChanges } from './announce';
 import { succeed } from './succession';
@@ -203,6 +204,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const label = OFFICES.find((o) => o.id === action.office)?.label ?? 'an office';
       return queueDoc(next, 'appointment', `Decree of appointment: ${h ? holderName(h) : 'N.'}, ${label}`, { name: h ? holderName(h) : 'N.', office: label });
     }
+    case 'TOMB':
+      return setTomb(state, action.who, action.design);
     case 'RESIGN':
       return askCoadjutor(state);
     case 'CONCLAVE':

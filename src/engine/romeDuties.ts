@@ -1,5 +1,5 @@
 import type { GameState } from '../types';
-import { DICASTERIES, EXTRAORDINARY, MISSIONS, dicasteryOf, type RomeQuestion } from '../data/rome';
+import { DICASTERIES, EXTRAORDINARY, MISSIONS, SYNOD_TOPICS, dicasteryOf, type RomeQuestion } from '../data/rome';
 import { THEMES, type Leaning } from '../data/conclave';
 import { setTheme } from './conclave';
 import { addLog, clamp, formatMoney } from './log';
@@ -19,7 +19,7 @@ export { taskTitle, type RomeTask, type RomeTaskKind };
 
 const W = 7;
 export const TRAVEL = 8_000;
-const WEEKS_AWAY: Record<RomeTaskKind, number> = { plenary: 1, extraordinary: 2, legation: 1, congregation: 2 };
+const WEEKS_AWAY: Record<RomeTaskKind, number> = { plenary: 1, extraordinary: 2, legation: 1, congregation: 2, synod: 3, visit: 1 };
 
 export const influenceOf = (s: GameState) => romeOf(s).influence ?? 30;
 export const isAway = (s: GameState) => { const a = romeOf(s).away; return !!a && s.weekStart < a.until; };
@@ -38,8 +38,9 @@ export function chooseDicasteries(s: GameState): string[] {
 
 /** Each week: the summonses, and the trip when it comes. */
 export function advanceRomeDuties(state: GameState): GameState {
-  if (!isCardinal(state) || state.staffingSetup) return state;
-  let s = state;
+  if (!state.archbishop || state.staffingSetup || state.ended) return state;
+  let s = advanceTrips(state);
+  if (!isCardinal(s)) return s;
   let rome = romeOf(s);
   if (!rome.dicasteries) {
     const ds = chooseDicasteries(s);
@@ -47,12 +48,6 @@ export function advanceRomeDuties(state: GameState): GameState {
     ds.forEach((d, i) => { next[d] = s.weekStart + (20 + i * 22) * W; });
     s = withRome(s, { dicasteries: ds, plenaries: next, nextExtraordinary: s.weekStart + 120 * W, nextLegation: s.weekStart + 60 * W, influence: rome.influence ?? 30 });
     s = addLog(s, `The Holy Father names you a member of the ${ds.map((d) => dicasteryOf(d)!.name).join(' and the ')} (c. 356).`, 'good');
-    rome = romeOf(s);
-  }
-  // The trip itself: you are away from the day it begins.
-  if (rome.away && s.weekStart >= rome.away.until) {
-    s = withRome(s, { away: undefined });
-    s = addLog(s, 'You are home from Rome.');
     rome = romeOf(s);
   }
   // A summons: plenaries yearly, an extraordinary consistory every few years, a mission now and then.
@@ -83,9 +78,41 @@ export function advanceRomeDuties(state: GameState): GameState {
     const kind = ev.data?.kind as RomeTaskKind;
     if (mode === 'auto' || (mode === 'important' && kind === 'plenary')) s = decideEvent(s, ev.id, kind === 'plenary' ? 'votum' : 'go');
   }
-  // The task in Rome, left unplayed, takes its course from your gifts when you come home.
+  return s;
+}
+
+/** For every archbishop: home again; a task left unplayed; the Synod of Bishops and a papal visit, now and then. */
+function advanceTrips(state: GameState): GameState {
+  let s = state;
+  const rome = romeOf(s);
+  if (rome.away && s.weekStart >= rome.away.until) {
+    s = withRome(s, { away: undefined });
+    s = addLog(s, 'You are home again.');
+  }
+  // The task, left unplayed, takes its course from your gifts when you come home (a visit at home, the next week).
   const t = romeOf(s).task;
-  if (t && (!isAway(s) || (t.kind === 'congregation' && s.weekStart > t.week)) && s.weekStart > t.week) s = romeOutcome(s, autoScene(t), autoRatio(s, t), false);
+  if (t && (!isAway(s) || t.kind === 'congregation' || t.kind === 'visit') && s.weekStart > t.week) s = romeOutcome(s, autoScene(t), autoRatio(s, t), false);
+  // An assembly of the Synod of Bishops every three or four years; a papal visit to the country about once a decade.
+  const next = romeOf(s);
+  if (next.nextSynod === undefined) s = withRome(s, { nextSynod: s.weekStart + 90 * W, nextVisit: s.weekStart + 200 * W });
+  if (s.weekStart >= (romeOf(s).nextSynod ?? Infinity)) {
+    const [v, seed] = randomRange(s.rngSeed, 0, 1);
+    const [gap, seed2] = randomRange(seed, 150, 210);
+    s = withRome({ ...s, rngSeed: seed2 }, { nextSynod: s.weekStart + Math.round(gap) * W });
+    // A cardinal is named by the Pope; otherwise the bishops' conference elects some of its members (c. 346 §1).
+    if (isCardinal(s) || v < 0.45) {
+      const topic = SYNOD_TOPICS[Math.floor(v * 1000) % SYNOD_TOPICS.length].id;
+      s = openEvent(s, { kind: 'rome-synod', week: s.weekStart, due: s.weekStart + 6 * W, data: { ref: topic, day: s.weekStart + 10 * W, how: isCardinal(s) ? 'named' : 'elected' } });
+    }
+  }
+  if (s.weekStart >= (romeOf(s).nextVisit ?? Infinity)) {
+    const [v, seed] = randomRange(s.rngSeed, 0, 1);
+    const [gap, seed2] = randomRange(seed, 450, 650);
+    s = withRome({ ...s, rngSeed: seed2 }, { nextVisit: s.weekStart + Math.round(gap) * W });
+    // Your city is more likely to be chosen if you are a cardinal, or if the Pope was once its archbishop.
+    const host = v < (romeOf(s).pope?.yours ? 0.9 : isCardinal(s) ? 0.5 : 0.25);
+    s = openEvent(s, { kind: 'papal-visit', week: s.weekStart, due: s.weekStart + 6 * W, data: { host: host ? 1 : 0, day: s.weekStart + 26 * W } });
+  }
   return s;
 }
 
@@ -161,11 +188,68 @@ function questionNode(q: RomeQuestion, next: string | undefined, seed: number): 
 
 function buildRome(s: GameState): Scene | null {
   const t = romeOf(s).task;
-  if (!t || !isAway(s)) return null;
+  if (!t || (!isAway(s) && !(t.kind === 'visit' && t.ref === 'host'))) return null;
   const seed = t.week / 7;
   const nodes: Record<string, SceneNode> = {};
   let max = 0;
-  if (t.kind === 'congregation') {
+  if (t.kind === 'synod') {
+    const x = SYNOD_TOPICS.find((y) => y.id === t.ref)!;
+    nodes.intro = { text: `The Synod Hall: bishops from every continent, auditors, fraternal delegates, the Holy Father at the head table. The theme: ${x.theme}.`, hint: 'Small groups by language, then interventions in the hall, then a vote on each paragraph of the final document.', choices: [{ label: 'Take your seat', next: 'q0' }] };
+    nodes.q0 = questionNode(x.questions[0], 'speech', seed);
+    nodes.speech = {
+      text: 'Your intervention in the hall: four minutes, by the clock. How do you use them?',
+      hint: 'Interventions are timed; the wise bishop makes one point well.',
+      choices: [
+        { label: 'One point, drawn from your own people, made well within the time', score: 1, note: 'Several bishops quote it afterward.', next: 'q1' },
+        { label: 'Everything you can fit in, until the microphone is cut', score: 0, note: 'The moderator cuts you off mid-sentence.', next: 'q1' },
+      ],
+    };
+    nodes.q1 = questionNode(x.questions[1], 'time', seed + 1);
+    max = 3;
+  } else if (t.kind === 'visit') {
+    const p = romeOf(s).pope;
+    const who = p?.name ? `Pope ${p.name}` : 'the Holy Father';
+    const home = p?.yours;
+    if (t.ref === 'host') {
+      nodes.intro = { text: `${home ? `${who}, once your predecessor here, comes home.` : `${who} lands at your city’s airport.`} The nuncio, the governor, the mayor, and you at the foot of the steps; the bands, the children with flowers.`, hint: 'You are his host: welcome him in the name of the local Church, and let him meet your people.', choices: [{ label: 'Go forward to greet him', next: 'welcome' }] };
+      nodes.welcome = {
+        text: 'At the start of the Mass, the local Ordinary greets the Holy Father. What do you say?',
+        hint: 'A short greeting: the welcome of the local Church, a word about its people, gratitude for his coming.',
+        choices: [
+          { label: 'A short welcome in the name of your people, with a word of their faith and their struggles', score: 1, note: 'He clasps your hands; the crowd roars.', next: 'gift' },
+          { label: 'A long account of the archdiocese’s achievements', score: 0, note: 'The master of ceremonies glances at his watch.', next: 'gift' },
+        ],
+      };
+      nodes.gift = {
+        text: 'The archdiocese’s gift to the Holy Father:',
+        hint: 'A gift of the local Church, made by its people, means more than anything bought.',
+        choices: [
+          { label: 'A chalice made by local craftsmen, and an envelope for his charities from the people’s collection', score: 1, note: 'He holds the chalice up for the people to see.', next: 'private' },
+          { label: 'An expensive watch', score: 0, note: 'He thanks you politely, and gives it to the poor that evening.', next: 'private' },
+        ],
+      };
+      nodes.private = {
+        text: 'In the car afterward, a few minutes alone. What do you speak of?',
+        hint: 'Tell him of your people and their needs; ask his prayers. It is not the moment to ask anything for yourself.',
+        choices: [
+          { label: 'Your people, your priests, their needs; you ask his prayers', score: 1, note: 'He promises to pray for them by name.', next: 'time' },
+          { label: 'Your hopes for a red hat', score: 0, note: 'He smiles and changes the subject.', next: 'time' },
+        ],
+      };
+      max = 3;
+    } else {
+      nodes.intro = { text: `With a pilgrimage of your people you join ${who} in another city: a vast Mass, the bishops of the country around the altar.`, hint: 'You are a guest here, with your people.', choices: [{ label: 'Take your place', next: 'people' }] };
+      nodes.people = {
+        text: 'Afterward, a few minutes when the Holy Father greets the bishops. What do you do?',
+        hint: 'Bring your people with you, as you can.',
+        choices: [
+          { label: 'Bring forward a family from your pilgrimage to meet him', score: 1, note: 'They will tell their grandchildren.', next: 'time' },
+          { label: 'Greet him yourself and step back', score: 0.5, note: 'A warm word.', next: 'time' },
+        ],
+      };
+      max = 1;
+    }
+  } else if (t.kind === 'congregation') {
     nodes.intro = { text: 'The New Synod Hall. The See is vacant; the cardinals, electors and those over eighty alike, meet each morning in General Congregation (UDG 7-13). Each may speak of what the Church needs in her next Pope.', hint: 'What you stress helps the candidates who share it, in the votes to come.', choices: [{ label: 'Take your seat', next: 'oath' }] };
     nodes.oath = {
       text: 'First, each cardinal swears to keep the norms of the constitution and its secrecy (UDG 12). Then the matters before the College:',
@@ -231,10 +315,10 @@ function buildRome(s: GameState): Scene | null {
     max = 4;
   }
   nodes.time = {
-    text: t.kind === 'legation' ? 'An evening free before the flight home.' : 'An evening free in Rome.',
+    text: t.kind === 'legation' || t.kind === 'visit' ? 'The evening, when it is over.' : 'An evening free in Rome.',
     hint: 'A cardinal looks after his titular church; Rome is also where you are known.',
     choices: [
-      { label: t.kind === 'legation' ? 'Dine with the local bishop and his priests' : 'Visit your titular church and its people', score: 1, note: 'Remembered with gratitude.' },
+      { label: t.kind === 'legation' ? 'Dine with the local bishop and his priests' : t.kind === 'visit' ? 'Thank the volunteers, the police, and the choirs' : isCardinal(s) ? 'Visit your titular church and its people' : 'Pray at the tomb of St. Peter', score: 1, note: 'Remembered with gratitude.' },
       { label: 'Rest at your hotel', score: 0.5, note: 'You needed it.' },
     ],
   };
@@ -251,12 +335,75 @@ function romeOutcome(s: GameState, sc: Scene, ratio: number, played: boolean): G
     const next = withRome(setTheme(raise(s, ratio * 3), theme), { task: undefined });
     return addLog(next, `At the General Congregations you speak of ${THEMES[theme]}.`);
   }
-  const gain = kind === 'extraordinary' ? 8 : kind === 'legation' ? 5 : 6;
+  const gain = kind === 'extraordinary' ? 8 : kind === 'legation' ? 5 : kind === 'visit' ? 4 : 6;
   let next = withRome(raise(s, ratio * gain - 1), { task: undefined });
   if (kind === 'legation') next = bump(next, { engagement: ratio, faith: ratio * 0.5 });
+  if (kind === 'visit') {
+    const host = sc.data.ref === 'host';
+    const grand = romeOf(s).visitGrand ? 1.4 : 1;
+    next = bump(next, host ? { faith: 3 * ratio * grand, engagement: 4 * ratio * grand } : { faith: ratio, engagement: ratio });
+  }
   if (played) next = practise(practise(next, 'diplomacy', 2), kind === 'legation' ? 'preaching' : 'governance', 1);
   const title = taskTitle({ kind, ref: String(sc.data.ref), week: 0 });
   return addLog(next, `${title}: ${ratio >= 0.85 ? 'your voice carried weight; Rome will remember it' : ratio >= 0.55 ? 'you served well' : 'you were there, and little more'}.`, ratio >= 0.55 ? 'good' : 'neutral');
 }
 
 registerDuty('rome', buildRome, (s, sc, r) => romeOutcome(s, sc, r, true));
+
+// ---- The Synod of Bishops, and a papal visit (Stage 11 extras) ----
+
+registerOpener('rome-synod', (s) => openEvent(s, { kind: 'rome-synod', week: s.weekStart, due: s.weekStart + 6 * W, data: { ref: SYNOD_TOPICS[0].id, day: s.weekStart + W, how: isCardinal(s) ? 'named' : 'elected' } }));
+registerEvent({
+  kind: 'rome-synod', category: 'admin',
+  title: () => 'The Synod of Bishops',
+  text: (ev) => `${ev.data?.how === 'named' ? 'The Holy Father names you' : 'The bishops of your country elect you'} a member of the coming assembly of the Synod of Bishops, on ${SYNOD_TOPICS.find((x) => x.id === ev.data?.ref)?.theme}, about ${shortDate(Number(ev.data?.day))} (c. 346 §1). The assembly lasts about three weeks in Rome.`,
+  options: () => [
+    { id: 'go', label: 'Accept, and go to Rome', detail: `${formatMoney(TRAVEL)} for travel; three weeks away, the curia carrying the see.` },
+    { id: 'decline', label: 'Excuse yourself: the archdiocese needs you', detail: 'Another bishop goes in your place.' },
+  ],
+  fallback: () => 'go',
+  apply: (s, ev, choice) => {
+    if (choice === 'decline') return addLog(raise(s, -1), 'You excuse yourself from the Synod; another bishop goes in your place.');
+    const day = Number(ev.data?.day);
+    return addLog(schedule(bump(s, { treasury: -TRAVEL }), { week: Math.max(day, s.weekStart + W), kind: 'rome-trip', data: { kind: 'synod', ref: String(ev.data?.ref) } }), `You will go to Rome for the Synod about ${shortDate(day)}.`);
+  },
+});
+
+const VISIT = {
+  grand: { label: 'A great open-air Mass in the stadium, with every parish', cost: 650_000, fx: 1.4 },
+  modest: { label: 'Mass at the cathedral and a visit to the poor', cost: 180_000, fx: 1 },
+} as const;
+
+registerOpener('papal-visit', (s) => openEvent(s, { kind: 'papal-visit', week: s.weekStart, due: s.weekStart + 6 * W, data: { host: 1, day: s.weekStart + W } }));
+registerEvent({
+  kind: 'papal-visit', category: 'admin',
+  title: (ev) => (ev.data?.host ? 'The Holy Father will come to your city' : 'The Holy Father will visit your country'),
+  text: (ev, s) => {
+    const p = romeOf(s).pope;
+    const who = p?.yours ? `Pope ${p.name}, once Archbishop here,` : p?.name ? `Pope ${p.name}` : 'The Holy Father';
+    return ev.data?.host
+      ? `${who} will make an apostolic journey to the country about ${shortDate(Number(ev.data?.day))}, and your city is on it. You are his host. How will the archdiocese receive him?`
+      : `${who} will make an apostolic journey to the country about ${shortDate(Number(ev.data?.day))}, to other cities. You may join him there.`;
+  },
+  options: (ev) => ev.data?.host
+    ? (Object.keys(VISIT) as (keyof typeof VISIT)[]).map((k) => ({ id: k, label: VISIT[k].label, detail: `${formatMoney(VISIT[k].cost)} for the preparations, security, and the altar.` }))
+    : [
+      { id: 'join', label: 'Join him, with a pilgrimage from the archdiocese', detail: `${formatMoney(TRAVEL)}; a week away.` },
+      { id: 'home', label: 'Stay, and follow it with your people', detail: 'A Mass of thanksgiving at the cathedral.' },
+    ],
+  fallback: (ev) => (ev.data?.host ? 'modest' : 'join'),
+  apply: (s, ev, choice) => {
+    const day = Number(ev.data?.day);
+    if (choice === 'home') return addLog(bump(s, { faith: 0.5 }), 'You will follow the visit with your people, with a Mass of thanksgiving at the cathedral.');
+    const v = VISIT[choice as keyof typeof VISIT];
+    const next = bump(s, { treasury: -(v?.cost ?? TRAVEL) });
+    return addLog(schedule(next, { week: Math.max(day, s.weekStart + W), kind: 'papal-visit-day', data: { ref: ev.data?.host ? 'host' : 'guest', grand: choice === 'grand' ? 1 : 0 } }), v ? 'The preparations begin: committees, security, the altar, the choirs.' : 'You will join the Holy Father, with a pilgrimage from the archdiocese.');
+  },
+});
+
+registerScheduled('papal-visit-day', (s, e) => {
+  const host = e.data?.ref === 'host';
+  const task: RomeTask = { kind: 'visit', ref: host ? 'host' : 'guest', week: s.weekStart };
+  const next = withRome(s, { task, visitGrand: e.data?.grand ? 1 : 0, ...(host ? {} : { away: { until: s.weekStart + W, why: 'The Holy Father’s visit to the country' } }) });
+  return addLog(next, host ? 'The Holy Father arrives in your city.' : 'You join the Holy Father on his journey.', 'good');
+});

@@ -64,8 +64,9 @@ export function seeVacant(s: GameState, cause: 'death' | 'resignation'): GameSta
   const elector = isElector(s);
   const v: Vacancy = { since: s.weekStart, cause, conclaveDay: s.weekStart + 2 * W, elector };
   s = withRome(s, { vacancy: v });
+  const once = popeOf(s).yours && popeOf(s).formerly ? ` Before he was Pope he was ${popeOf(s).formerly}, Archbishop of this see.` : '';
   s = addLog(s, cause === 'death'
-    ? `${popeTitle(s)[0].toUpperCase()}${popeTitle(s).slice(1)} has died. The Apostolic See is vacant. The bells of the cathedral toll; the nine days of Masses for him begin (UDG 27).`
+    ? `${popeTitle(s)[0].toUpperCase()}${popeTitle(s).slice(1)} has died.${once} The Apostolic See is vacant. The bells of the cathedral toll; the nine days of Masses for him begin (UDG 27).`
     : `${popeTitle(s)[0].toUpperCase()}${popeTitle(s).slice(1)} has renounced the office of Peter (c. 332 §2). The Apostolic See is vacant.`, 'neutral');
   s = bump(s, { faith: 0.5, engagement: 0.5 });
   if (isCardinal(s)) {

@@ -14,6 +14,7 @@ import RomePanel from './components/RomePanel';
 import AnnouncementCard from './components/AnnouncementCard';
 import ConclaveView from './components/ConclaveView';
 import Epilogue from './components/Epilogue';
+import TombsPanel from './components/TombsPanel';
 import ActionPanel from './components/ActionPanel';
 import EventLog from './components/EventLog';
 import CalendarPanel from './components/CalendarPanel';
@@ -189,6 +190,7 @@ export default function App() {
       {tab === 'cathedral' && (
         <section className="panel">
           <CathedralPanel state={state} dispatch={dispatch} testMode={testMode} />
+          <TombsPanel state={state} dispatch={dispatch} />
         </section>
       )}
       {tab === 'clergy' && (

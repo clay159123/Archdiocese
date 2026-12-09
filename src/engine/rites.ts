@@ -5,6 +5,7 @@ import { effectiveSkills } from './archbishop';
 import { dimsOf } from './formation';
 import { titularOf } from '../data/cardinal';
 import { endTenure, resignationOf } from './resignation';
+import { bury } from './tomb';
 
 // 12d: teaching, and the great rites. Teaching: a catechesis for those to be confirmed, a talk to the seminarians (which
 // helps their formation), or a lecture at the university, once a week. The great rites follow the game's own events:
@@ -12,7 +13,7 @@ import { endTenure, resignationOf } from './resignation';
 // after the dedication of the new cathedral, the Order of the Dedication of a Church and an Altar (1977; 2018 English).
 // The event itself has happened; the scene is how well you celebrated it.
 
-export interface PendingRite { kind: 'ordination' | 'dedication' | 'abbatial' | 'consistory' | 'possession' | 'farewell'; week: number; names?: string; relics?: boolean; abbess?: boolean }
+export interface PendingRite { kind: 'ordination' | 'dedication' | 'abbatial' | 'consistory' | 'possession' | 'farewell' | 'funeral'; week: number; names?: string; relics?: boolean; abbess?: boolean }
 
 function shuffle<T>(xs: T[], seed: number): T[] {
   const a = [...xs];
@@ -153,6 +154,11 @@ function buildDedication(_s: GameState, r: PendingRite): Scene {
 }
 
 function riteOutcome(s: GameState, sc: Scene, ratio: number, played: boolean): GameState {
+  // The funeral: he is buried (Stage 11 extras).
+  if (sc.data.rite === 'funeral') {
+    const next = bury({ ...s, duties: { ...s.duties, pendingRite: undefined }, resources: { ...s.resources, faith: Math.round(clamp(s.resources.faith + ratio, 0, 100) * 10) / 10 } });
+    return played ? practise(next, 'liturgy', 2) : next;
+  }
   // The farewell ends your tenure (11d).
   if (sc.data.rite === 'farewell') return endTenure({ ...s, duties: { ...s.duties, pendingRite: undefined } }, ratio * 1.5);
   const ord = sc.data.rite === 'ordination';
@@ -311,6 +317,46 @@ function buildPossession(r: PendingRite): Scene {
   return { kind: 'rites', title: `Taking possession of ${name}`, nodes, node: 'intro', score: 0, max: steps.length + 3, transcript: [nodes.intro.text], data: { rite: 'possession' } };
 }
 
+// ---- The funeral of your predecessor (Stage 11 extras; the Order of Christian Funerals) ----
+
+function buildFuneral(s: GameState, r: PendingRite): Scene {
+  const p = s.predecessorInfo;
+  const who = p?.style ?? 'your predecessor';
+  const steps = [
+    { label: 'Receiving the body at the door of the cathedral', note: 'You sprinkle the coffin with holy water, remembering his baptism; the white pall is laid over it.' },
+    { label: 'The Liturgy of the Word', note: 'Readings of the resurrection; the faithful pray for him.' },
+    { label: 'Your homily', note: 'Not a eulogy, but the hope of the resurrection, and thanks for his years among you.' },
+    { label: 'The Liturgy of the Eucharist', note: 'The Mass offered for him.' },
+    { label: 'The final commendation and farewell', note: 'Incense and holy water; the Subvenite: “Subvenite, Sancti Dei, occurrite, Angeli Domini.”' },
+    { label: 'The procession to the place of burial', note: 'The In paradisum: “In paradisum deducant te Angeli.”' },
+  ];
+  const seed = r.week + 31;
+  const hint = 'Reception at the door, the Word, the homily, the Eucharist, the commendation, the procession to the tomb.';
+  const nodes: Record<string, SceneNode> = {
+    intro: { text: `The cathedral in mourning. ${who} lies in the coffin before the altar, vested as for Mass, the mitre on his head${p?.cardinal ? ', the scarlet beneath' : ''}. Bishops of the province, his priests and yours, the city.`, hint, choices: [{ label: 'Begin', next: 'f0' }] },
+    ...orderNodes(steps, 'f', seed, 'place', hint),
+    place: {
+      text: 'Where is he laid to rest?',
+      hint: 'c. 1242: no one is buried in a church, except the Roman Pontiff, cardinals, and diocesan bishops, even retired, in their own church.',
+      choices: shuffle<SceneChoice>([
+        { label: p?.tomb?.place === 'cemetery' ? 'In the archdiocesan cemetery, as he wished' : 'In his own cathedral, as the law allows a diocesan bishop (c. 1242)', score: 1, note: 'As it should be.', next: p?.cardinal ? 'galero' : undefined },
+        { label: 'In the parish church of his childhood, under the nave', score: 0, note: 'Not permitted: only in his own church (c. 1242).', next: p?.cardinal ? 'galero' : undefined },
+      ], seed + 9),
+    },
+    ...(p?.cardinal ? {
+      galero: {
+        text: 'And his red galero, the hat of a cardinal?',
+        hint: 'By an old custom it hangs from the vault above a cardinal’s tomb, until it falls of itself.',
+        choices: [
+          { label: 'Hang it from the vault above him, to stay until it falls', score: 1, note: 'It goes up on a long cord, high in the shadows.' },
+          { label: 'Put it in a glass case in the museum', score: 0.5, note: 'Safe, but the old custom is lost.' },
+        ],
+      },
+    } : {}),
+  };
+  return { kind: 'rites', title: `The funeral of ${who}`, nodes, node: 'intro', score: 0, max: steps.length + 1 + (p?.cardinal ? 1 : 0), transcript: [nodes.intro.text], data: { rite: 'funeral' } };
+}
+
 // ---- The farewell Mass (11d) ----
 
 function buildFarewell(s: GameState, r: PendingRite): Scene {
@@ -439,7 +485,7 @@ registerDuty('teaching', buildTeaching, (s, sc, r) => teachingOutcome(s, sc, r))
 registerDuty('rites', (s) => {
   const r = s.duties?.pendingRite;
   if (!r) return null;
-  return r.kind === 'ordination' ? buildOrdination(s, r) : r.kind === 'abbatial' ? buildAbbatial(r) : r.kind === 'consistory' ? buildConsistory(r) : r.kind === 'possession' ? buildPossession(r) : r.kind === 'farewell' ? buildFarewell(s, r) : buildDedication(s, r);
+  return r.kind === 'ordination' ? buildOrdination(s, r) : r.kind === 'abbatial' ? buildAbbatial(r) : r.kind === 'consistory' ? buildConsistory(r) : r.kind === 'possession' ? buildPossession(r) : r.kind === 'farewell' ? buildFarewell(s, r) : r.kind === 'funeral' ? buildFuneral(s, r) : buildDedication(s, r);
 }, (s, sc, r) => riteOutcome(s, sc, r, true));
 
 /** A rite awaits: played, or (by your settings, or after a month) taken from your liturgical skill. Teaching, left

@@ -790,3 +790,13 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 .papal-names { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; }
 .epilogue .chronicle { text-align: left; }
 .latin { font-style: italic; }
+
+/* The crypt (Stage 11 extras) */
+.tombs-panel { margin-top: 1rem; }
+.tomb-row { display: flex; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
+.tomb-stage { width: 300px; max-width: 100%; background: #f3efe6; border: 1px solid #e0d6c2; border-radius: 6px; }
+.tomb-figure { width: 100%; display: block; }
+.tomb-controls { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 0.35rem; }
+.tomb-controls label { display: flex; gap: 0.4rem; align-items: center; }
+.galero-mark { color: #b3121c; }
+.epilogue-tomb { width: 220px; margin: 0 auto; }
