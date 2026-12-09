@@ -4,6 +4,7 @@ import { startingSacristy } from '../engine/vestmentDesign';
 import { DEFAULT_ARMS } from './heraldry';
 import { startingClergy } from '../engine/clergy';
 import { startingCuria } from '../engine/curia';
+import { vacateAll } from '../engine/staffingSetup';
 import type { NewGameOptions } from '../types';
 import { startingSeminary } from '../engine/seminary';
 import { newProject } from '../engine/cathedralProject';
@@ -77,8 +78,11 @@ export function createStartingState(seed: number = Date.now(), options: NewGameO
     sacristy: startingSacristy(),
     arms: { ...DEFAULT_ARMS, see: { ...preset.arms } },
     cathedral: newProject(),
-    clergy: startingClergy().map((c: Cleric) => ({ ...c, community: c.community && rename(c.community), history: c.history.map((h) => ({ ...h, text: rename(h.text) })) })),
-    curia: options.curia === 'empty' ? {} : startingCuria(),
+    clergy: ((clergy: Cleric[]) => (options.staffing === 'choose' ? vacateAll(clergy) : clergy))(
+      startingClergy().map((c: Cleric) => ({ ...c, community: c.community && rename(c.community), history: c.history.map((h) => ({ ...h, text: rename(h.text) })) })),
+    ),
+    curia: options.curia === 'empty' || options.staffing === 'choose' ? {} : startingCuria(),
+    ...(options.staffing === 'choose' ? { staffingSetup: true as const } : {}),
     abuseOff: options.abuse === false ? true : undefined,
     // New games start Balanced: routine business goes to the Vicar General.
     delegation: { modes: { routine: 'delegate' } },

@@ -13,6 +13,7 @@ import CoatOfArmsPanel from './components/CoatOfArmsPanel';
 import { syncCalendar } from './engine/cathedralProject';
 import ClergyPanel from './components/clergy/ClergyPanel';
 import NewGameDialog from './components/NewGameDialog';
+import StaffingSetup from './components/StaffingSetup';
 import PersonnelCard from './components/clergy/PersonnelCard';
 import { OpenPerson, type PersonRef } from './components/clergy/people';
 import CathedralPanel from './components/cathedral/CathedralPanel';
@@ -101,6 +102,7 @@ export default function App() {
           }}
         />
       )}
+      {state.staffingSetup && state.archbishop && !newGame && <StaffingSetup state={state} dispatch={dispatch} />}
       <ResourceBar
         resources={state.resources}
         report={state.lastReport}

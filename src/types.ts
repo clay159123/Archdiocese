@@ -258,6 +258,8 @@ export interface GameState {
   /** The archdiocese's own seminary (7c). */
   ownSeminary?: OwnSeminary;
   /** What you hand to your curia, by kind of decision, and the sum above which everything comes to you. */
+  /** Before the first week of a game begun with nobody in office: you staff the churches and the curia. */
+  staffingSetup?: true;
   delegation?: { modes: Partial<Record<'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation' | 'diaconate', 'ask' | 'delegate' | 'auto'>>; limit?: number };
   /** Events and crises awaiting your decision (Stage 6), and their bookkeeping. */
   events?: GameEvent[];
@@ -338,6 +340,7 @@ export type GameAction =
   | { type: 'COPY_DESIGN'; order: ClericalOrder; color: LiturgicalColor; tier: Tier; to: 'colors' | 'clerics' | 'tiers' }
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
   | { type: 'NEW_GAME'; options?: NewGameOptions }
+  | { type: 'STAFFING'; op: 'post' | 'create' | 'fill' | 'finish'; clericId?: string; parishId?: string; role?: ClericRole; spec?: import('./engine/staffingSetup').NewClericSpec }
   | { type: 'MATTER'; id: string; choice: string }
   | { type: 'EVENT'; id: string; choice: string }
   | { type: 'LATIN_MASS'; op: 'authorize' | 'invite' | 'delegate' | 'end'; place?: string; society?: 'fssp' | 'icksp'; site?: string; priest?: string }
@@ -801,6 +804,8 @@ export interface CathedralLife {
 export interface NewGameOptions {
   /** The curia staffed as usual, or every office vacant. */
   curia?: 'default' | 'empty';
+  /** Nobody in office: every church and office vacant, staffed by you before the first week. */
+  staffing?: 'choose';
   /** Abuse allegations (6d): on unless turned off. */
   abuse?: boolean;
   /** The archdiocese: a preset, and optionally your own names for the city and the pro-cathedral (5g-2). */

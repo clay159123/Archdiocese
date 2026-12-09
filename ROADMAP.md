@@ -228,9 +228,19 @@ Authorization under *Traditionis custodes* (requests from groups and priests, mo
 2023 rescript reserving some permissions to Rome); the 1962 calendar; Extraordinary Form vestments
 (maniple, tunicle, pontificals) and color rules.
 
-## Requested: a third way to start (Dec 2026; to be talked through before building)
-"Nobody in positions" should mean nobody: you hire the whole curia and staff every church with clergy you pick or
-customize. A third start option beside the current two.
+## A third way to start: nobody in office (done, Dec 2026)
+- **The option:** beside "the usual staff" and "the curia empty", the new-game dialog offers "Nobody in office".
+- **Before the first week:** a setup screen with every church and every office of the curia vacant. The archdiocese's
+  own active clergy are unplaced (the retired keep their homes), and four more are offered: a canonist home from Rome,
+  a Dominican, a priest lent from Ghana, and a permanent deacon.
+- **Creating clergy:** a priest (diocesan, religious, or lent by another diocese) or a permanent deacon. You set his
+  name, age, skills from 27 points, languages, degree, up to two traits (known to you), and look, within the canons on
+  age (c. 1031) and the age of resignation (c. 538 §3).
+- **"Fill the rest for me":** keeps your choices. It gives each church a pastor (with the parish's language), puts
+  spare priests as vicars where families per priest are most, spreads the deacons, and fills the curia, one office per
+  man where it can.
+- **Beginning:** "Begin" unlocks once every church has its pastor or rector (c. 515, 519; a priest, c. 521). The week
+  can't advance before then.
 
 ## Stage 9: The wider archdiocese
 Talked through in Dec 2026; notes only, nothing built yet. Five parts:

@@ -661,3 +661,20 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 .parish-choice label { display: flex; gap: 0.5rem; align-items: flex-start; padding: 0.35rem; border-radius: 6px; cursor: pointer; }
 .parish-choice label.active { background: #fbf1e2; }
 .latin-mass select { font: inherit; font-size: 0.85rem; max-width: 100%; }
+
+/* Nobody in office: staffing before the first week */
+.staffing-setup { max-width: 60rem; max-height: 92vh; overflow-y: auto; }
+.staff-church { border-bottom: 1px solid var(--border); padding: 0.4rem 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.staff-church select { max-width: 100%; }
+.staff-church select.vacant { border-color: #b0183a; }
+.staff-row { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+.staff-chip { background: #efe6cf; border-radius: 12px; padding: 0.1rem 0.5rem; font-size: 0.9em; }
+.staff-chip button { border: none; background: none; padding: 0 0.2rem; cursor: pointer; }
+.staff-office { display: grid; grid-template-columns: 12rem 1fr; gap: 0.5rem; align-items: center; }
+.staff-pool { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.5rem; }
+.staff-card { display: flex; gap: 0.5rem; align-items: flex-start; border: 1px solid var(--border); border-radius: 8px; padding: 0.4rem; }
+.staff-creator { border: 1px solid var(--border); border-radius: 8px; padding: 0.6rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.staff-creator-top { display: flex; gap: 0.8rem; align-items: flex-start; }
+.inline-check { margin-right: 0.6rem; white-space: nowrap; }
+.staffing-setup .inline-check { display: inline-flex; flex-direction: row; align-items: center; gap: 0.2rem; margin: 0 0.8rem 0.2rem 0; padding: 0; border: none; background: none; }
+.staffing-setup .staff-office, .staffing-setup .staff-church > label { flex-direction: row; border: none; background: none; padding: 0; }

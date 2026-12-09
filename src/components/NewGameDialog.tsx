@@ -69,7 +69,7 @@ export default function NewGameDialog({ onStart, onCancel, testMode, setup, init
   /** The very first game, not yet begun. */
   fresh?: boolean;
 }) {
-  const [curia, setCuria] = useState<'default' | 'empty'>('default');
+  const [curia, setCuria] = useState<'default' | 'empty' | 'nobody'>('default');
   const [see, setSee] = useState({ preset: 'port-saint-clare', city: '', proCathedral: '' });
   const full = !setup || fresh;
   const [abuse, setAbuse] = useState(true);
@@ -99,7 +99,7 @@ export default function NewGameDialog({ onStart, onCancel, testMode, setup, init
         </fieldset>
         {full && (
           <fieldset>
-            <legend>The curia</legend>
+            <legend>Who is in office</legend>
             <label className={curia === 'default' ? 'active' : ''}>
               <input type="radio" name="curia" checked={curia === 'default'} onChange={() => setCuria('default')} />
               <span>
@@ -111,7 +111,15 @@ export default function NewGameDialog({ onStart, onCancel, testMode, setup, init
               <input type="radio" name="curia" checked={curia === 'empty'} onChange={() => setCuria('empty')} />
               <span>
                 <strong>Start empty.</strong> Every office of the curia vacant, for you to fill from the clergy and lay candidates. Until
-                you do: one decision a week, cases sent to a neighboring tribunal, and higher expenses.
+                you do: one decision a week, cases sent to a neighboring tribunal, and higher expenses. The parishes keep their priests.
+              </span>
+            </label>
+            <label className={curia === 'nobody' ? 'active' : ''}>
+              <input type="radio" name="curia" checked={curia === 'nobody'} onChange={() => setCuria('nobody')} />
+              <span>
+                <strong>Nobody in office.</strong> Every church and every office vacant. Before the first week you place every pastor,
+                vicar, and deacon and fill the curia yourself, from the archdiocese&rsquo;s clergy, priests offered to you, or men you create;
+                or let the game fill what you leave.
               </span>
             </label>
           </fieldset>
@@ -131,7 +139,7 @@ export default function NewGameDialog({ onStart, onCancel, testMode, setup, init
         <div className="new-game-buttons">
           {issues.length > 0 && <span className="muted small">{issues.length === 1 ? 'One thing to settle above.' : `${issues.length} things to settle above.`}</span>}
           <button onClick={onCancel}>{setup ? 'Not now' : 'Cancel'}</button>
-          <button className="primary" disabled={issues.length > 0} onClick={() => onStart({ curia, abuse, archbishop, appearance: look, see: { preset: see.preset, city: see.city.trim() || undefined, proCathedral: see.proCathedral || undefined } })}>
+          <button className="primary" disabled={issues.length > 0} onClick={() => onStart({ curia: curia === 'nobody' ? 'empty' : curia, ...(curia === 'nobody' ? { staffing: 'choose' as const } : {}), abuse, archbishop, appearance: look, see: { preset: see.preset, city: see.city.trim() || undefined, proCathedral: see.proCathedral || undefined } })}>
             {fresh ? 'Begin' : setup ? 'This is who I am' : 'Start the new game'}
           </button>
         </div>

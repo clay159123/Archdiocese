@@ -1,3 +1,4 @@
+import { createCleric, fillTheRest, finishSetup, setPost } from './staffingSetup';
 import type { GameAction, GameState } from '../types';
 import { createStartingState } from '../data/startingState';
 import { advance } from './simulation';
@@ -36,6 +37,8 @@ import { announceCollection, decideMatter, setPay, testMatter, transferToPension
 export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'ADVANCE':
+      // Not before the churches are staffed.
+      if (state.staffingSetup) return state;
       return advance(state, action.mode);
     case 'TAKE_ACTION':
       return applyAction(state, action.action, action.parishId);
@@ -105,6 +108,15 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         case 'now': return reassignNow(state, action.clericId ?? '', action.parishId, action.role ?? 'vicar');
         default: return state;
       }
+    case 'STAFFING':
+      if (!state.staffingSetup) return state;
+      switch (action.op) {
+        case 'post': return setPost(state, action.clericId ?? '', action.parishId, action.role ?? 'none');
+        case 'create': return action.spec ? createCleric(state, action.spec) : state;
+        case 'fill': return fillTheRest(state);
+        case 'finish': return finishSetup(state);
+      }
+      return state;
     case 'APPOINT':
       return appoint(state, action.office, action.id);
     case 'SEMINARY':
