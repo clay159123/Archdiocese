@@ -12,6 +12,7 @@ import { setClericAppearance } from './clergy';
 import { clearMine, setParishDesign } from './vestmentDesign';
 import { cancelMove, decideMove, planMove, reassignNow } from './assignments';
 import { appoint } from './curia';
+import { toggleProgram } from './vocations';
 import { acceptApplicant, ordainNow, refuseApplicant, setOrdination, setSeminarianAppearance } from './seminary';
 import { decideRetirement, petitionMonsignor, toggleBishopList } from './honors';
 import { setCathedral } from './cathedral';
@@ -107,6 +108,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         case 'date': return setOrdination(state, action.date);
         case 'motto': return setOrdination(state, undefined, action.motto);
         case 'ordain-now': return ordainNow(state);
+        case 'program': return toggleProgram(state, action.id ?? '');
         default: return state;
       }
     case 'SET_ARCHBISHOP':

@@ -17,6 +17,7 @@ import PersonnelCard from './components/clergy/PersonnelCard';
 import { OpenPerson, type PersonRef } from './components/clergy/people';
 import CathedralPanel from './components/cathedral/CathedralPanel';
 import AgendaPanel from './components/AgendaPanel';
+import SeminaryPanel from './components/seminary/SeminaryPanel';
 
 /** Test mode is a setting of this browser, not part of the saved game. */
 const TEST_MODE_KEY = 'archdiocese-test-mode';
@@ -39,7 +40,7 @@ export default function App() {
       return !on;
     });
   };
-  const [tab, setTab] = useState<'dashboard' | 'clergy' | 'calendar' | 'vestments' | 'arms' | 'cathedral'>('dashboard');
+  const [tab, setTab] = useState<'dashboard' | 'clergy' | 'seminary' | 'calendar' | 'vestments' | 'arms' | 'cathedral'>('dashboard');
 
   const flash = (text: string) => {
     setNotice(text);
@@ -118,6 +119,7 @@ export default function App() {
       <nav className="tabs">
         <button className={tab === 'dashboard' ? 'active' : ''} onClick={() => setTab('dashboard')}>Archdiocese</button>
         <button className={tab === 'clergy' ? 'active' : ''} onClick={() => setTab('clergy')}>Clergy</button>
+        <button className={tab === 'seminary' ? 'active' : ''} onClick={() => setTab('seminary')}>Seminary{state.seminary?.applicants.length ? ' ●' : ''}</button>
         <button className={tab === 'calendar' ? 'active' : ''} onClick={() => setTab('calendar')}>Liturgical Calendar</button>
         <button className={tab === 'vestments' ? 'active' : ''} onClick={() => setTab('vestments')}>Vestments</button>
         <button className={tab === 'cathedral' ? 'active' : ''} onClick={() => setTab('cathedral')}>Cathedral</button>
@@ -136,6 +138,11 @@ export default function App() {
       {tab === 'clergy' && (
         <section className="panel">
           <ClergyPanel state={state} dispatch={dispatch} testMode={testMode} />
+        </section>
+      )}
+      {tab === 'seminary' && (
+        <section className="panel">
+          <SeminaryPanel state={state} dispatch={dispatch} testMode={testMode} />
         </section>
       )}
       {tab === 'arms' && (

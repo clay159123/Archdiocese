@@ -238,6 +238,12 @@ export interface GameState {
     applicants: Applicant[];
     waiting?: Applicant[];
     ordination?: { year: number; date: number; motto: string; done?: boolean };
+    /** Men asking about the priesthood, before they apply (7a). */
+    inquirers?: Inquirer[];
+    /** Vocation programs the archdiocese runs. */
+    programs?: string[];
+    /** Each year's count: men who began to inquire, and who applied. */
+    tally?: { year: number; inquiries: number; applied: number }[];
   };
   /** The see you were sent to (5g-2): its preset, patron, and the old cathedral's dedication. Older saves: Port Saint Clare. */
   see?: SeeState;
@@ -332,7 +338,7 @@ export type GameAction =
   | { type: 'RETIREMENT'; id: string; choice: 'now' | 'july' | 'stay' }
   | { type: 'PETITION_MONSIGNOR'; id: string }
   | { type: 'BISHOP_LIST'; id: string }
-  | { type: 'SEMINARY'; op: 'accept' | 'wait' | 'decline' | 'date' | 'motto' | 'ordain-now'; id?: string; seminary?: string; date?: number; motto?: string }
+  | { type: 'SEMINARY'; op: 'accept' | 'wait' | 'decline' | 'date' | 'motto' | 'ordain-now' | 'program'; id?: string; seminary?: string; date?: number; motto?: string }
   | { type: 'APPOINT'; office: 'vicarGeneral' | 'moderator' | 'judicialVicar' | 'chancellor' | 'financeOfficer' | 'vocations'; id: string | null }
   | { type: 'PERSONNEL'; op: 'accept' | 'decline' | 'plan' | 'cancel' | 'now'; id?: string; clericId?: string; parishId?: string; role?: ClericRole }
   | { type: 'SET_CLERIC_APPEARANCE'; id: string; key: AppearanceKey; value: string }
@@ -829,6 +835,18 @@ export interface Applicant {
   traits: string[];
   appearance: Appearance;
   waitUntil?: number;
+}
+
+/** A man asking about the priesthood: he will apply, or not, after some months of discernment. */
+export interface Inquirer {
+  id: string;
+  name: string;
+  from: string;
+  language: string;
+  since: number;
+  /** The week he decides. */
+  decides: number;
+  older?: boolean;
 }
 
 /** A seminarian of the archdiocese, studying at a seminary elsewhere. */

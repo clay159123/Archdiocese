@@ -155,11 +155,22 @@ to more), at random weeks; your choices sway how they end. Most weeks bring only
   settlement, Chapter 11 with a survivors' trust over five years, or case by case). Vos estis: a report about a bishop
   of the province, which you as metropolitan send to Rome and investigate within ninety days. Sober, never graphic.
 
-## Stage 7: Seminary
-Sending seminarians elsewhere first, then founding your own; vocations; the four formation stages
-of the *Ratio Fundamentalis*; evaluations and discernment; ordination into your clergy; permanent
-diaconate program.
-
+## Stage 7: Seminary (in progress)
+A tab of its own. Following the US Program of Priestly Formation (6th ed., 2022) and the Ratio Fundamentalis (2016).
+- **7a (done):** vocations: men inquire, discern for months (by name, from every community of the see, in its
+  languages), and some apply. What draws them, shown as factors: the Vocations Director, your programs, priests happy
+  in their vocation, priests the young warm to, your preaching. Seven programs, each with a weekly cost and its own
+  strength (Come and See weekends, discernment groups, a holy hour for vocations, schools and youth, campus and young
+  professionals, a media campaign, the Serra Club). A yearly tally.
+- **7b:** formation man by man: the four stages and four dimensions; a yearly evaluation (advance, repeat, time away,
+  dismiss); summer assignments (parish, Spanish immersion, CPE, mission); candidacy, lector and acolyte (c. 1035), the
+  petition (c. 1036), the scrutinies and banns (c. 1051); seminarians' own lives; sending a gifted man to Rome.
+- **7c:** your own seminary, in steps: a propaedeutic house, a college seminary, a major seminary; or shared with
+  neighboring dioceses (c. 237 §2). A rector and spiritual directors (c. 239); professors with licentiates or doctorates
+  (c. 253 §1): your own priests (taken from parishes), priests sent to Rome for degrees, or hired lay instructors who
+  only teach. Customizable: name and patron, chapel style, library, campus, the seal on its diplomas.
+- **7d:** the permanent diaconate program (National Directory, 2021): aspirancy and candidacy; married men 35 or older
+  with their wives' consent (c. 1031 §2, 1050 3°); wives invited into formation.
 ## Stage 8: The Latin Mass (1962)
 Validate against a 1962 Ordo (a 2026-27 Traditional Latin Mass Ordo is available for testing).
 Authorization under *Traditionis custodes* (requests from groups and priests, moved here from Stage 6, with the

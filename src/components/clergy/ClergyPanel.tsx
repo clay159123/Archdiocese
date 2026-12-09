@@ -4,7 +4,6 @@ import { ageOf, isPriest, roleLabel, titleOf } from '../../engine/clergy';
 import Portrait from './Portrait';
 import AssignmentsPanel from './AssignmentsPanel';
 import CuriaPanel from './CuriaPanel';
-import SeminariansPanel from './SeminariansPanel';
 import MattersPanel from './MattersPanel';
 import PayPanel from './PayPanel';
 import { useOpenPerson } from './people';
@@ -28,7 +27,7 @@ function groups(clergy: Cleric[]): { label: string; members: Cleric[] }[] {
 
 export default function ClergyPanel({ state, dispatch, testMode = false }: { state: GameState; dispatch: Dispatch<GameAction>; testMode?: boolean }) {
   const open = useOpenPerson();
-  const [tab, setTab] = useState<'roster' | 'assignments' | 'curia' | 'seminarians' | 'pay'>('roster');
+  const [tab, setTab] = useState<'roster' | 'assignments' | 'curia' | 'pay'>('roster');
   const priests = state.clergy.filter((x) => isPriest(x) && x.status === 'active').length;
   const deacons = state.clergy.filter((x) => !isPriest(x) && x.status === 'active').length;
   return (
@@ -46,13 +45,10 @@ export default function ClergyPanel({ state, dispatch, testMode = false }: { sta
           Assignments{state.personnel && !state.personnel.done && state.personnel.moves.some((m) => m.status === 'pending') ? ' ●' : ''}
         </button>
         <button className={tab === 'curia' ? 'active' : ''} onClick={() => setTab('curia')}>The curia</button>
-        <button className={tab === 'seminarians' ? 'active' : ''} onClick={() => setTab('seminarians')}>
-          Seminarians{state.seminary?.applicants.length ? ' ●' : ''}
-        </button>
         <button className={tab === 'pay' ? 'active' : ''} onClick={() => setTab('pay')}>Pay and pensions</button>
       </div>
       <MattersPanel state={state} dispatch={dispatch} testMode={testMode} />
-      {tab === 'pay' ? <PayPanel state={state} dispatch={dispatch} /> : tab === 'seminarians' ? <SeminariansPanel state={state} dispatch={dispatch} testMode={testMode} /> : tab === 'curia' ? <CuriaPanel state={state} dispatch={dispatch} /> : tab === 'assignments' ? <AssignmentsPanel state={state} dispatch={dispatch} /> : (
+      {tab === 'pay' ? <PayPanel state={state} dispatch={dispatch} /> : tab === 'curia' ? <CuriaPanel state={state} dispatch={dispatch} /> : tab === 'assignments' ? <AssignmentsPanel state={state} dispatch={dispatch} /> : (
       <div className="clergy-roster">
         <p className="muted small">Click anyone for his personnel card.</p>
         {state.archbishop && (

@@ -6,7 +6,8 @@ import { dn, toYMD } from './calendar/dates';
 import { addLog, clamp, formatMoney } from './log';
 import { randomRange } from './rng';
 import { isPriest, parishRef } from './clergy';
-import { vocationsFactor } from './curia';
+import { VOCATION_PROGRAMS, NAMES_BY_LANGUAGE } from '../data/clergy/vocations';
+import { advanceVocations } from './vocations';
 
 // The road to ordination, until the archdiocese has its own seminary (Stage 7): applicants, seminarians studying
 // elsewhere, and the June ordinations at the cathedral. Ages and intervals follow c. 1031; candidacy and the
@@ -26,7 +27,8 @@ export function ordinationYear(state: GameState): number {
 
 /** The archdiocese's weekly bill for its seminarians. */
 export function seminaryCosts(state: GameState): number {
-  return (state.seminary?.seminarians ?? []).reduce((sum, s) => sum + seminaryOf(s.seminary).cost, 0);
+  const programs = (state.seminary?.programs ?? []).reduce((sum, id) => sum + (VOCATION_PROGRAMS.find((p) => p.id === id)?.cost ?? 0), 0);
+  return (state.seminary?.seminarians ?? []).reduce((sum, s) => sum + seminaryOf(s.seminary).cost, 0) + programs;
 }
 
 /** The Saturdays of June in a year (day numbers), for the ordinations. */
@@ -40,26 +42,27 @@ export function juneSaturdays(year: number): number[] {
 }
 
 /** A young man asks to begin formation. */
-export function addApplicant(state: GameState, from: string, rnd: () => number): GameState {
+export function addApplicant(state: GameState, from: string, rnd: () => number, man?: { name: string; language: string; older?: boolean }): GameState {
   const pick = <T,>(list: T[]) => list[Math.floor(rnd() * list.length)];
   const year = yearOf(state);
   // Most men who apply today are in their mid-twenties to mid-thirties, some later in life.
-  const age = rnd() < 0.15 ? 36 + Math.floor(rnd() * 10) : 23 + Math.floor(rnd() * 13);
-  const spanish = state.parishes.find((p) => p.name === from)?.language === 'Spanish' || from.includes('Guadalupe') || rnd() < 0.2;
+  const age = man?.older ? 27 + Math.floor(rnd() * 14) : rnd() < 0.15 ? 36 + Math.floor(rnd() * 10) : 23 + Math.floor(rnd() * 13);
+  const spanish = !man && (state.parishes.find((p) => p.name === from)?.language === 'Spanish' || from.includes('Guadalupe') || rnd() < 0.2);
+  const names = man ? NAMES_BY_LANGUAGE[man.language] ?? NAMES_BY_LANGUAGE.English : undefined;
   const opt = (k: keyof typeof APPEARANCE) => pick(APPEARANCE[k].options).id;
   const a: Applicant = {
     id: `app-${state.weekStart}-${Math.floor(rnd() * 1e6)}`,
-    name: `${pick(GIVEN_NAMES)} ${pick(SURNAMES)}`,
+    name: man?.name ?? `${pick(GIVEN_NAMES)} ${pick(SURNAMES)}`,
     born: year - age,
     from,
     skills: { preaching: 3 + Math.floor(rnd() * 5), administration: 3 + Math.floor(rnd() * 5), pastoral: 3 + Math.floor(rnd() * 5), liturgy: 3 + Math.floor(rnd() * 5) },
-    languages: spanish ? ['English', 'Spanish'] : ['English'],
+    languages: man && man.language !== 'English' ? ['English', man.language] : spanish ? ['English', 'Spanish'] : ['English'],
     traits: [pick(TRAITS).id],
-    appearance: { skin: opt('skin'), hair: age > 30 && rnd() < 0.3 ? 'brown' : pick(['black', 'brown', 'auburn', 'blond']), hairStyle: pick(['short', 'parted']), beard: rnd() < 0.2 ? 'short' : 'none', glasses: rnd() < 0.3 ? 'rect' : 'none' },
+    appearance: { skin: names ? pick(names.skin) : opt('skin'), hair: age > 30 && rnd() < 0.3 ? 'brown' : pick(['black', 'brown', 'auburn', 'blond']), hairStyle: pick(['short', 'parted']), beard: rnd() < 0.2 ? 'short' : 'none', glasses: rnd() < 0.3 ? 'rect' : 'none' },
   };
   const sem = state.seminary ?? startingSeminary();
   const s = { ...state, seminary: { ...sem, applicants: [...sem.applicants, a] } };
-  return addLog(s, `${a.name}, ${age}, of ${parishRef(from)}, asks to begin formation for the priesthood. Review his application under Clergy → Seminarians.`, 'good');
+  return addLog(s, `${a.name}, ${age}, of ${parishRef(from)}, asks to begin formation for the priesthood. Review his application in the Seminary tab, under Seminarians.`, 'good');
 }
 
 export function acceptApplicant(state: GameState, id: string, seminaryId: string): GameState {
@@ -166,12 +169,8 @@ export function advanceSeminary(state: GameState): GameState {
   const end = s.weekStart + 6;
   const within = (n: number) => n >= s.weekStart && n <= end;
 
-  // A young man in a parish asks about the priesthood: more where a Vocations Director is at work and priests
-  // the young warm to are serving.
-  for (const p of s.parishes) {
-    const youth = s.clergy.some((c) => c.status === 'active' && c.assignment.parishId === p.id && c.traits.includes('youth'));
-    if (rnd() < 0.0025 * vocationsFactor(s) * (youth ? 1.5 : 1)) s = addApplicant(s, p.name, rnd);
-  }
+  // Men begin to ask about the priesthood, discern for some months, and some apply (7a).
+  s = advanceVocations(s, rnd);
   // Men asked to wait may come back a year later.
   const waiting = s.seminary!.waiting ?? [];
   const back = waiting.filter((w) => year >= (w.waitUntil ?? 0) && within(dn(year, 0, 15)));
@@ -184,7 +183,7 @@ export function advanceSeminary(state: GameState): GameState {
     s = { ...s, seminary: { ...s.seminary!, ordination: { year, date: juneSaturdays(year)[0], motto: CLASS_MOTTOS[Math.floor(rnd() * CLASS_MOTTOS.length)].id } } };
     const { priests, deacons } = ordinands(s, year);
     if (priests.length || deacons.length) {
-      s = addLog(s, `This June you will ordain ${[priests.length && `${priests.length} to the priesthood`, deacons.length && `${deacons.length} to the diaconate`].filter(Boolean).join(' and ')}. Choose the day and the class motto under Clergy → Seminarians.`);
+      s = addLog(s, `This June you will ordain ${[priests.length && `${priests.length} to the priesthood`, deacons.length && `${deacons.length} to the diaconate`].filter(Boolean).join(' and ')}. Choose the day and the class motto in the Seminary tab, under Seminarians.`);
     }
   }
   // June: the ordinations.

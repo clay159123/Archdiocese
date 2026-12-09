@@ -629,3 +629,14 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 
 .event-card.event-abuse { border-color: #5a5a66; background: #f4f4f6; }
 .event-card.event-abuse .cath-decision-title { color: #33333d; }
+
+/* 7a: vocations */
+.vocation-funnel { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin: 0.6rem 0 0.8rem; }
+.vocation-funnel div { border: 1px solid var(--border); border-radius: 8px; background: #fffdf8; padding: 0.5rem; text-align: center; }
+.vocation-funnel strong { display: block; font-size: 1.6rem; color: var(--accent); }
+.vocation-funnel span { font-size: 0.82rem; color: #6b5a3a; }
+.program { display: flex; gap: 0.5rem; align-items: flex-start; padding: 0.4rem; border-radius: 6px; cursor: pointer; margin-bottom: 0.2rem; }
+.program.active { background: #fbf1e2; }
+.block { display: block; }
+.discerning { list-style: none; padding: 0; margin: 0.2rem 0; }
+.discerning li { padding: 0.15rem 0; border-bottom: 1px dotted var(--border); }
