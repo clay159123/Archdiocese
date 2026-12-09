@@ -264,6 +264,8 @@ export interface GameState {
   scene?: import('./engine/scenes').Scene;
   /** How each kind of duty is handled, and whom you have visited. */
   duties?: { modes?: Partial<Record<import('./engine/scenes').DutyKind, import('./engine/scenes').DutyMode>>; lastVisit?: Record<string, number>; lastLetter?: number; lastConfession?: number; lastQuestions?: number; lastTeaching?: number; pendingRite?: import('./engine/rites').PendingRite };
+  /** Active orders and societies, one per kind of work (10b). */
+  active?: import('./engine/activeFx').Active;
   /** Contemplative communities and invitations to them (10a). */
   religious?: import('./engine/religious').Religious;
   /** Acts to be put in writing, and the archive of signed documents (12b). */
@@ -370,6 +372,7 @@ export type GameAction =
   | { type: 'NEW_GAME'; options?: NewGameOptions }
   | { type: 'COUNCIL'; op: 'add' | 'remove' | 'pastoral' | 'elect'; body?: 'finance' | 'presbyteral' | 'consultors'; id?: string; on?: boolean }
   | { type: 'RELIGIOUS'; op: 'invite'; order: string; site: import('./data/religious').SiteKind }
+  | { type: 'ACTIVE'; op: 'invite' | 'end'; order?: string; parishId?: string; work?: import('./data/activeOrders').WorkKind }
   | { type: 'SEAL'; patch: Partial<import('./engine/letters').Seal> }
   | { type: 'DOCUMENT'; op: 'chancellor'; id: string }
   | { type: 'SCENE'; op: 'start' | 'choose' | 'close' | 'mode'; kind?: import('./engine/scenes').DutyKind; target?: string; index?: number; mode?: import('./engine/scenes').DutyMode }

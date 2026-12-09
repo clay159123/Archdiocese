@@ -1,3 +1,4 @@
+import { activeWeek } from './activeFx';
 import type { GameState } from '../types';
 import { registerDuty, dutyMode, practise, type Scene, type SceneNode } from './scenes';
 import { addLog, clamp } from './log';
@@ -249,7 +250,8 @@ function buildLetter(s: GameState): Scene | null {
 function letterOutcome(s: GameState, ratio: number): GameState {
   let next: GameState = {
     ...s,
-    resources: { ...s.resources, faith: Math.round(clamp(s.resources.faith + ratio * 0.8, 0, 100) * 10) / 10, engagement: Math.round(clamp(s.resources.engagement + ratio * 0.5 - 0.1, 0, 100) * 10) / 10 },
+    // The Daughters of St. Paul carry it further (10b).
+    resources: { ...s.resources, faith: Math.round(clamp(s.resources.faith + ratio * 0.8 * activeWeek(s).letters, 0, 100) * 10) / 10, engagement: Math.round(clamp(s.resources.engagement + ratio * 0.5 * activeWeek(s).letters - 0.1, 0, 100) * 10) / 10 },
     duties: { ...s.duties, lastLetter: s.weekStart },
   };
   next = practise(practise(next, 'preaching', 1), 'governance', 1);

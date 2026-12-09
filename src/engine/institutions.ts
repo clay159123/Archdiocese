@@ -1,3 +1,4 @@
+import { activeWeek } from './activeFx';
 import { lawFx, optionOf } from './synod';
 import type { GameState } from '../types';
 import type { LayPerson } from '../data/clergy/curia';
@@ -164,7 +165,7 @@ export function advanceInstitutions(state: GameState): GameState {
   for (const [pid, sc] of Object.entries(i.schools)) {
     const p = state.parishes.find((x) => x.id === pid);
     if (!p) continue;
-    const target = Math.min(sc.capacity, sc.capacity * TUITION[sc.tuition].share * clamp(0.55 + p.attendance / 50, 0.5, 1.1) * run(state, 'schools') * lawFx(state).enrollment);
+    const target = Math.min(sc.capacity, sc.capacity * TUITION[sc.tuition].share * clamp(0.55 + p.attendance / 50, 0.5, 1.1) * run(state, 'schools') * lawFx(state).enrollment * activeWeek(state).enrollment);
     schools[pid] = { ...sc, enrollment: Math.round(clamp(sc.enrollment + (target - sc.enrollment) * 0.02 + (rnd() - 0.5) * 2, 0, sc.capacity) * 10) / 10 };
   }
   const families = state.parishes.reduce((n, p) => n + p.families, 0);

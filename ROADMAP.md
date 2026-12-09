@@ -352,7 +352,7 @@ Talked through in Dec 2026; notes only, nothing built yet. Five parts:
   - The laws you choose are real policies that change play, for example: sacramental preparation rules, Latin Mass
     policy, school requirements, clergy rules.
 
-## Stage 10: Religious life (in progress)
+## Stage 10: Religious life (done)
 - **Decisions (Dec 2026):** contemplatives and active orders, covering every order offered in the character creator;
   one community of monks and one of nuns; for active orders, one per kind of work (a parish, the schools, the poor,
   health care or the elderly); growth from founders to an abbey, with the abbatial blessing; a Delegate for
@@ -379,12 +379,18 @@ Talked through in Dec 2026; notes only, nothing built yet. Five parts:
     - the nuns' financial report (c. 637)
     - an aging community (affiliation through Rome, Cor orans)
   - **The new curia office:** Delegate for Consecrated Life, who may be a sister.
-- **10b (next):** active orders and societies, one per kind of work, serving by written agreement (c. 681):
-  - Franciscans, Capuchins, Dominican friars, Carmelite friars, Jesuits, Redemptorists, the FSSP and ICKSP
-  - teaching sisters for the schools
-  - Missionaries of Charity with the poor
-  - Little Sisters of the Poor with the elderly
-  - Daughters of St. Paul in the media
+- **10b (done):** active orders and societies, in the same "Religious life" panel. One community for each kind of work,
+  serving by written agreement with you (c. 681 §2); either side may end it.
+  - **A parish:** Franciscans, Capuchins, Dominicans, Carmelites, Jesuits or Redemptorists. The provincial presents a pastor and
+    vicar (c. 520, 682 §1); your diocesan pastor there is freed for another post. The Franciscans at St. Brigid already serve
+    by agreement. The FSSP and ICKSP are not offered for parishes, since Traditionis custodes art. 3 §2 forbids new personal
+    parishes; they remain invitable for the Mass of 1962 (8a).
+  - **The schools:** Dominican teaching sisters or Sisters of Mercy (fuller schools).
+  - **The poorest:** Missionaries of Charity. **The elderly poor:** Little Sisters of the Poor.
+  - **Media and the word:** Daughters of St. Paul (your letters reach further).
+  - The order answers in about ten weeks; a house costs something up front (returned if they decline), and stipends weekly.
+  - Now and then a provincial short of members asks whether to withdraw: plead, support their house, or release them.
+    Delegable to the Delegate for Consecrated Life.
 
 ## Stage 11: The red hat (its own stage; notes only, to be discussed before building)
 The duties and travel of a cardinal are big enough for a stage of their own.

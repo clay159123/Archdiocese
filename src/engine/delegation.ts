@@ -64,7 +64,7 @@ const ADMIN = new Set(['roof', 'fire', 'asbestos', 'embezzlement', 'sale', 'laws
 /** Which delegation an event falls under; none for what is always yours. */
 function eventKey(kind: string): DelegationKey | undefined {
   if (kind === 'neighborhood') return 'parishes';
-  if (kind.startsWith('religious-')) return 'religious';
+  if (kind.startsWith('religious-') || kind === 'active-withdraw') return 'religious';
   if (kind === 'province-administrator' || kind === 'province-abuse' || kind === 'province-visitation') return 'province';
   if (kind === 'tribunal-backlog') return 'tribunal';
   if (kind === 'religion-teacher' || kind === 'school-struggles') return 'schools';
@@ -81,6 +81,7 @@ function eventKey(kind: string): DelegationKey | undefined {
 
 /** What a capable officer would choose; the usual course otherwise. */
 const WISE: Record<string, (ev: GameEvent, s: GameState) => string> = {
+  'active-withdraw': () => 'plead',
   'religious-election': () => 'respect', 'religious-family': () => 'listen', 'religious-apostolate': () => 'consent', 'religious-report': () => 'review', 'religious-aging': () => 'affiliate',
   'province-administrator': () => 'pastor', 'province-abuse': (ev, s) => (provinceSeeOrder(s, ev.data?.see) < 35 ? 'rome' : 'fraternal'),
   'province-visitation': () => 'visit', 'tribunal-backlog': (_ev, s) => (s.resources.treasury > 300_000 ? 'auditor' : 'neighbors'),

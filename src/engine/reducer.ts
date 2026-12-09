@@ -1,3 +1,4 @@
+import { endAgreement, inviteActive } from './active';
 import { invite } from './religious';
 import './rites';
 import './confession';
@@ -197,6 +198,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const label = OFFICES.find((o) => o.id === action.office)?.label ?? 'an office';
       return queueDoc(next, 'appointment', `Decree of appointment: ${h ? holderName(h) : 'N.'}, ${label}`, { name: h ? holderName(h) : 'N.', office: label });
     }
+    case 'ACTIVE':
+      if (action.op === 'end') return action.work ? endAgreement(state, action.work) : state;
+      return action.order ? inviteActive(state, action.order, action.parishId) : state;
     case 'RELIGIOUS':
       return invite(state, action.order, action.site);
     case 'SEAL':
