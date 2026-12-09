@@ -7,7 +7,7 @@ import { parishRef } from './clergy';
 // Crises (6b-6d): one comes about every four to six weeks (sooner in a troubled see), and sometimes the weeks pass
 // quietly. Each kind says when it can happen and how likely it is; your choices sway how it ends.
 
-interface CrisisKind {
+export interface CrisisKind {
   kind: string;
   /** Relative chance, given the state of the archdiocese; 0 when it cannot happen. */
   weight: (s: GameState) => number;
@@ -15,17 +15,22 @@ interface CrisisKind {
 }
 
 const CRISES: CrisisKind[] = [];
+/** Adds a kind of crisis to those that may come (6b-6d). */
+export function registerCrisis(c: CrisisKind): void {
+  CRISES.push(c);
+  registerOpener(c.kind, c.open);
+}
 /** The chance a crisis week passes with nothing at all. */
 const QUIET = 0.25;
 
-const parishById = (s: GameState, id: unknown) => s.parishes.find((p) => p.id === id);
-const setParish = (s: GameState, id: string, f: (p: Parish) => Parish): GameState => ({ ...s, parishes: s.parishes.map((p) => (p.id === id ? f(p) : p)) });
+export const parishById = (s: GameState, id: unknown) => s.parishes.find((p) => p.id === id);
+export const setParish = (s: GameState, id: string, f: (p: Parish) => Parish): GameState => ({ ...s, parishes: s.parishes.map((p) => (p.id === id ? f(p) : p)) });
 
 // ---- A failing roof ----
 
 const roofCost = (p: Parish) => Math.round((90_000 + p.families * 25) / 1000) * 1000;
 
-CRISES.push({
+registerCrisis({
   kind: 'roof',
   // Old roofs fail: likelier the worse the buildings are.
   weight: (s) => s.parishes.reduce((n, p) => n + Math.max(0, 70 - p.condition), 0) / 40 + 0.3,
@@ -100,8 +105,6 @@ registerScheduled('roof-again', (s, e) => {
   if (!p) return s;
   return addLog(openEvent(s, { kind: 'roof', week: s.weekStart, due: s.weekStart + 14, data: { parish: p.id }, id: `roof-${p.id}-${s.weekStart}` }), `The roof at ${parishRef(p.name)} is failing again.`, 'bad');
 });
-
-for (const c of CRISES) registerOpener(c.kind, c.open);
 
 // ---- The rhythm of crises ----
 

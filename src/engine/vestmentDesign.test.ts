@@ -387,7 +387,7 @@ describe('three sets: yours, the cathedral clergy’s, and the parishes’', () 
   });
 });
 
-import { applyPresetScoped, designFor } from './vestmentDesign';
+import { applyPresetScoped } from './vestmentDesign';
 import { createStartingState as freshState } from '../data/startingState';
 
 describe('styles applied within the chosen scope', () => {
