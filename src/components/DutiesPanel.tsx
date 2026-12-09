@@ -3,6 +3,7 @@ import type { GameAction, GameState } from '../types';
 import { DUTIES_BUILT, DUTY_NAMES, dutyMode, nextVisit, type DutyKind, type DutyMode } from '../engine/scenes';
 import { docsOf, letterOccasion, sealOf, type Seal } from '../engine/letters';
 import { doneThisWeek } from '../engine/confession';
+import { TEACHING_AUDIENCES } from '../engine/rites';
 import { shortDate } from '../engine/time';
 import SealSvg from './SealSvg';
 
@@ -56,6 +57,21 @@ export default function DutiesPanel({ state, dispatch }: { state: GameState; dis
           )}
         </div>
       ) : null}
+      {state.duties?.pendingRite && dutyMode(state, 'rites') !== 'auto' && (
+        <div className="duty-offer">
+          <strong>{state.duties.pendingRite.kind === 'ordination' ? 'The ordination of your new priests' : 'The dedication of the new cathedral'}</strong>{' '}
+          <button className="primary" onClick={() => go({ op: 'start', kind: 'rites' })}>Celebrate the rite</button>
+          <span className="muted small"> (left a month, it takes its course from your skill in the liturgy)</span>
+        </div>
+      )}
+      {dutyMode(state, 'teaching') === 'play' && state.duties?.lastTeaching !== state.weekStart && (
+        <div className="duty-offer small">
+          Teach this week:{' '}
+          {TEACHING_AUDIENCES.map((a) => (
+            <button key={a.id} onClick={() => go({ op: 'start', kind: 'teaching', target: a.id })}>{a.title.replace(/^A /, '').replace(/^a /, '')}</button>
+          ))}
+        </div>
+      )}
       {dutyMode(state, 'letters') !== 'auto' && letterOccasion(state) && (
         <div className="duty-offer small">
           {letterOccasion(state) === 'advent' ? 'It is Advent: ' : letterOccasion(state) === 'lent' ? 'It is Lent: ' : ''}a pastoral letter to be read at every Mass?{' '}
@@ -74,7 +90,7 @@ export default function DutiesPanel({ state, dispatch }: { state: GameState; dis
                     <button key={m.id} title={m.tip} className={dutyMode(state, k) === m.id ? 'active' : ''} onClick={() => go({ op: 'mode', kind: k, mode: m.id })}>{m.label}</button>
                   ))}
                 </span>
-              ) : <span className="muted">coming in Stage 12</span>}
+              ) : <span className="muted">coming later</span>}
             </div>
           ))}
           <p className="muted">Practice raises your own skills a little (up to +2 each). Left to take its course, you still visit a parish each month, as well as your skills allow; documents are prepared by the Chancellor.</p>

@@ -247,6 +247,8 @@ function dedicate(state: GameState): GameState {
     resources: { ...state.resources, faith: clamp(state.resources.faith + 5, 0, 100), engagement: clamp(state.resources.engagement + 6, 0, 100) },
   };
   syncCalendar(s);
+  // The rite itself awaits you (12d).
+  s = { ...s, duties: { ...s.duties, pendingRite: { kind: 'dedication', week: s.weekStart, relics: !!relics && relics.id !== 'none' } } };
   s = log(
     s,
     `You dedicate the new ${name}. ${relics && relics.id !== 'none' ? `${relics.label} are placed beneath the altar. ` : ''}You anoint the altar and the walls with sacred chrism, incense rises from the altar, the church is lit, and you celebrate the first Mass at the new altar, to ${music}. For the first time you sit in the cathedra of the new cathedral. The old church is again ${oldChurchName(state)}.`,

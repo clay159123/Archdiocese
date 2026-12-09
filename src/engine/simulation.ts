@@ -1,3 +1,4 @@
+import { advanceRites } from './rites';
 import { advanceConfession } from './confession';
 import { advanceLetters } from './letters';
 import { advanceDuties } from './scenes';
@@ -162,6 +163,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
   next = advanceDuties(next);
   next = advanceLetters(next);
   next = advanceConfession(next);
+  next = advanceRites(next);
   next = advanceAbuse(next);
   next = applyDelegation(next);
   const clergyLife = advanceClergyLife(next);

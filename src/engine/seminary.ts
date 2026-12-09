@@ -154,6 +154,8 @@ function ordain(state: GameState, year = yearOf(state)): GameState {
   const remaining = (s.seminary?.seminarians ?? []).filter((x) => !deacons.some((d) => d.id === x.id));
   s = { ...s, seminary: { ...s.seminary!, seminarians: remaining, ordination: { ...(s.seminary!.ordination ?? { year, date: state.weekStart, motto: motto.id }), done: true } } };
   if (!newPriests.length && !newDeacons.length) return s;
+  // The rite itself awaits you (12d).
+  if (newPriests.length) s = { ...s, duties: { ...s.duties, pendingRite: { kind: 'ordination', week: s.weekStart, names: newPriests.join(', ') } } };
   s = { ...s, resources: { ...s.resources, faith: clamp(s.resources.faith + newPriests.length * 1.5 + newDeacons.length * 0.5, 0, 100), engagement: clamp(s.resources.engagement + 1, 0, 100) } };
   return addLog(
     s,

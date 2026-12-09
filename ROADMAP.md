@@ -396,7 +396,7 @@ The duties and travel of a cardinal are big enough for a stage of their own.
   - At 75 he offers his resignation as archbishop (c. 401), but remains a cardinal for life.
   - Other duties to be listed when we talk it through.
 
-## Stage 12: The Archbishop's own duties (in progress; moved ahead of Stages 10-11)
+## Stage 12: The Archbishop's own duties (done; moved ahead of Stages 10-11)
 - **Decisions (Dec 2026):**
   - scenes in text, like the old text adventures, with structured choices
   - order 12a Mass, 12b letters, decrees and seal, 12c confession and questions of faith, 12d teaching and the great rites
@@ -445,6 +445,26 @@ The duties and travel of a cardinal are big enough for a stage of their own.
     school, the catechumens' evening, the Newman Center, a radio call-in, or a press interview. Answers are true and
     pastoral, true but cold, or wrong, with Catechism references. Wrong answers bring letters of correction.
   - **Practice** in pastoral care, preaching, and diplomacy.
+- **12d (done):** teaching and the great rites.
+  - **Teaching, once a week:** a catechesis for the confirmandi (draws the young in), a talk to the seminarians (raises
+    their spiritual formation), or a university lecture. You choose the topic, the method, and the answer to a hard
+    question from the floor.
+  - **The rite of ordination of priests:** offered after the June ordinations.
+    - the steps in order: the calling, homily, promises, litany, laying on of hands
+    - the laying on of hands in silence
+    - the Prayer of Ordination and the vesting
+    - the anointing of hands with chrism, the handing over of the bread and wine
+    - the kiss of peace
+    - Latin from the typical edition where the rite's words are quoted
+  - **The dedication of the new cathedral:** offered after it is dedicated.
+    - the doors, the water, the Word (Nehemiah 8), the litany
+    - the relics beneath the altar
+    - the Prayer of Dedication
+    - chrism on the altar and twelve (or four) crosses on the walls
+    - incense, and light
+  - **Effects:** the newly ordained remember a well-celebrated rite (morale); Faith and engagement rise. Left a month,
+    a rite takes its course from your skill in the liturgy.
+- **Stage 12 complete.** All six kinds of duty are playable, with hints and the three automation settings.
 - **Worth adding (your "anything worthwhile"):** blessing a church's new bells; a radio or newspaper interview; sitting
   as judge on a tribunal case; anointing the sick at a hospital; a prison visit; a school visit; dinner with
   benefactors; meeting the mayor about the city's poor; a priest in trouble coming to you at night.
