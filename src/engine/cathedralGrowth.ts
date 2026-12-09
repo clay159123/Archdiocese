@@ -1,3 +1,4 @@
+import { riskOf, seekConsent } from './councils';
 import type { CathedralGrowth, GameState } from '../types';
 import { ADDITIONS, FORMER_ARCHBISHOPS, RETROFIT, type Addition } from '../data/cathedral/additions';
 import { allowedIn, type CathedralKey } from '../data/cathedral/options';
@@ -68,6 +69,10 @@ export function startAddition(state: GameState, id: string): GameState {
   if (!offer || offer.blocked) return state;
   const p = state.cathedral;
   const needsConsent = offer.cost > CONSENT_ABOVE;
+  if (needsConsent) {
+    const vote = seekConsent(state, `addition-${id}-${offer.cost}`, riskOf(offer.cost, state.cathedral.fund.balance + Math.max(0, state.resources.treasury)));
+    if (!vote.passed) return addLog(state, `${offer.addition.label}: the Finance Council and the College of Consultors will not consent to ${formatMoney(offer.cost)} (${vote.summary}). Build up the fund and ask again.`, 'bad');
+  }
   const growth: CathedralGrowth = {
     ...growthOf(state),
     current: { id, cost: offer.cost, weeks: offer.weeks, spent: 0, start: state.weekStart + (needsConsent ? CONSENT_WEEKS * 7 : 0) },
@@ -76,7 +81,7 @@ export function startAddition(state: GameState, id: string): GameState {
   return addLog(
     s,
     `${offer.addition.label}: ${formatMoney(offer.cost)}, about ${Math.round(offer.weeks / 4.33)} months of work.` +
-      (needsConsent ? ' The Finance Council and the College of Consultors meet to consent before work begins.' : ''),
+      (needsConsent ? ' The Finance Council and the College of Consultors consent (c. 1277); work begins within the month.' : ''),
   );
 }
 

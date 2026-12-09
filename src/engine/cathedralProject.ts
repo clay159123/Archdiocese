@@ -1,3 +1,4 @@
+import { riskOf, seekConsent, trustFactor } from './councils';
 import type { CathedralProject, GameState, ProjectDecision } from '../types';
 import { CATHEDRAL_SLOTS, DEFAULT_CATHEDRAL } from '../data/cathedral/options';
 import { cathedralName, estimate } from './cathedral';
@@ -69,8 +70,9 @@ export function campaignPotential(state: GameState): number {
   const { faith, engagement } = state.resources;
   const beauty = estimate(state.cathedral.design).beauty;
   const again = state.cathedral.campaignsHeld > 0 ? 0.7 : 1;
+  // Benefactors give more readily where an independent Finance Council watches the money (9a).
   return Math.round(
-    (totalFamilies(state) * 5_000 * (0.5 + engagement / 100) * (0.5 + faith / 100) * (1 + (beauty - 5) * 0.05) * again) / 100_000,
+    (totalFamilies(state) * 5_000 * (0.5 + engagement / 100) * (0.5 + faith / 100) * (1 + (beauty - 5) * 0.05) * again * trustFactor(state)) / 100_000,
   ) * 100_000;
 }
 
@@ -158,12 +160,15 @@ export function takeLoan(state: GameState, amount: number): GameState {
   const p = state.cathedral;
   const room = Math.max(0, p.fund.pledged - p.fund.loan - (p.loanPending?.amount ?? 0));
   if (!['ready', 'building'].includes(p.stage) || amount > room || amount <= 0 || p.loanPending) return state;
+  // The councils weigh the debt against the pledges still to come (c. 1277; 9a).
+  const vote = seekConsent(state, `loan-${p.fund.loan}-${amount}`, riskOf(p.fund.loan + amount, p.fund.pledged * 0.9));
+  if (!vote.passed) return log(state, `The Finance Council and the College of Consultors will not consent to borrowing ${formatMoney(amount)} (${vote.summary}).`, 'bad');
   if (p.fund.loan + amount > HOLY_SEE_LIMIT) {
     const s = withProject(state, { loanPending: { amount, week: state.weekStart + 7 * 12 } });
     return log(s, `The councils consent to borrowing ${formatMoney(amount)}. Because the debt would pass the limit set by the bishops’ conference, the request goes to the Holy See for permission (c. 1292 §2).`);
   }
   const s = withFund(state, { balance: p.fund.balance + amount, loan: p.fund.loan + amount });
-  return log(s, `With the consent of the Finance Council and the College of Consultors, the archdiocese borrows ${formatMoney(amount)} against the campaign pledges.`);
+  return log(s, `With the consent of the Finance Council and the College of Consultors (${vote.summary}), the archdiocese borrows ${formatMoney(amount)} against the campaign pledges.`);
 }
 
 export function breakGround(state: GameState): GameState {
@@ -539,13 +544,14 @@ export function advanceProject(state: GameState): GameState {
   if (p().stage === 'consents' && p().consentWeek !== undefined && now >= p().consentWeek!) {
     const capacity = fundingCapacity(s, p().years ?? 5);
     const budget = p().budget ?? 0;
-    // The councils will stretch somewhat beyond what they can see, trusting in benefactors yet unknown.
-    if (budget > capacity * 1.25) {
+    // Each member weighs the cost against what the archdiocese can raise over the years of building (9a).
+    const vote = seekConsent(s, `cathedral-${budget}`, riskOf(budget, capacity * 1.2));
+    if (!vote.passed) {
       const cap = Math.floor((capacity * 1.25) / 1_000_000);
-      s = withProject(s, { stage: 'design', consentWeek: undefined, refusal: `The councils will not consent to ${formatMoney(budget)}: they judge that the archdiocese could raise about $${cap} million over the years of building. Reduce the design and ask again.` });
-      s = log(s, `The Finance Council and the College of Consultors withhold their consent: at ${formatMoney(budget)} the cathedral is beyond what the archdiocese can raise.`, 'bad');
+      s = withProject(s, { stage: 'design', consentWeek: undefined, refusal: `The councils will not consent to ${formatMoney(budget)} (${vote.summary}). They judge that the archdiocese could raise about $${cap} million over the years of building. Reduce the design, or change the councils, and ask again.` });
+      s = log(s, `The Finance Council and the College of Consultors withhold their consent to the new cathedral at ${formatMoney(budget)} (${vote.summary}).`, 'bad');
     } else {
-      s = grantConsents(s);
+      s = grantConsents(log(s, `The councils vote on the new cathedral: ${vote.summary}.`));
     }
   }
 

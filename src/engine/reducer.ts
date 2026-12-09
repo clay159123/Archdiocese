@@ -1,3 +1,4 @@
+import { addMember, holdElection, removeMember, setPastoral } from './councils';
 import { createCleric, fillTheRest, finishSetup, setPost } from './staffingSetup';
 import type { GameAction, GameState } from '../types';
 import { createStartingState } from '../data/startingState';
@@ -108,6 +109,11 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         case 'now': return reassignNow(state, action.clericId ?? '', action.parishId, action.role ?? 'vicar');
         default: return state;
       }
+    case 'COUNCIL':
+      if (action.op === 'pastoral') return setPastoral(state, !!action.on);
+      if (action.op === 'elect') return holdElection(state);
+      if (!action.body || !action.id) return state;
+      return action.op === 'add' ? addMember(state, action.body, action.id) : removeMember(state, action.body, action.id);
     case 'STAFFING':
       if (!state.staffingSetup) return state;
       switch (action.op) {

@@ -5,6 +5,7 @@ import { DEFAULT_ARMS } from './heraldry';
 import { startingClergy } from '../engine/clergy';
 import { startingCuria } from '../engine/curia';
 import { vacateAll } from '../engine/staffingSetup';
+import { emptyCouncils } from '../engine/councils';
 import type { NewGameOptions } from '../types';
 import { startingSeminary } from '../engine/seminary';
 import { newProject } from '../engine/cathedralProject';
@@ -82,7 +83,7 @@ export function createStartingState(seed: number = Date.now(), options: NewGameO
       startingClergy().map((c: Cleric) => ({ ...c, community: c.community && rename(c.community), history: c.history.map((h) => ({ ...h, text: rename(h.text) })) })),
     ),
     curia: options.curia === 'empty' || options.staffing === 'choose' ? {} : startingCuria(),
-    ...(options.staffing === 'choose' ? { staffingSetup: true as const } : {}),
+    ...(options.staffing === 'choose' ? { staffingSetup: true as const, councils: emptyCouncils() } : {}),
     abuseOff: options.abuse === false ? true : undefined,
     // New games start Balanced: routine business goes to the Vicar General.
     delegation: { modes: { routine: 'delegate' } },

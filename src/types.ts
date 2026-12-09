@@ -258,6 +258,8 @@ export interface GameState {
   /** The archdiocese's own seminary (7c). */
   ownSeminary?: OwnSeminary;
   /** What you hand to your curia, by kind of decision, and the sum above which everything comes to you. */
+  /** The councils of the archdiocese (9a); undefined in an older save, when your predecessor's stand. */
+  councils?: import('./engine/councils').Councils;
   /** Before the first week of a game begun with nobody in office: you staff the churches and the curia. */
   staffingSetup?: true;
   delegation?: { modes: Partial<Record<'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation' | 'diaconate', 'ask' | 'delegate' | 'auto'>>; limit?: number };
@@ -340,6 +342,7 @@ export type GameAction =
   | { type: 'COPY_DESIGN'; order: ClericalOrder; color: LiturgicalColor; tier: Tier; to: 'colors' | 'clerics' | 'tiers' }
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
   | { type: 'NEW_GAME'; options?: NewGameOptions }
+  | { type: 'COUNCIL'; op: 'add' | 'remove' | 'pastoral' | 'elect'; body?: 'finance' | 'presbyteral' | 'consultors'; id?: string; on?: boolean }
   | { type: 'STAFFING'; op: 'post' | 'create' | 'fill' | 'finish'; clericId?: string; parishId?: string; role?: ClericRole; spec?: import('./engine/staffingSetup').NewClericSpec }
   | { type: 'MATTER'; id: string; choice: string }
   | { type: 'EVENT'; id: string; choice: string }

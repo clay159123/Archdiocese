@@ -125,7 +125,7 @@ Every cleric an individual: about 14 for 5 parishes. See [clergy design](docs/de
 ## Stage 6: Crises and events (done)
 Choice cards on your agenda, some over several steps or months; deciding never uses the weekly decision; the usual
 course is taken if you do not decide in time. Crises are rare, as in life: none to three a year (a troubled see leans
-to more), at random weeks; your choices sway how they end. Most weeks bring only the ordinary business of the see. Councils are simple stand-ins until Stage 9.
+to more), at random weeks; your choices sway how they end. Most weeks bring only the ordinary business of the see. The councils' consents became real votes in 9a.
 - **6a (done):** the Archbishop's year: the Chrism Mass (the day, then your homily), the Rite of Election and the
   Easter Vigil (converts join the parishes), Confirmation (the age, once; then how you confirm each spring), the
   pallium from the Pope in Rome (first June), the quinquennial report and ad limina visit (every five years),
@@ -245,7 +245,20 @@ Authorization under *Traditionis custodes* (requests from groups and priests, mo
 ## Stage 9: The wider archdiocese
 Talked through in Dec 2026; notes only, nothing built yet. Five parts:
 
-- **9a: The councils, made real.** Named members with leanings, appointed by you or delegated.
+- **9a (done):** the councils, in the Clergy tab:
+  - **Finance Council:** lay experts you appoint (3 to 7; a pool of ten).
+  - **Presbyteral Council:** the Vicar General by office, about half elected by the priests (they refill their seats),
+    and the rest appointed by you.
+  - **College of Consultors:** 6 to 12 of its priests, chosen by you.
+  - **Pastoral Council:** optional, with a trade-off: engagement drifts up with it and slightly down without it; public
+    questions take two weeks longer with it.
+  - **Votes:** the new cathedral, large additions, loans, and property sales go to a real vote of the Finance Council
+    and the consultors, by majority. Each member weighs the risk by his caution and independence; deferential members
+    follow you, but not into ruin.
+  - **Trust:** an independent Finance Council moves campaign pledges by up to ±5%.
+  - **Nobody in office:** the councils start empty; "Fill the rest" constitutes them, or the priests can be called to
+    elect.
+- **9a: The councils, made real (original notes).** Named members with leanings, appointed by you or delegated.
   - **Finance Council** (c. 492): at least three experts, mostly lay, for five-year terms.
   - **College of Consultors** (c. 502): 6–12 priests from the Presbyteral Council, for five years.
   - **Presbyteral Council** (c. 495): about half elected by the priests.

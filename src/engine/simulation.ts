@@ -1,3 +1,4 @@
+import { pastoralDrift } from './councils';
 import type { AdvanceMode, GameState, Parish, WeekReport } from '../types';
 import { randomRange } from './rng';
 import { addLog, clamp } from './log';
@@ -107,7 +108,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
     }
   }
 
-  const clergyEngagement = state.parishes.reduce((sum, p) => sum + parishEffect(state, p).engagement, 0) + tribunalEngagement(state) + fx.tribunal;
+  const clergyEngagement = state.parishes.reduce((sum, p) => sum + parishEffect(state, p).engagement, 0) + tribunalEngagement(state) + fx.tribunal + pastoralDrift(state);
   const resources = {
     faith: Math.round(clamp(faith + (FAITH_BASELINE + fx.faith - faith) * DRIFT_PER_WEEK + roll(-0.25, 0.25), 0, 100) * 10) / 10,
     engagement: Math.round(

@@ -1,3 +1,4 @@
+import { pastoralDelay, seekConsent } from './councils';
 import type { GameState, Parish } from '../types';
 import { addLog, clamp, formatMoney } from './log';
 import { bump, nextStep, openEvent, registerEvent, registerScheduled, schedule } from './events';
@@ -8,7 +9,7 @@ import { parishRef } from './clergy';
 import { toYMD } from './calendar/dates';
 import { HOLY_SEE_LIMIT } from './cathedralProject';
 
-// Administrative crises (6b). Councils are simple stand-ins until Stage 9.
+// Administrative crises (6b). The councils vote on sales (9a).
 // - A parish is merged or suppressed only after hearing the Presbyteral Council (c. 515 §2); a church is relegated to
 //   profane use only for grave cause, after hearing the council and with the consent of those with rights (c. 1222 §2).
 //   The faithful may seek recourse against the decree to the Dicastery for the Clergy (c. 1732-1739).
@@ -363,16 +364,19 @@ registerEvent({
       return nextStep(s, ev, 2, { fair: rnd() < 0.7 ? 1 : 0 });
     }
     if (choice === 'withdraw') return addLog(s, `You withdraw from the sale of ${ev.data?.what}.`);
-    const weeks = price > HOLY_SEE_LIMIT ? 14 : 4;
-    const refused = ev.data?.fair !== 1 && rnd() < 0.5;
-    return addLog(schedule(s, { week: s.weekStart + weeks * 7, kind: 'sale-done', data: { what: String(ev.data?.what), price: refused ? 0 : price, rome: price > HOLY_SEE_LIMIT ? 1 : 0 } }), `You seek the consents for the sale of ${ev.data?.what}${price > HOLY_SEE_LIMIT ? ', and the permission of the Holy See' : ''}.`);
+    // The Pastoral Council is heard first, if there is one (9a).
+    const weeks = (price > HOLY_SEE_LIMIT ? 14 : 4) + pastoralDelay(s);
+    // The councils vote (c. 1292 §1): a fair price is prudent; a low one is not.
+    const vote = seekConsent(s, `sale-${ev.data?.what}-${price}`, ev.data?.fair === 1 ? 0.15 : 0.75);
+    const refused = !vote.passed;
+    return addLog(schedule(s, { week: s.weekStart + weeks * 7, kind: 'sale-done', data: { what: String(ev.data?.what), price: refused ? 0 : price, rome: price > HOLY_SEE_LIMIT ? 1 : 0, tally: vote.summary } }), `You seek the consents for the sale of ${ev.data?.what}${price > HOLY_SEE_LIMIT ? ', and the permission of the Holy See' : ''}.`);
   },
 });
 
 registerScheduled('sale-done', (s, e) => {
   const price = Number(e.data?.price);
-  if (!price) return addLog(s, `The Finance Council will not consent to selling ${e.data?.what} at that price. The sale falls through.`);
-  return addLog(bump({ ...s, soldProperty: (s.soldProperty ?? 0) + 1 }, { treasury: price }), `${Number(e.data?.rome) ? 'Rome grants permission, and the' : 'The'} sale of ${e.data?.what} closes: ${formatMoney(price)} to the treasury.`, 'good');
+  if (!price) return addLog(s, `The councils will not consent to selling ${e.data?.what} at that price${e.data?.tally ? ` (${e.data.tally})` : ''}. The sale falls through.`);
+  return addLog(bump({ ...s, soldProperty: (s.soldProperty ?? 0) + 1 }, { treasury: price }), `${e.data?.tally ? `The councils consent (${e.data.tally}). ` : ''}${Number(e.data?.rome) ? 'Rome grants permission, and the' : 'The'} sale of ${e.data?.what} closes: ${formatMoney(price)} to the treasury.`, 'good');
 });
 
 // ---- Lawsuits ----

@@ -3,6 +3,7 @@ import { candidates, appoint } from './curia';
 import { OFFICES, type CuriaOffice } from '../data/clergy/curia';
 import { isPriest, titleOf } from './clergy';
 import { addLog } from './log';
+import { constituteAll } from './councils';
 
 // "Nobody in office": a third way to begin (Dec 2026). Before the first week, every church and every office of the
 // curia is vacant. You staff them from the archdiocese's own clergy, the priests offered to you, and men you create;
@@ -177,7 +178,8 @@ export function fillTheRest(state: GameState): GameState {
     const best = list.find((c) => !held.has(c.id)) ?? list[0];
     if (best) s = appoint(s, o.id as CuriaOffice, best.id);
   }
-  return s;
+  // The councils: the usual appointments, and the priests elect their members.
+  return constituteAll(s);
 }
 
 /** Ends setup and begins the first week; only when every church has its pastor or rector. */

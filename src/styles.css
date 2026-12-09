@@ -678,3 +678,10 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 .inline-check { margin-right: 0.6rem; white-space: nowrap; }
 .staffing-setup .inline-check { display: inline-flex; flex-direction: row; align-items: center; gap: 0.2rem; margin: 0 0.8rem 0.2rem 0; padding: 0; border: none; background: none; }
 .staffing-setup .staff-office, .staffing-setup .staff-church > label { flex-direction: row; border: none; background: none; padding: 0; }
+
+/* The councils (9a) */
+.council-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.council-list li { border-bottom: 1px solid var(--border); padding: 0.25rem 0; }
+.council-list li button { margin-left: 0.5rem; }
+.council-consultors { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; align-items: center; }
+.councils h4 { margin-bottom: 0.2rem; }
