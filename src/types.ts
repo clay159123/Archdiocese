@@ -249,6 +249,12 @@ export interface GameState {
   scheduled?: ScheduledEffect[];
   /** The week the next crisis may come (6b). */
   nextCrisis?: number;
+  /** Every parish counts its collections with two counters and an outside audit (after an embezzlement). */
+  auditControls?: boolean;
+  /** Parishes merged into others, and those whose future was considered and left as it is ("considered-<id>"). */
+  mergedFrom?: string[];
+  /** Properties sold. */
+  soldProperty?: number;
   /** The year each calendar event last happened, by kind. */
   calendarDone?: Record<string, number>;
   /** The year you last made a canonical visitation of each parish (c. 396). */

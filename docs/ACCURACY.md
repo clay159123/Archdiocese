@@ -118,6 +118,10 @@ and it will be fixed and cited.
   of a Prelate of Honor is simplified to that of a Chaplain of His Holiness with red piping; biretta tufts by rank;
   candidates for bishop "not past 70" and Monsignors "twenty-five years a priest" are game rules, not law; the
   chance a listed priest is named a bishop (8% a year) is the game's.
+- Administrative crises (6b): the canons are as cited (c. 515 §2, 1222 §2, 1292 §1, 1732-1739); every amount and
+  chance is the game's: roof and rebuilding costs, insurance shares, how much embezzlement a fidelity bond repays, how
+  often recourse against a merger (about 6-15%) or a relegation (about 35%) succeeds, sale prices, the odds at trial.
+  The national limit for alienation is the game's $10 million (see 4d). Councils are stand-ins until Stage 9.
 - The Archbishop's year (6a): the Chrism Mass on Holy Thursday morning or moved to another day near Easter (Roman
   Missal, rubric for the Chrism Mass); the Rite of Election on the First Sunday of Lent (OCIA); the bishop the ordinary
   minister of Confirmation, the faculty given to priests (c. 882, 884 §1), the US age between the age of discretion and

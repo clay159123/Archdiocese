@@ -17,6 +17,7 @@ import { archbishopFx, languageBonus } from './archbishopEffects';
 import { advanceEvents } from './events';
 import './calendarEvents';
 import { advanceCrises } from './crisisEvents';
+import './adminCrises';
 
 // Tuning constants. The treasury is the consolidated finances of the archdiocese and its parishes.
 export const WEEKS_PER_MONTH = 4.33;

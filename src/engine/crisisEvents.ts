@@ -47,7 +47,7 @@ registerCrisis({
 registerEvent({
   kind: 'roof',
   category: 'admin',
-  title: (ev, s) => `The roof at ${parishById(s, ev.data?.parish)?.name ?? 'a parish'}`,
+  title: (ev, s) => `The roof at ${parishRef(parishById(s, ev.data?.parish)?.name) ?? 'a parish'}`,
   text: (ev, s) => {
     const p = parishById(s, ev.data?.parish);
     if (!p) return 'A roof is failing.';

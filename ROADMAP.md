@@ -131,10 +131,14 @@ quiet stretches; your choices sway how they end. Councils are simple stand-ins u
   pallium from the Pope in Rome (first June), the quinquennial report and ad limina visit (every five years),
   canonical visitation (a parish each autumn; c. 396), the Red Mass, the priests' jubilees. An agenda with what is
   coming up.
-- **6b (started):** the crisis timer (every 4-6 weeks, 3-5 in Kingsbridge; a quarter pass quietly) and a failing roof
-  (replace, a parish appeal, patch and maybe again, or close the church). Still to do: buildings (fire, asbestos), embezzlement found by audit, parish mergers and
-  closings (c. 515 §2, c. 1222 §2, with recourse to Rome), alienation (c. 1277, 1292), lawsuits; settlements can reach
-  millions and Chapter 11 is possible.
+- **6b (done):** the crisis timer (every 4-6 weeks, 3-5 in Kingsbridge; a quarter pass quietly) and administrative
+  crises: a failing roof (replace, parish appeal, patch, close), fire (rebuild, rebuild better, send them next door;
+  insurance pays most), asbestos (remove, seal, close the hall), embezzlement found by audit (police and the fidelity
+  bond, or a quiet settlement that may come out; then controls in every parish), parish mergers (hear the Presbyteral
+  Council, c. 515 §2; the decree; recourse to Rome; keep the church as a chapel or relegate and sell it, c. 1222 §2),
+  property sales (consents of the finance council and consultors; Rome above the national limit, c. 1292), and
+  lawsuits (settle, mediate, or fight; your governance and the Chancellor sway the odds). Abuse cases, with
+  settlements in the millions and Chapter 11, come with 6d.
 - **6c:** doctrine and liturgy: heterodox preaching (correction, warning c. 1339, penal precept), liturgical abuses
   (c. 838 §4), an invalid baptismal formula (DDF 2020: tracing and re-baptizing), an alleged apparition under the
   2024 DDF norms (six verdicts; Rome confirms).
