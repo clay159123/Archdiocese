@@ -8,6 +8,7 @@ import { randomRange } from './rng';
 import { isPriest, parishRef } from './clergy';
 import { VOCATION_PROGRAMS, NAMES_BY_LANGUAGE } from '../data/clergy/vocations';
 import { advanceVocations } from './vocations';
+import { advanceFormation, skillsAtOrdination } from './formation';
 
 // The road to ordination, until the archdiocese has its own seminary (Stage 7): applicants, seminarians studying
 // elsewhere, and the June ordinations at the cathedral. Ages and intervals follow c. 1031; candidacy and the
@@ -28,7 +29,7 @@ export function ordinationYear(state: GameState): number {
 /** The archdiocese's weekly bill for its seminarians. */
 export function seminaryCosts(state: GameState): number {
   const programs = (state.seminary?.programs ?? []).reduce((sum, id) => sum + (VOCATION_PROGRAMS.find((p) => p.id === id)?.cost ?? 0), 0);
-  return (state.seminary?.seminarians ?? []).reduce((sum, s) => sum + seminaryOf(s.seminary).cost, 0) + programs;
+  return (state.seminary?.seminarians ?? []).filter((s) => !s.awayUntil).reduce((sum, s) => sum + seminaryOf(s.seminary).cost, 0) + programs;
 }
 
 /** The Saturdays of June in a year (day numbers), for the ordinations. */
@@ -96,7 +97,7 @@ export function setOrdination(state: GameState, date?: number, motto?: string): 
 /** Who will be ordained this June: deacons to the priesthood, sixth-year seminarians to the diaconate. */
 export function ordinands(state: GameState, year = yearOf(state)) {
   const priests = state.clergy.filter((c) => c.status === 'active' && c.kind === 'transitional-deacon' && year - c.born >= 25 && c.ordained < year);
-  const deacons = (state.seminary?.seminarians ?? []).filter((s) => s.year >= DIACONATE_AFTER && year - s.born >= 23);
+  const deacons = (state.seminary?.seminarians ?? []).filter((s) => s.year >= DIACONATE_AFTER && year - s.born >= 23 && s.hold !== year && !s.awayUntil);
   return { priests, deacons };
 }
 
@@ -133,7 +134,8 @@ function ordain(state: GameState, year = yearOf(state)): GameState {
     const parishId = neediest(s, false);
     const cleric: Cleric = {
       id: m.id, name: m.name, kind: 'transitional-deacon', status: 'active', born: m.born, ordained: year,
-      skills: { preaching: m.skills.preaching + 1 + (rome ? 1 : 0), administration: m.skills.administration, pastoral: m.skills.pastoral + 1, liturgy: m.skills.liturgy + (rome ? 1 : 0) },
+      // His gifts as shaped by formation (7b); Rome adds to preaching and liturgy.
+      skills: (() => { const k = skillsAtOrdination(m); return { ...k, preaching: Math.min(10, k.preaching + (rome ? 1 : 0)), liturgy: Math.min(10, k.liturgy + (rome ? 1 : 0)) }; })(),
       languages: [...new Set([...m.languages, ...(info.languages ?? [])])],
       degrees: [rome ? 'STB' : 'MDiv'], health: 95, morale: 85, traits: m.traits, known: [], appearance: m.appearance,
       assignment: { parishId, role: 'deacon', since: year },
@@ -190,22 +192,9 @@ export function advanceSeminary(state: GameState): GameState {
   const ord = s.seminary!.ordination;
   if (ord && ord.year === year && !ord.done && within(ord.date)) s = ordain(s);
 
-  // August: the academic year turns. Candidacy and the ministries come on the way (c. 1034-1035); some discern
-  // that they are not called, and leave with the Church's blessing.
-  if (within(dn(year, 7, 15))) {
-    const stay: Seminarian[] = [];
-    for (const m of s.seminary!.seminarians) {
-      if (rnd() < 0.08) {
-        s = addLog(s, `${m.name} discerns that he is not called to the priesthood and leaves the seminary, with your blessing.`);
-        continue;
-      }
-      const next = m.year + 1;
-      if (next === 4) s = addLog(s, `${m.name} is admitted to candidacy for holy orders (c. 1034).`);
-      if (next === 5) s = addLog(s, `${m.name} is instituted lector and acolyte (c. 1035).`);
-      stay.push({ ...m, year: next });
-    }
-    s = { ...s, seminary: { ...s.seminary!, seminarians: stay } };
-  }
+  // Formation, man by man (7b): April evaluations and scrutinies, troubles along the way, and in August the year
+  // turns, with candidacy and the ministries (c. 1034-1035).
+  s = advanceFormation(s, rnd);
   return { ...s, rngSeed: seed };
 }
 

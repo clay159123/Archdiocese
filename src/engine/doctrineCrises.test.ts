@@ -17,7 +17,7 @@ describe('routine business', () => {
     let seen = 0;
     for (let i = 0; i < 20; i++) {
       s = advance(s, 'week');
-      const routine = (s.events ?? []).filter((e) => eventDef(e.kind)?.category === 'routine');
+      const routine = (s.events ?? []).filter((e) => eventDef(e.kind)?.category === 'routine' && !['evaluation', 'seminarian-life'].includes(e.kind));
       expect(routine.length).toBeLessThanOrEqual(2);
       seen += routine.filter((e) => e.week === s.weekStart).length;
       expect(blockers({ ...s, events: routine, matters: [], retirements: [] })).toHaveLength(0);

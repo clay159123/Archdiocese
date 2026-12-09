@@ -167,9 +167,13 @@ A tab of its own. Following the US Program of Priestly Formation (6th ed., 2022)
   decide everything, Balanced (new games: routine to the Vicar General), Delegate all I can. A money limit above which
   everything comes to you. Always yours: abuse allegations, penal decrees, mergers, requests to leave the priesthood,
   what you propose to Rome. The Chancery Log keeps 40 entries.
-- **7b:** formation man by man: the four stages and four dimensions; a yearly evaluation (advance, repeat, time away,
-  dismiss); summer assignments (parish, Spanish immersion, CPE, mission); candidacy, lector and acolyte (c. 1035), the
-  petition (c. 1036), the scrutinies and banns (c. 1051); seminarians' own lives; sending a gifted man to Rome.
+- **7b (done):** formation man by man: four dimensions (human, spiritual, intellectual, pastoral) on each
+  seminarian's card, growing each year, more where his seminary is strong (Kenrick human, Mount spiritual, Mundelein
+  pastoral, Rome intellectual) and from his summer (a parish, Spanish immersion, hospital chaplaincy, a mission abroad,
+  a long retreat). An April evaluation with the rector's recommendation: advance, repeat, a year away, leave; or send a
+  gifted man to Rome. The scrutinies before diaconate are yours and hold the week (c. 1028, 1036, 1051-1052).
+  Troubles: doubt, falling in love, failing studies, illness. Formation shapes his gifts as a priest. Delegable to the
+  rector. About 60% of those who finish formation are ordained.
 - **7c:** your own seminary, in steps: a propaedeutic house, a college seminary, a major seminary; or shared with
   neighboring dioceses (c. 237 §2). A rector and spiritual directors (c. 239); professors with licentiates or doctorates
   (c. 253 §1): your own priests (taken from parishes), priests sent to Rome for degrees, or hired lay instructors who

@@ -17,7 +17,7 @@ import type { CuriaOffice } from '../data/clergy/curia';
 // decrees, the merger of parishes, what you propose to Rome; and anything above the sum you set.
 
 export type DelegationMode = 'ask' | 'delegate' | 'auto';
-export type DelegationKey = 'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants';
+export type DelegationKey = 'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation';
 
 export const DELEGATION: { key: DelegationKey; label: string; office?: CuriaOffice; modes: DelegationMode[]; tip: string }[] = [
   { key: 'routine', label: 'Routine business: loans, Mass times, gifts, letters, invitations', office: 'vicarGeneral', modes: ['ask', 'delegate', 'auto'], tip: 'The everyday business of the see.' },
@@ -28,13 +28,14 @@ export const DELEGATION: { key: DelegationKey; label: string; office?: CuriaOffi
   { key: 'personnel', label: 'The Personnel Board’s proposals each March', office: 'vicarGeneral', modes: ['ask', 'delegate', 'auto'], tip: 'Delegated or usual: the board’s list is accepted as proposed.' },
   { key: 'admin', label: 'Administrative crises: roofs, fire, theft, sales, lawsuits', office: 'financeOfficer', modes: ['ask', 'delegate'], tip: 'Above your limit, or needing Rome, they still come to you.' },
   { key: 'cathedral', label: 'The building project’s decisions', office: 'financeOfficer', modes: ['ask', 'delegate'], tip: 'Your Finance Officer weighs cost against beauty.' },
+  { key: 'formation', label: 'Seminarians’ evaluations, summers, and troubles', modes: ['ask', 'delegate', 'auto'], tip: 'Delegated: the seminary’s rector decides, as he recommends. Calling a man to orders is always yours.' },
   { key: 'applicants', label: 'Applications to the seminary', office: 'vocations', modes: ['ask', 'delegate', 'auto'], tip: 'Delegated: the Vocations Director accepts the promising, asks the doubtful to wait. Usual course: all are accepted.' },
 ];
 
 export const PRESETS: Record<'all' | 'balanced' | 'most', { label: string; modes: Partial<Record<DelegationKey, DelegationMode>> }> = {
   all: { label: 'I decide everything', modes: {} },
   balanced: { label: 'Balanced', modes: { routine: 'delegate', retirements: 'ask', personnel: 'ask', funerals: 'ask', clergy: 'ask', calendar: 'ask', admin: 'ask', cathedral: 'ask', applicants: 'ask' } },
-  most: { label: 'Delegate all I can', modes: { routine: 'delegate', calendar: 'auto', clergy: 'delegate', funerals: 'delegate', retirements: 'delegate', personnel: 'delegate', admin: 'delegate', cathedral: 'delegate', applicants: 'delegate' } },
+  most: { label: 'Delegate all I can', modes: { formation: 'delegate', routine: 'delegate', calendar: 'auto', clergy: 'delegate', funerals: 'delegate', retirements: 'delegate', personnel: 'delegate', admin: 'delegate', cathedral: 'delegate', applicants: 'delegate' } },
 };
 
 export const DEFAULT_LIMIT = 250_000;
@@ -50,6 +51,7 @@ function eventKey(kind: string): DelegationKey | undefined {
   if (ROUTINE.has(kind)) return 'routine';
   if (CALENDAR.has(kind)) return 'calendar';
   if (ADMIN.has(kind)) return 'admin';
+  if (kind === 'evaluation' || kind === 'seminarian-life') return 'formation';
   return undefined;
 }
 
@@ -105,6 +107,12 @@ export function applyDelegation(state: GameState): GameState {
       const def = eventDef(ev.kind);
       if (!def) continue;
       if (mode === 'auto') {
+        s = decideEvent(s, ev.id, def.fallback(ev, s));
+        changed = true;
+        continue;
+      }
+      if (key === 'formation') {
+        // The seminary's rector: he follows his own recommendation.
         s = decideEvent(s, ev.id, def.fallback(ev, s));
         changed = true;
         continue;

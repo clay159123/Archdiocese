@@ -23,6 +23,7 @@ import './calendarEvents';
 import './crisisEvents';
 import './adminCrises';
 import './doctrineCrises';
+import './formation';
 import './routineEvents';
 import './abuseEvents';
 import { announceCollection, decideMatter, setPay, testMatter, transferToPensions } from './clergyLife';

@@ -118,6 +118,10 @@ and it will be fixed and cited.
   of a Prelate of Honor is simplified to that of a Chaplain of His Holiness with red piping; biretta tufts by rank;
   candidates for bishop "not past 70" and Monsignors "twenty-five years a priest" are game rules, not law; the
   chance a listed priest is named a bishop (8% a year) is the game's.
+- Formation (7a-7b): the four dimensions and stages after the Program of Priestly Formation (6th ed., 2022) and the
+  Ratio Fundamentalis (2016); the declaration of freedom (c. 1028), petition (c. 1036), scrutinies and banns (c. 1051),
+  the bishop's moral certainty (c. 1052). Seminaries' emphases, growth rates, the rector's thresholds, vocation rates,
+  and program effects are the game's; the share of seminarians ordained (about 60%) is in the range US data suggest.
 - Abuse allegations (6d): procedures from the USCCB Charter and Essential Norms (2002, rev. 2018), c. 1717, the
   reservation of delicta graviora to the DDF, and Vos estis lux mundi (2019; definitive 2023), including the
   metropolitan's role for reports about bishops of the province. Rates, the share of allegations found credible,

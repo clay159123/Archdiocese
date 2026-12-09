@@ -12,7 +12,7 @@ export interface EventOption { id: string; label: string; detail: string; disabl
 export interface EventDef {
   kind: string;
   /** Routine business never holds up the week; the rest must be decided. */
-  category: 'calendar' | 'admin' | 'doctrine' | 'abuse' | 'routine';
+  category: 'calendar' | 'admin' | 'doctrine' | 'abuse' | 'routine' | 'formation';
   title: (ev: GameEvent, s: GameState) => string;
   text: (ev: GameEvent, s: GameState) => string;
   options: (ev: GameEvent, s: GameState) => EventOption[];

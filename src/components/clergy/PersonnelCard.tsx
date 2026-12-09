@@ -17,6 +17,7 @@ import { isPriest } from '../../engine/clergy';
 import { shortDate } from '../../engine/time';
 import type { PersonRef } from './people';
 import { MatterCard } from './MattersPanel';
+import { DIMS, dimsOf, recommend, SUMMER_LABEL } from '../../engine/formation';
 import ArchbishopCreator, { prelateCleric } from '../ArchbishopCreator';
 import { fxSummary } from '../../engine/archbishopEffects';
 import { backgroundOf, datesOf, effectiveSkills, languagesOf, orderOf, patronOf, styleOf } from '../../engine/archbishop';
@@ -290,6 +291,14 @@ function SeminarianCard({ m, state, dispatch, applicant }: { m: Seminarian | App
         <div className="step-panel">
           <h4>His formation</h4>
           <div className="pips-track"><span className="pips-fill" style={{ width: `${(100 * s.year) / FORMATION_YEARS}%` }} /></div>
+          <div className="formation-dims">
+            {DIMS.map((k) => <div key={k.key} title={k.tip}><Bar label={k.label} value={dimsOf(s)[k.key]} /></div>)}
+          </div>
+          <p className="small">
+            The rector recommends: <strong>{{ advance: 'that he advance', repeat: 'that he repeat the year', away: 'a year away', dismiss: 'that he leave formation' }[recommend(s)]}</strong>
+            {s.awayUntil ? ` · Away from formation until August ${s.awayUntil}` : ''}
+            {s.summers?.length ? ` · Summers: ${s.summers.map(SUMMER_LABEL).join(', ').toLowerCase()}` : ''}
+          </p>
           <p className="small muted">
             Propaedeutic year, then philosophy (discipleship), then theology (configuration). Candidacy after the third year (c. 1034),
             lector and acolyte after the fourth (c. 1035), the diaconate at the end of the sixth (at 23 or older), the priesthood a year

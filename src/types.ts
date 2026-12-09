@@ -250,7 +250,7 @@ export interface GameState {
   /** You (5g). Older saves are asked to set him up once. */
   archbishop?: Archbishop;
   /** What you hand to your curia, by kind of decision, and the sum above which everything comes to you. */
-  delegation?: { modes: Partial<Record<'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants', 'ask' | 'delegate' | 'auto'>>; limit?: number };
+  delegation?: { modes: Partial<Record<'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation', 'ask' | 'delegate' | 'auto'>>; limit?: number };
   /** Events and crises awaiting your decision (Stage 6), and their bookkeeping. */
   events?: GameEvent[];
   /** Effects that land on a later week: an Easter Vigil, a verdict, a settlement. */
@@ -857,4 +857,22 @@ export interface Seminarian extends Applicant {
   /** Year of formation, 1 to 7. */
   year: number;
   seminary: string;
+  /** The four dimensions of formation, 1 to 10 (PPF, 6th ed.; Ratio Fundamentalis): grown year by year (7b). */
+  dims?: FormationDims;
+  /** This year's evaluation: advance, or repeat the year. */
+  next?: 'advance' | 'repeat';
+  /** This summer's assignment, and those of past summers. */
+  summer?: string;
+  summers?: string[];
+  /** Away from formation for a year, returning in August of this year. */
+  awayUntil?: number;
+  /** Not called to orders this year, after the scrutinies. */
+  hold?: number;
+}
+
+export interface FormationDims {
+  human: number;
+  spiritual: number;
+  intellectual: number;
+  pastoral: number;
 }

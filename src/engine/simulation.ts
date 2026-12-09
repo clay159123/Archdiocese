@@ -19,6 +19,7 @@ import './calendarEvents';
 import { advanceCrises } from './crisisEvents';
 import './adminCrises';
 import './doctrineCrises';
+import './formation';
 import { advanceRoutine } from './routineEvents';
 import { advanceAbuse } from './abuseEvents';
 import { applyDelegation } from './delegation';
