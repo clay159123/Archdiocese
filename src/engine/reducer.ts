@@ -1,3 +1,4 @@
+import { closeSchool, hireDirector, openSchool, setLever, setTuition, type Tuition } from './institutions';
 import { buildChurch, decreeMerger, foundParish, setAssessment } from './parishes';
 import { setCare } from './parishCare';
 import { addMember, holdElection, removeMember, setPastoral } from './councils';
@@ -116,6 +117,15 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (action.op === 'elect') return holdElection(state);
       if (!action.body || !action.id) return state;
       return action.op === 'add' ? addMember(state, action.body, action.id) : removeMember(state, action.body, action.id);
+    case 'INSTITUTIONS':
+      switch (action.op) {
+        case 'hire': return action.agency ? hireDirector(state, action.agency, action.id ?? null) : state;
+        case 'lever': return action.key ? setLever(state, action.key, action.value ?? '') : state;
+        case 'tuition': return setTuition(state, action.parishId ?? '', (action.value ?? 'standard') as Tuition);
+        case 'open': return openSchool(state, action.parishId ?? '');
+        case 'close': return closeSchool(state, action.parishId ?? '');
+      }
+      return state;
     case 'PARISHES':
       switch (action.op) {
         case 'assessment': return setAssessment(state, action.value ?? 8);

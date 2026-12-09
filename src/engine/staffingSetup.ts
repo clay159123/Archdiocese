@@ -1,3 +1,4 @@
+import { hireAllDirectors } from './institutions';
 import type { Appearance, Cleric, ClericKind, ClericRole, GameState, Parish } from '../types';
 import { candidates, appoint } from './curia';
 import { OFFICES, type CuriaOffice } from '../data/clergy/curia';
@@ -179,7 +180,8 @@ export function fillTheRest(state: GameState): GameState {
     if (best) s = appoint(s, o.id as CuriaOffice, best.id);
   }
   // The councils: the usual appointments, and the priests elect their members.
-  return constituteAll(s);
+  // The agencies' directors (9c), and the councils.
+  return constituteAll(hireAllDirectors(s));
 }
 
 /** Ends setup and begins the first week; only when every church has its pastor or rector. */

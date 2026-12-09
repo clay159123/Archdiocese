@@ -287,7 +287,22 @@ Talked through in Dec 2026; notes only, nothing built yet. Five parts:
   - Merging or suppressing a parish by choice, not only in a crisis.
   - The parish assessment (c. 1263), set by you, about 4–12%, after hearing both councils. Higher funds the archdiocese;
     lower keeps parishes healthy. Parish finances and morale react.
-- **9c: Institutions, at medium depth.**
+- **9c (done):** institutions, under Archdiocese -> Parishes -> "Institutions":
+  - **Catholic Schools:** parish schools (four at the start), each with enrollment and a tuition lever. Low tuition
+    fills a school at a cost; high pays its way. A school lifts its parish's Mass attendance. You can open a school
+    ($1.5M, with the councils' consent) or close one.
+  - **Catholic Charities:** funding (lean, standard, generous).
+  - **Catholic Cemeteries:** revenue from graves and niches, and the share to perpetual care.
+  - **Catholic Health Care:** the hospital system's fidelity to the Ethical and Religious Directives.
+  - **Directors:** each agency has a director you hire, three candidates apiece. Administration decides how well the
+    agency runs; finance, what it costs and earns. The archdiocese pays a quarter of each salary.
+  - **Events:** approving religion teachers, and a teacher who dissents (c. 805); a struggling school (tuition aid, a
+    regional school, or closing); a government grant with strings; a disaster appeal; a columbarium (Ad resurgendum
+    cum Christo); neglected grounds; a hospital partnership under the Directives.
+  - **Delegation:** each agency is a line in the delegation panel: ask, its director, or the usual course.
+  - **Nobody in office:** the directors start vacant, and the setup screen lets you choose them.
+  - **Balance:** the institutions roughly pay for themselves through attendance; their gain is engagement and faith.
+- **9c: Institutions, at medium depth (original notes).**
   - **Schools** attach to their parishes. You approve religion teachers (c. 805) and recognize schools as Catholic (c. 803).
   - **Agencies,** each with a director you hire, as in the curia:
     - the Catholic hospital system (under the Ethical and Religious Directives; partnerships need your approval)

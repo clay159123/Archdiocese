@@ -1,3 +1,4 @@
+import { defaultInstitutions } from '../engine/institutions';
 import { NEW_GAME_CARE } from '../engine/parishCare';
 import type { GameState, Parish } from '../types';
 import { dn } from '../engine/calendar/dates';
@@ -84,7 +85,7 @@ export function createStartingState(seed: number = Date.now(), options: NewGameO
       startingClergy().map((c: Cleric) => ({ ...c, community: c.community && rename(c.community), history: c.history.map((h) => ({ ...h, text: rename(h.text) })) })),
     ),
     curia: options.curia === 'empty' || options.staffing === 'choose' ? {} : startingCuria(),
-    ...(options.staffing === 'choose' ? { staffingSetup: true as const, councils: emptyCouncils() } : {}),
+    ...(options.staffing === 'choose' ? { staffingSetup: true as const, councils: emptyCouncils(), institutions: defaultInstitutions(true) } : {}),
     abuseOff: options.abuse === false ? true : undefined,
     // New games start Balanced: routine business goes to the Vicar General.
     delegation: { modes: { routine: 'delegate' } },

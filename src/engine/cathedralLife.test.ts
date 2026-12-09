@@ -87,7 +87,7 @@ describe('the life of the cathedral', () => {
   });
 
   it('raises Faith and fills the cathedral parish over the years', () => {
-    const s = dedicated([['chapels', 'two']]);
+    const s: GameState = { ...dedicated([['chapels', 'two']]), parishCare: undefined }; // the cathedral alone, not the curia's missions
     const run = (t: GameState) => weeks(t, 156);
     const plain = run(life(s, 'upkeep', 'deferred'));
     const rich = run(life(life(life(s, 'music', 'professional'), 'hours', 'adoration'), 'upkeep', 'conservation'));

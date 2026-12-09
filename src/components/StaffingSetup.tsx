@@ -6,6 +6,8 @@ import { isPriest, kindLabel, titleOf } from '../engine/clergy';
 import { TRAITS, traitById } from '../data/clergy/traits';
 import { headOf, headRole, isDeacon, SKILL_POINTS, specProblems, vacantChurches, type NewClericSpec } from '../engine/staffingSetup';
 import { AppearanceEditor } from './clergy/PersonnelCard';
+import { AGENCIES, DIRECTORS } from '../data/institutions';
+import { directorOf } from '../engine/institutions';
 import Portrait from './clergy/Portrait';
 import { DEFAULT_APPEARANCE } from '../data/vestments/options';
 
@@ -88,6 +90,19 @@ export default function StaffingSetup({ state, dispatch }: { state: GameState; d
             );
           })}
           <span className="muted small">Ineligible men are not listed: the Vicar General and Judicial Vicar need the age and degrees the canons require (c. 478, 1420).</span>
+        </fieldset>
+
+        <fieldset>
+          <legend>The institutions</legend>
+          {AGENCIES.map((a) => (
+            <label key={a.id} className="staff-office">
+              <span>{a.director}</span>
+              <select value={directorOf(state, a.id)?.id ?? ''} onChange={(e) => dispatch({ type: 'INSTITUTIONS', op: 'hire', agency: a.id, id: e.target.value || null })}>
+                <option value="">— vacant —</option>
+                {DIRECTORS[a.id].map((d) => <option key={d.id} value={d.id}>{d.name}{d.credentials ? `, ${d.credentials}` : ''} · runs it {d.administration}/10, money {d.finance}/10</option>)}
+              </select>
+            </label>
+          ))}
         </fieldset>
 
         <fieldset>

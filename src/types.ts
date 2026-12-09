@@ -260,6 +260,8 @@ export interface GameState {
   /** The archdiocese's own seminary (7c). */
   ownSeminary?: OwnSeminary;
   /** What you hand to your curia, by kind of decision, and the sum above which everything comes to you. */
+  /** Schools, Catholic Charities, cemeteries, and health care (9c); undefined in an older save, when the usual stand. */
+  institutions?: import('./engine/institutions').Institutions;
   /** The parish assessment, percent (c. 1263; 9b). */
   assessment?: number;
   /** Who takes the week's parish decisions: you, or your curia by the rules you set (9b). */
@@ -268,7 +270,7 @@ export interface GameState {
   councils?: import('./engine/councils').Councils;
   /** Before the first week of a game begun with nobody in office: you staff the churches and the curia. */
   staffingSetup?: true;
-  delegation?: { modes: Partial<Record<'parishes' | 'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation' | 'diaconate', 'ask' | 'delegate' | 'auto'>>; limit?: number };
+  delegation?: { modes: Partial<Record<'schools' | 'charities' | 'cemeteries' | 'health' | 'parishes' | 'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation' | 'diaconate', 'ask' | 'delegate' | 'auto'>>; limit?: number };
   /** Events and crises awaiting your decision (Stage 6), and their bookkeeping. */
   events?: GameEvent[];
   /** Effects that land on a later week: an Easter Vigil, a verdict, a settlement. */
@@ -349,6 +351,7 @@ export type GameAction =
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
   | { type: 'NEW_GAME'; options?: NewGameOptions }
   | { type: 'COUNCIL'; op: 'add' | 'remove' | 'pastoral' | 'elect'; body?: 'finance' | 'presbyteral' | 'consultors'; id?: string; on?: boolean }
+  | { type: 'INSTITUTIONS'; op: 'hire' | 'lever' | 'tuition' | 'open' | 'close'; agency?: import('./data/institutions').AgencyId; id?: string | null; key?: 'charities' | 'perpetual'; value?: string; parishId?: string }
   | { type: 'PARISHES'; op: 'assessment' | 'found' | 'merge' | 'build' | 'care'; value?: number; spec?: import('./engine/parishes').FoundSpec; from?: string; into?: string; parishId?: string; care?: Partial<import('./engine/parishCare').ParishCare> }
   | { type: 'STAFFING'; op: 'post' | 'create' | 'fill' | 'finish'; clericId?: string; parishId?: string; role?: ClericRole; spec?: import('./engine/staffingSetup').NewClericSpec }
   | { type: 'MATTER'; id: string; choice: string }

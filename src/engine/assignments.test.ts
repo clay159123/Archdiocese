@@ -47,7 +47,7 @@ describe('assignments', () => {
   });
 
   it('the board proposes in March; the accepted moves take effect July 1', () => {
-    let s = createStartingState(1); // a fixed seed: no one dies or is recalled meanwhile
+    let s = createStartingState(2); // a fixed seed: no one dies or is recalled meanwhile
     s = weeksTo(s, dn(2027, 2, 8));
     expect(s.personnel?.year).toBe(2027);
     // Vicars of three years or more are proposed for new postings

@@ -1,3 +1,5 @@
+import { directorHolder } from './institutions';
+import type { AgencyId } from '../data/institutions';
 import type { GameEvent, GameState, Matter } from '../types';
 import { addLog, clamp, formatMoney } from './log';
 import { randomRange } from './rng';
@@ -18,9 +20,13 @@ import type { CuriaOffice } from '../data/clergy/curia';
 // decrees, the merger of parishes, what you propose to Rome; and anything above the sum you set.
 
 export type DelegationMode = 'ask' | 'delegate' | 'auto';
-export type DelegationKey = 'parishes' | 'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation' | 'diaconate';
+export type DelegationKey = 'schools' | 'charities' | 'cemeteries' | 'health' | 'parishes' | 'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation' | 'diaconate';
 
-export const DELEGATION: { key: DelegationKey; label: string; office?: CuriaOffice; modes: DelegationMode[]; tip: string }[] = [
+export const DELEGATION: { key: DelegationKey; label: string; office?: CuriaOffice; agency?: AgencyId; modes: DelegationMode[]; tip: string }[] = [
+  { key: 'schools', label: 'Schools: religion teachers to approve (c. 805), a school that is struggling', agency: 'schools', modes: ['ask', 'delegate', 'auto'], tip: 'Delegated: the Superintendent decides, as well as her gifts allow. Opening or closing a school by your own decision is always yours.' },
+  { key: 'charities', label: 'Catholic Charities: grants with strings, disasters', agency: 'charities', modes: ['ask', 'delegate', 'auto'], tip: 'Delegated: the Executive Director decides. Usual course: decline what compromises the Church; a second collection in a disaster.' },
+  { key: 'cemeteries', label: 'Cemeteries: a columbarium, neglected grounds', agency: 'cemeteries', modes: ['ask', 'delegate', 'auto'], tip: 'Delegated: the Director of Cemeteries decides.' },
+  { key: 'health', label: 'Health care: hospital partnerships under the Ethical and Religious Directives', agency: 'health', modes: ['ask', 'delegate', 'auto'], tip: 'Delegated: your Delegate for Health Care decides; she will insist on the Directives.' },
   { key: 'parishes', label: 'New neighborhoods: a new parish, a mission chapel, or the nearest parish', office: 'vicarGeneral', modes: ['ask', 'delegate', 'auto'], tip: 'Delegated: the Vicar General founds a parish when a priest is free and the treasury allows, or builds a chapel. Usual course: the nearest parish takes them. Merging parishes is always yours.' },
   { key: 'routine', label: 'Routine business: loans, Mass times, gifts, letters, invitations', office: 'vicarGeneral', modes: ['ask', 'delegate', 'auto'], tip: 'The everyday business of the see.' },
   { key: 'calendar', label: 'The year’s liturgies and duties: homilies, Confirmations, visitation, jubilees', modes: ['ask', 'auto'], tip: 'These are yours to celebrate; “usual course” makes the ordinary choices for you.' },
@@ -52,6 +58,10 @@ const ADMIN = new Set(['roof', 'fire', 'asbestos', 'embezzlement', 'sale', 'laws
 /** Which delegation an event falls under; none for what is always yours. */
 function eventKey(kind: string): DelegationKey | undefined {
   if (kind === 'neighborhood') return 'parishes';
+  if (kind === 'religion-teacher' || kind === 'school-struggles') return 'schools';
+  if (kind === 'grant-strings' || kind === 'disaster') return 'charities';
+  if (kind === 'columbarium' || kind === 'cemetery-neglect') return 'cemeteries';
+  if (kind === 'hospital-partnership') return 'health';
   if (ROUTINE.has(kind)) return 'routine';
   if (CALENDAR.has(kind)) return 'calendar';
   if (ADMIN.has(kind)) return 'admin';
@@ -62,6 +72,10 @@ function eventKey(kind: string): DelegationKey | undefined {
 
 /** What a capable officer would choose; the usual course otherwise. */
 const WISE: Record<string, (ev: GameEvent, s: GameState) => string> = {
+  'religion-teacher': (ev) => (ev.data?.variant === 'dissent' ? 'meet' : 'formation'),
+  'school-struggles': (_ev, s) => (s.resources.treasury > 500_000 ? 'aid' : 'regional'),
+  'grant-strings': () => 'negotiate', disaster: () => 'collection', 'cemetery-neglect': () => 'restore',
+  columbarium: (_ev, s) => (s.resources.treasury > 1_200_000 ? 'build' : 'later'), 'hospital-partnership': () => 'insist',
   neighborhood: (_ev, s) => (s.clergy.some((c) => c.status === 'active' && ['vicar', 'residence', 'none'].includes(c.assignment.role) && ['diocesan', 'religious', 'extern'].includes(c.kind)) && s.resources.treasury > 300_000 ? 'found' : s.resources.treasury > 400_000 ? 'chapel' : 'attach'),
   'hall-loan': () => 'half', 'mass-time': () => 'add', naming: () => 'yes', letter: () => 'reply', concert: () => 'sacred', invite: () => 'send', interview: () => 'statement',
   roof: (_ev, s) => (s.resources.treasury > 400_000 ? 'replace' : 'appeal'), fire: () => 'rebuild', asbestos: () => 'remove',
@@ -99,8 +113,9 @@ export function applyDelegation(state: GameState): GameState {
   };
   let s = state;
   const officer = (k: DelegationKey) => {
-    const o = DELEGATION.find((d) => d.key === k)?.office;
-    return o ? holderOf(s, o) : undefined;
+    const d = DELEGATION.find((x) => x.key === k);
+    if (d?.agency) return directorHolder(s, d.agency);
+    return d?.office ? holderOf(s, d.office) : undefined;
   };
   // A decision taken by delegation may bring its next step; keep going until nothing more is handled.
   for (let pass = 0; pass < 6; pass++) {
