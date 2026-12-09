@@ -249,10 +249,12 @@ export interface GameState {
   see?: SeeState;
   /** You (5g). Older saves are asked to set him up once. */
   archbishop?: Archbishop;
+  /** The permanent diaconate program (7d). */
+  diaconate?: Diaconate;
   /** The archdiocese's own seminary (7c). */
   ownSeminary?: OwnSeminary;
   /** What you hand to your curia, by kind of decision, and the sum above which everything comes to you. */
-  delegation?: { modes: Partial<Record<'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation', 'ask' | 'delegate' | 'auto'>>; limit?: number };
+  delegation?: { modes: Partial<Record<'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation' | 'diaconate', 'ask' | 'delegate' | 'auto'>>; limit?: number };
   /** Events and crises awaiting your decision (Stage 6), and their bookkeeping. */
   events?: GameEvent[];
   /** Effects that land on a later week: an Easter Vigil, a verdict, a settlement. */
@@ -334,6 +336,7 @@ export type GameAction =
   | { type: 'NEW_GAME'; options?: NewGameOptions }
   | { type: 'MATTER'; id: string; choice: string }
   | { type: 'EVENT'; id: string; choice: string }
+  | { type: 'DIACONATE'; op: 'open' | 'director' | 'wives' | 'accept' | 'decline'; id?: string }
   | { type: 'OWN_SEMINARY'; op: 'design' | 'found' | 'staff' | 'unstaff' | 'rome'; key?: string; value?: string; id?: string; shared?: boolean }
   | { type: 'SET_DELEGATION'; key: string; value: string }
   | { type: 'TEST_EVENT'; kind: string }
@@ -843,6 +846,40 @@ export interface Applicant {
   traits: string[];
   appearance: Appearance;
   waitUntil?: number;
+}
+
+export interface Diaconate {
+  open: boolean;
+  /** The director of deacon formation: a priest or a permanent deacon. */
+  director?: string;
+  /** Wives invited to the formation sessions. */
+  wives: boolean;
+  /** Men inquiring and applying. */
+  inquirers: DeaconMan[];
+  applicants: DeaconMan[];
+  /** Men in formation, year 1 (aspirancy) to 4. */
+  men: DeaconMan[];
+  /** Ordained through the program. */
+  ordained?: number;
+}
+
+export interface DeaconMan {
+  id: string;
+  name: string;
+  born: number;
+  from: string;
+  language: string;
+  wife?: string;
+  children?: number;
+  work: string;
+  skills: Skills;
+  traits: string[];
+  appearance: Appearance;
+  year: number;
+  decides?: number;
+  /** Not called to orders this year. */
+  hold?: number;
+  widowed?: boolean;
 }
 
 export interface OwnSeminary {

@@ -19,12 +19,14 @@ import { setCathedral } from './cathedral';
 import { setArchbishop } from './archbishop';
 import { decideEvent, testEvent } from './events';
 import { setDelegation } from './delegation';
+import { accept as acceptDeacon, decline as declineDeacon, openProgram, setDirector, toggleWives } from './diaconate';
 import { found as foundSeminary, removeStaff, sendToRome, setDesign as setOwnDesign, setStaff } from './ownSeminary';
 import './calendarEvents';
 import './crisisEvents';
 import './adminCrises';
 import './doctrineCrises';
 import './formation';
+import './diaconate';
 import './routineEvents';
 import './abuseEvents';
 import { announceCollection, decideMatter, setPay, testMatter, transferToPensions } from './clergyLife';
@@ -125,6 +127,15 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         case 'staff': return setStaff(state, action.key as 'rector' | 'spiritual' | 'faculty', action.id ?? '');
         case 'unstaff': return removeStaff(state, action.id ?? '');
         case 'rome': return sendToRome(state, action.id ?? '', action.value ?? '');
+        default: return state;
+      }
+    case 'DIACONATE':
+      switch (action.op) {
+        case 'open': return openProgram(state);
+        case 'director': return setDirector(state, action.id ?? '');
+        case 'wives': return toggleWives(state);
+        case 'accept': return acceptDeacon(state, action.id ?? '');
+        case 'decline': return declineDeacon(state, action.id ?? '');
         default: return state;
       }
     case 'EVENT':

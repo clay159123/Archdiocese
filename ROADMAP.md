@@ -155,7 +155,7 @@ to more), at random weeks; your choices sway how they end. Most weeks bring only
   settlement, Chapter 11 with a survivors' trust over five years, or case by case). Vos estis: a report about a bishop
   of the province, which you as metropolitan send to Rome and investigate within ninety days. Sober, never graphic.
 
-## Stage 7: Seminary (in progress)
+## Stage 7: Seminary (done)
 A tab of its own. Following the US Program of Priestly Formation (6th ed., 2022) and the Ratio Fundamentalis (2016).
 - **7a (done):** vocations: men inquire, discern for months (by name, from every community of the see, in its
   languages), and some apply. What draws them, shown as factors: the Vocations Director, your programs, priests happy
@@ -181,8 +181,12 @@ A tab of its own. Following the US Program of Priestly Formation (6th ed., 2022)
   years to earn a degree, or hired lay professors who only teach. A step opens to men only when staffed. Customizable:
   patron and name, chapel, library, campus (each shaping formation), and the seal on its diplomas. Formation at home
   follows your design and staff's quality; a seminary at home draws vocations; with few men it costs more than tuition.
-- **7d:** the permanent diaconate program (National Directory, 2021): aspirancy and candidacy; married men 35 or older
-  with their wives' consent (c. 1031 §2, 1050 3°); wives invited into formation.
+- **7d (done):** the permanent diaconate program (National Directory, 2021): establish it and name a director (a
+  priest or permanent deacon); men inquire (more where deacons serve) and apply, most of them married with careers; a
+  year of aspirancy, then three of candidacy; candidacy, lector and acolyte (c. 1035); the scrutinies are yours; ordination
+  at the cathedral in October, serving their own parishes. Married men 35 or older with their wives' consent, unmarried
+  25 or older (c. 1031 §2, 1050 3°, 1037); a widower may not remarry (c. 1087). Wives may be invited into formation.
+  Troubles: a wife withdraws consent, a job moves the family, a wife dies. Delegable to the director.
 ## Stage 8: The Latin Mass (1962)
 Validate against a 1962 Ordo (a 2026-27 Traditional Latin Mass Ordo is available for testing).
 Authorization under *Traditionis custodes* (requests from groups and priests, moved here from Stage 6, with the

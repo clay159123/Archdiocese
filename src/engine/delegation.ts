@@ -9,6 +9,7 @@ import { decide as decideProject, eventFor } from './cathedralProject';
 import { holderName, holderOf, type Holder } from './curia';
 import { titleOf } from './clergy';
 import { acceptApplicant, refuseApplicant } from './seminary';
+import { accept as acceptDeacon, decline as declineDeacon } from './diaconate';
 import type { CuriaOffice } from '../data/clergy/curia';
 
 // Delegation: as a real archbishop does, you may hand whole kinds of business to your curia. "Ask me" brings each
@@ -17,7 +18,7 @@ import type { CuriaOffice } from '../data/clergy/curia';
 // decrees, the merger of parishes, what you propose to Rome; and anything above the sum you set.
 
 export type DelegationMode = 'ask' | 'delegate' | 'auto';
-export type DelegationKey = 'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation';
+export type DelegationKey = 'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation' | 'diaconate';
 
 export const DELEGATION: { key: DelegationKey; label: string; office?: CuriaOffice; modes: DelegationMode[]; tip: string }[] = [
   { key: 'routine', label: 'Routine business: loans, Mass times, gifts, letters, invitations', office: 'vicarGeneral', modes: ['ask', 'delegate', 'auto'], tip: 'The everyday business of the see.' },
@@ -29,13 +30,14 @@ export const DELEGATION: { key: DelegationKey; label: string; office?: CuriaOffi
   { key: 'admin', label: 'Administrative crises: roofs, fire, theft, sales, lawsuits', office: 'financeOfficer', modes: ['ask', 'delegate'], tip: 'Above your limit, or needing Rome, they still come to you.' },
   { key: 'cathedral', label: 'The building project’s decisions', office: 'financeOfficer', modes: ['ask', 'delegate'], tip: 'Your Finance Officer weighs cost against beauty.' },
   { key: 'formation', label: 'Seminarians’ evaluations, summers, and troubles', modes: ['ask', 'delegate', 'auto'], tip: 'Delegated: the seminary’s rector decides, as he recommends. Calling a man to orders is always yours.' },
+  { key: 'diaconate', label: 'The permanent diaconate: applications and candidates’ troubles', modes: ['ask', 'delegate', 'auto'], tip: 'Delegated: the program’s director decides. Calling a man to orders is always yours.' },
   { key: 'applicants', label: 'Applications to the seminary', office: 'vocations', modes: ['ask', 'delegate', 'auto'], tip: 'Delegated: the Vocations Director accepts the promising, asks the doubtful to wait. Usual course: all are accepted.' },
 ];
 
 export const PRESETS: Record<'all' | 'balanced' | 'most', { label: string; modes: Partial<Record<DelegationKey, DelegationMode>> }> = {
   all: { label: 'I decide everything', modes: {} },
   balanced: { label: 'Balanced', modes: { routine: 'delegate', retirements: 'ask', personnel: 'ask', funerals: 'ask', clergy: 'ask', calendar: 'ask', admin: 'ask', cathedral: 'ask', applicants: 'ask' } },
-  most: { label: 'Delegate all I can', modes: { formation: 'delegate', routine: 'delegate', calendar: 'auto', clergy: 'delegate', funerals: 'delegate', retirements: 'delegate', personnel: 'delegate', admin: 'delegate', cathedral: 'delegate', applicants: 'delegate' } },
+  most: { label: 'Delegate all I can', modes: { diaconate: 'delegate', formation: 'delegate', routine: 'delegate', calendar: 'auto', clergy: 'delegate', funerals: 'delegate', retirements: 'delegate', personnel: 'delegate', admin: 'delegate', cathedral: 'delegate', applicants: 'delegate' } },
 };
 
 export const DEFAULT_LIMIT = 250_000;
@@ -52,6 +54,7 @@ function eventKey(kind: string): DelegationKey | undefined {
   if (CALENDAR.has(kind)) return 'calendar';
   if (ADMIN.has(kind)) return 'admin';
   if (kind === 'evaluation' || kind === 'seminarian-life') return 'formation';
+  if (kind === 'deacon-life') return 'diaconate';
   return undefined;
 }
 
@@ -111,7 +114,7 @@ export function applyDelegation(state: GameState): GameState {
         changed = true;
         continue;
       }
-      if (key === 'formation') {
+      if (key === 'formation' || key === 'diaconate') {
         // The seminary's rector: he follows his own recommendation.
         s = decideEvent(s, ev.id, def.fallback(ev, s));
         changed = true;
@@ -170,6 +173,16 @@ export function applyDelegation(state: GameState): GameState {
       s = judged ? acceptApplicant(s, a.id, 'kenrick') : refuseApplicant(s, a.id, true);
     }
     if (vd && modeOf(s, 'applicants') === 'delegate') s = addLog(s, `${by(vd)}, Vocations Director, reviewed the applications to the seminary, as you delegated.`);
+  }
+  // Applications to the permanent diaconate: the director, or all accepted.
+  const dApps = s.diaconate?.applicants ?? [];
+  const dirId = s.diaconate?.director;
+  const dMode = modeOf(s, 'diaconate');
+  if (dApps.length && (dMode === 'auto' || (dMode === 'delegate' && dirId))) {
+    for (const a of dApps) {
+      const avg = (a.skills.preaching + a.skills.pastoral + a.skills.administration + a.skills.liturgy) / 4;
+      s = dMode === 'auto' || (avg >= 4.5 && !a.traits.includes('abrasive')) ? acceptDeacon(s, a.id) : declineDeacon(s, a.id);
+    }
   }
   // The cathedral: the Finance Officer weighs it.
   const dec = s.cathedral.decision;

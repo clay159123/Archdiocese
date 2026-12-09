@@ -6,6 +6,7 @@ import { formatMoney } from '../../engine/log';
 import { shortDate } from '../../engine/time';
 import SeminariansPanel from '../clergy/SeminariansPanel';
 import OwnSeminaryView from './OwnSeminaryView';
+import DiaconateView from './DiaconateView';
 import { parishRef } from '../../engine/clergy';
 
 // The seminary (Stage 7): vocations, the men in formation, and later the archdiocese's own seminary and the
@@ -82,7 +83,7 @@ function VocationsView({ state, dispatch }: { state: GameState; dispatch: Dispat
 }
 
 export default function SeminaryPanel({ state, dispatch, testMode }: { state: GameState; dispatch: Dispatch<GameAction>; testMode?: boolean }) {
-  const [view, setView] = useState<'vocations' | 'seminarians' | 'own'>('vocations');
+  const [view, setView] = useState<'vocations' | 'seminarians' | 'own' | 'deacons'>('vocations');
   return (
     <div className="seminary">
       <div className="cath-head">
@@ -95,8 +96,9 @@ export default function SeminaryPanel({ state, dispatch, testMode }: { state: Ga
           Seminarians{state.seminary?.applicants.length ? ' ●' : ''}
         </button>
         <button className={view === 'own' ? 'active' : ''} onClick={() => setView('own')}>Our own seminary</button>
+        <button className={view === 'deacons' ? 'active' : ''} onClick={() => setView('deacons')}>Permanent diaconate{state.diaconate?.applicants.length ? ' ●' : ''}</button>
       </div>
-      {view === 'own' ? <OwnSeminaryView state={state} dispatch={dispatch} /> : view === 'vocations' ? <VocationsView state={state} dispatch={dispatch} /> : <SeminariansPanel state={state} dispatch={dispatch} testMode={testMode} />}
+      {view === 'deacons' ? <DiaconateView state={state} dispatch={dispatch} /> : view === 'own' ? <OwnSeminaryView state={state} dispatch={dispatch} /> : view === 'vocations' ? <VocationsView state={state} dispatch={dispatch} /> : <SeminariansPanel state={state} dispatch={dispatch} testMode={testMode} />}
     </div>
   );
 }
