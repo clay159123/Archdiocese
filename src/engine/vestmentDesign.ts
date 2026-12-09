@@ -978,6 +978,35 @@ export function applyPreset(state: GameState, preset: PresetId): GameState {
   return { ...state, designs: draft };
 }
 
+/**
+ * A style applied only where the designer's "Changes apply to" points: one set in every color, one color of a set, or
+ * one cleric's vestments in one color. Hand edits there are replaced by the style; nothing outside the scope changes.
+ */
+export function applyPresetScoped(
+  state: GameState, preset: PresetId, scope: DesignScope, order: ClericalOrder, color: LiturgicalColor, tier: Tier,
+): GameState {
+  if (scope === 'style') {
+    // One whole set: the style (or the recommendation) for this set only; its single-color changes are replaced.
+    const whole = applyPreset(state, preset).designs;
+    const book = state.designs;
+    const colorOverrides = { ...book.colorOverrides };
+    for (const c of ALL_COLORS) {
+      const k = altarKey(c, tier);
+      if (whole.colorOverrides?.[k]) colorOverrides[k] = whole.colorOverrides[k];
+      else delete colorOverrides[k];
+    }
+    return { ...state, designs: { ...book, styles: { ...book.styles, [tier]: whole.styles?.[tier] ?? {} }, colorOverrides, layout: 2 } };
+  }
+  // One color, one cleric, or your own set: each of the style's choices, set at that level.
+  const values: Partial<VestmentDesign> = preset === 'recommended'
+    ? Object.fromEntries(FIT_KEYS.map((k) => [k, bestOption(k, color, tier)]))
+    : { ...PRESETS[preset].styles[tier] };
+  let s = state;
+  for (const [k, v] of Object.entries(values)) {
+    if (v !== undefined) s = setDesign(s, order, color, tier, k as DesignKey, String(v), scope);
+  }
+  return s;
+}
 
 export function appearanceFor(book: DesignBook, order: ClericalOrder): Appearance {
   return { ...DEFAULT_APPEARANCE[order], ...book.appearance?.[order] };

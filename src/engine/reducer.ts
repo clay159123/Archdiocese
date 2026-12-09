@@ -2,7 +2,7 @@ import type { GameAction, GameState } from '../types';
 import { createStartingState } from '../data/startingState';
 import { advance } from './simulation';
 import { applyAction } from './actions';
-import { applyPreset, clearOverride, commission, copyDesign, deliverOne, orderSet, rushOrder, setAppearance, setDesign } from './vestmentDesign';
+import { applyPreset, applyPresetScoped, clearOverride, commission, copyDesign, deliverOne, orderSet, rushOrder, setAppearance, setDesign } from './vestmentDesign';
 import { addLog, formatMoney } from './log';
 import { breakGround, decide, launchCampaign, petitionBasilica, reopenDesign, requestDecree, scheduleDedication, seekConsents, takeLoan, testSkip, transferToFund } from './cathedralProject';
 import { endow, setLife, setShopDesign, toggleShop } from './cathedralLife';
@@ -34,7 +34,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'CLEAR_OVERRIDE':
       return clearOverride(state, action.order, action.color, action.tier, action.key, action.level);
     case 'APPLY_PRESET':
-      return applyPreset(state, action.preset);
+      return action.scope && action.order && action.color && action.tier
+        ? applyPresetScoped(state, action.preset, action.scope, action.order, action.color, action.tier)
+        : applyPreset(state, action.preset);
     case 'TEST_ADD_FUNDS':
       return addLog(
         { ...state, resources: { ...state.resources, treasury: state.resources.treasury + action.amount } },

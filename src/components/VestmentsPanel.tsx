@@ -484,10 +484,18 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
             {(['gothic', 'roman', 'simple', 'recommended'] as PresetId[]).map((pr) => (
               <button
                 key={pr}
-                title={pr === 'recommended' ? 'The best choice for every color and set; your cuts are kept' : PRESETS[pr].description}
+                title={pr === 'recommended' ? 'The best choice for each color and set, applied only where “Changes apply to” points; your cuts are kept' : `${PRESETS[pr].description} Applied only where “Changes apply to” points.`}
                 onClick={() => {
-                  if (window.confirm('Apply this style to the lavish, standard, and plain sets? Changes you made for single colors are replaced; changes for single clerics stay.')) {
-                    dispatch({ type: 'APPLY_PRESET', preset: pr });
+                  // Only where "Changes apply to" points.
+                  const where = scope === 'mine'
+                    ? `your own ${TIER_NAME[shownTier].toLowerCase()} set (every color)`
+                    : scope === 'style'
+                      ? `the ${TIER_NAME[shownTier].toLowerCase()} set in every color`
+                      : scope === 'color'
+                        ? `${colorName.toLowerCase()} in the ${TIER_NAME[shownTier].toLowerCase()} set only`
+                        : `the ${order}’s ${colorName.toLowerCase()} in the ${TIER_NAME[shownTier].toLowerCase()} set only`;
+                  if (window.confirm(`Apply this style to ${where}? Your changes there are replaced; nothing else changes.`)) {
+                    dispatch({ type: 'APPLY_PRESET', preset: pr, scope, order, color: shownColor, tier: shownTier });
                   }
                 }}
               >

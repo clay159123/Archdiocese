@@ -386,3 +386,23 @@ describe('three sets: yours, the cathedral clergy’s, and the parishes’', () 
     expect(['schneider', 'nguyen']).toContain(cathedralDeacon(s)!.id);
   });
 });
+
+import { applyPresetScoped, designFor } from './vestmentDesign';
+import { createStartingState as freshState } from '../data/startingState';
+
+describe('styles applied within the chosen scope', () => {
+  it('"standard green only" changes standard green, nothing else', () => {
+    const s = freshState(1);
+    const t = applyPresetScoped(s, 'gothic', 'color', 'priest', 'green', 'standard');
+    expect(designFor(t.designs, 'priest', 'green', 'standard').fabric).toBe('damask');
+    for (const c of ['violet', 'white', 'red'] as const) expect(designFor(t.designs, 'priest', c, 'standard')).toEqual(designFor(s.designs, 'priest', c, 'standard'));
+    for (const tier of ['lavish', 'plain'] as const) expect(designFor(t.designs, 'priest', 'green', tier)).toEqual(designFor(s.designs, 'priest', 'green', tier));
+  });
+
+  it('"recommended" for one set leaves the other sets alone', () => {
+    const s = freshState(1);
+    const t = applyPresetScoped(s, 'recommended', 'style', 'priest', 'green', 'standard');
+    expect(t.designs.styles?.lavish).toEqual(s.designs.styles?.lavish);
+    expect(t.designs.styles?.plain).toEqual(s.designs.styles?.plain);
+  });
+});

@@ -287,7 +287,7 @@ export type GameAction =
   | { type: 'LOAD'; state: GameState }
   | { type: 'SET_DESIGN'; order: ClericalOrder; color: LiturgicalColor; tier: Tier; key: DesignKey; value: string; scope?: DesignScope }
   | { type: 'CLEAR_OVERRIDE'; order: ClericalOrder; color: LiturgicalColor; tier: Tier; key: DesignKey; level: 'color' | 'cleric' }
-  | { type: 'APPLY_PRESET'; preset: PresetId }
+  | { type: 'APPLY_PRESET'; preset: PresetId; scope?: DesignScope; order?: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
   | { type: 'SET_ARMS'; arms: Partial<Arms> }
   | { type: 'SET_CATHEDRAL'; key: CathedralKey | 'title' | 'naming'; value: string }
   // Test mode only
