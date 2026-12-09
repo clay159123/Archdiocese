@@ -188,6 +188,12 @@ A tab of its own. Following the US Program of Priestly Formation (6th ed., 2022)
   25 or older (c. 1031 §2, 1050 3°, 1037); a widower may not remarry (c. 1087). Wives may be invited into formation.
   Troubles: a wife withdraws consent, a job moves the family, a wife dies. Delegable to the director.
 ## Stage 8: The Latin Mass (1962)
+- **Done ahead of Stage 8:** at the dedication you choose whether the new cathedral is also a parish church (families,
+  collections, a pastor-rector with parochial vicars, visitation) or the mother church only (no families of its own,
+  which all go to the old church; it lives on visitors, shop, and endowment; a rector of a church, c. 556-563, with
+  chaplains). A Latin Mass at a cathedral that is not a parish will be yours to authorize; at a parish cathedral it
+  needs Rome (2023 rescript). Exclusive use of the 1962 books at the cathedral is not possible under current law:
+  Traditionis custodes art. 1, and the Chrism Mass, ordinations, and Confirmations use the current books.
 Validate against a 1962 Ordo (a 2026-27 Traditional Latin Mass Ordo is available for testing).
 Authorization under *Traditionis custodes* (requests from groups and priests, moved here from Stage 6, with the
 2023 rescript reserving some permissions to Rome); the 1962 calendar; Extraordinary Form vestments

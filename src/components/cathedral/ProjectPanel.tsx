@@ -156,6 +156,19 @@ export default function ProjectPanel({ state, dispatch, testMode = false }: { st
                 : <span className="muted">The decree is expected in about {weeksUntil(state, p.decreeWeek)} weeks.</span>}
             </p>
           )}
+          {p.stage === 'complete' && (
+            <div className="parish-choice small">
+              <strong>Will the new cathedral also be a parish church?</strong>
+              <label className={!p.notParish ? 'active' : ''}>
+                <input type="radio" checked={!p.notParish} onChange={() => go('parish-status', 0)} />
+                <span><strong>Yes, a parish too</strong> (as most US cathedrals are). Most of the old parish’s families come with it, and their Sunday giving helps keep it. Its rector is also their pastor, with parochial vicars. Visited like any parish. A Latin Mass there needs Rome’s permission.</span>
+              </label>
+              <label className={p.notParish ? 'active' : ''}>
+                <input type="radio" checked={!!p.notParish} onChange={() => go('parish-status', 1)} />
+                <span><strong>No, the mother church only.</strong> Its families all stay with the old church, a full parish again. The cathedral is for diocesan liturgies, pilgrims, and the city, and lives on its visitors, shop, and endowment: a large one can be a steady cost. Its rector serves at your pleasure (c. 556–563), with chaplains. A Latin Mass there is yours to authorize.</span>
+              </label>
+            </div>
+          )}
           {sundays.length > 0 && (
             <div className="cath-buttons">
               <span>Dedicate it on</span>

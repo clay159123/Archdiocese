@@ -94,7 +94,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
     const attendance = clamp(p.attendance + (target - p.attendance) * 0.025 + roll(-0.25, 0.25), 2, 60);
     const condition = clamp(p.condition - roll(0.1, 0.45) * pfx.decay * fx.decay, 0, 100);
     const growth = (engagement - 50) / 17_000 + roll(-0.001, 0.001);
-    const families = Math.max(50, Math.round(p.families * (1 + growth)));
+    const families = p.church ? 0 : Math.max(50, Math.round(p.families * (1 + growth)));
     return { ...p, attendance: Math.round(attendance * 10) / 10, condition: Math.round(condition * 10) / 10, families };
   });
 

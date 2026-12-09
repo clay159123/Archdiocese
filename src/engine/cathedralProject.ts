@@ -221,13 +221,16 @@ function dedicate(state: GameState): GameState {
   const name = cathedralName(d);
   const relics = CATHEDRAL_SLOTS.relics.options.find((o) => o.id === d.relics);
   const music = CATHEDRAL_SLOTS.dedicationMusic.options.find((o) => o.id === d.dedicationMusic)?.label.toLowerCase();
-  const share = 0.6;
+  // A parish cathedral keeps most of the old parish's families; a cathedral that is not a parish keeps none, and the
+  // old church, again a parish, has them all. Its rector is then the rector of a church (c. 556-563).
+  const church = !!p.notParish;
+  const share = church ? 0 : 0.6;
   const old = state.parishes.find((x) => x.id === 'cathedral');
   const parishes = old
     ? [
         ...state.parishes.map((x) =>
           x.id === 'cathedral'
-            ? { ...x, name, families: Math.round(x.families * share), condition: 100, attendance: Math.min(60, x.attendance + 6) }
+            ? { ...x, name, families: Math.round(x.families * share), condition: 100, attendance: Math.min(60, x.attendance + 6), ...(church ? { church: true, language: undefined } : {}) }
             : x,
         ),
         { id: 'immaculate-conception', name: oldChurchName(state), families: Math.round(old.families * (1 - share)), attendance: old.attendance, condition: old.condition },
@@ -245,6 +248,7 @@ function dedicate(state: GameState): GameState {
     'good',
   );
   s = log(s, `The anniversary of the dedication enters the calendar of the archdiocese: a Solemnity in the cathedral, a Feast in every other church.`);
+  if (church) s = log(s, `The new cathedral is not a parish: its families now belong to ${oldChurchName(state)}. The cathedral lives on its visitors, its shop, and its endowment; its rector serves at your pleasure (c. 556–563).`);
   return log(s, `${oldChurchName(state)} has no pastor of its own now. Name one in the Clergy tab, under Assignments: at once, or for July 1.`, 'bad');
 }
 

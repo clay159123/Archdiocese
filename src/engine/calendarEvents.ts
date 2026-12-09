@@ -224,15 +224,15 @@ registerEvent({
   title: () => 'Canonical visitation',
   text: (ev, s) => {
     const y = year(ev);
-    const overdue = s.parishes.filter((p) => (lastVisit(s, p.id) ?? y - 6) <= y - 5);
+    const overdue = s.parishes.filter((p) => !p.church && (lastVisit(s, p.id) ?? y - 6) <= y - 5);
     return `A bishop must visit his diocese each year, so that all of it is visited at least every five years (c. 396 §1). You meet the clergy and people, see the books and the buildings, and celebrate Mass. Which parish this autumn?${overdue.length ? ` Not visited in five years: ${overdue.map((p) => p.name).join(', ')}.` : ''}`;
   },
   options: (_ev, s) =>
-    s.parishes.map((p) => {
+    s.parishes.filter((p) => !p.church).map((p) => {
       const last = lastVisit(s, p.id);
       return { id: p.id, label: p.name, detail: `${last ? `Last visited ${last}` : 'Not yet visited by you'} · ${p.families.toLocaleString('en-US')} families, building ${Math.round(p.condition)}` };
     }),
-  fallback: (_ev, s) => [...s.parishes].sort((a, b) => (lastVisit(s, a.id) ?? 0) - (lastVisit(s, b.id) ?? 0))[0].id,
+  fallback: (_ev, s) => [...s.parishes.filter((p) => !p.church)].sort((a, b) => (lastVisit(s, a.id) ?? 0) - (lastVisit(s, b.id) ?? 0))[0].id,
   apply: (s, ev, choice) => {
     const p = s.parishes.find((x) => x.id === choice);
     if (!p) return s;

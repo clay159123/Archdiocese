@@ -656,3 +656,7 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 .link-button:disabled { color: #aaa; text-decoration: none; cursor: not-allowed; }
 .good { color: #3f7a3f; }
 .bad { color: #9b3b3b; }
+
+.parish-choice { margin: 0.5rem 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.parish-choice label { display: flex; gap: 0.5rem; align-items: flex-start; padding: 0.35rem; border-radius: 6px; cursor: pointer; }
+.parish-choice label.active { background: #fbf1e2; }

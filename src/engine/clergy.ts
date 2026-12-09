@@ -52,7 +52,7 @@ export function roleLabel(c: Cleric, parishes: Parish[]): string {
     case 'pastor': return `Pastor of ${parish}`;
     case 'rector': return `Rector of ${parish}`;
     case 'seminary': return 'On the staff of the archdiocese’s seminary';
-    case 'vicar': return `Parochial vicar of ${parish}`;
+    case 'vicar': return parishes.find((p) => p.id === c.assignment.parishId)?.church ? `Chaplain at ${parish}` : `Parochial vicar of ${parish}`;
     case 'deacon': return `Deacon at ${parish}`;
     case 'residence': return `In residence at ${parish}`;
     default: return 'Without assignment';

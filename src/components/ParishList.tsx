@@ -20,7 +20,7 @@ export default function ParishList({ parishes, clergy = [], giving = 1 }: { pari
             );
           })()}
           <div className="parish-stats">
-            <span><span className="muted">Families</span> {p.families.toLocaleString('en-US')}</span>
+            <span><span className="muted">Families</span> {p.church ? 'none: not a parish' : p.families.toLocaleString('en-US')}</span>
             <span><span className="muted">Mass attendance</span> {p.attendance.toFixed(1)}%</span>
             <span><span className="muted">Weekly collection</span> {formatMoney(weeklyCollection(p) * giving)}</span>
           </div>

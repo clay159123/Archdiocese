@@ -112,6 +112,8 @@ export interface Parish {
   condition: number;
   /** The language of many of its people (5g-2). Older saves: see PARISH_LANGUAGE. */
   language?: string;
+  /** A church that is not a parish: the new cathedral, if you so chose at its dedication. No families of its own. */
+  church?: boolean;
 }
 
 export type ActionType = 'repair' | 'mission' | 'outreach' | 'appeal';
@@ -354,7 +356,7 @@ export type GameAction =
   | { type: 'SET_SEMINARIAN_APPEARANCE'; id: string; key: AppearanceKey; value: string }
   | { type: 'SET_SHOP_DESIGN'; item: 'rosaries' | 'cards' | 'medals' | 'guide'; key: string; value: string }
   | { type: 'SET_CATHEDRAL_LIFE'; key: 'upkeep' | 'visitors' | 'music' | 'hours' | 'shop'; value: string }
-  | { type: 'CATHEDRAL_PROJECT'; op: 'consents' | 'reopen' | 'campaign' | 'ground' | 'loan' | 'transfer' | 'decide' | 'test-skip' | 'decree' | 'schedule' | 'basilica' | 'endow' | 'add' | 'translate'; value?: number; tithe?: boolean };
+  | { type: 'CATHEDRAL_PROJECT'; op: 'consents' | 'reopen' | 'campaign' | 'ground' | 'loan' | 'transfer' | 'decide' | 'test-skip' | 'decree' | 'schedule' | 'basilica' | 'endow' | 'add' | 'translate' | 'parish-status'; value?: number; tithe?: boolean };
 
 // ---------- Clergy (Stage 5) ----------
 
@@ -709,6 +711,8 @@ export interface ProjectDecision {
 
 export interface CathedralProject {
   stage: ProjectStage;
+  /** Chosen before the dedication: the new cathedral is also a parish church (as most US cathedrals are), or not. */
+  notParish?: boolean;
   design: CathedralDesign;
   /** The cost and years the councils consented to. */
   budget?: number;

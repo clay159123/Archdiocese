@@ -176,6 +176,7 @@ function cathedralProject(state: GameState, op: string, value: number, tithe: bo
     case 'test-skip': return testSkip(state);
     case 'decree': return requestDecree(state);
     case 'schedule': return scheduleDedication(state, value);
+    case 'parish-status': return state.cathedral.stage === 'dedicated' ? state : { ...state, cathedral: { ...state.cathedral, notParish: value === 1 } };
     case 'basilica': return petitionBasilica(state);
     case 'endow': return endow(state, value);
     case 'translate': return translateArchbishops(state);

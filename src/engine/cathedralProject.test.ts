@@ -128,6 +128,23 @@ describe('dedicating the cathedral', () => {
     expect(s.cathedral.stage).toBe('dedicated');
   });
 
+  it('a cathedral that is not a parish: its families all go to the old church, and it collects nothing', () => {
+    let s = built();
+    s = { ...s, weekStart: dn(2026, 8, 13) };
+    const families = s.parishes.find((x) => x.id === 'cathedral')!.families;
+    s = op(s, 'parish-status', 1);
+    s = op(op(s, 'test-skip'), 'test-skip');
+    expect(s.cathedral.stage).toBe('dedicated');
+    const cath = s.parishes.find((x) => x.id === 'cathedral')!;
+    expect(cath.church).toBe(true);
+    expect(cath.families).toBe(0);
+    expect(s.parishes.find((x) => x.id === 'immaculate-conception')!.families).toBe(families);
+    s = weeks(s, 3);
+    expect(s.parishes.find((x) => x.id === 'cathedral')!.families).toBe(0);
+    // The choice is made before the dedication, not after.
+    expect(op(s, 'parish-status', 0).cathedral.notParish).toBe(true);
+  });
+
   it('makes the new church the cathedral, the old one a parish, and puts the anniversary in the calendar', async () => {
     // Dedicated in the autumn, away from the Christmas octave, where a diocesan feast is always outranked.
     let s = built();
