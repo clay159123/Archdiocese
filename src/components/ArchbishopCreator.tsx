@@ -96,7 +96,7 @@ export default function ArchbishopCreator({ value, look, onChange, onLook, testM
               <Pills items={BIRTHPLACES} active={(b) => a.birthplace === b.id} onPick={(b) => onChange({ ...a, birthplace: b.id })} label={(b) => b.label}
                 tip={(b) => `${b.tip}${b.languages.length ? ` Speaks ${b.languages.join(', ')}.` : ''}`} />
               <p className="muted small">{BIRTHPLACES.find((b) => b.id === a.birthplace)?.tip}</p>
-              <div className="small"><strong>Diocesan priest or religious</strong></div>
+              <div className="small"><strong>Diocesan priest, religious, or a member of a society</strong></div>
               <div className="shop-slot-options">
                 <button className={!a.order ? 'active' : ''} title="A priest of a diocese: one of the diocesan priests, who know him as their own kind." onClick={() => onChange({ ...a, order: undefined, religiousName: undefined, background: bg.religiousOnly ? 'suffragan' : a.background, seminary: a.seminary === 'order' ? 'nac' : a.seminary })}>Diocesan priest</button>
                 {ORDERS.map((o) => (
@@ -108,7 +108,7 @@ export default function ArchbishopCreator({ value, look, onChange, onLook, testM
                 ))}
               </div>
               <p className="muted small">
-                {order ? `${order.tip} He wears ${order.habitLabel} instead of the black cassock. A religious bishop is admired for simplicity of life, but is not one of the diocesan priests.` : 'One of the diocesan priests: they know him as their own kind.'}
+                {order?.society ? `${order.tip} A society of apostolic life, not a religious order: he made no vows and wears the cassock, as diocesan priests do, but he is not one of them.` : order ? (order.habit ? `${order.tip} He wears his ${order.habitLabel} instead of the black cassock. A religious bishop is admired for simplicity of life, but is not one of the diocesan priests.` : `${order.tip} His order wears the cassock. A religious bishop is admired for simplicity of life, but is not one of the diocesan priests.`) : 'One of the diocesan priests: they know him as their own kind.'}
               </p>
             </>
           )}

@@ -52,7 +52,7 @@ export const BACKGROUNDS: Background[] = [
   { id: 'curia', label: 'An official of the Roman Curia', yearsBishop: 4, skills: sk(4, 4, 6, 5, 8, 6), languages: ['Italian'], gain: 'Years in a dicastery: knows the law and how Rome works.', cost: 'A desk man: plain preaching and little pastoral practice.', start: { clergyMorale: -2 } },
   { id: 'native', label: 'A son of this archdiocese', yearsBishop: 3, skills: sk(5, 7, 5, 5, 4, 3), gain: 'Pastor here, then Vicar General and auxiliary bishop: the priests know him, and the people welcome him home.', cost: 'Old frictions with some priests; little standing in Rome.', start: { clergyMorale: 4, engagement: 2 } },
   { id: 'pastor', label: 'A pastor named straight to the see', yearsBishop: 0, skills: sk(7, 7, 4, 5, 3, 3), gain: 'A beloved parish priest: preaches and shepherds better than anyone. Rare, and the people love it.', cost: 'Never a bishop: weak in governance and diplomacy, and he has much to learn.', start: { engagement: 3 } },
-  { id: 'provincial', label: 'Provincial superior of his order', yearsBishop: 0, skills: sk(6, 6, 5, 5, 5, 4), religiousOnly: true, gain: 'Governed his brothers for years: a good superior and a good preacher, with his order’s goodwill.', cost: 'Never a bishop, and not one of the diocesan priests.', start: { faith: 1 } },
+  { id: 'provincial', label: 'Superior of his order or society', yearsBishop: 0, skills: sk(6, 6, 5, 5, 5, 4), religiousOnly: true, gain: 'Governed his brothers for years: a good superior and a good preacher, with his order’s goodwill.', cost: 'Never a bishop, and not one of the diocesan priests.', start: { faith: 1 } },
 ];
 
 export interface Order {
@@ -70,6 +70,8 @@ export interface Order {
   scapularColor?: string;
   /** How the hood is worn: on a short cape over the shoulders (Franciscans, Dominicans, Carmelites), or alone. */
   capuce?: 'cape' | 'hood';
+  /** A society of apostolic life, not a religious order: no vows, no habit. */
+  society?: boolean;
   /** A cloak worn over the habit, open in front: the Dominicans' black cappa, the Carmelites' white cloak. */
   cloak?: { color: string; label: string; when: string; /** Its own hood, over the habit's (the cappa's); else the habit's hood lies over the cloak. */ hood?: boolean };
 }
@@ -82,6 +84,10 @@ export const ORDERS: Order[] = [
   { id: 'ocarm', name: 'Order of Carmelites', postnominal: 'O.Carm.', habit: '#5b4232', capuce: 'cape', belt: 'leather', scapular: true, cloak: { color: '#f2efe6', label: 'the white cloak', when: 'Worn over the brown habit at solemn liturgies and in choir.' }, habitLabel: 'brown habit and scapular, with the white cloak', tip: 'Contemplatives and friends of the Blessed Virgin.' },
   { id: 'sj', name: 'Society of Jesus (Jesuits)', postnominal: 'SJ', habitLabel: 'no habit: the clerical cassock', tip: 'Scholars, teachers, and missionaries; Jesuits dress as diocesan priests do.' },
   { id: 'cssr', name: 'Redemptorists', postnominal: 'C.Ss.R.', habit: '#1d1b1a', belt: 'cincture', habitLabel: 'black habit with a rosary at the belt', tip: 'Preachers of parish missions, friends of the abandoned poor.' },
+  // Societies of apostolic life devoted to the 1962 liturgical books (erected under Ecclesia Dei). Their priests are not
+  // religious and wear the cassock. None has yet been made a diocesan bishop, as far as is known: a what-if.
+  { id: 'fssp', name: 'Priestly Fraternity of Saint Peter', postnominal: 'FSSP', habitLabel: 'no habit: the clerical cassock', society: true, tip: 'A society of priests devoted to the traditional Latin liturgy (founded 1988). Those attached to the old Mass trust you; some others are wary.' },
+  { id: 'icksp', name: 'Institute of Christ the King Sovereign Priest', postnominal: 'ICKSP', habitLabel: 'no habit: the cassock (its canons wear blue in choir)', society: true, tip: 'A society of canons devoted to the traditional liturgy and its beauty (founded 1990). Those attached to the old Mass trust you; some others are wary.' },
 ];
 
 export interface Birthplace {

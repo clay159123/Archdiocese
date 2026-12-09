@@ -188,6 +188,10 @@ A tab of its own. Following the US Program of Priestly Formation (6th ed., 2022)
   25 or older (c. 1031 §2, 1050 3°, 1037); a widower may not remarry (c. 1087). Wives may be invited into formation.
   Troubles: a wife withdraws consent, a job moves the family, a wife dies. Delegable to the director.
 ## Stage 8: The Latin Mass (1962)
+- **Decisions (Dec 2026):** split into 8a (requests and policy), 8b (the 1962 calendar, checked against the 2026-27 Ordo
+  the user will upload again; never committed), 8c (vestments of the older form, with the cappa magna for you);
+  even-handed effects; the Fraternity of St. Peter and the Institute of Christ the King can be invited, and are
+  choices in character creation (done); the current law re-checked under Pope Leo XIV before building.
 - **Done ahead of Stage 8:** at the dedication you choose whether the new cathedral is also a parish church (families,
   collections, a pastor-rector with parochial vicars, visitation) or the mother church only (no families of its own,
   which all go to the old church; it lives on visitors, shop, and endowment; a rector of a church, c. 556-563, with
@@ -234,6 +238,9 @@ fits, how long it takes, and how it ties into the simulation. Ideas so far:
 
 ## Stage 11: Polish and release
 Art pass on the figures (bodies, faces, hands, drapery); tutorial; scenarios; achievements; end-of-tenure summary at 75; balance.
+
+**To bring up at release:** a rare event in which Rome eases the restrictions on the 1962 Missal (as a later pope
+might), opening more options at the cathedral and parishes.
 
 **Difficulty (to decide at release):** an optional setting (easy, normal, hard) for the treasury, faith, and
 engagement at the start; for now the choice of archdiocese sets the challenge.
