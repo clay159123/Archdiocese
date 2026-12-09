@@ -32,6 +32,15 @@ describe('big moments are shown, not only logged', () => {
     expect(gameReducer(s, { type: 'ANNOUNCE', op: 'dismiss', id: s.announcements![0].id }).announcements).toHaveLength(0);
   });
 
+  it('a crisis opening, and the synod’s decrees awaiting signature', () => {
+    const before = start();
+    const c = announceChanges(before, testEvent(before, 'roof'));
+    expect(c.announcements?.[0]?.go).toBe('agenda');
+    const withSynod = { ...before, synod: { stage: 'sessions', called: 0, until: 0, concerns: [], agenda: [] } } as GameState;
+    const d = announceChanges(withSynod, { ...withSynod, synod: { ...withSynod.synod!, stage: 'decrees' } });
+    expect(d.announcements?.[0]?.go).toBe('synod');
+  });
+
   it('can be turned off: the log only', () => {
     let s = gameReducer(named(start()), { type: 'ANNOUNCE', op: 'off' });
     s = untilCardinal(s);

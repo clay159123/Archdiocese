@@ -15,6 +15,8 @@ export interface CrisisKind {
 }
 
 const CRISES: CrisisKind[] = [];
+/** Whether a kind of event is a crisis (for the pop-up when one opens). */
+export const isCrisis = (kind: string) => CRISES.some((c) => c.kind === kind);
 /** Adds a kind of crisis to those that may come (6b-6d). */
 export function registerCrisis(c: CrisisKind): void {
   CRISES.push(c);

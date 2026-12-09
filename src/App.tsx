@@ -116,7 +116,7 @@ export default function App() {
         <AnnouncementCard state={state} dispatch={dispatch} onGo={(g) => {
           if (g === 'vestments' || g === 'arms') { setTab(g); return; }
           setTab('dashboard');
-          if (g === 'rome' || g === 'religious' || g === 'parishes') setDioView(g);
+          if (g === 'rome' || g === 'religious' || g === 'parishes' || g === 'synod') setDioView(g);
         }} />
       )}
       <ResourceBar

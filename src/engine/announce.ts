@@ -3,11 +3,14 @@ import { titularOf } from '../data/cardinal';
 import { contemplativeOf } from '../data/religious';
 import { activeOf, WORKS, type WorkKind } from '../data/activeOrders';
 import { activeStateOf } from './activeFx';
+import { eventDef } from './events';
+import { isCrisis } from './crisisEvents';
+import { lawDef } from '../data/laws';
 
 // Big moments (a red hat, an ordination, a community arriving) shown as a card you must see, not only a line in the
 // Chancery Log. Found by comparing the archdiocese before and after each week, so every system is covered.
 
-export type AnnounceGo = 'rite' | 'agenda' | 'rome' | 'religious' | 'parishes' | 'vestments' | 'arms';
+export type AnnounceGo = 'rite' | 'agenda' | 'rome' | 'religious' | 'parishes' | 'synod' | 'vestments' | 'arms';
 export interface Announcement { id: string; title: string; text: string; go?: AnnounceGo; goLabel?: string; tone?: 'good' | 'bad' }
 
 export const announcementsOn = (s: GameState) => !s.announceOff;
@@ -60,6 +63,20 @@ export function announceChanges(before: GameState, after: GameState): GameState 
   for (const w of Object.keys(a0) as WorkKind[]) {
     const c = a0[w];
     if (c && !a1[w]) s = push(s, { title: `The ${activeOf(c.order)?.name ?? 'community'} withdraw`, text: `Their agreement for ${WORKS[w].label.toLowerCase()} has ended.${w === 'parish' ? ' The parish will need a diocesan pastor.' : ''}`, go: 'religious', goLabel: 'See religious life', tone: 'bad' });
+  }
+  // A crisis opens.
+  const had = new Set((before.events ?? []).map((e) => e.id));
+  for (const ev of after.events ?? []) {
+    if (had.has(ev.id) || !isCrisis(ev.kind)) continue;
+    const def = eventDef(ev.kind);
+    if (def) s = push(s, { title: def.title(ev, after), text: def.text(ev, after), go: 'agenda', goLabel: 'Decide it now', tone: 'bad' });
+  }
+  // The synod's decrees await your signature; or, a year unsigned, it closes with what its members supported.
+  if (before.synod?.stage !== 'decrees' && after.synod?.stage === 'decrees') {
+    s = push(s, { title: 'The synod’s decrees await your signature', text: `The sessions have closed with the members’ consultative vote on each proposal (${after.synod.agenda.map((a) => lawDef(a.law)?.title).filter(Boolean).join('; ')}). You alone are the legislator (c. 466): sign what you will promulgate.`, go: 'synod', goLabel: 'Go to the synod', tone: 'good' });
+  }
+  if (before.synod && !after.synod && after.lastSynod === after.weekStart) {
+    s = push(s, { title: 'The synod closes', text: 'A year has passed without your signature: the synod closes with the decrees its members supported, now the law of the archdiocese.', go: 'synod', goLabel: 'See the laws', tone: 'good' });
   }
   const p0 = new Set(before.parishes.map((p) => p.id));
   for (const p of after.parishes) if (!p0.has(p.id) && !p.church) s = push(s, { title: `${p.name} is founded`, text: 'A new parish is erected in the archdiocese.', go: 'parishes', goLabel: 'See the parishes', tone: 'good' });
