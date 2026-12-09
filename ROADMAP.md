@@ -218,17 +218,45 @@ Authorization under *Traditionis custodes* (requests from groups and priests, mo
 (maniple, tunicle, pontificals) and color rules.
 
 ## Stage 9: The wider archdiocese
-Finance Council, Presbyteral Council, College of Consultors, Pastoral Council; suffragan dioceses
-and your duties as Metropolitan; schools, hospitals, cemeteries, Catholic Charities; founding and
-merging parishes; parish assessments (c. 1263); *ad limina* visits; diocesan synod.
+Talked through in Dec 2026; notes only, nothing built yet. Six parts:
 
-**Monastic and religious life (later in Stage 9, or a stage of its own):** inviting a religious community to found a
-house in the archdiocese, which needs the Archbishop's written consent (c. 609 §1), up to an abbey of monks or a
-monastery of contemplative nuns; their life of prayer and work for the archdiocese; their goods sold in the cathedral
-shop; vocations to the religious life; the relations of the Archbishop with communities that govern themselves
-(c. 586, rightful autonomy).
+- **9a: The councils, made real.** Named members with leanings, appointed by you or delegated.
+  - **Finance Council** (c. 492): at least three experts, mostly lay, for five-year terms.
+  - **College of Consultors** (c. 502): 6–12 priests from the Presbyteral Council, for five years.
+  - **Presbyteral Council** (c. 495): about half elected by the priests.
+  - **Pastoral Council** (c. 511): optional, your choice. Having one brings the laity's voice and support but also slower,
+    more public decisions. Doing without it is quieter, but the faithful feel unheard.
+  - **Consent and counsel** (c. 127): where the law requires consent, the council's vote can block you; where it requires
+    counsel, you must hear them but may overrule them. The consents that are stand-ins today (cathedral, loans, property
+    sales) become real votes.
+  - **Even-handed:** a pliant council passes things easily but misses bad deals; an independent one slows you but
+    protects you.
+- **9b: Parishes across the archdiocese.**
+  - Founding parishes where the population grows (c. 515 §2, after hearing the Presbyteral Council).
+  - Merging or suppressing a parish by choice, not only in a crisis.
+  - The parish assessment (c. 1263), set by you, about 4–12%, after hearing both councils. Higher funds the archdiocese;
+    lower keeps parishes healthy. Parish finances and morale react.
+- **9c: Institutions, at medium depth.**
+  - **Schools** attach to their parishes. You approve religion teachers (c. 805) and recognize schools as Catholic (c. 803).
+  - **Agencies,** each with a director you hire, as in the curia:
+    - the Catholic hospital system (under the Ethical and Religious Directives; partnerships need your approval)
+    - cemeteries (revenue, perpetual care)
+    - Catholic Charities (the bishop's own responsibility, *Intima Ecclesiae natura*, 2012)
+- **9d: Your duties as Metropolitan.**
+  - **Suffragan dioceses, with fictional bishops** (never living ones):
+    - San Antonio has its real suffragans: Amarillo, Dallas, El Paso, Fort Worth, Laredo, Lubbock, and San Angelo.
+    - The fictional sees have invented ones, 2–7 per province.
+  - **Vigilance** over faith and discipline, reporting to Rome (c. 436).
+  - **Vacancies:** naming an administrator if the consultors don't elect one within eight days (c. 421 §2).
+  - **Appeals:** your tribunal hears their appeals (c. 1438).
+  - **Bishops:** the lists of priests suited to be bishop (c. 377 §2).
+  - **Abuse:** the existing *Vos estis* case against a suffragan ties in here.
+- **9e: Diocesan synod** (cc. 460–468). A rare, multi-year project that you call; you are its only lawgiver.
+  - The laws you choose are real policies that change play, for example: sacramental preparation rules, Latin Mass
+    policy, school requirements, clergy rules.
+- **9f: The red hat** (below).
 
-## Stage 9b: The red hat (cardinal)
+## Stage 9f: The red hat (cardinal)
 A chance to be created a cardinal by the Pope at a consistory (c. 351). It can't be sought, and it depends on the
 importance of the see and your record, never guaranteed. A titular church in Rome; taking part in a conclave if
 under 80 (Universi Dominici gregis). The vestment designer gains cardinal's dress (Ut sive sollicite, 1969):
@@ -237,7 +265,19 @@ under 80 (Universi Dominici gregis). The vestment designer gains cardinal's dres
 - Arms: red galero with fifteen tassels on each side
 - Scarlet for the cardinal's own garments, distinct from liturgical red
 
-## Stage 10: The Archbishop's own duties (gameplay; to be discussed before building)
+## Stage 10: Religious life (its own stage; notes only)
+- **Inviting a community** to found a house needs your written consent (c. 609 §1).
+- **Your choices:** monks or nuns, and which order and rule they follow. Examples:
+  - **Monks:** Benedictines, Cistercians, Trappists, Carthusians.
+  - **Nuns:** Benedictine nuns, Poor Clares, Discalced Carmelites, Dominican nuns.
+  - **Of the 1962 books:** communities attached to them, such as Benedictines who keep the older liturgy.
+- **Sizes:** from a small priory up to an abbey or a monastery of enclosed nuns.
+- **Their life:** prayer and work for the archdiocese; their goods (bread, beer, candles, vestments) sold in the
+  cathedral shop; religious vocations.
+- **Their autonomy:** communities govern themselves (c. 586), and the Archbishop must respect it. Nuns' enclosure
+  follows *Cor orans* (2018).
+
+## Stage 11: The Archbishop's own duties (gameplay; to be discussed before building)
 Moments where you do the work yourself, as mini-games or role-play scenes. Each to be talked through first: what
 fits, how long it takes, and how it ties into the simulation. Ideas so far:
 - **Celebrating Mass:** the parts of the Mass in order; choosing the proper texts for the day; the homily.
@@ -248,9 +288,9 @@ fits, how long it takes, and how it ties into the simulation. Ideas so far:
   graphic; respecting the seal of confession, c. 983).
 - **Answering questions about the faith:** from catechumens, schoolchildren, the press, the curious.
 - **Teaching:** a catechesis, a talk to seminarians, a lecture.
-- Other duties of an archbishop, and of a cardinal (Stage 9b): ordaining, consecrating an altar, a conclave.
+- Other duties of an archbishop, and of a cardinal (Stage 9f): ordaining, consecrating an altar, a conclave.
 
-## Stage 11: Polish and release
+## Stage 12: Polish and release
 Art pass on the figures (bodies, faces, hands, drapery); tutorial; scenarios; achievements; end-of-tenure summary at 75; balance.
 
 **To bring up at release:** a rare event in which Rome eases the restrictions on the 1962 Missal (as a later pope
@@ -274,7 +314,7 @@ roughly $0.9-1 billion):
 - Architect's fee on construction only, not on glass and furnishings.
 - Check against per-square-foot costs of new traditional stone churches (often quoted at $1,000-2,000 per sq ft).
 
-## Stage 12: Android (Play Store)
+## Stage 13: Android (Play Store)
 Capacitor packaging; automated .aab builds; Play Console listing and the 12-tester, 14-day closed test.
 
 ---
