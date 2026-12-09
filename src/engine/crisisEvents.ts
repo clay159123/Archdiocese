@@ -3,9 +3,9 @@ import { addLog, clamp, formatMoney } from './log';
 import { bump, openEvent, registerEvent, registerOpener, registerScheduled, schedule } from './events';
 import { randomRange } from './rng';
 import { parishRef } from './clergy';
+import { dn, toYMD } from './calendar/dates';
 
-// Crises (6b-6d): one comes about every four to six weeks (sooner in a troubled see), and sometimes the weeks pass
-// quietly. Each kind says when it can happen and how likely it is; your choices sway how it ends.
+// Crises (6b-6d): none to three a year, at random weeks (a troubled see leans to more). Each kind says when it can happen and how likely it is; your choices sway how it ends.
 
 export interface CrisisKind {
   kind: string;
@@ -20,8 +20,6 @@ export function registerCrisis(c: CrisisKind): void {
   CRISES.push(c);
   registerOpener(c.kind, c.open);
 }
-/** The chance a crisis week passes with nothing at all. */
-const QUIET = 0.25;
 
 export const parishById = (s: GameState, id: unknown) => s.parishes.find((p) => p.id === id);
 export const setParish = (s: GameState, id: string, f: (p: Parish) => Parish): GameState => ({ ...s, parishes: s.parishes.map((p) => (p.id === id ? f(p) : p)) });
@@ -108,10 +106,17 @@ registerScheduled('roof-again', (s, e) => {
 
 // ---- The rhythm of crises ----
 
-/** Weeks to the next crisis: four to six, three to five in a troubled see. */
-function interval(s: GameState, rnd: () => number): number {
+/**
+ * How many crises a year brings: none in some years, at most three. Such things reach an archbishop's own desk
+ * rarely; most weeks hold only the ordinary business of the archdiocese.
+ */
+function crisesThisYear(s: GameState, rnd: () => number): number {
   const troubled = s.see?.preset === 'kingsbridge';
-  return (troubled ? 3 : 4) + Math.floor(rnd() * 3);
+  const r = rnd();
+  const odds = troubled ? [0.08, 0.27, 0.38, 0.27] : [0.15, 0.3, 0.35, 0.2];
+  let acc = 0;
+  for (let n = 0; n < odds.length; n++) if (r < (acc += odds[n])) return n;
+  return 3;
 }
 
 export function advanceCrises(state: GameState): GameState {
@@ -122,11 +127,20 @@ export function advanceCrises(state: GameState): GameState {
     return v;
   };
   let s = state;
-  if (s.nextCrisis === undefined) return { ...s, nextCrisis: s.weekStart + interval(s, rnd) * 7, rngSeed: seed };
-  if (s.weekStart < s.nextCrisis) return s;
-  s = { ...s, nextCrisis: s.weekStart + interval(s, rnd) * 7 };
-  // Sometimes the weeks pass quietly; and never two crises of one kind at once.
-  if (rnd() >= QUIET) {
+  // In tests, crises can be held off until a given week.
+  if (s.nextCrisis !== undefined && s.weekStart < s.nextCrisis) return s;
+  const year = toYMD(s.weekStart).year;
+  // At the turn of each year: how many crises, and in which weeks, scattered through the year.
+  if (s.crisisPlan?.year !== year) {
+    const n = crisesThisYear(s, rnd);
+    const start = Math.max(s.weekStart, dn(year, 0, 1));
+    const weeks = Array.from({ length: n }, () => start + Math.floor(rnd() * Math.max(1, (dn(year, 11, 24) - start) / 7)) * 7).sort((a, b) => a - b);
+    s = { ...s, crisisPlan: { year, weeks } };
+  }
+  const due = s.crisisPlan!.weeks.filter((w) => w <= s.weekStart);
+  if (due.length) {
+    s = { ...s, crisisPlan: { year, weeks: s.crisisPlan!.weeks.filter((w) => w > s.weekStart) } };
+    // Never two of one kind at once.
     const open = CRISES.filter((c) => !s.events?.some((e) => e.kind === c.kind));
     const weights = open.map((c) => c.weight(s));
     let r = rnd() * weights.reduce((a, b) => a + b, 0);

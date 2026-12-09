@@ -124,14 +124,14 @@ Every cleric an individual: about 14 for 5 parishes. See [clergy design](docs/de
 
 ## Stage 6: Crises and events (in progress)
 Choice cards on your agenda, some over several steps or months; deciding never uses the weekly decision; the usual
-course is taken if you do not decide in time. Crises come about every 4 to 6 weeks (more in a troubled see), with
-quiet stretches; your choices sway how they end. Councils are simple stand-ins until Stage 9.
+course is taken if you do not decide in time. Crises are rare, as in life: none to three a year (a troubled see leans
+to more), at random weeks; your choices sway how they end. Most weeks bring only the ordinary business of the see. Councils are simple stand-ins until Stage 9.
 - **6a (done):** the Archbishop's year: the Chrism Mass (the day, then your homily), the Rite of Election and the
   Easter Vigil (converts join the parishes), Confirmation (the age, once; then how you confirm each spring), the
   pallium from the Pope in Rome (first June), the quinquennial report and ad limina visit (every five years),
   canonical visitation (a parish each autumn; c. 396), the Red Mass, the priests' jubilees. An agenda with what is
   coming up.
-- **6b (done):** the crisis timer (every 4-6 weeks, 3-5 in Kingsbridge; a quarter pass quietly) and administrative
+- **6b (done):** crises none to three a year, and administrative
   crises: a failing roof (replace, parish appeal, patch, close), fire (rebuild, rebuild better, send them next door;
   insurance pays most), asbestos (remove, seal, close the hall), embezzlement found by audit (police and the fidelity
   bond, or a quiet settlement that may come out; then controls in every parish), parish mergers (hear the Presbyteral
@@ -139,7 +139,8 @@ quiet stretches; your choices sway how they end. Councils are simple stand-ins u
   property sales (consents of the finance council and consultors; Rome above the national limit, c. 1292), and
   lawsuits (settle, mediate, or fight; your governance and the Chancellor sway the odds). Abuse cases, with
   settlements in the millions and Chapter 11, come with 6d.
-- **6c:** doctrine and liturgy: heterodox preaching (correction, warning c. 1339, penal precept), liturgical abuses
+- **6c:** routine business most weeks (small cards that can wait: a pastor's loan for a hall, a new Mass time, a
+  donor's naming request, a parishioner's letter, a concert in the cathedral), and doctrine and liturgy: heterodox preaching (correction, warning c. 1339, penal precept), liturgical abuses
   (c. 838 §4), an invalid baptismal formula (DDF 2020: tracing and re-baptizing), an alleged apparition under the
   2024 DDF norms (six verdicts; Rome confirms).
 - **6d:** abuse allegations under the US Charter and Essential Norms (civil report, leave, review board, c. 1717,

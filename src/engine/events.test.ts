@@ -94,19 +94,17 @@ describe('what must be decided before the week turns', () => {
 });
 
 describe('crises', () => {
-  it('come every few weeks, sometimes not at all', () => {
-    let s = createStartingState(3);
-    let roofs = 0;
-    for (let i = 0; i < 104; i++) {
-      s = advance(s, 'week');
-      for (const e of s.events ?? []) {
-        if (e.kind === 'roof') roofs++;
-        s = gameReducer(s, { type: 'EVENT', id: e.id, choice: eventChoice(e.kind) });
+  it('come no more than three a year, and some years none', () => {
+    let s = createStartingState(987654321);
+    const perYear: number[] = [];
+    for (let y = 0; y < 10; y++) {
+      for (let i = 0; i < 52; i++) {
+        s = { ...advance(s, 'week'), events: [], matters: [] };
+        if (s.crisisPlan && perYear[s.crisisPlan.year - 2026] === undefined) perYear[s.crisisPlan.year - 2026] = s.crisisPlan.weeks.length;
       }
     }
-    // About 20 crisis weeks in two years, a quarter of them quiet; roofs are one kind among them.
-    expect(roofs).toBeGreaterThan(3);
-    expect(roofs).toBeLessThan(25);
+    expect(Math.max(...perYear)).toBeLessThanOrEqual(3);
+    expect(perYear.reduce((a, b) => a + b, 0) / perYear.length).toBeLessThan(2.5);
   });
 
   it('a failing roof: replace it, or the people raise the money', () => {
@@ -124,7 +122,3 @@ describe('crises', () => {
     expect(appeal.log.some((l) => /raise .* for their roof/.test(l.text))).toBe(true);
   });
 });
-
-function eventChoice(kind: string): string {
-  return { roof: 'patch', chrism: 'tuesday', election: 'cathedral', confirmation: 'middle', pallium: 'alone', visitation: 'st-joseph', redmass: 'decline', jubilee: 'letter', adlimina: 'brief' }[kind] ?? 'patch';
-}

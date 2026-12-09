@@ -247,8 +247,10 @@ export interface GameState {
   events?: GameEvent[];
   /** Effects that land on a later week: an Easter Vigil, a verdict, a settlement. */
   scheduled?: ScheduledEffect[];
-  /** The week the next crisis may come (6b). */
+  /** No crises before this week (for tests). */
   nextCrisis?: number;
+  /** This year's crises: how many, and the weeks they come (none to three a year). */
+  crisisPlan?: { year: number; weeks: number[] };
   /** Every parish counts its collections with two counters and an outside audit (after an embezzlement). */
   auditControls?: boolean;
   /** Parishes merged into others, and those whose future was considered and left as it is ("considered-<id>"). */
