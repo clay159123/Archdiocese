@@ -392,8 +392,38 @@ Talked through in Dec 2026; notes only, nothing built yet. Five parts:
   - Now and then a provincial short of members asks whether to withdraw: plead, support their house, or release them.
     Delegable to the Delegate for Consecrated Life.
 
-## Stage 11: The red hat (its own stage; notes only, to be discussed before building)
+## Stage 11: The red hat (in progress)
 The duties and travel of a cardinal are big enough for a stage of their own.
+- **Decisions (Dec 2026):**
+  - a new-game setting for the see: traditionally a cardinal's see, sometimes, or rarely (each preset has its own)
+  - a chance at each consistory (every year or two) from the see, your record, and time; test mode can open the notice
+  - real churches of Rome as titular churches; the Holy Father is never named, and no living cardinal is shown
+  - you may be elected Pope: accept, and the game ends; refuse (UDG 86), and play on
+  - retirement at 75: your resignation, the farewell, a chronicle of your years
+  - either ending returns you to the character creator, your old character carrying on as Pope or as Archbishop
+    Emeritus; the next game may begin in the archdiocese as you left it (your successor), or afresh
+  - a trip to Rome takes one to three weeks; a written opinion keeps you home; the curia and delegation carry the see
+  - order: 11a the red hat, 11b a cardinal's duties, 11c the conclave, 11d 75 and 80
+  - also: a cardinal's funeral and the galero hung in the cathedral; a Synod of Bishops in Rome; a papal visit home
+- **11a (done):** the red hat.
+  - **The setting:** "The red hat" in the new-game dialog (Kingsbridge traditionally; New Bremen rarely; the rest
+    sometimes).
+  - **The chance:** at each consistory, from the see's tradition, the faith and engagement of the archdiocese, a
+    treasury out of debt, your diplomacy, and your years in the see (none in the first year and a half). Never told
+    as a number: Archdiocese -> Rome says what is "spoken of".
+  - **The notice:** the Holy Father reads your name at the Angelus; you choose who goes to Rome (a pilgrimage, your
+    family and curia, or quietly).
+  - **The consistory,** as a scene with hints: the greeting, the address, the allocution, the formula of creation,
+    the Creed and the oath, the scarlet biretta and the ring (their Latin formulas), the title, the kiss of peace; the
+    three orders of cardinals (c. 350); the courtesy visits. Your rights begin that day (c. 351 §2).
+  - **Taking possession** of your titular church (eighteen real churches of Rome): received at the door, the bull,
+    the Mass and your homily, what a cardinal may and may not do for his title (c. 357 §1), your arms over the door.
+  - **What changes:** "His Eminence N. Cardinal N."; decrees "by the Divine Mercy Cardinal Priest of the Holy Roman
+    Church of the Title of..."; the seal's legend (S·R·E· CARDINALIS); the red galero with fifteen tassels a side;
+    scarlet choir dress (cassock, sash, mozzetta, zucchetto, the biretta without a tuft), scarlet trim in everyday
+    dress, and the cappa magna in scarlet wool (Ut sive sollicite, 1969); a little more given and a little more
+    attention each week.
+- **Notes:**
 - **Becoming one:**
   - A chance to be created a cardinal by the Pope at a consistory (c. 351). It can't be sought, and it depends on the
     importance of the see and your record; it is never guaranteed.
@@ -415,7 +445,7 @@ The duties and travel of a cardinal are big enough for a stage of their own.
 - **The wardrobe change** (Ut sive sollicite, 1969):
   - **Choir dress in scarlet:** cassock (or simar), sash, mozzetta, rochet, zucchetto.
   - **Biretta:** a scarlet biretta with no tuft.
-  - **Cappa magna:** in scarlet watered silk.
+  - **Cappa magna:** in scarlet wool (watered silk was given up in 1969).
   - **Ring:** the cardinal's ring, given by the Pope.
   - **Arms:** the red galero with fifteen tassels on each side.
   - **Scarlet** is the cardinal's own color, distinct from liturgical red.

@@ -1,3 +1,4 @@
+import { cardinalTitleLine, signedName } from './cardinal';
 import { activeWeek } from './activeFx';
 import type { GameState } from '../types';
 import { registerDuty, dutyMode, practise, type Scene, type SceneNode } from './scenes';
@@ -25,6 +26,7 @@ export function defaultLegend(s: GameState): string {
   const a = s.archbishop;
   const see = s.archdioceseName.replace(/^Archdiocese of /, '');
   const name = a ? `${a.given} ${a.surname}` : 'N.';
+  if (a?.cardinal) return `SIGILLVM · ${name} · S·R·E· CARDINALIS · ARCHIEPISCOPI · ${see}`.toUpperCase().replace(/U/g, 'V');
   return `SIGILLVM · ${name} · ARCHIEPISCOPI · ${see}`.toUpperCase().replace(/U/g, 'V');
 }
 export const sealOf = (s: GameState): Seal => ({ shape: 'vesica', center: 'arms', border: 'double', wax: 'red', legend: defaultLegend(s), ...s.seal });
@@ -47,7 +49,10 @@ function datedLine(s: GameState): string {
 
 function heading(s: GameState): string {
   const a = s.archbishop!;
-  return `${a.given} ${a.surname}, by the grace of God and the favor of the Apostolic See, Archbishop of ${s.archdioceseName.replace(/^Archdiocese of /, '')}`;
+  const see = s.archdioceseName.replace(/^Archdiocese of /, '');
+  // A cardinal: by the Divine Mercy, and his title in Rome.
+  if (a.cardinal) return `${signedName(s)}, by the Divine Mercy ${cardinalTitleLine(s)}, by the favor of the Apostolic See Archbishop of ${see}`;
+  return `${a.given} ${a.surname}, by the grace of God and the favor of the Apostolic See, Archbishop of ${see}`;
 }
 
 /** What each kind of act requires: the consultation the law asks, and the reasons. */
@@ -101,7 +106,7 @@ function buildDecree(s: GameState, id?: string): Scene | null {
     intro: { text: `On your desk: ${doc.title}. The Chancellor's office has left the file; the decree is yours to draw up.`, choices: [{ label: 'Draw it up', next: 'head', text: '' }] },
     head: {
       text: 'How does it begin?',
-      hint: 'A decree opens with the name and full title of the one who issues it: by the grace of God and the favor of the Apostolic See.',
+      hint: s.archbishop?.cardinal ? 'A decree opens with the name and full title of the one who issues it: for a cardinal, by the Divine Mercy, his title in Rome, then his see.' : 'A decree opens with the name and full title of the one who issues it: by the grace of God and the favor of the Apostolic See.',
       choices: [
         { label: `${heading(s)}`, score: 1, text: heading(s), next: 'reasons', note: 'The solemn style of a bishop’s decree.' },
         { label: 'To whom it may concern', score: 0, text: 'To whom it may concern:', next: 'reasons', note: 'The Chancellor winces: a decree names who issues it.' },
@@ -146,7 +151,7 @@ function buildDecree(s: GameState, id?: string): Scene | null {
       text: 'And the signatures?',
       hint: 'Acts of the curia with juridic effect are signed by the Ordinary and, for validity, by the Chancellor or a notary (c. 474).',
       choices: [
-        { label: `Sign it, and have ${chancellor ? holderName(chancellor) : 'the Chancellor'} countersign (c. 474)`, score: 1, text: `+ ${s.archbishop.given} ${s.archbishop.surname}, Archbishop of ${s.archdioceseName.replace(/^Archdiocese of /, '')}\n${chancellor ? holderName(chancellor) : 'N.'}, Chancellor`, next: 'seal', note: 'Signed and countersigned: valid.' },
+        { label: `Sign it, and have ${chancellor ? holderName(chancellor) : 'the Chancellor'} countersign (c. 474)`, score: 1, text: `+ ${signedName(s)}, Archbishop of ${s.archdioceseName.replace(/^Archdiocese of /, '')}\n${chancellor ? holderName(chancellor) : 'N.'}, Chancellor`, next: 'seal', note: 'Signed and countersigned: valid.' },
         { label: 'Sign it yourself; that suffices', score: 0, text: `+ ${s.archbishop.given} ${s.archbishop.surname}, Archbishop`, next: 'seal', note: 'Without the countersignature, the act is invalid (c. 474); the Chancellor brings it back for his.' },
       ],
     },
@@ -168,7 +173,7 @@ function chancellorDrafts(s: GameState, doc: PendingDoc): GameState {
   const k = h ? (h.kind === 'cleric' ? h.cleric.skills.administration : h.person.administration) : 4;
   const quality = clamp(0.5 + k * 0.04, 0.5, 0.9);
   const law = lawFor(doc);
-  const text = [heading(s), law.reasons, law.consult, law.operative, datedLine(s), `+ ${s.archbishop?.given} ${s.archbishop?.surname}`, '[L.S.]'];
+  const text = [heading(s), law.reasons, law.consult, law.operative, datedLine(s), `+ ${signedName(s)}`, '[L.S.]'];
   return archive(s, doc, text, quality, 'chancellor');
 }
 

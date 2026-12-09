@@ -42,6 +42,7 @@ export function seeSetup(options: NewGameOptions) {
     preset: preset.id, proCathedral: title, dedication: { ...preset.dedication }, giving: preset.giving, costs: preset.costs,
     attendanceBias: attendanceOf(preset) - attendanceOf(SEES[0]),
     patron: { ...preset.patron },
+    ...(options.see?.cardinalSee ? { cardinalSee: options.see.cardinalSee } : {}),
   };
   // The starting clergy's records name the parishes of Port Saint Clare: rename them for this see.
   const short = (id: Slot) => parishes.find((p) => p.id === id)!.name.replace(/ Parish$/, '');

@@ -199,7 +199,7 @@ export const GARMENTS: Record<GarmentId, GarmentDef> = {
     id: 'cappa-magna',
     name: 'Cappa magna',
     description:
-      'The great choir cloak of bishops and cardinals: a violet wool mantle with a long train and a hooded cape over the shoulders, worn over the rochet. Since 1969 it is without ermine and is no longer required; it may be worn only within his own diocese on the most solemn feasts. A train-bearer carries the train in procession.',
+      'The great choir cloak of bishops and cardinals: a wool mantle (violet for a bishop, scarlet for a cardinal) with a long train and a hooded cape over the shoulders, worn over the rochet. Since 1969 it is without ermine and is no longer required; a bishop may wear it only within his own diocese on the most solemn feasts, a cardinal only outside Rome on occasions of special solemnity. A train-bearer carries the train in procession.',
     source: 'Ut sive sollicite (1969); Caeremoniale Episcoporum (1886) I, 3',
   },
 };

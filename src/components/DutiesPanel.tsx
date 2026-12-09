@@ -59,7 +59,7 @@ export default function DutiesPanel({ state, dispatch }: { state: GameState; dis
       ) : null}
       {state.duties?.pendingRite && dutyMode(state, 'rites') !== 'auto' && (
         <div className="duty-offer">
-          <strong>{state.duties.pendingRite.kind === 'ordination' ? 'The ordination of your new priests' : state.duties.pendingRite.kind === 'abbatial' ? `The blessing of the first ${state.duties.pendingRite.abbess ? 'abbess' : 'abbot'} of the ${state.duties.pendingRite.names}` : 'The dedication of the new cathedral'}</strong>{' '}
+          <strong>{state.duties.pendingRite.kind === 'ordination' ? 'The ordination of your new priests' : state.duties.pendingRite.kind === 'abbatial' ? `The blessing of the first ${state.duties.pendingRite.abbess ? 'abbess' : 'abbot'} of the ${state.duties.pendingRite.names}` : state.duties.pendingRite.kind === 'consistory' ? 'The consistory: receiving the scarlet' : state.duties.pendingRite.kind === 'possession' ? 'Taking possession of your titular church in Rome' : 'The dedication of the new cathedral'}</strong>{' '}
           <button className="primary" onClick={() => go({ op: 'start', kind: 'rites' })}>Celebrate the rite</button>
           <span className="muted small"> (left a month, it takes its course from your skill in the liturgy)</span>
         </div>

@@ -193,18 +193,21 @@ export function Shield({ arms, w = 100, h = 120, impaled = true }: { arms: Arms;
 }
 
 const GALERO = '#2e6b30';
+const SCARLET = '#b3121c';
 
 /** An archbishop's full achievement: galero with ten tassels a side, double-barred cross, shield, pallium, motto. */
-export function Achievement({ arms, pallium = true }: { arms: Arms; pallium?: boolean }) {
+/** A cardinal's: the red galero with fifteen tassels a side. */
+export function Achievement({ arms, pallium = true, cardinal = false }: { arms: Arms; pallium?: boolean; cardinal?: boolean }) {
+  const GALERO_ = cardinal ? SCARLET : GALERO;
   const tassels = (side: -1 | 1) =>
-    [1, 2, 3, 4].flatMap((n, row) =>
+    (cardinal ? [1, 2, 3, 4, 5] : [1, 2, 3, 4]).flatMap((n, row) =>
       Array.from({ length: n }, (_, i) => {
         const x = 150 + side * (78 + row * 7) + (i - (n - 1) / 2) * 15 * side * -1;
-        const y = 92 + row * 22;
+        const y = 92 + row * (cardinal ? 19 : 22);
         return (
           <g key={`${side}-${row}-${i}`}>
-            <circle cx={x} cy={y} r="3.2" fill={GALERO} />
-            <path d={`M${x - 3.5},${y + 2} L${x},${y + 13} L${x + 3.5},${y + 2} Z`} fill={GALERO} />
+            <circle cx={x} cy={y} r="3.2" fill={GALERO_} />
+            <path d={`M${x - 3.5},${y + 2} L${x},${y + 13} L${x + 3.5},${y + 2} Z`} fill={GALERO_} />
           </g>
         );
       }),
@@ -212,7 +215,7 @@ export function Achievement({ arms, pallium = true }: { arms: Arms; pallium?: bo
   const cords = (side: -1 | 1) => (
     <path
       d={`M${150 + side * 52},48 C${150 + side * 70},60 ${150 + side * 78},70 ${150 + side * 78},88 M${150 + side * 78},88 L${150 + side * 70},110 M${150 + side * 78},88 L${150 + side * 92},110`}
-      stroke={GALERO}
+      stroke={GALERO_}
       strokeWidth="1.6"
       fill="none"
     />
@@ -226,9 +229,9 @@ export function Achievement({ arms, pallium = true }: { arms: Arms; pallium?: bo
         <rect x="124" y="70" width="52" height="6" />
       </g>
       {/* Galero */}
-      <ellipse cx="150" cy="44" rx="58" ry="9" fill={GALERO} />
-      <path d="M118,44 Q120,20 150,18 Q180,20 182,44 Z" fill={GALERO} />
-      <path d="M122,40 Q150,46 178,40" stroke="#1f4d21" fill="none" />
+      <ellipse cx="150" cy="44" rx="58" ry="9" fill={GALERO_} />
+      <path d="M118,44 Q120,20 150,18 Q180,20 182,44 Z" fill={GALERO_} />
+      <path d="M122,40 Q150,46 178,40" stroke={cardinal ? "#7a0c12" : "#1f4d21"} fill="none" />
       {cords(-1)}
       {cords(1)}
       {tassels(-1)}

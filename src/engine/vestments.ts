@@ -64,6 +64,8 @@ export function vestFor(order: ClericalOrder, day: LiturgicalDay, opts: VestingO
   const colorOptions: LiturgicalColor[] = rite === 'benediction' ? ['white'] : permittedColors(day);
   const color = opts.color && (opts.anyColor || colorOptions.includes(opts.color)) ? opts.color : colorOptions[0];
   const isBishop = order === 'archbishop';
+  const card = isBishop && !!opts.cardinal;
+  const prelate = card ? 'Scarlet' : 'Violet';
   const notes: string[] = [];
   const g: VestedGarment[] = [];
 
@@ -76,7 +78,7 @@ export function vestFor(order: ClericalOrder, day: LiturgicalDay, opts: VestingO
       note: habit
         ? `His order’s habit (${habit.label}) in place of the cassock: religious bishops keep their habit, and vest over it for Mass.`
         : isBishop
-        ? 'Black with amaranth-red piping and buttons, as for a bishop.'
+        ? card ? 'Black with scarlet piping and buttons, as for a cardinal (Ut sive sollicite, 1969).' : 'Black with amaranth-red piping and buttons, as for a bishop.'
         : order === 'deacon'
           ? 'Black. A transitional deacon is a cleric bound to clerical dress (c. 284); the cassock is customary beneath the alb.'
           : opts.monsignor === 'chaplain'
@@ -87,40 +89,40 @@ export function vestFor(order: ClericalOrder, day: LiturgicalDay, opts: VestingO
     });
   }
   if (isBishop && rite !== 'benediction') {
-    g.push({ id: 'zucchetto', rule: 'LAW', note: rite === 'choir' || rite === 'house' ? `Violet${habit ? ', the color of his rank, worn with the habit' : ''}.` : 'Violet. Worn under the mitre; removed from the Preface until after Communion.' });
+    g.push({ id: 'zucchetto', rule: 'LAW', note: rite === 'choir' || rite === 'house' ? `${prelate}${habit ? ', the color of his rank, worn with the habit' : ''}.` : `${prelate}. Worn under the mitre; removed from the Preface until after Communion.` });
   }
   // Everyday dress: what a cleric wears about his work (c. 284).
   if (rite === 'house') {
     if (isBishop) {
-      if (!habit) g.push({ id: 'fascia', rule: 'CUSTOM', note: 'Violet sash with the black cassock piped in amaranth red (Ut sive sollicite, 1969).' });
+      if (!habit) g.push({ id: 'fascia', rule: 'CUSTOM', note: card ? 'Scarlet silk sash with the black cassock piped in scarlet (Ut sive sollicite, 1969).' : 'Violet sash with the black cassock piped in amaranth red (Ut sive sollicite, 1969).' });
       g.push({ id: 'pectoral-cross', rule: 'CUSTOM', note: 'On a chain, worn with everyday dress.' });
       g.push({ id: 'ring', rule: 'CUSTOM', note: 'The episcopal ring, always worn.' });
       if (habit) notes.push(`A religious bishop keeps his habit (${habit.label}); his rank shows in the zucchetto, the pectoral cross, and the ring.`);
     } else if (order === 'deacon' && (opts.deaconKind ?? 'permanent') === 'permanent') {
       notes.push('Permanent deacons are not bound to clerical dress (c. 288): in most US dioceses, ordinary clothes.');
     }
-    return { order, occasion: RITE_NAMES.house, color, colorOptions, garments: g, mitre: undefined, notes };
+    return { order, occasion: RITE_NAMES.house, color, colorOptions, garments: g, mitre: undefined, notes, ...(card ? { scarlet: 'trim' as const } : {}) };
   }
   // Choir dress: worn by clergy who attend a liturgy without celebrating it, or at the Liturgy of the Hours in choir.
   if (rite === 'choir') {
     const permanentDeacon = order === 'deacon' && (opts.deaconKind ?? 'permanent') === 'permanent';
     if (isBishop && habit?.choir) {
-      g.push({ id: 'pectoral-cross', rule: 'LAW', note: 'On a cord of green and gold (CE 1199).' });
+      g.push({ id: 'pectoral-cross', rule: 'LAW', note: card ? 'On a cord of red and gold (Ut sive sollicite, 1969).' : 'On a cord of green and gold (CE 1199).' });
       if (habit.cloak) notes.push('Over the habit, his order’s cloak, open in front, as its members wear it in choir.');
       notes.push(`In choir he wears his habit (${habit.label}) with the zucchetto and pectoral cross, as many religious bishops have done since 1969; the older custom was the habit with a mozzetta and no rochet. The bishop’s choir dress (rochet, mozzetta) may be chosen instead.`);
     } else if (isBishop) {
-      g.push({ id: 'fascia', rule: 'CUSTOM', note: 'Violet silk sash with fringed ends (Ut sive sollicite, 1969; CE 1199).' });
+      g.push({ id: 'fascia', rule: 'CUSTOM', note: card ? 'Scarlet silk sash with fringed ends (Ut sive sollicite, 1969).' : 'Violet silk sash with fringed ends (Ut sive sollicite, 1969; CE 1199).' });
       g.push({ id: 'rochet', rule: 'CUSTOM', note: 'The bishop’s white linen tunic with narrow sleeves, often with lace (CE 1199).' });
       if (opts.cappaMagna) {
-        g.push({ id: 'cappa-magna', rule: 'CUSTOM', note: 'Violet wool, without ermine, with its hooded cape and long train. Permitted only within his own diocese, on the most solemn feasts (Ut sive sollicite, 1969).' });
-        g.push({ id: 'pectoral-cross', rule: 'LAW', note: 'Over the cappa’s cape, on a cord of green and gold.' });
+        g.push({ id: 'cappa-magna', rule: 'CUSTOM', note: card ? 'Scarlet wool, without ermine (watered silk was given up in 1969), with its hooded cape and long train. Worn only outside Rome, on occasions of special solemnity (Ut sive sollicite, 1969).' : 'Violet wool, without ermine, with its hooded cape and long train. Permitted only within his own diocese, on the most solemn feasts (Ut sive sollicite, 1969).' });
+        g.push({ id: 'pectoral-cross', rule: 'LAW', note: card ? 'Over the cappa’s cape, on a cord of red and gold.' : 'Over the cappa’s cape, on a cord of green and gold.' });
         notes.push('The cappa magna replaces the mozzetta. A train-bearer carries the train in procession; in choir it is spread around the seat. The winter cape of ermine was abolished in 1969, so the cape is lined with silk all year.');
       } else {
-        g.push({ id: 'mozzetta', rule: 'CUSTOM', note: 'Violet cape to the elbows, buttoned in front: worn by a bishop within his own diocese (CE 1199).' });
-        g.push({ id: 'pectoral-cross', rule: 'LAW', note: 'Over the mozzetta, on a cord of green and gold (CE 1199).' });
+        g.push({ id: 'mozzetta', rule: 'CUSTOM', note: card ? 'Scarlet cape to the elbows, buttoned in front (Ut sive sollicite, 1969).' : 'Violet cape to the elbows, buttoned in front: worn by a bishop within his own diocese (CE 1199).' });
+        g.push({ id: 'pectoral-cross', rule: 'LAW', note: card ? 'Over the mozzetta, on a cord of red and gold (Ut sive sollicite, 1969).' : 'Over the mozzetta, on a cord of green and gold (CE 1199).' });
       }
-      g.push({ id: 'biretta', rule: 'CUSTOM', note: 'Violet, with a violet tuft (CE 1199).' });
-      notes.push('In choir dress a bishop’s cassock is violet (CE 1199); shown here in black for clarity of drawing.');
+      g.push({ id: 'biretta', rule: 'CUSTOM', note: card ? 'Scarlet silk, without a tuft: the cardinal’s biretta (Ut sive sollicite, 1969).' : 'Violet, with a violet tuft (CE 1199).' });
+      notes.push(card ? 'A cardinal’s choir cassock is scarlet, of wool or the like; scarlet is the color of the cardinal, a readiness to shed his blood for the faith, and is not liturgical red (Ut sive sollicite, 1969).' : 'In choir dress a bishop’s cassock is violet (CE 1199); shown here in black for clarity of drawing.');
     } else if (permanentDeacon) {
       g.push({ id: 'alb', rule: 'CUSTOM', note: 'In most US dioceses a permanent deacon in choir wears the alb rather than cassock and surplice.' });
       g.push({ id: 'cincture', rule: 'CUSTOM', note: 'With the alb.' });
@@ -131,7 +133,7 @@ export function vestFor(order: ClericalOrder, day: LiturgicalDay, opts: VestingO
       g.push({ id: 'surplice', rule: 'CUSTOM', note: 'White, wide-sleeved, worn over the cassock by clergy in choir.' });
       if (order === 'priest') g.push({ id: 'biretta', rule: 'CUSTOM', note: 'Black, optional. Worn seated and in procession.' });
     }
-    return { order, occasion: RITE_NAMES.choir, color, colorOptions, garments: g, mitre: undefined, notes };
+    return { order, occasion: RITE_NAMES.choir, color, colorOptions, garments: g, mitre: undefined, notes, ...(card ? { scarlet: (habit?.choir ? 'trim' : 'choir') as 'choir' | 'trim' } : {}) };
   }
   if (rite === 'mass' && opts.form === '1962') return vest1962(order, day, opts, color, colorOptions, g, notes);
   g.push({ id: 'amice', rule: 'LAW', note: 'Required when the alb does not cover the collar (GIRM 336).' });
@@ -202,7 +204,7 @@ export function vestFor(order: ClericalOrder, day: LiturgicalDay, opts: VestingO
   if (rite === 'mass' && day.id === 'good-friday') notes.push('The priest and deacon wear red vestments as for Mass, though no Mass is celebrated.');
   if (rite === 'mass' && day.id === 'holy-saturday') notes.push('No Mass is celebrated during the day; these are the vestments of the Easter Vigil.');
 
-  return { order, occasion: rite === 'mass' ? occasionFor(day) : RITE_NAMES[rite], color, colorOptions, garments: g, mitre, notes };
+  return { order, occasion: rite === 'mass' ? occasionFor(day) : RITE_NAMES[rite], color, colorOptions, garments: g, mitre, notes, ...(card ? { scarlet: 'trim' as const } : {}) };
 }
 
 /**
@@ -265,10 +267,10 @@ function vest1962(
       notes.push('A Low Mass by a bishop: no mitre or crosier. He vests at the altar, and two chaplains assist him.');
     }
     if (g.some((x) => x.id === 'cassock')) {
-      g.push({ id: 'biretta', rule: 'LAW', note: `${isBishop ? 'Violet. ' : ''}Worn going to and from the altar, ${order === 'deacon' ? 'in procession behind the celebrant' : 'with the chalice in his hands'} (Ritus servandus II, 1).` });
+      g.push({ id: 'biretta', rule: 'LAW', note: `${isBishop ? (opts.cardinal ? 'Scarlet, without a tuft. ' : 'Violet. ') : ''}Worn going to and from the altar, ${order === 'deacon' ? 'in procession behind the celebrant' : 'with the chalice in his hands'} (Ritus servandus II, 1).` });
     }
   }
   if (!colorOptions.includes(color)) notes.push(`Shown in ${color} for designing; ${color} is not used on this day in the calendar of 1962.`);
   if (color === 'gold') notes.push('In the 1962 form, cloth of gold may stand in for white, red, or green.');
-  return { order, occasion: pontifical ? 'Pontifical Mass (1962)' : opts.solemn && !isBishop ? 'Solemn High Mass (1962)' : 'Low Mass (1962)', color, colorOptions, garments: g, mitre, notes };
+  return { ...(isBishop && opts.cardinal ? { scarlet: 'trim' as const } : {}), order, occasion: pontifical ? 'Pontifical Mass (1962)' : opts.solemn && !isBishop ? 'Solemn High Mass (1962)' : 'Low Mass (1962)', color, colorOptions, garments: g, mitre, notes };
 }

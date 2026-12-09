@@ -29,12 +29,13 @@ export default function CoatOfArmsPanel({ state, dispatch }: { state: GameState;
     <div className="arms-panel">
       <div className="arms-stage">
         <ZoomFrame>
-          <Achievement arms={a} />
+          <Achievement arms={a} cardinal={!!state.archbishop?.cardinal} />
         </ZoomFrame>
         <p className="blazon"><em>Blazon:</em> {blazon(a)}</p>
         <p className="muted small">
           Impaled with the arms of the {state.archdioceseName} ({a.see?.blazon ?? 'Azure, a monstrance Or: St. Clare’s emblem'}), on the
           dexter side (the viewer&rsquo;s left), as is usual for a diocesan bishop.
+          {state.archbishop?.cardinal ? ' Above, the red galero of a cardinal, with fifteen tassels a side; the double-barred cross of an archbishop remains.' : ''}
         </p>
       </div>
       <div className="arms-controls">

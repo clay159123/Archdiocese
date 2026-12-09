@@ -1,3 +1,4 @@
+import { CARDINAL_SEES, SEE_TRADITION, type CardinalSee } from '../data/cardinal';
 import { useState } from 'react';
 import type { Appearance, Archbishop, NewGameOptions } from '../types';
 import { defaultArchbishop, problems } from '../engine/archbishop';
@@ -73,6 +74,8 @@ export default function NewGameDialog({ onStart, onCancel, testMode, setup, init
   const [see, setSee] = useState({ preset: 'port-saint-clare', city: '', proCathedral: '' });
   const full = !setup || fresh;
   const [abuse, setAbuse] = useState(true);
+  const [redHat, setRedHat] = useState<CardinalSee | ''>('');
+  const tradition = redHat || SEE_TRADITION[see.preset] || 'sometimes';
   const [archbishop, setArchbishop] = useState<Archbishop>(defaultArchbishop());
   const [look, setLook] = useState<Appearance>({ ...DEFAULT_APPEARANCE.archbishop, ...initialLook });
   const issues = problems(archbishop);
@@ -90,7 +93,15 @@ export default function NewGameDialog({ onStart, onCancel, testMode, setup, init
         {full && (
           <fieldset>
             <legend>The archdiocese</legend>
-            <SeeChooser value={see} onChange={setSee} />
+            <SeeChooser value={see} onChange={(v) => { if (v.preset !== see.preset) setRedHat(''); setSee(v); }} />
+            <div className="creator-row" title="Whether the Holy Father usually creates its archbishops cardinals. Never certain either way.">
+              <label className="creator-select">The red hat
+                <select value={tradition} onChange={(e) => setRedHat(e.target.value as CardinalSee)}>
+                  {(Object.keys(CARDINAL_SEES) as CardinalSee[]).map((k) => <option key={k} value={k}>{CARDINAL_SEES[k].label}{k === SEE_TRADITION[see.preset] ? ' (this see’s own)' : ''}</option>)}
+                </select>
+              </label>
+              <span className="muted small">{CARDINAL_SEES[tradition].about}</span>
+            </div>
           </fieldset>
         )}
         <fieldset>
@@ -139,7 +150,7 @@ export default function NewGameDialog({ onStart, onCancel, testMode, setup, init
         <div className="new-game-buttons">
           {issues.length > 0 && <span className="muted small">{issues.length === 1 ? 'One thing to settle above.' : `${issues.length} things to settle above.`}</span>}
           <button onClick={onCancel}>{setup ? 'Not now' : 'Cancel'}</button>
-          <button className="primary" disabled={issues.length > 0} onClick={() => onStart({ curia: curia === 'nobody' ? 'empty' : curia, ...(curia === 'nobody' ? { staffing: 'choose' as const } : {}), abuse, archbishop, appearance: look, see: { preset: see.preset, city: see.city.trim() || undefined, proCathedral: see.proCathedral || undefined } })}>
+          <button className="primary" disabled={issues.length > 0} onClick={() => onStart({ curia: curia === 'nobody' ? 'empty' : curia, ...(curia === 'nobody' ? { staffing: 'choose' as const } : {}), abuse, archbishop, appearance: look, see: { preset: see.preset, city: see.city.trim() || undefined, proCathedral: see.proCathedral || undefined, cardinalSee: tradition } })}>
             {fresh ? 'Begin' : setup ? 'This is who I am' : 'Start the new game'}
           </button>
         </div>

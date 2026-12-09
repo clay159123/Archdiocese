@@ -3,6 +3,7 @@ import { registerDuty, dutyMode, practise, type Scene, type SceneChoice, type Sc
 import { addLog, clamp } from './log';
 import { effectiveSkills } from './archbishop';
 import { dimsOf } from './formation';
+import { titularOf } from '../data/cardinal';
 
 // 12d: teaching, and the great rites. Teaching: a catechesis for those to be confirmed, a talk to the seminarians (which
 // helps their formation), or a lecture at the university, once a week. The great rites follow the game's own events:
@@ -10,7 +11,7 @@ import { dimsOf } from './formation';
 // after the dedication of the new cathedral, the Order of the Dedication of a Church and an Altar (1977; 2018 English).
 // The event itself has happened; the scene is how well you celebrated it.
 
-export interface PendingRite { kind: 'ordination' | 'dedication' | 'abbatial'; week: number; names?: string; relics?: boolean; abbess?: boolean }
+export interface PendingRite { kind: 'ordination' | 'dedication' | 'abbatial' | 'consistory' | 'possession'; week: number; names?: string; relics?: boolean; abbess?: boolean }
 
 function shuffle<T>(xs: T[], seed: number): T[] {
   const a = [...xs];
@@ -162,7 +163,9 @@ function riteOutcome(s: GameState, sc: Scene, ratio: number, played: boolean): G
     const year = new Date(s.weekStart * 86_400_000).getUTCFullYear();
     next = { ...next, clergy: next.clergy.map((c) => (c.ordained === year && c.kind === 'diocesan' ? { ...c, morale: clamp(c.morale + ratio * 6, 0, 100) } : c)) };
   }
-  if (played) next = practise(next, 'liturgy', 3);
+  if (played) next = practise(next, sc.data.rite === 'consistory' || sc.data.rite === 'possession' ? 'diplomacy' : 'liturgy', 3);
+  if (sc.data.rite === 'consistory') return addLog(next, `The consistory: ${ratio >= 0.85 ? 'you received the scarlet with a grace your people saw and will remember' : ratio >= 0.6 ? 'a great day, well kept' : 'you stumbled through the ceremonies, but the Holy Father only smiled'}.`, 'good');
+  if (sc.data.rite === 'possession') return addLog(next, `You take possession of your titular church: ${ratio >= 0.85 ? 'its people adopt you as their own' : ratio >= 0.6 ? 'a warm welcome' : 'polite, if a little puzzled'}.`, 'good');
   if (sc.data.rite === 'abbatial') return addLog(next, `The abbatial blessing ${ratio >= 0.85 ? 'is celebrated with great beauty; the community will remember it' : ratio >= 0.6 ? 'is celebrated well' : 'has its stumbles, though the blessing is no less given'}.`, 'good');
   return addLog(next, ord
     ? `The ordination ${ratio >= 0.85 ? 'is celebrated beautifully; the new priests will remember it all their lives' : ratio >= 0.6 ? 'is celebrated well' : 'has its stumbles, though the new priests are no less priests'}.`
@@ -210,6 +213,99 @@ function buildAbbatial(r: PendingRite): Scene {
     },
   };
   return { kind: 'rites', title: `The blessing of an ${who}`, nodes, node: 'intro', score: 0, max: steps.length + 2, transcript: [nodes.intro.text], data: { rite: 'abbatial' } };
+}
+
+
+// ---- The consistory (11a): the creation of new cardinals, in St. Peter's ----
+
+const CONSISTORY_STEPS = [
+  { label: 'The Holy Father’s greeting and the opening prayer', note: 'The Holy Father greets the College and the new cardinals; a short Liturgy of the Word follows.' },
+  { label: 'The address of the first of the new cardinals', note: 'One of the new cardinals thanks the Holy Father in the name of all.' },
+  { label: 'The Holy Father’s allocution', note: 'He speaks of the scarlet: a sign of readiness to give one’s life for Christ and his Church.' },
+  { label: 'The formula of creation', note: 'By the authority of Almighty God, of the holy Apostles Peter and Paul, and his own, he creates and solemnly publishes the new cardinals, reading each name and order.' },
+  { label: 'The profession of faith and the oath', note: 'The new cardinals say the Creed together, then swear fidelity and obedience to Peter and his successors.' },
+  { label: 'The scarlet biretta', note: 'Kneeling before the Holy Father: “…accipe biretum rubrum, Cardinalatus dignitatis insigne, per quod significatur usque ad sanguinis effusionem… te ipsum intrepidum exhibere debere”: even to the shedding of blood.' },
+  { label: 'The ring', note: '“Accipe anulum de manu Petri…”: from the hand of Peter, a sign that your love for the Church is strengthened by the love of the Prince of the Apostles.' },
+  { label: 'The assignment of the title', note: 'He hands you the bull assigning your titular church in Rome: you are now one of the clergy of Rome.' },
+  { label: 'The kiss of peace', note: 'With the Holy Father, then with the cardinals of the College, who welcome you among them.' },
+];
+
+function buildConsistory(r: PendingRite): Scene {
+  const t = titularOf(r.names);
+  const seed = r.week + 17;
+  const hint = 'Greeting, address, allocution, the formula of creation, the Creed and oath, the biretta, the ring, the title, the kiss of peace.';
+  const nodes: Record<string, SceneNode> = {
+    intro: {
+      text: 'St. Peter’s Basilica, before the Altar of the Confession. The College of Cardinals in scarlet; the new cardinals in the front row, in red cassock and rochet, waiting. Behind you somewhere, your family and your people.',
+      hint,
+      choices: [{ label: 'Begin', next: 'k0' }],
+    },
+    ...orderNodes(CONSISTORY_STEPS, 'k', seed, 'order', hint),
+    order: {
+      text: 'At the reception afterward a journalist asks: “Which of the three orders of cardinals are you now?”',
+      hint: 'There are three orders: bishops, priests, and deacons (c. 350 §1). A residential archbishop is ordinarily made a Cardinal Priest, with a title in Rome.',
+      choices: shuffle<SceneChoice>([
+        { label: `“A Cardinal Priest, with the title of ${t?.name ?? 'a church in Rome'}.”`, score: 1, note: 'Exactly so: the order of priests, with a title (c. 350 §2).', next: 'visits' },
+        { label: '“A Cardinal Bishop, since I am already a bishop.”', score: 0, note: 'Not so: the order of bishops is a handful of cardinals with suburbicarian sees and the Eastern patriarchs (c. 350 §1, §3). You are a Cardinal Priest.', next: 'visits' },
+        { label: '“A Cardinal Deacon: every new cardinal begins as a deacon.”', score: 0, note: 'Not so: cardinal deacons are usually officials of the Curia, with a deaconry. You are a Cardinal Priest.', next: 'visits' },
+      ], seed + 3),
+    },
+    visits: {
+      text: 'In the afternoon, the courtesy visits: in the halls of the Apostolic Palace each new cardinal receives whoever comes. Your pilgrims, Romans, diplomats, strangers queue for an hour.',
+      hint: 'They came a long way; they are the reason for the honor.',
+      choices: [
+        { label: 'Greet every one, as long as it takes', score: 1, note: 'You are the last to leave the hall. Your pilgrims will talk of it for years.' },
+        { label: 'Greet the dignitaries; leave the rest to your secretary', score: 0, note: 'The ambassador is pleased; a woman from one of your parishes who saved for a year to come goes home without a word from you.' },
+      ],
+    },
+  };
+  return { kind: 'rites', title: 'The consistory', nodes, node: 'intro', score: 0, max: CONSISTORY_STEPS.length + 2, transcript: [nodes.intro.text], data: { rite: 'consistory' } };
+}
+
+// ---- Taking possession of the titular church (11a; c. 357 §1) ----
+
+function buildPossession(r: PendingRite): Scene {
+  const t = titularOf(r.names);
+  const name = t?.name ?? 'your titular church';
+  const seed = r.week + 23;
+  const steps = [
+    { label: 'Received at the door by the rector', note: 'The rector offers you the crucifix to kiss.' },
+    { label: 'The sprinkling with holy water', note: 'You sprinkle yourself and the people, remembering baptism.' },
+    { label: 'A prayer before the Blessed Sacrament', note: 'You kneel a while in the chapel of the Blessed Sacrament.' },
+    { label: 'The reading of the papal bull', note: `The bull is read: you are given the Title of ${name}.` },
+    { label: 'The Mass, with your homily', note: 'You celebrate the Mass with its people.' },
+  ];
+  const hint = 'The door and the crucifix, holy water, the Blessed Sacrament, the bull, then the Mass.';
+  const nodes: Record<string, SceneNode> = {
+    intro: { text: `Some weeks later, in Rome: ${name}. ${t?.about ?? ''} Its parishioners and your pilgrims fill the nave.`, hint, choices: [{ label: 'Arrive at the door', next: 'p0' }] },
+    ...orderNodes(steps, 'p', seed, 'homily', hint),
+    homily: {
+      text: 'Your homily: what do you preach on?',
+      hint: 'A guest preaching in someone else’s house: honor the house and its saints, and join it to your own people.',
+      choices: shuffle<SceneChoice>([
+        { label: `The church’s own saints and history, and the bond it makes between Rome and your people at home`, score: 1, note: 'The Romans are moved that you know their church; your pilgrims see why they came.', next: 'governance' },
+        { label: 'Your own archdiocese and its needs', score: 0, note: 'Earnest, but the Romans hear a stranger talking about himself.', next: 'governance' },
+        { label: 'A general homily on the Gospel of the day', score: 0, note: 'Sound, but it might have been given anywhere.', next: 'governance' },
+      ], seed + 5),
+    },
+    governance: {
+      text: 'At the reception the rector asks, a little anxiously: “What will you decide for the parish, Eminence?”',
+      hint: 'c. 357 §1: a cardinal is to promote the good of his title by counsel and patronage, but has no power of governance over it.',
+      choices: shuffle<SceneChoice>([
+        { label: '“Nothing: it is in your hands and the Vicar of Rome’s. I will help by counsel, prayer, and patronage.”', score: 1, note: 'The rector relaxes; you will be a friend, not a master (c. 357 §1).', next: 'arms' },
+        { label: '“I will review your accounts and your appointments.”', score: 0, note: 'Not so: a cardinal has no power of governance over his title (c. 357 §1). The rector is politely alarmed.', next: 'arms' },
+      ], seed + 7),
+    },
+    arms: {
+      text: 'Before you leave, workmen raise a painted shield over the door.',
+      hint: 'By custom the cardinal’s arms go up at the entrance, beside the Holy Father’s.',
+      choices: [
+        { label: 'Your arms, beside the Holy Father’s, under the red hat', score: 1, note: 'There they will stay as long as you live.' },
+        { label: 'The arms of your archdiocese alone', score: 0, note: 'The rector gently corrects you: it is your own arms, beside the Holy Father’s.' },
+      ],
+    },
+  };
+  return { kind: 'rites', title: `Taking possession of ${name}`, nodes, node: 'intro', score: 0, max: steps.length + 3, transcript: [nodes.intro.text], data: { rite: 'possession' } };
 }
 
 // ---- Teaching ----
@@ -294,7 +390,7 @@ registerDuty('teaching', buildTeaching, (s, sc, r) => teachingOutcome(s, sc, r))
 registerDuty('rites', (s) => {
   const r = s.duties?.pendingRite;
   if (!r) return null;
-  return r.kind === 'ordination' ? buildOrdination(s, r) : r.kind === 'abbatial' ? buildAbbatial(r) : buildDedication(s, r);
+  return r.kind === 'ordination' ? buildOrdination(s, r) : r.kind === 'abbatial' ? buildAbbatial(r) : r.kind === 'consistory' ? buildConsistory(r) : r.kind === 'possession' ? buildPossession(r) : buildDedication(s, r);
 }, (s, sc, r) => riteOutcome(s, sc, r, true));
 
 /** A rite awaits: played, or (by your settings, or after a month) taken from your liturgical skill. Teaching, left

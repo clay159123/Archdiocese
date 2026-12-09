@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { createContext, useContext, useId } from 'react';
 import type { Appearance, Arms, GarmentId, LiturgicalColor, MitreKind, VestmentDesign, Vesting, HabitInfo } from '../types';
 import { APPEARANCE, DEFAULT_APPEARANCE, DEFAULT_DESIGN } from '../data/vestments/options';
 import { DEFAULT_ARMS } from '../data/heraldry';
@@ -257,13 +257,13 @@ function Base({ suit = false }: { suit?: boolean }) {
   );
 }
 
-function Cassock({ bishop, piping }: { bishop: boolean; piping?: string }) {
+function Cassock({ bishop, piping, fill = BLACK }: { bishop: boolean; piping?: string; fill?: string }) {
   return (
     <g>
-      <path d="M72,92 L128,92 L150,404 L50,404 Z" fill={BLACK} />
-      <path d="M72,94 L58,96 L40,252 L56,256 L74,140 Z M128,94 L142,96 L160,252 L144,256 L126,140 Z" fill={BLACK} />
+      <path d="M72,92 L128,92 L150,404 L50,404 Z" fill={fill} />
+      <path d="M72,94 L58,96 L40,252 L56,256 L74,140 Z M128,94 L142,96 L160,252 L144,256 L126,140 Z" fill={fill} />
       <path d="M72,94 L74,140 M128,94 L126,140" stroke="#000" />
-      <path d="M86,84 Q100,92 114,84 L114,91 Q100,99 86,91 Z" fill={BLACK} />
+      <path d="M86,84 Q100,92 114,84 L114,91 Q100,99 86,91 Z" fill={fill} />
       <rect x="97" y="88" width="6" height="5" fill="#fff" />
       {bishop || piping ? (
         <g>
@@ -866,11 +866,12 @@ function Monstrance() {
 
 /** The violet sash, its fringed ends hanging at the left side. */
 function Fascia() {
+  const c = useContext(Prelate);
   return (
     <g>
-      <path d="M66,196 Q100,204 134,196 L134,210 Q100,218 66,210 Z" fill="#6b2d8a" />
-      <path d="M70,206 L66,276 L80,276 L80,208 Z M80,208 L82,268 L94,268 L90,210 Z" fill="#5e2779" />
-      {[68, 72, 76, 84, 88].map((x) => <line key={x} x1={x} y1={x < 80 ? 276 : 268} x2={x} y2={x < 80 ? 284 : 276} stroke="#6b2d8a" strokeWidth="1.2" />)}
+      <path d="M66,196 Q100,204 134,196 L134,210 Q100,218 66,210 Z" fill={c.main} />
+      <path d="M70,206 L66,276 L80,276 L80,208 Z M80,208 L82,268 L94,268 L90,210 Z" fill={c.ends} />
+      {[68, 72, 76, 84, 88].map((x) => <line key={x} x1={x} y1={x < 80 ? 276 : 268} x2={x} y2={x < 80 ? 284 : 276} stroke={c.main} strokeWidth="1.2" />)}
     </g>
   );
 }
@@ -948,13 +949,14 @@ function Rochet({ lace, ids }: { lace: string; ids: Ids }) {
 
 /** The violet mozzetta: a cape to the elbows, buttoned down the front, below the cassock's collar. */
 function Mozzetta() {
+  const c = useContext(Prelate);
   return (
     <g>
-      <path d="M84,89 Q100,99 116,89 L132,89 Q156,94 162,154 Q130,166 100,164 Q70,166 38,154 Q44,94 68,89 Z" fill="#6b2d8a" stroke="#4a1f60" />
-      <path d="M84,89 Q100,99 116,89" fill="none" stroke="#4a1f60" strokeWidth="1.2" />
-      <line x1="100" y1="96" x2="100" y2="164" stroke="#4a1f60" strokeWidth="1.2" />
+      <path d="M84,89 Q100,99 116,89 L132,89 Q156,94 162,154 Q130,166 100,164 Q70,166 38,154 Q44,94 68,89 Z" fill={c.main} stroke={c.dark} />
+      <path d="M84,89 Q100,99 116,89" fill="none" stroke={c.dark} strokeWidth="1.2" />
+      <line x1="100" y1="96" x2="100" y2="164" stroke={c.dark} strokeWidth="1.2" />
       {Array.from({ length: 7 }, (_, i) => <circle key={i} cx="100" cy={102 + i * 9} r="1.4" fill="#b0183a" />)}
-      <path d="M58,120 Q66,140 64,158 M142,120 Q134,140 136,158" stroke="#4a1f60" strokeWidth="0.6" fill="none" />
+      <path d="M58,120 Q66,140 64,158 M142,120 Q134,140 136,158" stroke={c.dark} strokeWidth="0.6" fill="none" />
     </g>
   );
 }
@@ -962,9 +964,10 @@ function Mozzetta() {
 /** The biretta: a squarish cap; seen from the front, two of its curved ridges stand at the corners, and a tuft
  *  sits in the middle. */
 function Biretta({ violet }: { violet: boolean }) {
-  const fill = violet ? '#6b2d8a' : '#1b1b1b';
-  const edge = violet ? '#4a1f60' : '#000';
-  const tuft = violet ? '#8b3dab' : '#2a2a2a';
+  const c = useContext(Prelate);
+  const fill = violet ? c.main : '#1b1b1b';
+  const edge = violet ? c.dark : '#000';
+  const tuft = violet ? c.tuft : '#2a2a2a';
   return (
     <g>
       {/* The cap, fitting the crown of the head */}
@@ -972,7 +975,8 @@ function Biretta({ violet }: { violet: boolean }) {
       {/* Two ridges, curving up from the top edge at the corners */}
       <path d="M84,33 Q84,25 92,24 L93,31.5 Z" fill={fill} stroke={edge} strokeWidth="0.6" />
       <path d="M116,33 Q116,25 108,24 L107,31.5 Z" fill={fill} stroke={edge} strokeWidth="0.6" />
-      <circle cx="100" cy="29" r="2.8" fill={tuft} stroke={edge} strokeWidth="0.4" />
+      {/* A cardinal's has no tuft. */}
+      {!(violet && c.scarlet) && <circle cx="100" cy="29" r="2.8" fill={tuft} stroke={edge} strokeWidth="0.4" />}
     </g>
   );
 }
@@ -987,11 +991,12 @@ const ZUCCHETTO_SCALP = 'M84.5,46.5 Q84,37.4 100,37 Q116,37.4 115.5,46.5 Q100,41
 export const zucchettoPath = (hairStyle?: string) => (hairStyle === 'bald' || hairStyle === 'receding' ? ZUCCHETTO_SCALP : ZUCCHETTO_HAIR);
 
 function Zucchetto({ hairStyle }: { hairStyle?: string }) {
+  const c = useContext(Prelate);
   const low = hairStyle === 'bald' || hairStyle === 'receding';
   const dy = low ? 3.6 : 0;
   return (
     <g>
-      <path d={zucchettoPath(hairStyle)} fill="#6b2d8a" stroke="#4d1f63" />
+      <path d={zucchettoPath(hairStyle)} fill={c.main} stroke={c.dark} />
       {/* The seams that meet at the stem */}
       <g transform={`translate(0,${dy})`}>
         <path d="M100,33.6 V38.8 M91.5,35 Q92,37.5 90.8,40.6 M108.5,35 Q108,37.5 109.2,40.6" stroke="#4d1f63" strokeWidth="0.45" fill="none" />
@@ -1156,16 +1161,24 @@ function Sandals({ color }: { color: LiturgicalColor }) {
   );
 }
 
-const CAPPA = '#6b2d8a';
-const CAPPA_DARK = '#4a1f60';
+/** The prelate's color: a bishop's violet, or a cardinal's scarlet (11a). */
+const VIOLET_P = { main: '#6b2d8a', dark: '#4a1f60', ends: '#5e2779', tuft: '#8b3dab', scarlet: false };
+const SCARLET_P = { main: '#b3121c', dark: '#7a0c12', ends: '#9a0f18', tuft: '#b3121c', scarlet: true };
+const Prelate = createContext(VIOLET_P);
 
 /** The cappa magna's train, spread on the floor behind him. */
 function CappaTrain() {
+  const c = useContext(Prelate);
+  const CAPPA = c.main;
+  const CAPPA_DARK = c.dark;
   return <path d="M26,392 Q100,382 174,392 L198,417 Q100,426 2,417 Z" fill={shade(CAPPA, 0.25)} stroke={CAPPA_DARK} />;
 }
 
 /** The cappa magna: a great violet mantle to the floor, open in front below the cape, under a hooded cape. */
 function CappaMagna() {
+  const c = useContext(Prelate);
+  const CAPPA = c.main;
+  const CAPPA_DARK = c.dark;
   return (
     <g>
       <path d="M84,90 Q50,94 40,150 L18,402 Q56,410 88,406 L92,214 Q96,150 100,98 Z" fill={CAPPA} stroke={CAPPA_DARK} />
@@ -1232,7 +1245,7 @@ export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, appea
   const layer: Record<GarmentId, () => JSX.Element | null> = {
     cassock: () => habit && vesting.order === 'archbishop'
       ? <Habit h={habit} covered={shown.some((g) => ['alb', 'surplice', 'rochet', 'chasuble', 'dalmatic', 'cope'].includes(g.id))} />
-      : <Cassock bishop={vesting.order === 'archbishop'} piping={monsignor === 'chaplain' ? '#6b2d8a' : monsignor === 'prelate' ? '#b0183a' : undefined} />,
+      : <Cassock bishop={vesting.order === 'archbishop'} fill={vesting.scarlet === 'choir' ? '#a8111a' : undefined} piping={vesting.scarlet ? '#c8202a' : monsignor === 'chaplain' ? '#6b2d8a' : monsignor === 'prelate' ? '#b0183a' : undefined} />,
     fascia: () => <Fascia />,
     surplice: () => <Surplice lace={design.choirLace} ids={ids} />,
     rochet: () => <Rochet lace={design.choirLace} ids={ids} />,
@@ -1273,6 +1286,7 @@ export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, appea
   };
 
   return (
+    <Prelate.Provider value={vesting.scarlet ? SCARLET_P : VIOLET_P}>
     <svg viewBox="0 -20 200 440" className="vestment-figure" role="img" aria-label={title ?? `${vesting.order} vested for ${vesting.occasion}`}>
       <Defs ids={ids} fabric={design.fabric} />
       <ellipse cx="100" cy="414" rx="70" ry="7" fill="#000" opacity="0.12" />
@@ -1312,5 +1326,6 @@ export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, appea
       {!has('humeral-veil') && <Hands ring={has('ring') ? design.ring : null} look={look} glove={has('gloves') ? colorOf('gloves') : undefined} />}
       {has('cope') && <CopeBack color={colorOf('cope')} d={copeDesign ?? design} arms={arms} />}
     </svg>
+    </Prelate.Provider>
   );
 }

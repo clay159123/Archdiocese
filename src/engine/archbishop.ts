@@ -106,7 +106,7 @@ export function nameOf(a: Archbishop): string {
 }
 
 /** "The Most Reverend Thomas Callahan" */
-export const styleOf = (a: Archbishop) => `The Most Reverend ${nameOf(a)}`;
+export const styleOf = (a: Archbishop) => (a.cardinal ? `His Eminence ${a.given} Cardinal ${a.surname}` : `The Most Reverend ${nameOf(a)}`);
 
 /** Keeps a choice within bounds; used by the creator. */
 export function setSkill(a: Archbishop, k: BishopSkill, v: number): Archbishop {

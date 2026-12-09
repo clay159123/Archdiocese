@@ -267,7 +267,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
       const v = vestFor(order, day, {
         color: shownColor, anyColor: true, solemn, rite: shownRite, deaconKind, monsignor: order === 'priest' && man?.monsignor ? man.monsignorRank ?? 'chaplain' : undefined,
         habit: order === 'archbishop' ? habit : undefined,
-        form, cappaMagna: order === 'archbishop' && cappa,
+        form, cappaMagna: order === 'archbishop' && cappa, cardinal: order === 'archbishop' && !!state.archbishop?.cardinal,
         chasubleStyle: design.chasubleCut as ChasubleStyle,
       });
       // From the sacristy: without a cope in this color, the priest presides in alb and stole.
@@ -275,7 +275,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
       return v;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [date, shownColor, solemn, order, day.id, design.chasubleCut, shownRite, mode, state.sacristy, deaconKind, shownTier, man?.monsignor, man?.monsignorRank, habit?.color, habit?.choir, habit?.cloak, form, cappa],
+    [date, shownColor, solemn, order, day.id, design.chasubleCut, shownRite, mode, state.sacristy, deaconKind, shownTier, man?.monsignor, man?.monsignorRank, habit?.color, habit?.choir, habit?.cloak, form, cappa, !!state.archbishop?.cardinal],
   );
   const copeDesign = mode === 'sacristy' ? ownedCopeDesign(state.sacristy, order, vesting.color, shownTier) ?? undefined : undefined;
   const sacristyNote =

@@ -10,6 +10,7 @@ import InstitutionsPanel from './components/InstitutionsPanel';
 import ProvincePanel from './components/ProvincePanel';
 import SynodPanel from './components/SynodPanel';
 import ReligiousPanel from './components/ReligiousPanel';
+import RomePanel from './components/RomePanel';
 import ActionPanel from './components/ActionPanel';
 import EventLog from './components/EventLog';
 import CalendarPanel from './components/CalendarPanel';
@@ -36,7 +37,7 @@ export default function App() {
   const [notice, setNotice] = useState<string | null>(null);
   const [newGame, setNewGame] = useState(false);
   const [calView, setCalView] = useState<'calendar' | 'latin'>('calendar');
-  const [dioView, setDioView] = useState<'parishes' | 'institutions' | 'province' | 'synod' | 'religious'>('parishes');
+  const [dioView, setDioView] = useState<'parishes' | 'institutions' | 'province' | 'synod' | 'religious' | 'rome'>('parishes');
   // An older save, or the very first game, without an Archbishop of your own: asked once (5g).
   const [setupLater, setSetupLater] = useState(false);
   const fresh = state.log.length === 1 && state.log[0].id === 0;
@@ -175,7 +176,7 @@ export default function App() {
         <section className="panel parishes">
           <h2>The archdiocese</h2>
           <div className="cath-views">
-            {([['parishes', 'Parishes'], ['institutions', 'Institutions'], ['province', 'Province'], ['synod', 'Synod and laws'], ['religious', 'Religious life']] as const).map(([k, label]) => (
+            {([['parishes', 'Parishes'], ['institutions', 'Institutions'], ['province', 'Province'], ['synod', 'Synod and laws'], ['religious', 'Religious life'], ['rome', 'Rome']] as const).map(([k, label]) => (
               <button key={k} className={dioView === k ? 'active' : ''} onClick={() => setDioView(k)}>{label}</button>
             ))}
           </div>
@@ -189,6 +190,7 @@ export default function App() {
           {dioView === 'province' && <ProvincePanel state={state} />}
           {dioView === 'synod' && <SynodPanel state={state} dispatch={dispatch} />}
           {dioView === 'religious' && <ReligiousPanel state={state} dispatch={dispatch} />}
+          {dioView === 'rome' && <RomePanel state={state} />}
         </section>
         <section className="panel actions">
           <AgendaPanel state={state} dispatch={dispatch} testMode={testMode} />

@@ -264,6 +264,8 @@ export interface GameState {
   scene?: import('./engine/scenes').Scene;
   /** How each kind of duty is handled, and whom you have visited. */
   duties?: { modes?: Partial<Record<import('./engine/scenes').DutyKind, import('./engine/scenes').DutyMode>>; lastVisit?: Record<string, number>; lastLetter?: number; lastConfession?: number; lastQuestions?: number; lastTeaching?: number; pendingRite?: import('./engine/rites').PendingRite };
+  /** Rome: the next consistory, and a cardinal's rites waiting their turn (11a). */
+  rome?: import('./engine/cardinal').Rome;
   /** Active orders and societies, one per kind of work (10b). */
   active?: import('./engine/activeFx').Active;
   /** Contemplative communities and invitations to them (10a). */
@@ -545,6 +547,8 @@ export interface VestingOptions {
   form?: 'current' | '1962';
   /** For an archbishop in choir: the cappa magna in place of the mozzetta. */
   cappaMagna?: boolean;
+  /** A cardinal (11a): scarlet in place of violet (Ut sive sollicite, 1969). */
+  cardinal?: boolean;
 }
 
 export interface HabitInfo {
@@ -580,6 +584,8 @@ export interface Vesting {
   garments: VestedGarment[];
   mitre?: MitreKind;
   notes: string[];
+  /** A cardinal's scarlet: in choir the whole cassock; elsewhere the piping, sash, and zucchetto. */
+  scarlet?: 'choir' | 'trim';
 }
 
 // ---------- Vestment design and the sacristy ----------
@@ -848,7 +854,7 @@ export interface NewGameOptions {
   /** Abuse allegations (6d): on unless turned off. */
   abuse?: boolean;
   /** The archdiocese: a preset, and optionally your own names for the city and the pro-cathedral (5g-2). */
-  see?: { preset: string; city?: string; proCathedral?: string };
+  see?: { preset: string; city?: string; proCathedral?: string; cardinalSee?: import('./data/cardinal').CardinalSee };
   /** Your Archbishop, from the character creator (5g). */
   archbishop?: Archbishop;
   appearance?: Appearance;
@@ -862,6 +868,8 @@ export interface SeeState {
   /** How much more (or less) its people go to Mass than Port Saint Clare's, all else equal: the see's character. */
   attendanceBias?: number;
   proCathedral: string;
+  /** Whether its archbishops are usually made cardinals (11a). Older saves: by the preset. */
+  cardinalSee?: import('./data/cardinal').CardinalSee;
   dedication: { month: number; day: number };
   patron: { id: string; title: string; month: number; day: number; replaces?: string; saint?: string; bell?: string; female?: boolean; robe?: string; holds?: 'monstrance' | 'crozier' | 'lily' | 'book' | 'cross' };
 }
@@ -890,6 +898,8 @@ export interface Archbishop {
   bonusPoints?: number;
   /** Practice in his own duties (Stage 12): every 10 points adds 1 to a skill, up to 2. */
   practice?: Partial<Record<'preaching' | 'pastoral' | 'administration' | 'liturgy' | 'governance' | 'diplomacy', number>>;
+  /** Created a cardinal (11a): when, his titular church, and his order in the College. */
+  cardinal?: { created: number; title: string; order: 'priest' };
   /** A religious with a habit: wear it in choir too, as many religious bishops do since 1969 (default), or the bishop's choir dress. */
   choirHabit?: boolean;
   /** A Dominican or Carmelite: wear the order's cloak over the habit in choir (default). */
