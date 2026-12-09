@@ -118,6 +118,12 @@ and it will be fixed and cited.
   of a Prelate of Honor is simplified to that of a Chaplain of His Holiness with red piping; biretta tufts by rank;
   candidates for bishop "not past 70" and Monsignors "twenty-five years a priest" are game rules, not law; the
   chance a listed priest is named a bishop (8% a year) is the game's.
+- Doctrine and liturgy (6c): canons as cited in the roadmap; the "We baptize" ruling (CDF responsum, 6 August 2020)
+  and its aftermath (Detroit 2020, where a priest had to be baptized and ordained again; Phoenix 2022); the 2024 DDF
+  Norms on alleged supernatural phenomena (six determinations: nihil obstat, prae oculis habeatur, curatur, sub mandato,
+  prohibetur et obstruatur, declaratio de non supernaturalitate; the Dicastery approves). Concerts in Churches
+  (Congregation for Divine Worship, 1987). Every chance and effect is the game's; the order of steps in correcting a
+  priest is simplified.
 - Administrative crises (6b): the canons are as cited (c. 515 §2, 1222 §2, 1292 §1, 1732-1739); every amount and
   chance is the game's: roof and rebuilding costs, insurance shares, how much embezzlement a fidelity bond repays, how
   often recourse against a merger (about 6-15%) or a relegation (about 35%) succeeds, sale prices, the odds at trial.

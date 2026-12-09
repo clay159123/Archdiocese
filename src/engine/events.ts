@@ -11,7 +11,8 @@ export interface EventOption { id: string; label: string; detail: string; disabl
 
 export interface EventDef {
   kind: string;
-  category: 'calendar' | 'admin' | 'doctrine' | 'abuse';
+  /** Routine business never holds up the week; the rest must be decided. */
+  category: 'calendar' | 'admin' | 'doctrine' | 'abuse' | 'routine';
   title: (ev: GameEvent, s: GameState) => string;
   text: (ev: GameEvent, s: GameState) => string;
   options: (ev: GameEvent, s: GameState) => EventOption[];
@@ -91,7 +92,7 @@ export function decideEvent(s: GameState, id: string, choice: string, auto = fal
   if (!opt) return s;
   const [rnd, seed] = rng(s);
   let next: GameState = { ...s, events: (s.events ?? []).filter((e) => e.id !== id) };
-  if (auto) next = addLog(next, `${def.title(ev, s)}: you did not decide in time, so the usual course is taken (${opt.label.toLowerCase()}).`);
+  if (auto && def.category !== 'routine') next = addLog(next, `${def.title(ev, s)}: you did not decide in time, so the usual course is taken (${opt.label.toLowerCase()}).`);
   next = def.apply(next, ev, choice, rnd);
   return { ...next, rngSeed: seed() };
 }

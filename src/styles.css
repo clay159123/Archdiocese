@@ -621,3 +621,8 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 .waiting ul { margin: 0.2rem 0 0; padding-left: 1.1rem; }
 .link-button { font: inherit; font-size: 0.85rem; background: none; border: none; color: var(--accent); text-decoration: underline; cursor: pointer; padding: 0; }
 .next-week:disabled, .skip-buttons button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.agenda-sub { margin: 0.8rem 0 0.2rem; color: #6b5a3a; }
+.event-card.event-routine { border: 1px solid #cdbf9f; background: #fffdf8; }
+.event-card.event-routine .cath-decision-title { color: #5a4a2a; font-size: 0.98rem; }
+.event-card.event-doctrine { border-color: #7a2a3a; background: #fbf1f1; }

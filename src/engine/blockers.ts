@@ -16,7 +16,7 @@ export function blockers(s: GameState): { label: string; where: BlockerPlace }[]
   const out: { label: string; where: BlockerPlace }[] = [];
   for (const ev of s.events ?? []) {
     const def = eventDef(ev.kind);
-    if (def && !IGNORABLE.has(ev.kind)) out.push({ label: def.title(ev, s), where: 'dashboard' });
+    if (def && def.category !== 'routine' && !IGNORABLE.has(ev.kind)) out.push({ label: def.title(ev, s), where: 'dashboard' });
   }
   for (const m of s.matters ?? []) out.push({ label: MATTERS[m.kind].title(matterName(s, m)), where: 'clergy' });
   for (const r of (s.retirements ?? []).filter((x) => x.status === 'pending')) {

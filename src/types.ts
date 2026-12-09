@@ -257,6 +257,9 @@ export interface GameState {
   mergedFrom?: string[];
   /** Properties sold. */
   soldProperty?: number;
+  /** Once in a game: an invalid baptismal formula found; an alleged apparition. */
+  baptismCase?: boolean;
+  apparition?: boolean;
   /** The year each calendar event last happened, by kind. */
   calendarDone?: Record<string, number>;
   /** The year you last made a canonical visitation of each parish (c. 396). */
@@ -383,7 +386,7 @@ export interface Cleric {
   /** Which papal honor: a Prelate of Honor (red piping, as a bishop's) or, since 2013 the only one for diocesan priests, a Chaplain of His Holiness (purple piping). */
   monsignorRank?: 'prelate' | 'chaplain';
   /** Away from his assignment until a week: to recover, to rest, to discern, or awaiting the Holy See's answer. */
-  leave?: { until: number; kind: 'illness' | 'sabbatical' | 'discernment' | 'petition' };
+  leave?: { until: number; kind: 'illness' | 'sabbatical' | 'discernment' | 'petition' | 'suspended' };
   /** He will leave the archdiocese that week (a friar recalled, a priest going home). */
   leaving?: { week: number; why: string; replace?: boolean };
   /** For an extern priest: the year his agreement ends, on July 1. */

@@ -521,6 +521,15 @@ export function advanceClergyLife(state: GameState): { state: GameState; cost: n
   for (const c of [...s.clergy]) {
     if (c.leave && s.weekStart >= c.leave.until) {
       const k = c.leave.kind;
+      if (k === 'suspended') {
+        // After a year he asks to return; you may give him a new assignment.
+        s = update(s, c.id, (x) => {
+          const { leave: _l, ...rest } = x;
+          return { ...rest, status: 'active' as const, morale: Math.max(30, x.morale), assignment: { role: 'none' as const, since: toYMD(s.weekStart).year } };
+        });
+        s = addLog(s, `${titleOf(c)}’s suspension ends; he has accepted correction and asks to serve again. He is without assignment until you give him one.`);
+        continue;
+      }
       if (k === 'petition') {
         s = depart(s, c.id);
         s = addLog(s, `The Holy See grants ${c.name}’s petition: he is dispensed from the obligations of the priesthood, celibacy included, and loses the clerical state (c. 290–292). He remains a priest forever, but may no longer minister as one, save to absolve someone in danger of death (c. 976). You pray for him.`);
@@ -594,6 +603,7 @@ export function leaveLabel(c: Cleric): string {
     case 'sabbatical': return 'On sabbatical';
     case 'discernment': return 'On a leave of absence, discerning';
     case 'petition': return 'On leave; his petition is with the Holy See';
+    case 'suspended': return 'Suspended from ministry (c. 1333)';
     default: return 'On leave';
   }
 }

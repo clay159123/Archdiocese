@@ -139,10 +139,13 @@ to more), at random weeks; your choices sway how they end. Most weeks bring only
   property sales (consents of the finance council and consultors; Rome above the national limit, c. 1292), and
   lawsuits (settle, mediate, or fight; your governance and the Chancellor sway the odds). Abuse cases, with
   settlements in the millions and Chapter 11, come with 6d.
-- **6c:** routine business most weeks (small cards that can wait: a pastor's loan for a hall, a new Mass time, a
-  donor's naming request, a parishioner's letter, a concert in the cathedral), and doctrine and liturgy: heterodox preaching (correction, warning c. 1339, penal precept), liturgical abuses
-  (c. 838 §4), an invalid baptismal formula (DDF 2020: tracing and re-baptizing), an alleged apparition under the
-  2024 DDF norms (six verdicts; Rome confirms).
+- **6c (done):** routine business most weeks (never blocks the week; left alone, the usual course): a pastor's loan
+  for a hall, a new Mass in his people's language, a donor's naming gift, a parishioner's letter, a concert in the
+  cathedral (Concerts in Churches, 1987), invitations, a newspaper interview. Doctrine and liturgy, among the rare
+  crises: a priest preaching error (fraternal correction, c. 1341; warning, c. 1339; the faculty to preach, c. 764;
+  penal precept, c. 1319; suspension, c. 1333), liturgical abuses (c. 838 §4, 767 §1, 924), an invalid baptismal
+  formula (CDF 2020: everyone traced and baptized again; sometimes a priest must be baptized and ordained anew), and
+  an alleged apparition (2024 DDF norms: a commission, one of six determinations, Rome's approval).
 - **6d:** abuse allegations under the US Charter and Essential Norms (civil report, leave, review board, c. 1717,
   referral to the DDF, permanent removal) and *Vos estis lux mundi*; sober, never graphic; some allegations are false;
   any priest may be involved; can be turned off in the New Game screen.

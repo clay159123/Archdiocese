@@ -14,10 +14,12 @@ import { advanceSeminary, seminaryCosts } from './seminary';
 import { advanceClergyLife } from './clergyLife';
 import { advanceArchbishop } from './archbishop';
 import { archbishopFx, languageBonus } from './archbishopEffects';
-import { advanceEvents } from './events';
+import { advanceEvents, eventDef } from './events';
 import './calendarEvents';
 import { advanceCrises } from './crisisEvents';
 import './adminCrises';
+import './doctrineCrises';
+import { advanceRoutine } from './routineEvents';
 
 // Tuning constants. The treasury is the consolidated finances of the archdiocese and its parishes.
 export const WEEKS_PER_MONTH = 4.33;
@@ -122,6 +124,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
   next = advanceArchbishop(next);
   next = advanceEvents(next);
   next = advanceCrises(next);
+  next = advanceRoutine(next);
   const clergyLife = advanceClergyLife(next);
   next = clergyLife.state;
   next = { ...next, resources: { ...next.resources, treasury: next.resources.treasury - clergyLife.cost } };
@@ -154,7 +157,7 @@ export function advance(state: GameState, mode: AdvanceMode): GameState {
     report.expenses += r.expenses;
     report.clergy! += r.clergy;
     // A skip also stops when something about one of the clergy needs your decision.
-    const fresh = (s.matters ?? []).some((m) => m.week === s.weekStart) || (s.events ?? []).some((e) => e.week === s.weekStart);
+    const fresh = (s.matters ?? []).some((m) => m.week === s.weekStart) || (s.events ?? []).some((e) => e.week === s.weekStart && eventDef(e.kind)?.category !== 'routine');
     if (mode !== 'week' && (weekHasNotableDay(s.weekStart) || fresh)) break;
   }
   return { ...s, lastReport: report };

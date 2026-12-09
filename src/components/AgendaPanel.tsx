@@ -11,7 +11,7 @@ export function EventCard({ ev, state, dispatch }: { ev: GameEvent; state: GameS
   if (!def) return null;
   return (
     <div className={`cath-decision event-card event-${def.category}`}>
-      <div className="cath-decision-title">⚑ {def.title(ev, state)}</div>
+      <div className="cath-decision-title">{def.category === 'routine' ? '✉' : '⚑'} {def.title(ev, state)}</div>
       <p className="small">{def.text(ev, state)}</p>
       <div className="cath-decision-options">
         {def.options(ev, state).map((o) => (
@@ -33,7 +33,13 @@ export default function AgendaPanel({ state, dispatch, testMode }: { state: Game
     <div className="agenda">
       <h2>Your agenda</h2>
       {open.length === 0 && <p className="muted small">Nothing waits on you this week.</p>}
-      {open.map((ev) => <EventCard key={ev.id} ev={ev} state={state} dispatch={dispatch} />)}
+      {open.filter((ev) => eventDef(ev.kind)?.category !== 'routine').map((ev) => <EventCard key={ev.id} ev={ev} state={state} dispatch={dispatch} />)}
+      {open.some((ev) => eventDef(ev.kind)?.category === 'routine') && (
+        <>
+          <h4 className="agenda-sub">When you have a moment <span className="muted small">(these can wait; left alone, the usual course is taken)</span></h4>
+          {open.filter((ev) => eventDef(ev.kind)?.category === 'routine').map((ev) => <EventCard key={ev.id} ev={ev} state={state} dispatch={dispatch} />)}
+        </>
+      )}
       {soon.length > 0 && (
         <div className="agenda-soon small">
           <strong>Coming up:</strong>{' '}
