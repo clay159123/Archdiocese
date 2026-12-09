@@ -1,3 +1,4 @@
+import { provinceOf, seeOf } from './province';
 import type { Cleric, GameState } from '../types';
 import { addLog, clamp, formatMoney } from './log';
 import { bump, cheer, nextStep, openEvent, registerEvent, registerOpener, registerScheduled, schedule } from './events';
@@ -212,14 +213,16 @@ registerScheduled('trust-payment', (s, e) => {
 // ---- An allegation against a suffragan bishop (Vos estis) ----
 
 export function openBishopReport(s: GameState): GameState {
-  return addLog(openEvent(s, { kind: 'vos-estis', week: s.weekStart, due: s.weekStart + 7 }), 'A report reaches you, as metropolitan, concerning a bishop of the province. See your agenda.', 'bad');
+  // A bishop of your own province (9d).
+  const see = provinceOf(s).sees.find((x) => x.bishop);
+  return addLog(openEvent(s, { kind: 'vos-estis', week: s.weekStart, due: s.weekStart + 7, data: see ? { see: see.id } : {} }), 'A report reaches you, as metropolitan, concerning a bishop of the province. See your agenda.', 'bad');
 }
 
 registerEvent({
   kind: 'vos-estis',
   category: 'abuse',
   title: () => 'A report concerning a bishop',
-  text: () => 'A priest of a neighboring diocese reports that its bishop covered up abuse by one of his clergy. Under Vos estis lux mundi the report comes to you, the metropolitan. You must send it to the Holy See and, if mandated, lead the investigation within ninety days.',
+  text: (ev, s) => `A priest of ${seeOf(s, ev.data?.see) ? `the ${seeOf(s, ev.data?.see)!.name}` : 'a neighboring diocese'} reports that ${seeOf(s, ev.data?.see)?.bishop?.name ?? 'its bishop'} covered up abuse by one of his clergy. Under Vos estis lux mundi the report comes to you, the metropolitan. You must send it to the Holy See and, if mandated, lead the investigation within ninety days.`,
   options: () => [
     { id: 'forward', label: 'Send it to the Holy See at once, and ask for the mandate', detail: 'As the law requires. Weeks of hard, discreet work follow.' },
   ],

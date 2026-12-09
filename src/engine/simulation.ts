@@ -1,3 +1,4 @@
+import { advanceProvince, provinceWeek } from './province';
 import { advanceInstitutions, institutionsWeek, schoolAttendance } from './institutions';
 import { advanceParishes, assessmentFx, HALL_RENT } from './parishes';
 import { careForParishes } from './parishCare';
@@ -91,7 +92,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
   // Schools, Catholic Charities, the cemeteries, and health care (9c).
   const inst = institutionsWeek(state);
   income += inst.income;
-  expenses += inst.expenses;
+  expenses += inst.expenses + provinceWeek(state).expenses;
   let next: GameState = state;
 
   const parishes = state.parishes.map((p) => {
@@ -147,6 +148,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
   next = advanceRoutine(next);
   next = advanceParishes(next);
   next = advanceInstitutions(next);
+  next = advanceProvince(next);
   next = advanceAbuse(next);
   next = applyDelegation(next);
   const clergyLife = advanceClergyLife(next);

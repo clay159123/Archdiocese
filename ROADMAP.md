@@ -308,7 +308,20 @@ Talked through in Dec 2026; notes only, nothing built yet. Five parts:
     - the Catholic hospital system (under the Ethical and Religious Directives; partnerships need your approval)
     - cemeteries (revenue, perpetual care)
     - Catholic Charities (the bishop's own responsibility, *Intima Ecclesiae natura*, 2012)
-- **9d: Your duties as Metropolitan.**
+- **9d (done):** your duties as Metropolitan, under Archdiocese -> Parishes -> "The province":
+  - **The suffragan sees:** San Antonio's seven real dioceses; three or four invented ones for each other see. Every
+    bishop is fictional, with an age and a temperament (zealous, steady, lax, ailing) that moves his diocese's good order.
+  - **Vacancies:** bishops retire at 75 or die; the consultors usually elect an administrator, and when they fail you
+    name one (c. 421 §2). The Pope names the new bishop months later.
+  - **Vigilance (c. 436 §1):** reports from a lax diocese. Speak to its bishop, inform the Holy See, or let it pass;
+    no power of governance there (c. 436 §3).
+  - **Visitation:** a canonical visitation of a neglected see, with Rome's leave.
+  - **The appeal tribunal (c. 1438):** appeals arrive by the province's size. A Judicial Vicar keeps up; without one a
+    backlog builds and the faithful wait. You can hire an auditor or send cases to a neighboring tribunal.
+  - **Delegation:** "The province" (Vicar General) and "The appeal tribunal" (Judicial Vicar). The episcopal lists
+    (c. 377 §2, from 5e) stay yours.
+  - **Vos estis:** the existing report now names a bishop of your own province.
+- **9d: Your duties as Metropolitan (original notes).**
   - **Suffragan dioceses, with fictional bishops** (never living ones):
     - San Antonio has its real suffragans: Amarillo, Dallas, El Paso, Fort Worth, Laredo, Lubbock, and San Angelo.
     - The fictional sees have invented ones, 2–7 per province.

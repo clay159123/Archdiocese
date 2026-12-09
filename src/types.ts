@@ -260,6 +260,8 @@ export interface GameState {
   /** The archdiocese's own seminary (7c). */
   ownSeminary?: OwnSeminary;
   /** What you hand to your curia, by kind of decision, and the sum above which everything comes to you. */
+  /** Your province: the suffragan sees and the appeal tribunal (9d); undefined in an older save, when the see's stand. */
+  province?: import('./engine/province').Province;
   /** Schools, Catholic Charities, cemeteries, and health care (9c); undefined in an older save, when the usual stand. */
   institutions?: import('./engine/institutions').Institutions;
   /** The parish assessment, percent (c. 1263; 9b). */
@@ -270,7 +272,7 @@ export interface GameState {
   councils?: import('./engine/councils').Councils;
   /** Before the first week of a game begun with nobody in office: you staff the churches and the curia. */
   staffingSetup?: true;
-  delegation?: { modes: Partial<Record<'schools' | 'charities' | 'cemeteries' | 'health' | 'parishes' | 'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation' | 'diaconate', 'ask' | 'delegate' | 'auto'>>; limit?: number };
+  delegation?: { modes: Partial<Record<'province' | 'tribunal' | 'schools' | 'charities' | 'cemeteries' | 'health' | 'parishes' | 'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation' | 'diaconate', 'ask' | 'delegate' | 'auto'>>; limit?: number };
   /** Events and crises awaiting your decision (Stage 6), and their bookkeeping. */
   events?: GameEvent[];
   /** Effects that land on a later week: an Easter Vigil, a verdict, a settlement. */

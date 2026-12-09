@@ -696,3 +696,8 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 .school-table { border-collapse: collapse; margin: 0.3rem 0; }
 .school-table td { padding: 0.2rem 0.5rem 0.2rem 0; }
 .institutions-panel select { max-width: 100%; }
+
+/* The province (9d) */
+.province-table th { text-align: left; font-weight: 600; padding-right: 0.8rem; }
+.province-table td { vertical-align: top; padding-right: 0.8rem; }
+.province-table .meter { width: 6rem; display: inline-block; margin-right: 0.3rem; vertical-align: middle; }

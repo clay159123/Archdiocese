@@ -1,3 +1,5 @@
+import { seeOf } from './province';
+const provinceSeeOrder = (s: GameState, id: unknown) => seeOf(s, id)?.order ?? 50;
 import { directorHolder } from './institutions';
 import type { AgencyId } from '../data/institutions';
 import type { GameEvent, GameState, Matter } from '../types';
@@ -20,9 +22,11 @@ import type { CuriaOffice } from '../data/clergy/curia';
 // decrees, the merger of parishes, what you propose to Rome; and anything above the sum you set.
 
 export type DelegationMode = 'ask' | 'delegate' | 'auto';
-export type DelegationKey = 'schools' | 'charities' | 'cemeteries' | 'health' | 'parishes' | 'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation' | 'diaconate';
+export type DelegationKey = 'province' | 'tribunal' | 'schools' | 'charities' | 'cemeteries' | 'health' | 'parishes' | 'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation' | 'diaconate';
 
 export const DELEGATION: { key: DelegationKey; label: string; office?: CuriaOffice; agency?: AgencyId; modes: DelegationMode[]; tip: string }[] = [
+  { key: 'province', label: 'The province: administrators for vacant sees, reports of abuses, visitations', office: 'vicarGeneral', modes: ['ask', 'delegate', 'auto'], tip: 'Delegated: the Vicar General advises and acts in your name. Usual course: the former Vicar General as administrator, a fraternal word, no visitation. The episcopal lists (c. 377) are always yours.' },
+  { key: 'tribunal', label: 'The appeal tribunal: a backlog of appeals from the suffragans', office: 'judicialVicar', modes: ['ask', 'delegate', 'auto'], tip: 'Delegated: the Judicial Vicar decides. Usual course: the appeals wait.' },
   { key: 'schools', label: 'Schools: religion teachers to approve (c. 805), a school that is struggling', agency: 'schools', modes: ['ask', 'delegate', 'auto'], tip: 'Delegated: the Superintendent decides, as well as her gifts allow. Opening or closing a school by your own decision is always yours.' },
   { key: 'charities', label: 'Catholic Charities: grants with strings, disasters', agency: 'charities', modes: ['ask', 'delegate', 'auto'], tip: 'Delegated: the Executive Director decides. Usual course: decline what compromises the Church; a second collection in a disaster.' },
   { key: 'cemeteries', label: 'Cemeteries: a columbarium, neglected grounds', agency: 'cemeteries', modes: ['ask', 'delegate', 'auto'], tip: 'Delegated: the Director of Cemeteries decides.' },
@@ -58,6 +62,8 @@ const ADMIN = new Set(['roof', 'fire', 'asbestos', 'embezzlement', 'sale', 'laws
 /** Which delegation an event falls under; none for what is always yours. */
 function eventKey(kind: string): DelegationKey | undefined {
   if (kind === 'neighborhood') return 'parishes';
+  if (kind === 'province-administrator' || kind === 'province-abuse' || kind === 'province-visitation') return 'province';
+  if (kind === 'tribunal-backlog') return 'tribunal';
   if (kind === 'religion-teacher' || kind === 'school-struggles') return 'schools';
   if (kind === 'grant-strings' || kind === 'disaster') return 'charities';
   if (kind === 'columbarium' || kind === 'cemetery-neglect') return 'cemeteries';
@@ -72,6 +78,8 @@ function eventKey(kind: string): DelegationKey | undefined {
 
 /** What a capable officer would choose; the usual course otherwise. */
 const WISE: Record<string, (ev: GameEvent, s: GameState) => string> = {
+  'province-administrator': () => 'pastor', 'province-abuse': (ev, s) => (provinceSeeOrder(s, ev.data?.see) < 35 ? 'rome' : 'fraternal'),
+  'province-visitation': () => 'visit', 'tribunal-backlog': (_ev, s) => (s.resources.treasury > 300_000 ? 'auditor' : 'neighbors'),
   'religion-teacher': (ev) => (ev.data?.variant === 'dissent' ? 'meet' : 'formation'),
   'school-struggles': (_ev, s) => (s.resources.treasury > 500_000 ? 'aid' : 'regional'),
   'grant-strings': () => 'negotiate', disaster: () => 'collection', 'cemetery-neglect': () => 'restore',

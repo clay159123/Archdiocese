@@ -2,7 +2,7 @@ import type { GameState } from '../types';
 import type { LayPerson } from '../data/clergy/curia';
 import { AGENCIES, DIRECTORS, STARTING_SCHOOLS, type AgencyId } from '../data/institutions';
 import { addLog, clamp, formatMoney } from './log';
-import { bump, openEvent, registerEvent, registerOpener } from './events';
+import { bump, eventDef, openEvent, registerEvent, registerOpener } from './events';
 import { randomRange } from './rng';
 import { riskOf, seekConsent } from './councils';
 import type { Holder } from './curia';
@@ -175,7 +175,9 @@ export function advanceInstitutions(state: GameState): GameState {
   // A school that can no longer stand.
   const weak = Object.entries(schools).find(([, sc]) => sc.enrollment < sc.capacity * 0.4);
   if (weak && !pending('school-struggles') && rnd() < 0.05) s = openEvent(s, { kind: 'school-struggles', week: s.weekStart, due: s.weekStart + 42, data: { parish: weak[0] } });
-  if (Object.keys(schools).length && !pending('religion-teacher') && rnd() < 0.08) s = OPEN['religion-teacher'](s, rnd);
+  // Routine business never piles up: at most two such cards at once.
+  const routine = (s.events ?? []).filter((e) => eventDef(e.kind)?.category === 'routine').length;
+  if (Object.keys(schools).length && routine < 2 && !pending('religion-teacher') && rnd() < 0.08) s = OPEN['religion-teacher'](s, rnd);
   if (!pending('grant-strings') && rnd() < 1 / 130) s = OPEN['grant-strings'](s, rnd);
   if (!pending('disaster') && rnd() < 1 / 150) s = OPEN.disaster(s, rnd);
   if (!i.columbarium && !pending('columbarium') && rnd() < 1 / 200) s = OPEN.columbarium(s, rnd);
