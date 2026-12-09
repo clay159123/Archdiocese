@@ -4,6 +4,7 @@ import { gameReducer } from './reducer';
 import { actionBlockedReason } from './actions';
 import { dn, weekday } from './calendar/dates';
 import { weekHasNotableDay } from './time';
+import type { GameState } from '../types';
 
 describe('weekly turns', () => {
   it('starts on the First Sunday of Advent 2026', () => {
@@ -49,7 +50,7 @@ describe('weekly turns', () => {
   });
 
   it('limits a parish to one mission a year', () => {
-    let s = createStartingState(1);
+    let s: GameState = { ...createStartingState(1), parishCare: undefined }; // you decide, not the curia
     s = gameReducer(s, { type: 'TAKE_ACTION', action: 'mission', parishId: 'st-brigid' });
     for (let i = 0; i < 51; i++) s = gameReducer(s, { type: 'ADVANCE', mode: 'week' });
     expect(actionBlockedReason(s, 'mission', 'st-brigid')).toMatch(/wait 1 more/);

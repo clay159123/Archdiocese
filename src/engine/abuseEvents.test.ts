@@ -7,7 +7,7 @@ import type { GameState } from '../types';
 const card = (s: GameState, kind: string) => s.events?.find((e) => e.kind === kind)!;
 const decide = (s: GameState, kind: string, choice: string) => gameReducer(s, { type: 'EVENT', id: card(s, kind).id, choice });
 const withAllegation = (finding: string, priest = 'reyes'): GameState => {
-  const s = gameReducer({ ...createStartingState(1), nextCrisis: 1e9 }, { type: 'TEST_EVENT', kind: 'allegation' });
+  const s = gameReducer({ ...createStartingState(1), nextCrisis: 1e9, parishCare: undefined }, { type: 'TEST_EVENT', kind: 'allegation' });
   return { ...s, events: s.events!.map((e) => (e.kind === 'allegation' ? { ...e, data: { ...e.data, priest, name: 'x', finding } } : e)) };
 };
 

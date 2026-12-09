@@ -1,3 +1,5 @@
+import { buildChurch, decreeMerger, foundParish, setAssessment } from './parishes';
+import { setCare } from './parishCare';
 import { addMember, holdElection, removeMember, setPastoral } from './councils';
 import { createCleric, fillTheRest, finishSetup, setPost } from './staffingSetup';
 import type { GameAction, GameState } from '../types';
@@ -114,6 +116,15 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (action.op === 'elect') return holdElection(state);
       if (!action.body || !action.id) return state;
       return action.op === 'add' ? addMember(state, action.body, action.id) : removeMember(state, action.body, action.id);
+    case 'PARISHES':
+      switch (action.op) {
+        case 'assessment': return setAssessment(state, action.value ?? 8);
+        case 'found': return action.spec ? foundParish(state, action.spec) : state;
+        case 'merge': return decreeMerger(state, action.from ?? '', action.into ?? '');
+        case 'build': return buildChurch(state, action.parishId ?? '');
+        case 'care': return setCare(state, action.care ?? {});
+      }
+      return state;
     case 'STAFFING':
       if (!state.staffingSetup) return state;
       switch (action.op) {

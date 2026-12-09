@@ -5,6 +5,7 @@ import { hasSave, loadGame, saveGame } from './storage';
 import Header from './components/Header';
 import ResourceBar from './components/ResourceBar';
 import ParishList from './components/ParishList';
+import ParishesPanel from './components/ParishesPanel';
 import ActionPanel from './components/ActionPanel';
 import EventLog from './components/EventLog';
 import CalendarPanel from './components/CalendarPanel';
@@ -168,6 +169,7 @@ export default function App() {
         <section className="panel parishes">
           <h2>Parishes</h2>
           <ParishList parishes={state.parishes} clergy={state.clergy} giving={state.see?.giving} />
+          <ParishesPanel state={state} dispatch={dispatch} />
         </section>
         <section className="panel actions">
           <AgendaPanel state={state} dispatch={dispatch} testMode={testMode} />

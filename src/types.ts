@@ -114,6 +114,8 @@ export interface Parish {
   language?: string;
   /** A church that is not a parish: the new cathedral, if you so chose at its dedication. No families of its own. */
   church?: boolean;
+  /** A new parish still worshipping in a rented hall, until it builds its church (9b). */
+  hall?: boolean;
 }
 
 export type ActionType = 'repair' | 'mission' | 'outreach' | 'appeal';
@@ -258,11 +260,15 @@ export interface GameState {
   /** The archdiocese's own seminary (7c). */
   ownSeminary?: OwnSeminary;
   /** What you hand to your curia, by kind of decision, and the sum above which everything comes to you. */
+  /** The parish assessment, percent (c. 1263; 9b). */
+  assessment?: number;
+  /** Who takes the week's parish decisions: you, or your curia by the rules you set (9b). */
+  parishCare?: import('./engine/parishCare').ParishCare;
   /** The councils of the archdiocese (9a); undefined in an older save, when your predecessor's stand. */
   councils?: import('./engine/councils').Councils;
   /** Before the first week of a game begun with nobody in office: you staff the churches and the curia. */
   staffingSetup?: true;
-  delegation?: { modes: Partial<Record<'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation' | 'diaconate', 'ask' | 'delegate' | 'auto'>>; limit?: number };
+  delegation?: { modes: Partial<Record<'parishes' | 'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation' | 'diaconate', 'ask' | 'delegate' | 'auto'>>; limit?: number };
   /** Events and crises awaiting your decision (Stage 6), and their bookkeeping. */
   events?: GameEvent[];
   /** Effects that land on a later week: an Easter Vigil, a verdict, a settlement. */
@@ -343,6 +349,7 @@ export type GameAction =
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
   | { type: 'NEW_GAME'; options?: NewGameOptions }
   | { type: 'COUNCIL'; op: 'add' | 'remove' | 'pastoral' | 'elect'; body?: 'finance' | 'presbyteral' | 'consultors'; id?: string; on?: boolean }
+  | { type: 'PARISHES'; op: 'assessment' | 'found' | 'merge' | 'build' | 'care'; value?: number; spec?: import('./engine/parishes').FoundSpec; from?: string; into?: string; parishId?: string; care?: Partial<import('./engine/parishCare').ParishCare> }
   | { type: 'STAFFING'; op: 'post' | 'create' | 'fill' | 'finish'; clericId?: string; parishId?: string; role?: ClericRole; spec?: import('./engine/staffingSetup').NewClericSpec }
   | { type: 'MATTER'; id: string; choice: string }
   | { type: 'EVENT'; id: string; choice: string }

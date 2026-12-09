@@ -10,7 +10,7 @@ export default function ParishList({ parishes, clergy = [], giving = 1 }: { pari
     <div className="parish-list">
       {parishes.map((p) => (
         <div key={p.id} className="parish-card">
-          <div className="parish-name">{p.name}</div>
+          <div className="parish-name">{p.name}{p.hall && <span className="muted small"> · in a rented hall</span>}</div>
           {(() => {
             const pastor = clergy.find((c) => c.status === 'active' && c.assignment.parishId === p.id && (c.assignment.role === 'pastor' || c.assignment.role === 'rector'));
             return (
@@ -25,7 +25,7 @@ export default function ParishList({ parishes, clergy = [], giving = 1 }: { pari
             <span><span className="muted">Weekly collection</span> {formatMoney(weeklyCollection(p) * giving)}</span>
           </div>
           <div className="condition">
-            <span className="muted">Building</span>
+            <span className="muted">{p.hall ? "Hall" : "Building"}</span>
             <div className="meter small">
               <div
                 className={`meter-fill ${p.condition < 30 ? 'bad' : p.condition < 60 ? 'warn' : ''}`}

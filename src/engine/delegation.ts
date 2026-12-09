@@ -18,9 +18,10 @@ import type { CuriaOffice } from '../data/clergy/curia';
 // decrees, the merger of parishes, what you propose to Rome; and anything above the sum you set.
 
 export type DelegationMode = 'ask' | 'delegate' | 'auto';
-export type DelegationKey = 'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation' | 'diaconate';
+export type DelegationKey = 'parishes' | 'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation' | 'diaconate';
 
 export const DELEGATION: { key: DelegationKey; label: string; office?: CuriaOffice; modes: DelegationMode[]; tip: string }[] = [
+  { key: 'parishes', label: 'New neighborhoods: a new parish, a mission chapel, or the nearest parish', office: 'vicarGeneral', modes: ['ask', 'delegate', 'auto'], tip: 'Delegated: the Vicar General founds a parish when a priest is free and the treasury allows, or builds a chapel. Usual course: the nearest parish takes them. Merging parishes is always yours.' },
   { key: 'routine', label: 'Routine business: loans, Mass times, gifts, letters, invitations', office: 'vicarGeneral', modes: ['ask', 'delegate', 'auto'], tip: 'The everyday business of the see.' },
   { key: 'calendar', label: 'The year’s liturgies and duties: homilies, Confirmations, visitation, jubilees', modes: ['ask', 'auto'], tip: 'These are yours to celebrate; “usual course” makes the ordinary choices for you.' },
   { key: 'clergy', label: 'Your priests’ illnesses, burnout, leave, recalls, agreements', office: 'vicarGeneral', modes: ['ask', 'delegate', 'auto'], tip: 'A request to leave the priesthood still comes to you.' },
@@ -50,6 +51,7 @@ const ADMIN = new Set(['roof', 'fire', 'asbestos', 'embezzlement', 'sale', 'laws
 
 /** Which delegation an event falls under; none for what is always yours. */
 function eventKey(kind: string): DelegationKey | undefined {
+  if (kind === 'neighborhood') return 'parishes';
   if (ROUTINE.has(kind)) return 'routine';
   if (CALENDAR.has(kind)) return 'calendar';
   if (ADMIN.has(kind)) return 'admin';
@@ -60,6 +62,7 @@ function eventKey(kind: string): DelegationKey | undefined {
 
 /** What a capable officer would choose; the usual course otherwise. */
 const WISE: Record<string, (ev: GameEvent, s: GameState) => string> = {
+  neighborhood: (_ev, s) => (s.clergy.some((c) => c.status === 'active' && ['vicar', 'residence', 'none'].includes(c.assignment.role) && ['diocesan', 'religious', 'extern'].includes(c.kind)) && s.resources.treasury > 300_000 ? 'found' : s.resources.treasury > 400_000 ? 'chapel' : 'attach'),
   'hall-loan': () => 'half', 'mass-time': () => 'add', naming: () => 'yes', letter: () => 'reply', concert: () => 'sacred', invite: () => 'send', interview: () => 'statement',
   roof: (_ev, s) => (s.resources.treasury > 400_000 ? 'replace' : 'appeal'), fire: () => 'rebuild', asbestos: () => 'remove',
   embezzlement: (ev) => (ev.step ? 'controls' : 'police'), sale: (ev) => (ev.step ? 'seek' : 'counter'), lawsuit: () => 'mediate',

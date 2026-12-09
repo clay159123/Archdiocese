@@ -269,7 +269,20 @@ Talked through in Dec 2026; notes only, nothing built yet. Five parts:
     sales) become real votes.
   - **Even-handed:** a pliant council passes things easily but misses bad deals; an independent one slows you but
     protects you.
-- **9b: Parishes across the archdiocese.**
+- **9b (done):** parishes across the archdiocese, and automation for the week's decisions.
+  - **Parish care (This Week's Decisions):** "I decide", or "My curia takes what I leave". The Moderator (or Vicar
+    General) uses any decisions you leave, under your rules: which kinds (repairs, missions, outreach, the Appeal), a
+    reserve he won't spend below, and a repair threshold. Anything you choose comes first. New games start with the
+    curia; older saves keep deciding themselves.
+  - **The assessment (c. 1263):** 4-12%, set after hearing both councils (their counsel shown first). Each point moves
+    income about 1.5%, against goodwill and the parishes' upkeep (about ±$200k a year at 12% or 4%).
+  - **Founding a parish (c. 515 §2, 519):** carved from a large parish with a free priest as pastor, after the
+    Presbyteral Council's counsel. It worships in a rented hall ($1,200 a week) until it builds its church ($3M, with
+    the councils' consent).
+  - **Merging a parish by your decree:** always yours. Against the council's counsel, more of its people take it hard.
+  - **A new neighborhood (about every two years):** found a parish, build a mission chapel, or add the families to the
+    nearest parish. It can be delegated to the Vicar General (delegation: "New neighborhoods").
+- **9b: Parishes across the archdiocese (original notes).**
   - Founding parishes where the population grows (c. 515 §2, after hearing the Presbyteral Council).
   - Merging or suppressing a parish by choice, not only in a crisis.
   - The parish assessment (c. 1263), set by you, about 4–12%, after hearing both councils. Higher funds the archdiocese;

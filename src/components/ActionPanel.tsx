@@ -3,6 +3,9 @@ import type { ActionType, GameAction, GameState } from '../types';
 import { ACTION_DEFS, actionBlockedReason } from '../engine/actions';
 import { decisionsPerWeek } from '../engine/curia';
 import { blockers, type BlockerPlace } from '../engine/blockers';
+import { careOf, careOfficer, nextCare } from '../engine/parishCare';
+import { holderName } from '../engine/curia';
+import { formatMoney } from '../engine/log';
 
 interface Props {
   state: GameState;
@@ -32,6 +35,7 @@ export default function ActionPanel({ state, dispatch, testMode, onGo }: Props) 
           ))}
         </select>
       </label>
+      <ParishCareControls state={state} dispatch={dispatch} />
       <div className="action-list">
         {(Object.keys(ACTION_DEFS) as ActionType[]).map((action) => {
           const def = ACTION_DEFS[action];
@@ -81,3 +85,46 @@ export default function ActionPanel({ state, dispatch, testMode, onGo }: Props) 
     </div>
   );
 }
+
+const CARE_LABEL: Record<ActionType, string> = { repair: 'Repairs', mission: 'Parish missions', outreach: 'Outreach', appeal: 'The Annual Appeal' };
+
+/** Who takes the week's parish decisions: you, or your curia using whatever you leave, by your rules (9b). */
+function ParishCareControls({ state, dispatch }: { state: GameState; dispatch: Dispatch<GameAction> }) {
+  const c = careOf(state);
+  const h = careOfficer(state);
+  const set = (care: Parameters<typeof setCareAction>[0]) => dispatch(setCareAction(care));
+  const next = c.mode === 'curia' && h ? nextCare(state) : null;
+  return (
+    <div className="parish-care">
+      <span className="form-switch">
+        <button className={c.mode === 'me' ? 'active' : ''} onClick={() => set({ mode: 'me' })}>I decide</button>
+        <button className={c.mode === 'curia' ? 'active' : ''} onClick={() => set({ mode: 'curia' })}>My curia takes what I leave</button>
+      </span>
+      {c.mode === 'curia' && (
+        <div className="small">
+          {h
+            ? <span className="muted">{holderName(h)} takes any decision you leave when the week turns{next ? `; next: ${CARE_LABEL[next.action].toLowerCase()}${next.parishId ? ` at ${state.parishes.find((p) => p.id === next.parishId)?.name}` : ''}` : '; nothing needs doing now'}. Anything you choose yourself comes first.</span>
+            : <span className="bad">No Moderator of the Curia or Vicar General to act for you: the decisions wait for you.</span>}
+          <div>
+            He may:{' '}
+            {(Object.keys(CARE_LABEL) as ActionType[]).map((a) => (
+              <label key={a} className="inline-check"><input type="checkbox" checked={c.allow[a]} onChange={(e) => set({ allow: { ...c.allow, [a]: e.target.checked } })} /> {CARE_LABEL[a]}</label>
+            ))}
+          </div>
+          <div>
+            Keep in reserve{' '}
+            <select value={c.reserve} onChange={(e) => set({ reserve: Number(e.target.value) })}>
+              {[0, 50_000, 150_000, 300_000, 500_000, 1_000_000].map((v) => <option key={v} value={v}>{formatMoney(v)}</option>)}
+            </select>
+            {' '}· repair a church below{' '}
+            <select value={c.repairBelow} onChange={(e) => set({ repairBelow: Number(e.target.value) })}>
+              {[30, 40, 50, 60, 70].map((v) => <option key={v} value={v}>{v}</option>)}
+            </select>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const setCareAction = (care: Partial<import('../engine/parishCare').ParishCare>): GameAction => ({ type: 'PARISHES', op: 'care', care });

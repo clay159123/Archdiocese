@@ -1,7 +1,7 @@
 import { archbishopFx } from './archbishopEffects';
 import type { ActionType, GameState } from '../types';
 import { decisionsPerWeek } from './curia';
-import { addLog, clamp, formatMoney } from './log';
+import { addLog as logIt, clamp, formatMoney } from './log';
 import { toYMD } from './calendar/dates';
 
 interface ActionDef {
@@ -86,8 +86,10 @@ export function actionBlockedReason(
   return null;
 }
 
-export function applyAction(state: GameState, action: ActionType, parishId?: string): GameState {
+export function applyAction(state: GameState, action: ActionType, parishId?: string, by?: string): GameState {
   if (actionBlockedReason(state, action, parishId)) return state;
+  // Taken for you by your curia (9b): the record says who.
+  const addLog: typeof logIt = (st, text, tone) => logIt(st, by ? `${text} (${by}, as you delegated)` : text, tone);
 
   const cost = COSTS[action] ?? 0;
   const next: GameState = {

@@ -1,3 +1,5 @@
+import { advanceParishes, assessmentFx, HALL_RENT } from './parishes';
+import { careForParishes } from './parishCare';
 import { pastoralDrift } from './councils';
 import type { AdvanceMode, GameState, Parish, WeekReport } from '../types';
 import { randomRange } from './rng';
@@ -78,12 +80,12 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
   // What the Archbishop himself brings (5g-3).
   const fx = archbishopFx(state);
   let income = Math.round(
-    state.parishes.reduce((sum, p) => sum + weeklyCollection(p) * parishEffect(state, p).collection, 0) * collectionMultiplier(state.weekStart) * (state.see?.giving ?? 1),
+    state.parishes.reduce((sum, p) => sum + weeklyCollection(p) * parishEffect(state, p).collection, 0) * collectionMultiplier(state.weekStart) * (state.see?.giving ?? 1) * assessmentFx(state).income,
   );
   // The curia: the Moderator trims the chancery's overhead, the Finance Officer all expenses; lay officers are paid.
   let expenses = Math.round(
     (state.parishes.reduce((sum, p) => sum + weeklyOperatingCost(p), 0) * (state.see?.costs ?? 1) + CHANCERY_OVERHEAD_PER_WEEK * overheadFactor(state)) * expenseFactor(state) * fx.expenses,
-  ) + curiaSalaries(state) + seminaryCosts(state) + ownSeminaryCost(state) + diaconateCost(state);
+  ) + state.parishes.filter((p) => p.hall).length * HALL_RENT + curiaSalaries(state) + seminaryCosts(state) + ownSeminaryCost(state) + diaconateCost(state);
 
   let next: GameState = state;
 
@@ -95,7 +97,8 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
     const target = targetAttendance(p, faith, engagement) + bonus + pfx.attendance + languageBonus(state, p) + (p.id === 'cathedral' ? fx.cathedral : 0)
       + fx.attendance + (state.see?.attendanceBias ?? 0);
     const attendance = clamp(p.attendance + (target - p.attendance) * 0.025 + roll(-0.25, 0.25), 2, 60);
-    const condition = clamp(p.condition - roll(0.1, 0.45) * pfx.decay * fx.decay, 0, 100);
+    // A higher assessment leaves the parishes less for their own upkeep (9b).
+    const condition = clamp(p.condition - roll(0.1, 0.45) * pfx.decay * fx.decay * assessmentFx(state).decay, 0, 100);
     const growth = (engagement - 50) / 17_000 + roll(-0.001, 0.001);
     const families = p.church ? 0 : Math.max(50, Math.round(p.families * (1 + growth)));
     return { ...p, attendance: Math.round(attendance * 10) / 10, condition: Math.round(condition * 10) / 10, families };
@@ -108,7 +111,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
     }
   }
 
-  const clergyEngagement = state.parishes.reduce((sum, p) => sum + parishEffect(state, p).engagement, 0) + tribunalEngagement(state) + fx.tribunal + pastoralDrift(state);
+  const clergyEngagement = state.parishes.reduce((sum, p) => sum + parishEffect(state, p).engagement, 0) + tribunalEngagement(state) + fx.tribunal + pastoralDrift(state) + assessmentFx(state).engagement;
   const resources = {
     faith: Math.round(clamp(faith + (FAITH_BASELINE + fx.faith - faith) * DRIFT_PER_WEEK + roll(-0.25, 0.25), 0, 100) * 10) / 10,
     engagement: Math.round(
@@ -137,6 +140,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
   next = advanceEvents(next);
   next = advanceCrises(next);
   next = advanceRoutine(next);
+  next = advanceParishes(next);
   next = advanceAbuse(next);
   next = applyDelegation(next);
   const clergyLife = advanceClergyLife(next);
@@ -164,6 +168,8 @@ export function advance(state: GameState, mode: AdvanceMode): GameState {
   let s = state;
   const report: WeekReport = { weeks: 0, income: 0, expenses: 0, clergy: 0 };
   for (let i = 0; i < MAX_WEEKS[mode]; i++) {
+    // The curia takes the parish decisions you left, if you handed them to it (9b).
+    s = careForParishes(s);
     const r = advanceWeek(s);
     s = r.state;
     report.weeks++;

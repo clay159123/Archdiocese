@@ -1,3 +1,4 @@
+import { NEW_GAME_CARE } from '../engine/parishCare';
 import type { GameState, Parish } from '../types';
 import { dn } from '../engine/calendar/dates';
 import { startingSacristy } from '../engine/vestmentDesign';
@@ -87,6 +88,8 @@ export function createStartingState(seed: number = Date.now(), options: NewGameO
     abuseOff: options.abuse === false ? true : undefined,
     // New games start Balanced: routine business goes to the Vicar General.
     delegation: { modes: { routine: 'delegate' } },
+    // New games hand the week's parish decisions to the curia; you may take any yourself (9b).
+    parishCare: NEW_GAME_CARE,
     seminary: { ...seminary, seminarians: seminary.seminarians.map((m) => ({ ...m, from: rename(m.from) })) },
   };
 }
