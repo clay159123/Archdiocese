@@ -162,6 +162,11 @@ A tab of its own. Following the US Program of Priestly Formation (6th ed., 2022)
   in their vocation, priests the young warm to, your preaching. Seven programs, each with a weekly cost and its own
   strength (Come and See weekends, discernment groups, a holy hour for vocations, schools and youth, campus and young
   professionals, a media campaign, the Serra Club). A yearly tally.
+- **Delegation (done, before 7b):** a panel on the Archdiocese page: for each kind of decision, Ask me, Delegate
+  (the officer decides, as well as his gifts allow; vacant office means it comes to you), or Usual course. Presets: I
+  decide everything, Balanced (new games: routine to the Vicar General), Delegate all I can. A money limit above which
+  everything comes to you. Always yours: abuse allegations, penal decrees, mergers, requests to leave the priesthood,
+  what you propose to Rome. The Chancery Log keeps 40 entries.
 - **7b:** formation man by man: the four stages and four dimensions; a yearly evaluation (advance, repeat, time away,
   dismiss); summer assignments (parish, Spanish immersion, CPE, mission); candidacy, lector and acolyte (c. 1035), the
   petition (c. 1036), the scrutinies and banns (c. 1051); seminarians' own lives; sending a gifted man to Rome.

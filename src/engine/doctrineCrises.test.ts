@@ -13,7 +13,7 @@ const quiet = (s: GameState): GameState => ({ ...s, nextCrisis: 1e9 });
 
 describe('routine business', () => {
   it('comes most weeks, never holds up the week, and never piles up', () => {
-    let s = quiet(createStartingState(2));
+    let s: GameState = { ...quiet(createStartingState(2)), delegation: { modes: {} } };
     let seen = 0;
     for (let i = 0; i < 20; i++) {
       s = advance(s, 'week');

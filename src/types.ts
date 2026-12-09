@@ -249,6 +249,8 @@ export interface GameState {
   see?: SeeState;
   /** You (5g). Older saves are asked to set him up once. */
   archbishop?: Archbishop;
+  /** What you hand to your curia, by kind of decision, and the sum above which everything comes to you. */
+  delegation?: { modes: Partial<Record<'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants', 'ask' | 'delegate' | 'auto'>>; limit?: number };
   /** Events and crises awaiting your decision (Stage 6), and their bookkeeping. */
   events?: GameEvent[];
   /** Effects that land on a later week: an Easter Vigil, a verdict, a settlement. */
@@ -330,6 +332,7 @@ export type GameAction =
   | { type: 'NEW_GAME'; options?: NewGameOptions }
   | { type: 'MATTER'; id: string; choice: string }
   | { type: 'EVENT'; id: string; choice: string }
+  | { type: 'SET_DELEGATION'; key: string; value: string }
   | { type: 'TEST_EVENT'; kind: string }
   | { type: 'SET_ARCHBISHOP'; archbishop: Archbishop; appearance?: Appearance; mode: 'new' | 'setup' | 'edit' }
   | { type: 'TEST_MATTER'; kind: MatterKind; id?: string }

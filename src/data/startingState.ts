@@ -17,7 +17,7 @@ const attendanceOf = (p: SeePreset) => {
 import type { Cleric, SeeState } from '../types';
 
 export const ACTIONS_PER_WEEK = 1;
-export const MAX_LOG_ENTRIES = 15;
+export const MAX_LOG_ENTRIES = 40;
 
 const SLOTS: Slot[] = ['cathedral', 'st-brigid', 'st-joseph', 'ol-guadalupe', 'st-therese'];
 
@@ -80,6 +80,8 @@ export function createStartingState(seed: number = Date.now(), options: NewGameO
     clergy: startingClergy().map((c: Cleric) => ({ ...c, community: c.community && rename(c.community), history: c.history.map((h) => ({ ...h, text: rename(h.text) })) })),
     curia: options.curia === 'empty' ? {} : startingCuria(),
     abuseOff: options.abuse === false ? true : undefined,
+    // New games start Balanced: routine business goes to the Vicar General.
+    delegation: { modes: { routine: 'delegate' } },
     seminary: { ...seminary, seminarians: seminary.seminarians.map((m) => ({ ...m, from: rename(m.from) })) },
   };
 }

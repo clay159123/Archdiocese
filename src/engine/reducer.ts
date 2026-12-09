@@ -18,6 +18,7 @@ import { decideRetirement, petitionMonsignor, toggleBishopList } from './honors'
 import { setCathedral } from './cathedral';
 import { setArchbishop } from './archbishop';
 import { decideEvent, testEvent } from './events';
+import { setDelegation } from './delegation';
 import './calendarEvents';
 import './crisisEvents';
 import './adminCrises';
@@ -113,6 +114,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       }
     case 'SET_ARCHBISHOP':
       return setArchbishop(state, action.archbishop, action.mode, action.appearance);
+    case 'SET_DELEGATION':
+      return setDelegation(state, action.key as Parameters<typeof setDelegation>[1], action.value);
     case 'EVENT':
       return decideEvent(state, action.id, action.choice);
     case 'TEST_EVENT':
