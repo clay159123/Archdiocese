@@ -1,3 +1,4 @@
+import { advanceReligious, religiousWeek } from './religious';
 import { advanceRites } from './rites';
 import { advanceConfession } from './confession';
 import { advanceLetters } from './letters';
@@ -97,7 +98,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
 
   // Schools, Catholic Charities, the cemeteries, and health care (9c).
   const inst = institutionsWeek(state);
-  income += inst.income;
+  income += inst.income + religiousWeek(state).income;
   expenses += inst.expenses + provinceWeek(state).expenses;
   // The archdiocese's particular laws (9e).
   const law = lawFx(state);
@@ -127,9 +128,9 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
     }
   }
 
-  const clergyEngagement = state.parishes.reduce((sum, p) => sum + parishEffect(state, p).engagement, 0) + tribunalEngagement(state) + fx.tribunal + pastoralDrift(state) + assessmentFx(state).engagement + inst.engagement + law.engagement;
+  const clergyEngagement = state.parishes.reduce((sum, p) => sum + parishEffect(state, p).engagement, 0) + tribunalEngagement(state) + fx.tribunal + pastoralDrift(state) + assessmentFx(state).engagement + inst.engagement + law.engagement + religiousWeek(state).engagement;
   const resources = {
-    faith: Math.round(clamp(faith + (FAITH_BASELINE + fx.faith - faith) * DRIFT_PER_WEEK + inst.faith + law.faith + roll(-0.25, 0.25), 0, 100) * 10) / 10,
+    faith: Math.round(clamp(faith + (FAITH_BASELINE + fx.faith - faith) * DRIFT_PER_WEEK + inst.faith + law.faith + religiousWeek(state).faith + roll(-0.25, 0.25), 0, 100) * 10) / 10,
     engagement: Math.round(
       clamp(engagement + (ENGAGEMENT_BASELINE + fx.engagement - engagement) * DRIFT_PER_WEEK + clergyEngagement + roll(-0.25, 0.25), 0, 100) * 10,
     ) / 10,
@@ -164,6 +165,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
   next = advanceLetters(next);
   next = advanceConfession(next);
   next = advanceRites(next);
+  next = advanceReligious(next);
   next = advanceAbuse(next);
   next = applyDelegation(next);
   const clergyLife = advanceClergyLife(next);

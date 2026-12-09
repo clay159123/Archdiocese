@@ -27,7 +27,7 @@ describe('the curia', () => {
     expect(expenseFactor(s)).toBeLessThan(1);
     expect(expenseFactor(gameReducer(s, { type: 'APPOINT', office: 'financeOfficer', id: null }))).toBeGreaterThan(1);
     expect(overheadFactor(gameReducer(s, { type: 'APPOINT', office: 'moderator', id: 'doyle' }))).toBeLessThan(overheadFactor(s));
-    expect(curiaSalaries(s)).toBe(900 + 2_400);
+    expect(curiaSalaries(s)).toBe(900 + 2_400 + 800); // the Chancellor, the Finance Officer, and the Delegate for Consecrated Life
   });
 
   it('a lay person serves in one office at a time, and a busy pastor does less for his parish', () => {

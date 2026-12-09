@@ -1,3 +1,4 @@
+import { invite } from './religious';
 import './rites';
 import './confession';
 import { letChancellorDraft, queueDoc, setSeal } from './letters';
@@ -196,6 +197,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const label = OFFICES.find((o) => o.id === action.office)?.label ?? 'an office';
       return queueDoc(next, 'appointment', `Decree of appointment: ${h ? holderName(h) : 'N.'}, ${label}`, { name: h ? holderName(h) : 'N.', office: label });
     }
+    case 'RELIGIOUS':
+      return invite(state, action.order, action.site);
     case 'SEAL':
       return setSeal(state, action.patch);
     case 'DOCUMENT':

@@ -1,6 +1,6 @@
 // The offices of the diocesan curia, and the lay men and women who may hold some of them.
 
-export type CuriaOffice = 'vicarGeneral' | 'moderator' | 'judicialVicar' | 'chancellor' | 'financeOfficer' | 'vocations';
+export type CuriaOffice = 'vicarGeneral' | 'moderator' | 'judicialVicar' | 'chancellor' | 'financeOfficer' | 'vocations' | 'consecratedLife';
 
 export interface OfficeInfo {
   id: CuriaOffice;
@@ -14,6 +14,7 @@ export interface OfficeInfo {
 }
 
 export const OFFICES: OfficeInfo[] = [
+  // (The Delegate for Consecrated Life is listed last, below.)
   {
     id: 'vicarGeneral',
     label: 'Vicar General',
@@ -56,6 +57,13 @@ export const OFFICES: OfficeInfo[] = [
     effect: 'More inquiries about vocations, especially from a priest the young warm to.',
     lay: false,
   },
+  {
+    id: 'consecratedLife',
+    label: 'Delegate for Consecrated Life',
+    about: 'Your liaison with the religious communities in the archdiocese: invitations and foundations (c. 609), the agreements for their works (c. 681), and your part in their life, respecting their autonomy (c. 586). Often a religious sister; a priest or lay person may serve.',
+    effect: 'Religious are likelier to accept your invitations, and their business can be delegated to the Delegate.',
+    lay: true,
+  },
 ];
 
 /** A lay man or woman (or religious sister) who may serve in the curia. */
@@ -78,6 +86,8 @@ export const LAY_CANDIDATES: LayPerson[] = [
   { id: 'walsh', name: 'Sr. Catherine Walsh, RSM', credentials: 'JCL', administration: 8, finance: 5, salary: 900, sister: true, about: 'A Sister of Mercy and canon lawyer; her community receives a stipend for her work.' },
   { id: 'ortiz', name: 'David Ortiz', credentials: 'JCL', administration: 7, finance: 5, salary: 1_800, about: 'A lay canon lawyer, formerly in private practice.' },
   { id: 'hale', name: 'Margaret Hale', credentials: 'CPA', administration: 8, finance: 9, salary: 2_400, about: 'Twenty years as an auditor; a daily communicant at the cathedral.' },
+  { id: 'kowalski', name: 'Sr. Teresa Kowalski, OSF', credentials: 'MA', administration: 7, finance: 5, salary: 800, sister: true, about: 'A Franciscan sister who has served religious communities across the country; her community receives a stipend.' },
+  { id: 'boylan', name: 'Sr. Anne Boylan, OP', credentials: 'JCL', administration: 8, finance: 4, salary: 900, sister: true, about: 'A Dominican sister and canonist, expert in the law of consecrated life.' },
   { id: 'greene', name: 'Thomas Greene', credentials: 'MBA', administration: 7, finance: 7, salary: 1_900, about: 'A retired bank officer who wants to give his last working years to the Church.' },
 ];
 
@@ -88,4 +98,5 @@ export const DEFAULT_CURIA: Partial<Record<CuriaOffice, string>> = {
   chancellor: 'walsh',
   financeOfficer: 'hale',
   vocations: 'hernandez',
+  consecratedLife: 'kowalski',
 };

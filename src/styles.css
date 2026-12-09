@@ -761,3 +761,6 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
   margin-bottom: 0.8rem;
   letter-spacing: 0.01em;
 }
+
+/* Religious life (10a) */
+.religious-house { margin: 0.3rem 0; }

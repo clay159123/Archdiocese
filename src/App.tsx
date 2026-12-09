@@ -9,6 +9,7 @@ import ParishesPanel from './components/ParishesPanel';
 import InstitutionsPanel from './components/InstitutionsPanel';
 import ProvincePanel from './components/ProvincePanel';
 import SynodPanel from './components/SynodPanel';
+import ReligiousPanel from './components/ReligiousPanel';
 import ActionPanel from './components/ActionPanel';
 import EventLog from './components/EventLog';
 import CalendarPanel from './components/CalendarPanel';
@@ -177,6 +178,7 @@ export default function App() {
           <InstitutionsPanel state={state} dispatch={dispatch} />
           <ProvincePanel state={state} />
           <SynodPanel state={state} dispatch={dispatch} />
+          <ReligiousPanel state={state} dispatch={dispatch} />
         </section>
         <section className="panel actions">
           <AgendaPanel state={state} dispatch={dispatch} testMode={testMode} />

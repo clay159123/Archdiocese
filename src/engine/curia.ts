@@ -1,3 +1,4 @@
+import { religiousWeek } from './religiousFx';
 import { lawFx } from './synod';
 import { archbishopFx } from './archbishopEffects';
 import type { Cleric, GameState } from '../types';
@@ -84,6 +85,9 @@ export function suitability(state: GameState, office: CuriaOffice, id: string): 
       break;
     case 'financeOfficer':
       v = lay ? lay.finance * 0.8 + lay.administration * 0.2 : admin * 0.7 - (c?.traits.includes('finances') ? 2 : 0);
+      break;
+    case 'consecratedLife':
+      v = admin * 0.5 + (lay?.sister ? 3 : 0) + (c?.kind === 'religious' ? 2.5 : 0) + (c ? c.skills.pastoral * 0.3 : 1);
       break;
     case 'vocations':
       v = c ? c.skills.pastoral * 0.4 + c.skills.preaching * 0.3 + (c.traits.includes('youth') ? 2.5 : 0) + (year - c.born < 45 ? 1 : 0) : 0;
@@ -193,7 +197,7 @@ export function vocationsFactor(state: GameState): number {
   const h = holderOf(state, 'vocations');
   // A former seminary rector draws vocations himself (5g-3).
   // ... and the archdiocese's laws: adoration, a youth office (9e).
-  const rector = (state.archbishop?.background === 'rector' ? 1.15 : 1) * lawFx(state).vocations;
+  const rector = (state.archbishop?.background === 'rector' ? 1.15 : 1) * lawFx(state).vocations * religiousWeek(state).vocations;
   if (!h || h.kind !== 'cleric') return rector;
   return (1.2 + (h.cleric.skills.pastoral - 5) * 0.05 + (h.cleric.traits.includes('youth') ? 0.3 : 0)) * rector;
 }

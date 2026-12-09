@@ -11,7 +11,7 @@ import { liturgicalDay } from './calendar';
 // (c. 474). You draw them up yourself, or the Chancellor prepares them for your signature. Pastoral letters, for
 // Advent, Lent, or when the moment calls for one, are yours to write.
 
-export type DocKind = 'appointment' | 'merger' | 'founding' | 'synod';
+export type DocKind = 'appointment' | 'merger' | 'founding' | 'synod' | 'foundation';
 export interface PendingDoc { id: string; kind: DocKind; title: string; week: number; data: Record<string, string> }
 export interface ArchivedDoc { title: string; week: number; text: string[]; quality: number; by: 'you' | 'chancellor' }
 export interface Seal { shape: 'vesica' | 'round'; center: 'arms' | 'patron' | 'lamb' | 'chi-rho'; legend: string; border: 'single' | 'double' | 'beaded'; wax: 'red' | 'black' | 'green' }
@@ -65,6 +65,13 @@ function lawFor(doc: PendingDoc): { consult: string; wrongConsult: string; reaso
         wrongConsult: 'Having obtained the consent of the College of Consultors (c. 502),',
         reasons: `Whereas the faithful of the territory now ${doc.data.where ?? 'growing'} are many and far from their parish church, and the care of souls requires a parish of their own,`,
         operative: `I hereby erect ${doc.data.name ?? 'the new parish'}, a juridic person by law (c. 515 §3), and entrust it to ${doc.data.pastor ?? 'its pastor'} as its pastor (c. 519).`,
+      };
+    case 'foundation':
+      return {
+        consult: 'Having heard their superiors, and in accordance with the law (c. 609 §1),',
+        wrongConsult: 'Having obtained the consent of the Presbyteral Council,',
+        reasons: `Whereas the prayer and witness of the ${doc.data.name ?? 'community'} will be a blessing to this Archdiocese,`,
+        operative: `I hereby give my written consent to the foundation of a house of the ${doc.data.name ?? 'community'} in this Archdiocese, respecting the rightful autonomy of its life and governance (c. 586).`,
       };
     case 'synod':
       return {

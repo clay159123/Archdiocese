@@ -352,17 +352,39 @@ Talked through in Dec 2026; notes only, nothing built yet. Five parts:
   - The laws you choose are real policies that change play, for example: sacramental preparation rules, Latin Mass
     policy, school requirements, clergy rules.
 
-## Stage 10: Religious life (its own stage; notes only)
-- **Inviting a community** to found a house needs your written consent (c. 609 §1).
-- **Your choices:** monks or nuns, and which order and rule they follow. Examples:
-  - **Monks:** Benedictines, Cistercians, Trappists, Carthusians.
-  - **Nuns:** Benedictine nuns, Poor Clares, Discalced Carmelites, Dominican nuns.
-  - **Of the 1962 books:** communities attached to them, such as Benedictines who keep the older liturgy.
-- **Sizes:** from a small priory up to an abbey or a monastery of enclosed nuns.
-- **Their life:** prayer and work for the archdiocese; their goods (bread, beer, candles, vestments) sold in the
-  cathedral shop; religious vocations.
-- **Their autonomy:** communities govern themselves (c. 586), and the Archbishop must respect it. Nuns' enclosure
-  follows *Cor orans* (2018).
+## Stage 10: Religious life (in progress)
+- **Decisions (Dec 2026):** contemplatives and active orders, covering every order offered in the character creator;
+  one community of monks and one of nuns; for active orders, one per kind of work (a parish, the schools, the poor,
+  health care or the elderly); growth from founders to an abbey, with the abbatial blessing; a Delegate for
+  Consecrated Life; communities of the books of 1962 count under the Latin Mass.
+- **10a (done):** contemplatives, under Archdiocese -> Parishes -> "Religious life".
+  - **The orders:**
+    - monks: Benedictines (and a 1962 observance), Cistercians, Trappists, Carthusians
+    - nuns: Benedictine nuns (and a 1962 observance), Poor Clares, Capuchin Poor Clares, Dominican nuns, Discalced
+      Carmelites, Carmelites of the Ancient Observance, Visitation nuns
+  - **Inviting:** you offer a site (an old church from a merger, rural land, or a benefactor's farm) with your written
+    consent (c. 609 §1; a letter on your desk); nuns need Rome too (c. 609 §2).
+  - **Their answer** comes in three to six months. It is likelier with a strong Faith, an Archbishop of the same
+    family (e.g. a Benedictine archbishop and Benedictines), a Delegate for Consecrated Life, and, for 1962 communities,
+    your Latin Mass policy.
+  - **Growth:** five founders grow with vocations into an autonomous house, then, where the order is governed so, an
+    abbey, whose abbot or abbess you bless in a new rite.
+  - **What they give:** prayer for the Faith; guesthouses; goods (Trappist ale, honey, chant, vestments, rosaries,
+    icons); altar breads for every parish (Poor Clares, Carmel); and vocations. A 1962 community is a place the Mass
+    of 1962 is offered.
+  - **Their autonomy (c. 586), with events, all delegable to the Delegate:**
+    - an election dispute (respect it)
+    - a novice's parents (listen; you cannot order the novice home)
+    - a change of their work (c. 612)
+    - the nuns' financial report (c. 637)
+    - an aging community (affiliation through Rome, Cor orans)
+  - **The new curia office:** Delegate for Consecrated Life, who may be a sister.
+- **10b (next):** active orders and societies, one per kind of work, serving by written agreement (c. 681):
+  - Franciscans, Capuchins, Dominican friars, Carmelite friars, Jesuits, Redemptorists, the FSSP and ICKSP
+  - teaching sisters for the schools
+  - Missionaries of Charity with the poor
+  - Little Sisters of the Poor with the elderly
+  - Daughters of St. Paul in the media
 
 ## Stage 11: The red hat (its own stage; notes only, to be discussed before building)
 The duties and travel of a cardinal are big enough for a stage of their own.

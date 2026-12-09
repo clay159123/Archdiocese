@@ -10,7 +10,7 @@ import { dimsOf } from './formation';
 // after the dedication of the new cathedral, the Order of the Dedication of a Church and an Altar (1977; 2018 English).
 // The event itself has happened; the scene is how well you celebrated it.
 
-export interface PendingRite { kind: 'ordination' | 'dedication'; week: number; names?: string; relics?: boolean }
+export interface PendingRite { kind: 'ordination' | 'dedication' | 'abbatial'; week: number; names?: string; relics?: boolean; abbess?: boolean }
 
 function shuffle<T>(xs: T[], seed: number): T[] {
   const a = [...xs];
@@ -163,9 +163,53 @@ function riteOutcome(s: GameState, sc: Scene, ratio: number, played: boolean): G
     next = { ...next, clergy: next.clergy.map((c) => (c.ordained === year && c.kind === 'diocesan' ? { ...c, morale: clamp(c.morale + ratio * 6, 0, 100) } : c)) };
   }
   if (played) next = practise(next, 'liturgy', 3);
+  if (sc.data.rite === 'abbatial') return addLog(next, `The abbatial blessing ${ratio >= 0.85 ? 'is celebrated with great beauty; the community will remember it' : ratio >= 0.6 ? 'is celebrated well' : 'has its stumbles, though the blessing is no less given'}.`, 'good');
   return addLog(next, ord
     ? `The ordination ${ratio >= 0.85 ? 'is celebrated beautifully; the new priests will remember it all their lives' : ratio >= 0.6 ? 'is celebrated well' : 'has its stumbles, though the new priests are no less priests'}.`
     : `The dedication ${ratio >= 0.85 ? 'is celebrated with a splendor the city will long remember' : ratio >= 0.6 ? 'is celebrated well' : 'has its stumbles; the cathedral is no less dedicated'}.`, 'good');
+}
+
+
+// ---- The blessing of an abbot or abbess (Ordo benedictionis abbatis et abbatissae, 1970) ----
+
+function buildAbbatial(r: PendingRite): Scene {
+  const abbess = !!r.abbess;
+  const who = abbess ? 'abbess' : 'abbot';
+  const steps = [
+    { label: `The presentation of the ${who}-elect`, note: `Two members of the community present their newly elected ${who} to you.` },
+    { label: 'The homily', note: `You preach on the ${who} as one who holds the place of Christ in the monastery, as the Rule says.` },
+    { label: 'The examination', note: `The elect promises to keep the Rule, to guide the community by word and example, and to be faithful to the Church.` },
+    { label: 'The Litany of the Saints', note: 'The elect kneels, or lies prostrate, as the saints are called upon.' },
+    { label: 'The prayer of blessing', note: `With hands outstretched, you pray that the Spirit give the ${who} wisdom to govern.` },
+    { label: 'The giving of the Rule', note: `You hand the ${who} the Rule, “to guide and keep those whom God entrusts to you.”` },
+    { label: abbess ? 'The ring' : 'The ring, mitre, and pastoral staff', note: abbess ? 'The ring, sign of fidelity to Christ.' : 'The ring, the mitre, and the pastoral staff of a shepherd of his monks.' },
+  ];
+  const seed = r.week + 11;
+  const nodes: Record<string, SceneNode> = {
+    intro: {
+      text: `In the church of the ${r.names ?? 'new abbey'}, the community and its friends gather for the blessing of its first ${who}, within the Mass.`,
+      hint: 'The presentation, homily, examination, litany, prayer of blessing, the Rule, and the insignia.',
+      choices: [{ label: 'Begin', next: 'a0' }],
+    },
+    ...orderNodes(steps, 'a', seed, 'nature', 'The presentation, homily, examination, litany, prayer of blessing, the Rule, and the insignia.'),
+    nature: {
+      text: `A visitor asks you afterward: “So the ${who} was ordained today?”`,
+      hint: `It is a blessing, not an ordination: the ${who} receives no new holy order${abbess ? '' : '; an abbot remains a priest, not a bishop'}.`,
+      choices: shuffle<SceneChoice>([
+        { label: `“No: it is a blessing, not an ordination. The ${who} receives grace to govern the community, but no new holy order.”`, score: 1, note: 'The visitor nods; few know the difference.', next: 'kiss' },
+        { label: `“Yes, ${abbess ? 'she' : 'he'} is now a bishop of the monastery.”`, score: 0, note: 'Not so: an abbatial blessing confers no holy order.', next: 'kiss' },
+      ], seed + 7),
+    },
+    kiss: {
+      text: 'And at the end of the rite?',
+      hint: `You embrace the new ${who}; then the community comes forward in turn.`,
+      choices: [
+        { label: `Give the kiss of peace, and the community comes forward to greet their ${who}`, score: 1, note: `One by one they come, ${abbess ? 'the nuns' : 'the monks'} who chose her to lead them.`.replace(abbess ? '' : 'her', abbess ? 'her' : 'him') },
+        { label: 'Go straight on with the Mass', score: 0, note: 'The master of ceremonies reminds you of the kiss of peace; you go back.' },
+      ],
+    },
+  };
+  return { kind: 'rites', title: `The blessing of an ${who}`, nodes, node: 'intro', score: 0, max: steps.length + 2, transcript: [nodes.intro.text], data: { rite: 'abbatial' } };
 }
 
 // ---- Teaching ----
@@ -250,7 +294,7 @@ registerDuty('teaching', buildTeaching, (s, sc, r) => teachingOutcome(s, sc, r))
 registerDuty('rites', (s) => {
   const r = s.duties?.pendingRite;
   if (!r) return null;
-  return r.kind === 'ordination' ? buildOrdination(s, r) : buildDedication(s, r);
+  return r.kind === 'ordination' ? buildOrdination(s, r) : r.kind === 'abbatial' ? buildAbbatial(r) : buildDedication(s, r);
 }, (s, sc, r) => riteOutcome(s, sc, r, true));
 
 /** A rite awaits: played, or (by your settings, or after a month) taken from your liturgical skill. Teaching, left

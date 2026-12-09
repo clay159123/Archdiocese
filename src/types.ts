@@ -264,6 +264,8 @@ export interface GameState {
   scene?: import('./engine/scenes').Scene;
   /** How each kind of duty is handled, and whom you have visited. */
   duties?: { modes?: Partial<Record<import('./engine/scenes').DutyKind, import('./engine/scenes').DutyMode>>; lastVisit?: Record<string, number>; lastLetter?: number; lastConfession?: number; lastQuestions?: number; lastTeaching?: number; pendingRite?: import('./engine/rites').PendingRite };
+  /** Contemplative communities and invitations to them (10a). */
+  religious?: import('./engine/religious').Religious;
   /** Acts to be put in writing, and the archive of signed documents (12b). */
   documents?: { pending: import('./engine/letters').PendingDoc[]; archive: import('./engine/letters').ArchivedDoc[] };
   /** Your episcopal seal (12b). */
@@ -286,7 +288,7 @@ export interface GameState {
   councils?: import('./engine/councils').Councils;
   /** Before the first week of a game begun with nobody in office: you staff the churches and the curia. */
   staffingSetup?: true;
-  delegation?: { modes: Partial<Record<'synod' | 'province' | 'tribunal' | 'schools' | 'charities' | 'cemeteries' | 'health' | 'parishes' | 'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation' | 'diaconate', 'ask' | 'delegate' | 'auto'>>; limit?: number };
+  delegation?: { modes: Partial<Record<'religious' | 'synod' | 'province' | 'tribunal' | 'schools' | 'charities' | 'cemeteries' | 'health' | 'parishes' | 'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation' | 'diaconate', 'ask' | 'delegate' | 'auto'>>; limit?: number };
   /** Events and crises awaiting your decision (Stage 6), and their bookkeeping. */
   events?: GameEvent[];
   /** Effects that land on a later week: an Easter Vigil, a verdict, a settlement. */
@@ -327,7 +329,7 @@ export interface GameState {
   pensionFund?: PensionFund;
   /** The clergy who have died, remembered at Mass each year in November. */
   necrology?: Necrology[];
-  curia?: Partial<Record<'vicarGeneral' | 'moderator' | 'judicialVicar' | 'chancellor' | 'financeOfficer' | 'vocations', string>>;
+  curia?: Partial<Record<'vicarGeneral' | 'moderator' | 'judicialVicar' | 'chancellor' | 'financeOfficer' | 'vocations' | 'consecratedLife', string>>;
 }
 
 /** A change of assignment for July 1. */
@@ -367,6 +369,7 @@ export type GameAction =
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
   | { type: 'NEW_GAME'; options?: NewGameOptions }
   | { type: 'COUNCIL'; op: 'add' | 'remove' | 'pastoral' | 'elect'; body?: 'finance' | 'presbyteral' | 'consultors'; id?: string; on?: boolean }
+  | { type: 'RELIGIOUS'; op: 'invite'; order: string; site: import('./data/religious').SiteKind }
   | { type: 'SEAL'; patch: Partial<import('./engine/letters').Seal> }
   | { type: 'DOCUMENT'; op: 'chancellor'; id: string }
   | { type: 'SCENE'; op: 'start' | 'choose' | 'close' | 'mode'; kind?: import('./engine/scenes').DutyKind; target?: string; index?: number; mode?: import('./engine/scenes').DutyMode }
@@ -389,7 +392,7 @@ export type GameAction =
   | { type: 'PETITION_MONSIGNOR'; id: string }
   | { type: 'BISHOP_LIST'; id: string }
   | { type: 'SEMINARY'; op: 'accept' | 'wait' | 'decline' | 'date' | 'motto' | 'ordain-now' | 'program'; id?: string; seminary?: string; date?: number; motto?: string }
-  | { type: 'APPOINT'; office: 'vicarGeneral' | 'moderator' | 'judicialVicar' | 'chancellor' | 'financeOfficer' | 'vocations'; id: string | null }
+  | { type: 'APPOINT'; office: 'vicarGeneral' | 'moderator' | 'judicialVicar' | 'chancellor' | 'financeOfficer' | 'vocations' | 'consecratedLife'; id: string | null }
   | { type: 'PERSONNEL'; op: 'accept' | 'decline' | 'plan' | 'cancel' | 'now'; id?: string; clericId?: string; parishId?: string; role?: ClericRole }
   | { type: 'SET_CLERIC_APPEARANCE'; id: string; key: AppearanceKey; value: string }
   | { type: 'SET_SEMINARIAN_APPEARANCE'; id: string; key: AppearanceKey; value: string }

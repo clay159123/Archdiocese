@@ -16,6 +16,7 @@ function effectNow(state: GameState, office: CuriaOffice): string {
     case 'chancellor': return petitionWeeksSaved(state) ? `Petitions to the Holy See answered ${petitionWeeksSaved(state)} week${petitionWeeksSaved(state) > 1 ? 's' : ''} sooner.` : 'Vacant: petitions take their full time.';
     case 'financeOfficer': return `All expenses ×${expenseFactor(state).toFixed(3)}${endowmentBonus(state) ? '; the endowment earns half a point more' : ''}.`;
     case 'vocations': return vocationsFactor(state) > 1 ? `Vocation inquiries ×${vocationsFactor(state).toFixed(2)}.` : 'Vacant: no one goes looking for vocations.';
+    case 'consecratedLife': return h ? 'Religious orders are likelier to accept your invitations; their business can be delegated.' : 'Vacant: religious business comes to you, and orders are a little slower to come.';
   }
 }
 

@@ -22,9 +22,10 @@ import type { CuriaOffice } from '../data/clergy/curia';
 // decrees, the merger of parishes, what you propose to Rome; and anything above the sum you set.
 
 export type DelegationMode = 'ask' | 'delegate' | 'auto';
-export type DelegationKey = 'synod' | 'province' | 'tribunal' | 'schools' | 'charities' | 'cemeteries' | 'health' | 'parishes' | 'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation' | 'diaconate';
+export type DelegationKey = 'religious' | 'synod' | 'province' | 'tribunal' | 'schools' | 'charities' | 'cemeteries' | 'health' | 'parishes' | 'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation' | 'diaconate';
 
 export const DELEGATION: { key: DelegationKey; label: string; office?: CuriaOffice; agency?: AgencyId; modes: DelegationMode[]; tip: string }[] = [
+  { key: 'religious', label: 'Religious communities: disputes, families, requests for your consent, reports', office: 'consecratedLife', modes: ['ask', 'delegate', 'auto'], tip: 'Delegated: the Delegate for Consecrated Life answers as the law intends, respecting their autonomy (c. 586). Inviting an order is always yours.' },
   { key: 'synod', label: 'A diocesan synod: its agenda, when the listening sessions are done', office: 'chancellor', modes: ['ask', 'delegate'], tip: 'Delegated: the Chancellor (or the Moderator), as secretary of the synod, sets the agenda from what the faithful raised, if you have not within the month. Signing its decrees is always yours (c. 466).' },
   { key: 'province', label: 'The province: administrators for vacant sees, reports of abuses, visitations', office: 'vicarGeneral', modes: ['ask', 'delegate', 'auto'], tip: 'Delegated: the Vicar General advises and acts in your name. Usual course: the former Vicar General as administrator, a fraternal word, no visitation. The episcopal lists (c. 377) are always yours.' },
   { key: 'tribunal', label: 'The appeal tribunal: a backlog of appeals from the suffragans', office: 'judicialVicar', modes: ['ask', 'delegate', 'auto'], tip: 'Delegated: the Judicial Vicar decides. Usual course: the appeals wait.' },
@@ -63,6 +64,7 @@ const ADMIN = new Set(['roof', 'fire', 'asbestos', 'embezzlement', 'sale', 'laws
 /** Which delegation an event falls under; none for what is always yours. */
 function eventKey(kind: string): DelegationKey | undefined {
   if (kind === 'neighborhood') return 'parishes';
+  if (kind.startsWith('religious-')) return 'religious';
   if (kind === 'province-administrator' || kind === 'province-abuse' || kind === 'province-visitation') return 'province';
   if (kind === 'tribunal-backlog') return 'tribunal';
   if (kind === 'religion-teacher' || kind === 'school-struggles') return 'schools';
@@ -79,6 +81,7 @@ function eventKey(kind: string): DelegationKey | undefined {
 
 /** What a capable officer would choose; the usual course otherwise. */
 const WISE: Record<string, (ev: GameEvent, s: GameState) => string> = {
+  'religious-election': () => 'respect', 'religious-family': () => 'listen', 'religious-apostolate': () => 'consent', 'religious-report': () => 'review', 'religious-aging': () => 'affiliate',
   'province-administrator': () => 'pastor', 'province-abuse': (ev, s) => (provinceSeeOrder(s, ev.data?.see) < 35 ? 'rome' : 'fraternal'),
   'province-visitation': () => 'visit', 'tribunal-backlog': (_ev, s) => (s.resources.treasury > 300_000 ? 'auditor' : 'neighbors'),
   'religion-teacher': (ev) => (ev.data?.variant === 'dissent' ? 'meet' : 'formation'),
