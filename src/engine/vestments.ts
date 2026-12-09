@@ -268,8 +268,7 @@ function vest1962(
       g.push({ id: 'biretta', rule: 'LAW', note: `${isBishop ? 'Violet. ' : ''}Worn going to and from the altar, ${order === 'deacon' ? 'in procession behind the celebrant' : 'with the chalice in his hands'} (Ritus servandus II, 1).` });
     }
   }
-  if (!colorOptions.includes(color)) notes.push(`Shown in ${color} for designing; ${color} is not used on this day in the current calendar.`);
+  if (!colorOptions.includes(color)) notes.push(`Shown in ${color} for designing; ${color} is not used on this day in the calendar of 1962.`);
   if (color === 'gold') notes.push('In the 1962 form, cloth of gold may stand in for white, red, or green.');
-  notes.push('The calendar of 1962 can differ from the current one, so the color can too. That calendar comes in 8b.');
   return { order, occasion: pontifical ? 'Pontifical Mass (1962)' : opts.solemn && !isBishop ? 'Solemn High Mass (1962)' : 'Low Mass (1962)', color, colorOptions, garments: g, mitre, notes };
 }

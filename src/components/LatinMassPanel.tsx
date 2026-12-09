@@ -3,6 +3,9 @@ import type { GameAction, GameState } from '../types';
 import { attached, delegateProblem, freeChurches, latin } from '../engine/latinMass';
 import { isPriest, titleOf } from '../engine/clergy';
 import { shortDate } from '../engine/time';
+import { CLASS_NAMES, day1962 } from '../engine/calendar1962';
+import { toYMD } from '../engine/calendar/dates';
+import { COLOR_INFO } from '../engine/liturgicalCalendar';
 
 // The Mass of the 1962 Missal (8a): where it is offered, by whom, and on what authority.
 
@@ -23,6 +26,18 @@ export default function LatinMassPanel({ state, dispatch }: { state: GameState; 
         and Confirmations use the current books. The Fraternity of St. Peter and the Institute of Christ the King use the 1962 books by
         their own right, and may serve a church by agreement.
       </p>
+      {(() => {
+        // This Sunday's Mass in the calendar of 1962, as said wherever it is offered.
+        const y = toYMD(state.weekStart);
+        const d = day1962(y.year, y.month, y.day);
+        return (
+          <p className="latin-sunday">
+            <span className="swatch" style={{ background: COLOR_INFO[d.color].css }} /> This Sunday in the calendar of 1962: <strong>{d.title}</strong>{' '}
+            <span className="muted">({CLASS_NAMES[d.cls]}, {COLOR_INFO[d.color].name.toLowerCase()}{d.commemorations.length ? `; commemoration of ${d.commemorations.map((c) => c.title).join(', ')}` : ''}).
+            The whole year is under &ldquo;The calendar&rdquo;, with its 1962 toggle.</span>
+          </p>
+        );
+      })()}
       <div className="vocation-funnel">
         <div><strong>{L.sites.length}</strong><span>places it is offered</span></div>
         <div><strong>{attached(state)}</strong><span>families attending</span></div>

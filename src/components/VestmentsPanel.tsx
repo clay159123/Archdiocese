@@ -2,6 +2,7 @@ import { habitInfo } from '../engine/archbishop';
 import { useEffect, useMemo, useState, type Dispatch } from 'react';
 import type { GarmentId, AppearanceKey, ChasubleStyle, DesignScope, SetPiece, LiturgicalDay, PresetId, OwnedVestments, PendingCommission, Rite, Tier, ClericalOrder, CommissionItem, DesignKey, GameAction, GameState, LiturgicalColor } from '../types';
 import { liturgicalDay } from '../engine/calendar';
+import { asLiturgicalDay, day1962 } from '../engine/calendar1962';
 import { dn, toYMD, WEEKDAY_NAMES } from '../engine/calendar/dates';
 import { COLOR_INFO } from '../engine/liturgicalCalendar';
 import { defaultSolemn, permittedColors, RITE_NAMES, vestFor } from '../engine/vestments';
@@ -194,11 +195,11 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
   const { weekStart } = state;
   const [date, setDate] = useState(weekStart);
   const ymd = toYMD(date);
-  const day = liturgicalDay(ymd.year, ymd.month, ymd.day);
+  const currentDay = liturgicalDay(ymd.year, ymd.month, ymd.day);
 
   const [mode, setMode] = useState<Mode>('design');
   const [color, setColor] = useState<LiturgicalColor | undefined>();
-  const [solemn, setSolemn] = useState(defaultSolemn(day));
+  const [solemn, setSolemn] = useState(defaultSolemn(currentDay));
   // Whose vestments: yours, your cathedral's clergy (one set for its priests and deacons), or the parishes'.
   const [whose, setWhose] = useState<'me' | 'clergy' | 'parishes'>('me');
   const [clergyOrder, setClergyOrder] = useState<ClericalOrder>('priest');
@@ -212,6 +213,8 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
   const [rite, setRite] = useState<Rite>('mass');
   const [form, setForm] = useState<'current' | '1962'>('current');
   const [cappa, setCappa] = useState(false);
+  // Mass in the Missal of 1962 follows the calendar of 1962 (8b).
+  const day = form === '1962' && rite === 'mass' ? asLiturgicalDay(day1962(ymd.year, ymd.month, ymd.day)) : currentDay;
   // A religious archbishop wears his order's habit in place of the cassock (5g-3).
   const habit = habitInfo(state, rite);
   const [view, setView] = useState<'vesting' | 'altar' | 'planner'>('vesting');
@@ -272,7 +275,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
       return v;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [date, shownColor, solemn, order, design.chasubleCut, shownRite, mode, state.sacristy, deaconKind, shownTier, man?.monsignor, man?.monsignorRank, habit?.color, habit?.choir, habit?.cloak, form, cappa],
+    [date, shownColor, solemn, order, day.id, design.chasubleCut, shownRite, mode, state.sacristy, deaconKind, shownTier, man?.monsignor, man?.monsignorRank, habit?.color, habit?.choir, habit?.cloak, form, cappa],
   );
   const copeDesign = mode === 'sacristy' ? ownedCopeDesign(state.sacristy, order, vesting.color, shownTier) ?? undefined : undefined;
   const sacristyNote =
@@ -303,7 +306,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
       <div className="vest-days">
         {Array.from({ length: 7 }, (_, i) => weekStart + i).map((n) => {
           const d = toYMD(n);
-          const ld = liturgicalDay(d.year, d.month, d.day);
+          const ld = form === '1962' && rite === 'mass' ? asLiturgicalDay(day1962(d.year, d.month, d.day)) : liturgicalDay(d.year, d.month, d.day);
           return (
             <button key={n} className={n === date ? 'active' : ''} onClick={() => setDate(n)} title={ld.title}>
               <Swatch color={ld.color} />

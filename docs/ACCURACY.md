@@ -89,6 +89,12 @@ and it will be fixed and cited.
 - **Cappa magna:** kept, without ermine, for use within his own diocese on the most solemn feasts (*Ut sive
   sollicite*, 1969).
 
+- **Calendar of 1962** (Dec 2026): every day from Nov 30, 2025 to Nov 28, 2026 compared with a Traditional Latin
+  Mass Ordo for 2025-26 (see `scripts/ordo-check`; the Ordo is not stored). Mass, class, color, and commemorations all
+  agree. Commemorations follow the Code of Rubrics nn. 108 (privileged: a Sunday, a I class day, days in the Christmas
+  octave, September Ember days, ferias of Advent, Lent and Passiontide, the Greater Litanies) and 111 (how many).
+  Where the Ordo prints a Sunday's commemoration in mixed case (All Saints, 2026), the game follows n. 108a.
+
 ## Open items to verify
 
 - Exact paragraph references in the *Caeremoniale Episcoporum* (1886) for the pontifical vesting order

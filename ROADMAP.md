@@ -187,7 +187,7 @@ A tab of its own. Following the US Program of Priestly Formation (6th ed., 2022)
   at the cathedral in October, serving their own parishes. Married men 35 or older with their wives' consent, unmarried
   25 or older (c. 1031 §2, 1050 3°, 1037); a widower may not remarry (c. 1087). Wives may be invited into formation.
   Troubles: a wife withdraws consent, a job moves the family, a wife dies. Delegable to the director.
-## Stage 8: The Latin Mass (1962)
+## Stage 8: The Latin Mass (1962) (done)
 - **Decisions (Dec 2026):** split into 8a (requests and policy), 8b (the 1962 calendar, checked against the 2026-27 Ordo
   the user will upload again; never committed), 8c (vestments of the older form, with the cappa magna for you);
   even-handed effects; the Fraternity of St. Peter and the Institute of Christ the King can be invited, and are
@@ -199,6 +199,17 @@ A tab of its own. Following the US Program of Priestly Formation (6th ed., 2022)
   the King. Cards, always yours: the existing group at St. Therese (since 2007) whose dispensation must be renewed by
   Rome, a priest asking to celebrate it, a new group asking (art. 3 §6). Even-handed: its families are engaged and draw
   vocations; some priests are uneasy; ending it grieves its families.
+- **8b (done):** the calendar of 1962 (General Roman Calendar of 1960, Code of Rubrics 1960), with a toggle in the
+  Calendar tab:
+  - **The year:** classes I-IV; Septuagesima; the octaves of Christmas, Easter and Pentecost; Ember days and vigils;
+    Sundays after Epiphany resumed in November; Christ the King on the last Sunday of October.
+  - **Precedence:** I class feasts transferred when impeded, and commemorations by the rules of nn. 108-111.
+  - **Other Masses:** Requiem and Saturday of Our Lady options; Cum Sanctissima's Lenten options; places' and US
+    proper Masses; external solemnities.
+  - **Where it shows:** the vestment designer's Missal of 1962 follows it, and the Mass of 1962 panel shows this
+    Sunday's Mass.
+  - **Checked** day by day against the 2025-26 Ordo: all 364 days and every commemoration agree; the one difference
+    is the Ordo's own (it prints a Sunday's commemoration as ordinary; n. 108a makes it privileged).
 - **8c (done):** the vestment designer switches between the current Missal and the Missal of 1962. In the 1962 form:
   the maniple on the left forearm (put on before the stole); the priest's stole crossed; the biretta going to the altar;
   the archbishop's Low Mass (no mitre or crosier) or Pontifical Mass at the throne: buskins and sandals in the color of
@@ -216,6 +227,10 @@ Validate against a 1962 Ordo (a 2026-27 Traditional Latin Mass Ordo is available
 Authorization under *Traditionis custodes* (requests from groups and priests, moved here from Stage 6, with the
 2023 rescript reserving some permissions to Rome); the 1962 calendar; Extraordinary Form vestments
 (maniple, tunicle, pontificals) and color rules.
+
+## Requested: a third way to start (Dec 2026; to be talked through before building)
+"Nobody in positions" should mean nobody: you hire the whole curia and staff every church with clergy you pick or
+customize. A third start option beside the current two.
 
 ## Stage 9: The wider archdiocese
 Talked through in Dec 2026; notes only, nothing built yet. Five parts:
