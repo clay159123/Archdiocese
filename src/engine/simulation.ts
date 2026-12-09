@@ -20,6 +20,7 @@ import { advanceCrises } from './crisisEvents';
 import './adminCrises';
 import './doctrineCrises';
 import { advanceRoutine } from './routineEvents';
+import { advanceAbuse } from './abuseEvents';
 
 // Tuning constants. The treasury is the consolidated finances of the archdiocese and its parishes.
 export const WEEKS_PER_MONTH = 4.33;
@@ -125,6 +126,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
   next = advanceEvents(next);
   next = advanceCrises(next);
   next = advanceRoutine(next);
+  next = advanceAbuse(next);
   const clergyLife = advanceClergyLife(next);
   next = clergyLife.state;
   next = { ...next, resources: { ...next.resources, treasury: next.resources.treasury - clergyLife.cost } };

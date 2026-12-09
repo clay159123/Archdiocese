@@ -72,6 +72,7 @@ export default function NewGameDialog({ onStart, onCancel, testMode, setup, init
   const [curia, setCuria] = useState<'default' | 'empty'>('default');
   const [see, setSee] = useState({ preset: 'port-saint-clare', city: '', proCathedral: '' });
   const full = !setup || fresh;
+  const [abuse, setAbuse] = useState(true);
   const [archbishop, setArchbishop] = useState<Archbishop>(defaultArchbishop());
   const [look, setLook] = useState<Appearance>({ ...DEFAULT_APPEARANCE.archbishop, ...initialLook });
   const issues = problems(archbishop);
@@ -115,10 +116,22 @@ export default function NewGameDialog({ onStart, onCancel, testMode, setup, init
             </label>
           </fieldset>
         )}
+        {full && (
+          <fieldset>
+            <legend>Hard subjects</legend>
+            <label className={abuse ? 'active' : ''}>
+              <input type="checkbox" checked={abuse} onChange={(e) => setAbuse(e.target.checked)} />
+              <span>
+                <strong>Include abuse allegations.</strong> Exceedingly rare. When one comes, it follows the real procedures (the US
+                Charter and Essential Norms, Vos estis), soberly and never graphically; some prove false. Untick to leave them out.
+              </span>
+            </label>
+          </fieldset>
+        )}
         <div className="new-game-buttons">
           {issues.length > 0 && <span className="muted small">{issues.length === 1 ? 'One thing to settle above.' : `${issues.length} things to settle above.`}</span>}
           <button onClick={onCancel}>{setup ? 'Not now' : 'Cancel'}</button>
-          <button className="primary" disabled={issues.length > 0} onClick={() => onStart({ curia, archbishop, appearance: look, see: { preset: see.preset, city: see.city.trim() || undefined, proCathedral: see.proCathedral || undefined } })}>
+          <button className="primary" disabled={issues.length > 0} onClick={() => onStart({ curia, abuse, archbishop, appearance: look, see: { preset: see.preset, city: see.city.trim() || undefined, proCathedral: see.proCathedral || undefined } })}>
             {fresh ? 'Begin' : setup ? 'This is who I am' : 'Start the new game'}
           </button>
         </div>

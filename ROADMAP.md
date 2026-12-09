@@ -122,7 +122,7 @@ Every cleric an individual: about 14 for 5 parishes. See [clergy design](docs/de
 - **Vestments, three sets (done):** yours (with your insignia), one shared by your cathedral's priests and deacons
   (the real men assigned there, shown automatically), and a simpler one for every priest outside the cathedral.
 
-## Stage 6: Crises and events (in progress)
+## Stage 6: Crises and events (done)
 Choice cards on your agenda, some over several steps or months; deciding never uses the weekly decision; the usual
 course is taken if you do not decide in time. Crises are rare, as in life: none to three a year (a troubled see leans
 to more), at random weeks; your choices sway how they end. Most weeks bring only the ordinary business of the see. Councils are simple stand-ins until Stage 9.
@@ -146,9 +146,14 @@ to more), at random weeks; your choices sway how they end. Most weeks bring only
   penal precept, c. 1319; suspension, c. 1333), liturgical abuses (c. 838 §4, 767 §1, 924), an invalid baptismal
   formula (CDF 2020: everyone traced and baptized again; sometimes a priest must be baptized and ordained anew), and
   an alleged apparition (2024 DDF norms: a commission, one of six determinations, Rome's approval).
-- **6d:** abuse allegations under the US Charter and Essential Norms (civil report, leave, review board, c. 1717,
-  referral to the DDF, permanent removal) and *Vos estis lux mundi*; sober, never graphic; some allegations are false;
-  any priest may be involved; can be turned off in the New Game screen.
+- **6d (done):** abuse allegations, exceedingly rare (about once in twenty years; a lookback window or a report
+  about a bishop rarer still), and can be turned off in the New Game screen. The Charter and Essential Norms: report to
+  civil authorities, reach out to the person who came forward, administrative leave, preliminary investigation
+  (c. 1717), the lay review board; credible means permanent removal, referral to the DDF, and the published list; a
+  priest not found guilty is restored, his good name with him; some allegations are false. Handling it quietly is
+  possible, often found out, and far worse. Settlements, mediation, or trial; a lookback window for old claims (global
+  settlement, Chapter 11 with a survivors' trust over five years, or case by case). Vos estis: a report about a bishop
+  of the province, which you as metropolitan send to Rome and investigate within ninety days. Sober, never graphic.
 
 ## Stage 7: Seminary
 Sending seminarians elsewhere first, then founding your own; vocations; the four formation stages
@@ -181,7 +186,20 @@ under 80 (Universi Dominici gregis). The vestment designer gains cardinal's dres
 - Arms: red galero with fifteen tassels on each side
 - Scarlet for the cardinal's own garments, distinct from liturgical red
 
-## Stage 10: Polish
+## Stage 10: The Archbishop's own duties (gameplay; to be discussed before building)
+Moments where you do the work yourself, as mini-games or role-play scenes. Each to be talked through first: what
+fits, how long it takes, and how it ties into the simulation. Ideas so far:
+- **Celebrating Mass:** the parts of the Mass in order; choosing the proper texts for the day; the homily.
+- **Official letters:** writing, signing, and sealing decrees and letters (appointments, a pastoral letter, a
+  decree of merger), with the chancery's formulas, your signature, the Chancellor's countersignature (c. 474).
+- **Your seal:** designing your own episcopal seal and stamp, apart from the coat of arms, for sealing documents.
+- **Hearing confessions:** penitents with questions and struggles; counsel and a penance (no real sins; never
+  graphic; respecting the seal of confession, c. 983).
+- **Answering questions about the faith:** from catechumens, schoolchildren, the press, the curious.
+- **Teaching:** a catechesis, a talk to seminarians, a lecture.
+- Other duties of an archbishop, and of a cardinal (Stage 9b): ordaining, consecrating an altar, a conclave.
+
+## Stage 11: Polish and release
 Art pass on the figures (bodies, faces, hands, drapery); tutorial; scenarios; achievements; end-of-tenure summary at 75; balance.
 
 **Difficulty (to decide at release):** an optional setting (easy, normal, hard) for the treasury, faith, and
@@ -202,7 +220,7 @@ roughly $0.9-1 billion):
 - Architect's fee on construction only, not on glass and furnishings.
 - Check against per-square-foot costs of new traditional stone churches (often quoted at $1,000-2,000 per sq ft).
 
-## Stage 11: Android (Play Store)
+## Stage 12: Android (Play Store)
 Capacitor packaging; automated .aab builds; Play Console listing and the 12-tester, 14-day closed test.
 
 ---

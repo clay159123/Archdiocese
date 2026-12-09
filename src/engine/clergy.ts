@@ -44,7 +44,7 @@ export function roleLabel(c: Cleric, parishes: Parish[]): string {
   const parish = parishRef(parishes.find((p) => p.id === c.assignment.parishId)?.name);
   if (c.status === 'retired') return parish ? `Retired; lives at ${parish}` : 'Retired; lives at the home for retired priests';
   if (c.status === 'leave') {
-    const why = { illness: 'to recover his health', sabbatical: 'on sabbatical', discernment: 'of absence, discerning', petition: 'awaiting the Holy See', suspended: 'under suspension (c. 1333)' }[c.leave?.kind ?? 'illness'];
+    const why = { illness: 'to recover his health', sabbatical: 'on sabbatical', discernment: 'of absence, discerning', petition: 'awaiting the Holy See', suspended: 'under suspension (c. 1333)', investigation: 'on administrative leave during an investigation' }[c.leave?.kind ?? 'illness'];
     const from = c.assignment.role !== 'none' && c.leave?.kind !== 'petition' && parish ? ` from ${parish}` : '';
     return `On leave ${why}${from}`.replace('On leave on sabbatical', 'On sabbatical');
   }

@@ -22,6 +22,7 @@ import './crisisEvents';
 import './adminCrises';
 import './doctrineCrises';
 import './routineEvents';
+import './abuseEvents';
 import { announceCollection, decideMatter, setPay, testMatter, transferToPensions } from './clergyLife';
 
 export function gameReducer(state: GameState, action: GameAction): GameState {

@@ -626,3 +626,6 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 .event-card.event-routine { border: 1px solid #cdbf9f; background: #fffdf8; }
 .event-card.event-routine .cath-decision-title { color: #5a4a2a; font-size: 0.98rem; }
 .event-card.event-doctrine { border-color: #7a2a3a; background: #fbf1f1; }
+
+.event-card.event-abuse { border-color: #5a5a66; background: #f4f4f6; }
+.event-card.event-abuse .cath-decision-title { color: #33333d; }

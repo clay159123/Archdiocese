@@ -79,6 +79,7 @@ export function createStartingState(seed: number = Date.now(), options: NewGameO
     cathedral: newProject(),
     clergy: startingClergy().map((c: Cleric) => ({ ...c, community: c.community && rename(c.community), history: c.history.map((h) => ({ ...h, text: rename(h.text) })) })),
     curia: options.curia === 'empty' ? {} : startingCuria(),
+    abuseOff: options.abuse === false ? true : undefined,
     seminary: { ...seminary, seminarians: seminary.seminarians.map((m) => ({ ...m, from: rename(m.from) })) },
   };
 }

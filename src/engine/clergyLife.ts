@@ -604,6 +604,7 @@ export function leaveLabel(c: Cleric): string {
     case 'discernment': return 'On a leave of absence, discerning';
     case 'petition': return 'On leave; his petition is with the Holy See';
     case 'suspended': return 'Suspended from ministry (c. 1333)';
+    case 'investigation': return 'On administrative leave while an allegation is investigated';
     default: return 'On leave';
   }
 }

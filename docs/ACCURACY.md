@@ -118,6 +118,11 @@ and it will be fixed and cited.
   of a Prelate of Honor is simplified to that of a Chaplain of His Holiness with red piping; biretta tufts by rank;
   candidates for bishop "not past 70" and Monsignors "twenty-five years a priest" are game rules, not law; the
   chance a listed priest is named a bishop (8% a year) is the game's.
+- Abuse allegations (6d): procedures from the USCCB Charter and Essential Norms (2002, rev. 2018), c. 1717, the
+  reservation of delicta graviora to the DDF, and Vos estis lux mundi (2019; definitive 2023), including the
+  metropolitan's role for reports about bishops of the province. Rates, the share of allegations found credible,
+  unsubstantiated, or false, settlement sizes, insurance shares, and the Chapter 11 terms are the game's, kept modest
+  and rare on purpose.
 - Doctrine and liturgy (6c): canons as cited in the roadmap; the "We baptize" ruling (CDF responsum, 6 August 2020)
   and its aftermath (Detroit 2020, where a priest had to be baptized and ordained again; Phoenix 2022); the 2024 DDF
   Norms on alleged supernatural phenomena (six determinations: nihil obstat, prae oculis habeatur, curatur, sub mandato,
