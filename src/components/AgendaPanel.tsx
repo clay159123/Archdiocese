@@ -1,4 +1,4 @@
-import type { Dispatch } from 'react';
+import { useState, type Dispatch } from 'react';
 import type { GameAction, GameEvent, GameState } from '../types';
 import { allEvents, eventDef } from '../engine/events';
 import { comingUp } from '../engine/calendarEvents';
@@ -29,6 +29,7 @@ export function EventCard({ ev, state, dispatch }: { ev: GameEvent; state: GameS
 export default function AgendaPanel({ state, dispatch, testMode }: { state: GameState; dispatch: Dispatch<GameAction>; testMode?: boolean }) {
   const open = state.events ?? [];
   const soon = comingUp(state);
+  const [filter, setFilter] = useState('');
   return (
     <div className="agenda">
       <h2>Your agenda</h2>
@@ -46,14 +47,19 @@ export default function AgendaPanel({ state, dispatch, testMode }: { state: Game
           {soon.map((c, i) => <span key={c.kind}>{i ? ' · ' : ''}{c.title} ({shortDate(c.day)})</span>)}
         </div>
       )}
-      {testMode && (
-        <div className="test-row small">
-          Test mode: put on the agenda now:{' '}
-          {allEvents().map((d) => (
-            <button key={d.kind} onClick={() => dispatch({ type: 'TEST_EVENT', kind: d.kind })}>{d.title({ id: '', kind: d.kind, week: state.weekStart, due: state.weekStart, data: { year: 2026, day: state.weekStart + 14 } }, state)}</button>
-          ))}
-        </div>
-      )}
+      {testMode && (() => {
+        const all = allEvents().map((d) => ({ kind: d.kind, title: d.title({ id: '', kind: d.kind, week: state.weekStart, due: state.weekStart, data: { year: 2026, day: state.weekStart + 14 } }, state) }));
+        const q = filter.trim().toLowerCase();
+        const shown = q ? all.filter((e) => e.title.toLowerCase().includes(q) || e.kind.includes(q)) : all;
+        return (
+          <details className="test-row small">
+            <summary>Test mode: put on the agenda now ({all.length} events)</summary>
+            <input className="test-filter" placeholder="Filter…" value={filter} onChange={(e) => setFilter(e.target.value)} />{' '}
+            {shown.map((e) => <button key={e.kind} onClick={() => dispatch({ type: 'TEST_EVENT', kind: e.kind })}>{e.title}</button>)}
+            {!shown.length && <span className="muted">none match</span>}
+          </details>
+        );
+      })()}
     </div>
   );
 }
