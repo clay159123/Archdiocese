@@ -218,7 +218,7 @@ Authorization under *Traditionis custodes* (requests from groups and priests, mo
 (maniple, tunicle, pontificals) and color rules.
 
 ## Stage 9: The wider archdiocese
-Talked through in Dec 2026; notes only, nothing built yet. Six parts:
+Talked through in Dec 2026; notes only, nothing built yet. Five parts:
 
 - **9a: The councils, made real.** Named members with leanings, appointed by you or delegated.
   - **Finance Council** (c. 492): at least three experts, mostly lay, for five-year terms.
@@ -254,16 +254,6 @@ Talked through in Dec 2026; notes only, nothing built yet. Six parts:
 - **9e: Diocesan synod** (cc. 460–468). A rare, multi-year project that you call; you are its only lawgiver.
   - The laws you choose are real policies that change play, for example: sacramental preparation rules, Latin Mass
     policy, school requirements, clergy rules.
-- **9f: The red hat** (below).
-
-## Stage 9f: The red hat (cardinal)
-A chance to be created a cardinal by the Pope at a consistory (c. 351). It can't be sought, and it depends on the
-importance of the see and your record, never guaranteed. A titular church in Rome; taking part in a conclave if
-under 80 (Universi Dominici gregis). The vestment designer gains cardinal's dress (Ut sive sollicite, 1969):
-- Choir dress in scarlet: cassock (or simar), sash, mozzetta, rochet, zucchetto, biretta
-- The cardinal's ring, given by the Pope
-- Arms: red galero with fifteen tassels on each side
-- Scarlet for the cardinal's own garments, distinct from liturgical red
 
 ## Stage 10: Religious life (its own stage; notes only)
 - **Inviting a community** to found a house needs your written consent (c. 609 §1).
@@ -277,7 +267,39 @@ under 80 (Universi Dominici gregis). The vestment designer gains cardinal's dres
 - **Their autonomy:** communities govern themselves (c. 586), and the Archbishop must respect it. Nuns' enclosure
   follows *Cor orans* (2018).
 
-## Stage 11: The Archbishop's own duties (gameplay; to be discussed before building)
+## Stage 11: The red hat (its own stage; notes only, to be discussed before building)
+The duties and travel of a cardinal are big enough for a stage of their own.
+- **Becoming one:**
+  - A chance to be created a cardinal by the Pope at a consistory (c. 351). It can't be sought, and it depends on the
+    importance of the see and your record; it is never guaranteed.
+  - The notice (the biglietto); the consistory in Rome, with the red biretta, the ring, and the titular church assigned.
+  - Taking possession of your titular church in Rome.
+  - A residential archbishop is usually created a Cardinal Priest.
+- **Time in Rome and duties to the Pope:**
+  - Cardinals assist the Pope collegially in consistories, ordinary and extraordinary (c. 349, c. 353), and
+    individually in offices.
+  - Membership of dicasteries (c. 356: cardinals must cooperate assiduously with the Pope). A residential cardinal
+    travels to Rome for plenary meetings and stays in his see otherwise.
+  - Special missions as papal legate or envoy (c. 358).
+  - Being away means the see runs without you. The vicar general, auxiliaries, and delegation carry it; travel costs
+    time and money.
+- **The conclave** (*Universi Dominici gregis*):
+  - The Pope's death or resignation.
+  - The General Congregations, then the conclave itself, for cardinals under 80.
+  - After 80, no vote.
+- **The wardrobe change** (Ut sive sollicite, 1969):
+  - **Choir dress in scarlet:** cassock (or simar), sash, mozzetta, rochet, zucchetto.
+  - **Biretta:** a scarlet biretta with no tuft.
+  - **Cappa magna:** in scarlet watered silk.
+  - **Ring:** the cardinal's ring, given by the Pope.
+  - **Arms:** the red galero with fifteen tassels on each side.
+  - **Scarlet** is the cardinal's own color, distinct from liturgical red.
+- **Also:**
+  - His standing and precedence at home and abroad.
+  - At 75 he offers his resignation as archbishop (c. 401), but remains a cardinal for life.
+  - Other duties to be listed when we talk it through.
+
+## Stage 12: The Archbishop's own duties (gameplay; to be discussed before building)
 Moments where you do the work yourself, as mini-games or role-play scenes. Each to be talked through first: what
 fits, how long it takes, and how it ties into the simulation. Ideas so far:
 - **Celebrating Mass:** the parts of the Mass in order; choosing the proper texts for the day; the homily.
@@ -288,9 +310,9 @@ fits, how long it takes, and how it ties into the simulation. Ideas so far:
   graphic; respecting the seal of confession, c. 983).
 - **Answering questions about the faith:** from catechumens, schoolchildren, the press, the curious.
 - **Teaching:** a catechesis, a talk to seminarians, a lecture.
-- Other duties of an archbishop, and of a cardinal (Stage 9f): ordaining, consecrating an altar, a conclave.
+- Other duties of an archbishop, and of a cardinal (Stage 11): ordaining, consecrating an altar, a conclave.
 
-## Stage 12: Polish and release
+## Stage 13: Polish and release
 Art pass on the figures (bodies, faces, hands, drapery); tutorial; scenarios; achievements; end-of-tenure summary at 75; balance.
 
 **To bring up at release:** a rare event in which Rome eases the restrictions on the 1962 Missal (as a later pope
@@ -314,7 +336,7 @@ roughly $0.9-1 billion):
 - Architect's fee on construction only, not on glass and furnishings.
 - Check against per-square-foot costs of new traditional stone churches (often quoted at $1,000-2,000 per sq ft).
 
-## Stage 13: Android (Play Store)
+## Stage 14: Android (Play Store)
 Capacitor packaging; automated .aab builds; Play Console listing and the 12-tester, 14-day closed test.
 
 ---
