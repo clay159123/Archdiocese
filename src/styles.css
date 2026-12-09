@@ -765,3 +765,15 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 /* Religious life (10a) */
 .religious-house { margin: 0.3rem 0; }
 .subpanel-title { font-size: 1rem; margin: 0.2rem 0 0.5rem; }
+
+/* Big moments (announcements) */
+.announcement { background: #fbf8f0; border: 2px solid #b08d3a; border-radius: 10px; max-width: 520px; padding: 1.4rem 1.6rem 1rem; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,0.35); }
+.announcement p { color: #2a2016; }
+.announcement button.primary { background: #8a1c1c; color: #fff; border-color: #8a1c1c; }
+.announcement.tone-bad { border-color: #555; }
+.announcement h2 { margin: 0.2rem 0 0.6rem; }
+.announcement p { line-height: 1.5; }
+.announcement-mark { font-size: 1.8rem; color: #b08d3a; }
+.announcement.tone-bad .announcement-mark { color: #555; }
+.announcement-buttons { display: flex; gap: 0.6rem; justify-content: center; margin: 0.8rem 0; }
+.announcement-off { display: block; margin-top: 0.4rem; }

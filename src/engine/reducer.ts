@@ -1,3 +1,4 @@
+import { dismissAnnouncement } from './announce';
 import { endAgreement, inviteActive } from './active';
 import { invite } from './religious';
 import './rites';
@@ -198,6 +199,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const label = OFFICES.find((o) => o.id === action.office)?.label ?? 'an office';
       return queueDoc(next, 'appointment', `Decree of appointment: ${h ? holderName(h) : 'N.'}, ${label}`, { name: h ? holderName(h) : 'N.', office: label });
     }
+    case 'ANNOUNCE':
+      if (action.op === 'off') return { ...state, announceOff: true, announcements: [] };
+      if (action.op === 'on') return { ...state, announceOff: false };
+      return dismissAnnouncement(state, action.op === 'dismiss' ? action.id : undefined);
     case 'ACTIVE':
       if (action.op === 'end') return action.work ? endAgreement(state, action.work) : state;
       return action.order ? inviteActive(state, action.order, action.parishId) : state;

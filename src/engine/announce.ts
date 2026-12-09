@@ -1,0 +1,69 @@
+import type { GameState } from '../types';
+import { titularOf } from '../data/cardinal';
+import { contemplativeOf } from '../data/religious';
+import { activeOf, WORKS, type WorkKind } from '../data/activeOrders';
+import { activeStateOf } from './activeFx';
+
+// Big moments (a red hat, an ordination, a community arriving) shown as a card you must see, not only a line in the
+// Chancery Log. Found by comparing the archdiocese before and after each week, so every system is covered.
+
+export type AnnounceGo = 'rite' | 'agenda' | 'rome' | 'religious' | 'parishes' | 'vestments' | 'arms';
+export interface Announcement { id: string; title: string; text: string; go?: AnnounceGo; goLabel?: string; tone?: 'good' | 'bad' }
+
+export const announcementsOn = (s: GameState) => !s.announceOff;
+
+function push(s: GameState, a: Omit<Announcement, 'id'>): GameState {
+  const id = `${s.weekStart}-${(s.announcements ?? []).length}-${a.title}`;
+  return { ...s, announcements: [...(s.announcements ?? []), { ...a, id }] };
+}
+
+const RITE: Record<string, { title: string; text: string }> = {
+  ordination: { title: 'The ordinations', text: 'You ordain your new priests at the cathedral. Celebrate the rite yourself, or let it take its course.' },
+  dedication: { title: 'The new cathedral is dedicated', text: 'The new cathedral is dedicated to God. Celebrate the rite yourself, or let it take its course.' },
+  abbatial: { title: 'The blessing of an abbot', text: 'The new abbey awaits the blessing of its first superior, at your hands.' },
+  possession: { title: 'Your titular church in Rome', text: 'The day has come to take possession of your titular church.' },
+};
+
+/** What happened this week that you should not miss. */
+export function announceChanges(before: GameState, after: GameState): GameState {
+  if (!announcementsOn(after) || !after.archbishop) return after;
+  let s = after;
+  const madeCardinal = !before.archbishop?.cardinal && !!after.archbishop.cardinal;
+  if (madeCardinal) {
+    const t = titularOf(after.archbishop.cardinal!.title);
+    s = push(s, {
+      title: 'You are created a cardinal',
+      text: `In St. Peter’s Basilica the Holy Father has created you a Cardinal Priest of the Holy Roman Church, of the Title of ${t?.name ?? 'a church in Rome'}. You are now His Eminence. Your arms bear the red galero; your choir dress is scarlet. Celebrate the consistory, or let it take its course.`,
+      go: 'rite', goLabel: 'Celebrate the consistory', tone: 'good',
+    });
+  }
+  const rite = after.duties?.pendingRite;
+  if (!madeCardinal && rite && (!before.duties?.pendingRite || before.duties.pendingRite.kind !== rite.kind)) {
+    const r = RITE[rite.kind];
+    if (r) s = push(s, { ...r, title: rite.kind === 'abbatial' && rite.abbess ? 'The blessing of an abbess' : r.title, go: 'rite', goLabel: 'Celebrate the rite', tone: 'good' });
+  }
+  if (!(before.events ?? []).some((e) => e.kind === 'cardinal-named') && (after.events ?? []).some((e) => e.kind === 'cardinal-named')) {
+    s = push(s, { title: 'Your name is read in Rome', text: 'At the Angelus the Holy Father has announced a consistory, and read your name among the new cardinals. Decide who goes to Rome with you.', go: 'agenda', goLabel: 'To your agenda', tone: 'good' });
+  }
+  for (const k of ['monks', 'nuns'] as const) {
+    const h0 = before.religious?.houses[k];
+    const h1 = after.religious?.houses[k];
+    if (!h0 && h1) s = push(s, { title: `The ${contemplativeOf(h1.order)?.name ?? k} arrive`, text: `The founders of ${h1.name} have come to the archdiocese. A house of prayer is founded.`, go: 'religious', goLabel: 'See religious life', tone: 'good' });
+    else if (h0 && h1 && h1.stage === 'abbey' && h0.stage !== 'abbey') s = push(s, { title: `${h1.name} becomes an abbey`, text: 'The community has grown enough to be raised to an abbey, and will elect its first superior.', go: 'religious', goLabel: 'See religious life', tone: 'good' });
+  }
+  const a0 = activeStateOf(before).communities;
+  const a1 = activeStateOf(after).communities;
+  for (const w of Object.keys(a1) as WorkKind[]) {
+    const c = a1[w];
+    if (c && !a0[w]) s = push(s, { title: `The ${activeOf(c.order)?.name ?? 'community'} accept`, text: `${WORKS[w].label} is now entrusted to them by written agreement. ${WORKS[w].about}`, go: 'religious', goLabel: 'See religious life', tone: 'good' });
+  }
+  for (const w of Object.keys(a0) as WorkKind[]) {
+    const c = a0[w];
+    if (c && !a1[w]) s = push(s, { title: `The ${activeOf(c.order)?.name ?? 'community'} withdraw`, text: `Their agreement for ${WORKS[w].label.toLowerCase()} has ended.${w === 'parish' ? ' The parish will need a diocesan pastor.' : ''}`, go: 'religious', goLabel: 'See religious life', tone: 'bad' });
+  }
+  const p0 = new Set(before.parishes.map((p) => p.id));
+  for (const p of after.parishes) if (!p0.has(p.id) && !p.church) s = push(s, { title: `${p.name} is founded`, text: 'A new parish is erected in the archdiocese.', go: 'parishes', goLabel: 'See the parishes', tone: 'good' });
+  return s;
+}
+
+export const dismissAnnouncement = (s: GameState, id?: string): GameState => ({ ...s, announcements: id ? (s.announcements ?? []).filter((a) => a.id !== id) : [] });

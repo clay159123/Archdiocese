@@ -1,3 +1,4 @@
+import { announceChanges } from './announce';
 import { advanceCardinal, cardinalWeek } from './cardinal';
 import { advanceActive } from './active';
 import { activeWeek } from './activeFx';
@@ -200,15 +201,18 @@ export function advance(state: GameState, mode: AdvanceMode): GameState {
   for (let i = 0; i < MAX_WEEKS[mode]; i++) {
     // The curia takes the parish decisions you left, if you handed them to it (9b).
     s = careForParishes(s);
+    const before = s;
     const r = advanceWeek(s);
-    s = r.state;
+    s = announceChanges(before, r.state);
     report.weeks++;
     report.income += r.income;
     report.expenses += r.expenses;
     report.clergy! += r.clergy;
     // A skip also stops when something about one of the clergy needs your decision.
     const fresh = (s.matters ?? []).some((m) => m.week === s.weekStart) || (s.events ?? []).some((e) => e.week === s.weekStart && eventDef(e.kind)?.category !== 'routine');
-    if (mode !== 'week' && (weekHasNotableDay(s.weekStart) || fresh)) break;
+    // And when something big has happened.
+    const big = (s.announcements ?? []).length > (before.announcements ?? []).length;
+    if (mode !== 'week' && (weekHasNotableDay(s.weekStart) || fresh || big)) break;
   }
   return { ...s, lastReport: report };
 }

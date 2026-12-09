@@ -312,6 +312,9 @@ export interface GameState {
   apparition?: boolean;
   /** Abuse allegations turned off in the New Game screen (6d). */
   abuseOff?: boolean;
+  /** Big moments waiting to be shown, and whether to show them. */
+  announcements?: import('./engine/announce').Announcement[];
+  announceOff?: boolean;
   /** Clergy of the archdiocese with a credible allegation, published as the Charter asks. */
   credibleList?: string[];
   /** A Chapter 11 reorganization under way: annual payments to the survivors' trust. */
@@ -374,6 +377,7 @@ export type GameAction =
   | { type: 'NEW_GAME'; options?: NewGameOptions }
   | { type: 'COUNCIL'; op: 'add' | 'remove' | 'pastoral' | 'elect'; body?: 'finance' | 'presbyteral' | 'consultors'; id?: string; on?: boolean }
   | { type: 'RELIGIOUS'; op: 'invite'; order: string; site: import('./data/religious').SiteKind }
+  | { type: 'ANNOUNCE'; op: 'dismiss' | 'dismiss-all' | 'off' | 'on'; id?: string }
   | { type: 'ACTIVE'; op: 'invite' | 'end'; order?: string; parishId?: string; work?: import('./data/activeOrders').WorkKind }
   | { type: 'SEAL'; patch: Partial<import('./engine/letters').Seal> }
   | { type: 'DOCUMENT'; op: 'chancellor'; id: string }

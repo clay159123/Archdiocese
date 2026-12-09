@@ -93,6 +93,13 @@ export default function DutiesPanel({ state, dispatch }: { state: GameState; dis
               ) : <span className="muted">coming later</span>}
             </div>
           ))}
+          <div className="duty-mode">
+            <span>Pop-ups for big moments</span>
+            <span className="form-switch">
+              <button title="A card you must see: a red hat, ordinations, a community arriving." className={!state.announceOff ? 'active' : ''} onClick={() => dispatch({ type: 'ANNOUNCE', op: 'on' })}>Show them</button>
+              <button title="Only the Chancery Log." className={state.announceOff ? 'active' : ''} onClick={() => dispatch({ type: 'ANNOUNCE', op: 'off' })}>Log only</button>
+            </span>
+          </div>
           <p className="muted">Practice raises your own skills a little (up to +2 each). Left to take its course, you still visit a parish each month, as well as your skills allow; documents are prepared by the Chancellor.</p>
         </div>
       )}

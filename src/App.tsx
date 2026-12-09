@@ -11,6 +11,7 @@ import ProvincePanel from './components/ProvincePanel';
 import SynodPanel from './components/SynodPanel';
 import ReligiousPanel from './components/ReligiousPanel';
 import RomePanel from './components/RomePanel';
+import AnnouncementCard from './components/AnnouncementCard';
 import ActionPanel from './components/ActionPanel';
 import EventLog from './components/EventLog';
 import CalendarPanel from './components/CalendarPanel';
@@ -111,6 +112,13 @@ export default function App() {
         />
       )}
       {state.staffingSetup && state.archbishop && !newGame && <StaffingSetup state={state} dispatch={dispatch} />}
+      {!newGame && !state.staffingSetup && (
+        <AnnouncementCard state={state} dispatch={dispatch} onGo={(g) => {
+          if (g === 'vestments' || g === 'arms') { setTab(g); return; }
+          setTab('dashboard');
+          if (g === 'rome' || g === 'religious' || g === 'parishes') setDioView(g);
+        }} />
+      )}
       <ResourceBar
         resources={state.resources}
         report={state.lastReport}
