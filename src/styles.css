@@ -736,3 +736,28 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 .seal-controls { display: flex; flex-direction: column; gap: 0.3rem; min-width: 16rem; flex: 1; }
 .seal-controls input { width: 100%; }
 .doc-archive { flex-basis: 100%; }
+
+/* Documents on parchment, their headings in blackletter (12b) */
+.document {
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #2e2418;
+  background-color: #f1e4c3;
+  background-image:
+    radial-gradient(ellipse at center, rgba(255, 250, 235, 0.55) 0%, rgba(241, 228, 195, 0) 60%, rgba(150, 110, 50, 0.28) 100%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.33  0 0 0 0 0.15  0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  border: 1px solid #c9b27c;
+  border-radius: 3px;
+  box-shadow: inset 0 0 30px rgba(120, 80, 30, 0.35), 0 2px 6px rgba(0, 0, 0, 0.18);
+  padding: 1.2rem 1.6rem;
+}
+.document .doc-head {
+  font-family: 'UnifrakturMaguntia', 'Old English Text MT', Georgia, serif;
+  font-variant: normal;
+  font-weight: normal;
+  font-size: 1.45em;
+  line-height: 1.3;
+  color: #6e1a12;
+  text-align: center;
+  margin-bottom: 0.8rem;
+  letter-spacing: 0.01em;
+}
