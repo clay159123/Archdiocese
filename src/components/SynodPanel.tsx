@@ -13,7 +13,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 export default function SynodPanel({ state, dispatch }: { state: GameState; dispatch: Dispatch<GameAction> }) {
   const y = state.synod;
-  const [open, setOpen] = useState(false);
+  const open = true;
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [signed, setSigned] = useState<string[]>([]);
   const go = (a: Omit<Extract<GameAction, { type: 'SYNOD' }>, 'type'>) => dispatch({ type: 'SYNOD', ...a });
@@ -24,9 +24,7 @@ export default function SynodPanel({ state, dispatch }: { state: GameState; disp
 
   return (
     <div className="panel parishes-panel synod-panel">
-      <button className="link-button" onClick={() => setOpen(!open)}>
-        {open ? '▾' : '▸'} The synod and the laws of the archdiocese{waiting ? ' ●' : ''}
-      </button>
+      <h3 className='subpanel-title'>The synod and the laws of the archdiocese{waiting ? ' ●' : ''}</h3>
       {open && (
         <div>
           <p className="muted small">

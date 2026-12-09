@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { GameState } from '../types';
 import { AUDITOR_COST, provinceOf, tribunalCapacity } from '../engine/province';
 import { STYLE_INFO } from '../data/province';
@@ -12,12 +11,12 @@ import { formatMoney } from '../engine/log';
 const MODE = { ask: 'comes to you', delegate: 'goes to your officer', auto: 'takes the usual course' } as const;
 
 export default function ProvincePanel({ state }: { state: GameState }) {
-  const [open, setOpen] = useState(false);
+  const open = true;
   const p = provinceOf(state);
   const year = toYMD(state.weekStart).year;
   return (
     <div className="panel parishes-panel province-panel">
-      <button className="link-button" onClick={() => setOpen(!open)}>{open ? '▾' : '▸'} The province: your suffragan sees and the appeal tribunal</button>
+      <h3 className='subpanel-title'>The province: your suffragan sees and the appeal tribunal</h3>
       {open && (
         <div>
           <p className="muted small">

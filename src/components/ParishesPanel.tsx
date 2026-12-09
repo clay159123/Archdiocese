@@ -10,7 +10,7 @@ import { formatMoney } from '../engine/log';
 // Parishes across the archdiocese (9b): the assessment, founding a parish, building a new parish's church, and merging.
 
 export default function ParishesPanel({ state, dispatch }: { state: GameState; dispatch: Dispatch<GameAction> }) {
-  const [open, setOpen] = useState(false);
+  const open = true;
   const rate = assessmentOf(state);
   const [draft, setDraft] = useState(rate);
   const counsel = assessmentCounsel(state);
@@ -28,7 +28,7 @@ export default function ParishesPanel({ state, dispatch }: { state: GameState; d
 
   return (
     <div className="panel parishes-panel">
-      <button className="link-button" onClick={() => setOpen(!open)}>{open ? '▾' : '▸'} Manage the parishes: assessment, new parishes, mergers</button>
+      <h3 className='subpanel-title'>Manage the parishes: assessment, new parishes, mergers</h3>
       {open && (
         <div>
           <h4>The parish assessment: {rate}%</h4>

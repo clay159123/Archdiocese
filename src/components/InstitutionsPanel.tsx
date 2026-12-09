@@ -1,4 +1,4 @@
-import { useState, type Dispatch } from 'react';
+import type { Dispatch } from 'react';
 import type { GameAction, GameState } from '../types';
 import { AGENCIES, DIRECTORS, type AgencyId } from '../data/institutions';
 import {
@@ -12,7 +12,7 @@ import { formatMoney } from '../engine/log';
 const MODE = { ask: 'comes to you', delegate: 'decided by the director', auto: 'the usual course' } as const;
 
 export default function InstitutionsPanel({ state, dispatch }: { state: GameState; dispatch: Dispatch<GameAction> }) {
-  const [open, setOpen] = useState(false);
+  const open = true;
   const i = institutionsOf(state);
   const week = institutionsWeek(state);
   const go = (a: Omit<Extract<GameAction, { type: 'INSTITUTIONS' }>, 'type'>) => dispatch({ type: 'INSTITUTIONS', ...a });
@@ -42,7 +42,7 @@ export default function InstitutionsPanel({ state, dispatch }: { state: GameStat
 
   return (
     <div className="panel parishes-panel institutions-panel">
-      <button className="link-button" onClick={() => setOpen(!open)}>{open ? '▾' : '▸'} Institutions: schools, Catholic Charities, cemeteries, health care</button>
+      <h3 className='subpanel-title'>Institutions: schools, Catholic Charities, cemeteries, health care</h3>
       {open && (
         <div>
           <p className="muted small">

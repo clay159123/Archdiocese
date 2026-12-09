@@ -13,7 +13,7 @@ import { activeBlocked, activeChance, activeStateOf } from '../engine/active';
 const STAGE = { founding: 'a foundation, still dependent on its founding community', priory: 'an autonomous house (sui iuris)', abbey: 'an abbey' } as const;
 
 export default function ReligiousPanel({ state, dispatch }: { state: GameState; dispatch: Dispatch<GameAction> }) {
-  const [open, setOpen] = useState(false);
+  const open = true;
   const [kind, setKind] = useState<ReligiousKind>('monks');
   const [order, setOrder] = useState('osb');
   const [site, setSite] = useState<SiteKind>('land');
@@ -36,7 +36,7 @@ export default function ReligiousPanel({ state, dispatch }: { state: GameState; 
   const aBlocked = activeBlocked(state, aChosen, work === 'parish' ? pid : undefined);
   return (
     <div className="panel parishes-panel religious-panel">
-      <button className="link-button" onClick={() => setOpen(!open)}>{open ? '▾' : '▸'} Religious life: monks, nuns, and active orders</button>
+      <h3 className='subpanel-title'>Religious life: monks, nuns, and active orders</h3>
       {open && (
         <div className="small">
           <p className="muted">
