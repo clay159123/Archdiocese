@@ -3,6 +3,10 @@ import type { ClericRole } from '../../types';
 // What each assignment means, for tooltips and the legend.
 
 export const ROLE_INFO: Record<ClericRole, { name: string; text: string }> = {
+  seminary: {
+    name: 'Seminary staff',
+    text: 'He serves the archdiocese’s own seminary as rector, spiritual director, or professor (c. 239, 253), and not in a parish.',
+  },
   pastor: {
     name: 'Pastor',
     text: 'The parish’s own shepherd under the Archbishop (c. 519): he teaches, celebrates the sacraments, and governs the parish, and answers for its goods (c. 532). Only a priest (c. 521). In the United States he serves a six-year term, renewable.',

@@ -19,6 +19,7 @@ import { setCathedral } from './cathedral';
 import { setArchbishop } from './archbishop';
 import { decideEvent, testEvent } from './events';
 import { setDelegation } from './delegation';
+import { found as foundSeminary, removeStaff, sendToRome, setDesign as setOwnDesign, setStaff } from './ownSeminary';
 import './calendarEvents';
 import './crisisEvents';
 import './adminCrises';
@@ -117,6 +118,15 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return setArchbishop(state, action.archbishop, action.mode, action.appearance);
     case 'SET_DELEGATION':
       return setDelegation(state, action.key as Parameters<typeof setDelegation>[1], action.value);
+    case 'OWN_SEMINARY':
+      switch (action.op) {
+        case 'design': return setOwnDesign(state, action.key ?? '', action.value ?? '');
+        case 'found': return foundSeminary(state, action.key as 'propaedeutic' | 'college' | 'major', action.shared);
+        case 'staff': return setStaff(state, action.key as 'rector' | 'spiritual' | 'faculty', action.id ?? '');
+        case 'unstaff': return removeStaff(state, action.id ?? '');
+        case 'rome': return sendToRome(state, action.id ?? '', action.value ?? '');
+        default: return state;
+      }
     case 'EVENT':
       return decideEvent(state, action.id, action.choice);
     case 'TEST_EVENT':

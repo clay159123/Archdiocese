@@ -249,6 +249,8 @@ export interface GameState {
   see?: SeeState;
   /** You (5g). Older saves are asked to set him up once. */
   archbishop?: Archbishop;
+  /** The archdiocese's own seminary (7c). */
+  ownSeminary?: OwnSeminary;
   /** What you hand to your curia, by kind of decision, and the sum above which everything comes to you. */
   delegation?: { modes: Partial<Record<'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation', 'ask' | 'delegate' | 'auto'>>; limit?: number };
   /** Events and crises awaiting your decision (Stage 6), and their bookkeeping. */
@@ -332,6 +334,7 @@ export type GameAction =
   | { type: 'NEW_GAME'; options?: NewGameOptions }
   | { type: 'MATTER'; id: string; choice: string }
   | { type: 'EVENT'; id: string; choice: string }
+  | { type: 'OWN_SEMINARY'; op: 'design' | 'found' | 'staff' | 'unstaff' | 'rome'; key?: string; value?: string; id?: string; shared?: boolean }
   | { type: 'SET_DELEGATION'; key: string; value: string }
   | { type: 'TEST_EVENT'; kind: string }
   | { type: 'SET_ARCHBISHOP'; archbishop: Archbishop; appearance?: Appearance; mode: 'new' | 'setup' | 'edit' }
@@ -363,7 +366,7 @@ export type ClericKind =
   | 'permanent-deacon'
   | 'transitional-deacon';
 
-export type ClericRole = 'pastor' | 'vicar' | 'deacon' | 'residence' | 'rector' | 'none';
+export type ClericRole = 'pastor' | 'vicar' | 'deacon' | 'residence' | 'rector' | 'seminary' | 'none';
 
 export interface Skills {
   preaching: number;
@@ -403,7 +406,9 @@ export interface Cleric {
   /** Which papal honor: a Prelate of Honor (red piping, as a bishop's) or, since 2013 the only one for diocesan priests, a Chaplain of His Holiness (purple piping). */
   monsignorRank?: 'prelate' | 'chaplain';
   /** Away from his assignment until a week: to recover, to rest, to discern, or awaiting the Holy See's answer. */
-  leave?: { until: number; kind: 'illness' | 'sabbatical' | 'discernment' | 'petition' | 'suspended' | 'investigation' };
+  leave?: { until: number; kind: 'illness' | 'sabbatical' | 'discernment' | 'petition' | 'suspended' | 'investigation' | 'studies' };
+  /** Studying in Rome for this degree (7c). */
+  studying?: string;
   /** He will leave the archdiocese that week (a friar recalled, a priest going home). */
   leaving?: { week: number; why: string; replace?: boolean };
   /** For an extern priest: the year his agreement ends, on July 1. */
@@ -838,6 +843,23 @@ export interface Applicant {
   traits: string[];
   appearance: Appearance;
   waitUntil?: number;
+}
+
+export interface OwnSeminary {
+  /** Its patron: "Saint John Vianney Seminary". */
+  patron: string;
+  chapel: string;
+  library: string;
+  campus: string;
+  seal: { field: Tincture; charge: string; tincture: Tincture; motto: string };
+  /** Each step founded: awaiting Rome (shared), building, or open; and shared with neighboring dioceses. */
+  stages: Partial<Record<'propaedeutic' | 'college' | 'major', { status: 'approval' | 'building' | 'open'; ready: number; shared?: boolean }>>;
+  /** Staff: clergy ids or lay instructors' ids. */
+  rector?: string;
+  spiritual: string[];
+  faculty: string[];
+  /** The design's cost has been paid (with the first step). */
+  paid?: boolean;
 }
 
 /** A man asking about the priesthood: he will apply, or not, after some months of discernment. */

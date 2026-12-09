@@ -17,6 +17,7 @@ import { isPriest } from '../../engine/clergy';
 import { shortDate } from '../../engine/time';
 import type { PersonRef } from './people';
 import { MatterCard } from './MattersPanel';
+import { seminaryName } from '../../engine/ownSeminary';
 import { DIMS, dimsOf, recommend, SUMMER_LABEL } from '../../engine/formation';
 import ArchbishopCreator, { prelateCleric } from '../ArchbishopCreator';
 import { fxSummary } from '../../engine/archbishopEffects';
@@ -275,7 +276,7 @@ function SeminarianCard({ m, state, dispatch, applicant }: { m: Seminarian | App
         editing={editing}
         lines={[
           applicant ? 'Applicant for the priesthood' : `Seminarian, year ${s!.year} of ${FORMATION_YEARS}: ${STAGE(s!.year)}`,
-          info && `${info.name} · ${formatMoney(info.cost)} a week`,
+          s && (s.seminary === 'home' ? seminaryName(state, 'home') : info && `${info.name} · ${formatMoney(info.cost)} a week`),
           `Of ${m.from} · age ${d.year - m.born}`,
           `Speaks ${m.languages.join(', ')}`,
           s && `Deacon in June ${deaconYear}, a priest in June ${deaconYear + 1}, God willing.`,

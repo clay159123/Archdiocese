@@ -521,6 +521,15 @@ export function advanceClergyLife(state: GameState): { state: GameState; cost: n
   for (const c of [...s.clergy]) {
     if (c.leave && s.weekStart >= c.leave.until) {
       const k = c.leave.kind;
+      if (k === 'studies') {
+        const degree = c.studying ?? 'STL';
+        s = update(s, c.id, (x) => {
+          const { leave: _l, studying: _d, ...rest } = x;
+          return { ...rest, status: 'active' as const, degrees: [...x.degrees, degree], morale: Math.min(100, x.morale + 6), skills: { ...x.skills, preaching: Math.min(10, x.skills.preaching + 1) }, assignment: { role: 'none' as const, since: toYMD(s.weekStart).year }, history: [...x.history, { year: toYMD(s.weekStart).year, text: `Earned the ${degree} in Rome` }] };
+        });
+        s = addLog(s, `${titleOf(c)} returns from Rome with the ${degree}. He can now teach in a seminary; give him an assignment.`, 'good');
+        continue;
+      }
       if (k === 'suspended') {
         // After a year he asks to return; you may give him a new assignment.
         s = update(s, c.id, (x) => {
@@ -605,6 +614,7 @@ export function leaveLabel(c: Cleric): string {
     case 'petition': return 'On leave; his petition is with the Holy See';
     case 'suspended': return 'Suspended from ministry (c. 1333)';
     case 'investigation': return 'On administrative leave while an allegation is investigated';
+    case 'studies': return `Studying in Rome for the ${c.studying ?? 'licentiate'}`;
     default: return 'On leave';
   }
 }

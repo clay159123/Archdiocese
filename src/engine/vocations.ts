@@ -7,6 +7,7 @@ import { effectiveSkills } from './archbishop';
 import { isPriest } from './clergy';
 import { languageOf } from './assignments';
 import { addApplicant, startingSeminary } from './seminary';
+import { seminaryDraw } from './ownSeminary';
 
 // Vocations (7a): men begin to ask about the priesthood, discern for some months, and some apply. What draws them:
 // the Vocations Director's work, the programs you run, priests who are happy in their vocation, priests the young warm
@@ -25,6 +26,7 @@ export function vocationFactors(s: GameState): { label: string; value: number; t
     { label: 'Your programs', value: 1 + programs(s).reduce((n, p) => n + p.inquiries, 0), tip: 'Each program you run.' },
     { label: 'Priests happy in their vocation', value: clamp(0.6 + morale / 150, 0.6, 1.3), tip: `Their average spirits: ${Math.round(morale)}. Young men notice.` },
     { label: 'Your preaching', value: 0.85 + preach * 0.03, tip: 'A bishop who speaks of the priesthood with joy.' },
+    { label: 'A seminary of your own', value: seminaryDraw(s), tip: 'Men see seminarians at home, at the cathedral and in the parishes.' },
   ];
 }
 

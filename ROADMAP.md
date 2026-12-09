@@ -174,10 +174,13 @@ A tab of its own. Following the US Program of Priestly Formation (6th ed., 2022)
   gifted man to Rome. The scrutinies before diaconate are yours and hold the week (c. 1028, 1036, 1051-1052).
   Troubles: doubt, falling in love, failing studies, illness. Formation shapes his gifts as a priest. Delegable to the
   rector. About 60% of those who finish formation are ordained.
-- **7c:** your own seminary, in steps: a propaedeutic house, a college seminary, a major seminary; or shared with
-  neighboring dioceses (c. 237 §2). A rector and spiritual directors (c. 239); professors with licentiates or doctorates
-  (c. 253 §1): your own priests (taken from parishes), priests sent to Rome for degrees, or hired lay instructors who
-  only teach. Customizable: name and patron, chapel style, library, campus, the seal on its diplomas.
+- **7c (done):** your own seminary, in the Seminary tab: a propaedeutic house, then a college seminary, then a major
+  seminary, each after the one before; or shared with neighboring dioceses (half the cost and upkeep, their tuition,
+  the Holy See's approval; c. 237 §2). A rector and spiritual directors who are priests (c. 239), professors with a
+  licentiate or doctorate (c. 253 §1): your own priests (they leave their parishes), priests sent to Rome for two
+  years to earn a degree, or hired lay professors who only teach. A step opens to men only when staffed. Customizable:
+  patron and name, chapel, library, campus (each shaping formation), and the seal on its diplomas. Formation at home
+  follows your design and staff's quality; a seminary at home draws vocations; with few men it costs more than tuition.
 - **7d:** the permanent diaconate program (National Directory, 2021): aspirancy and candidacy; married men 35 or older
   with their wives' consent (c. 1031 §2, 1050 3°); wives invited into formation.
 ## Stage 8: The Latin Mass (1962)

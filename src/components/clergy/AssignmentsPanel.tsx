@@ -13,7 +13,7 @@ function Role({ role }: { role: ClericRole }) {
   return <abbr className="role-name" title={ROLE_INFO[role].text}>{ROLE_INFO[role].name}</abbr>;
 }
 
-const ROLE_NAME: Record<ClericRole, string> = { pastor: 'Pastor', rector: 'Rector', vicar: 'Parochial vicar', deacon: 'Deacon', residence: 'In residence', none: 'No assignment' };
+const ROLE_NAME: Record<ClericRole, string> = { seminary: 'Seminary staff', pastor: 'Pastor', rector: 'Rector', vicar: 'Parochial vicar', deacon: 'Deacon', residence: 'In residence', none: 'No assignment' };
 
 export default function AssignmentsPanel({ state, dispatch }: { state: GameState; dispatch: Dispatch<GameAction> }) {
   const open = useOpenPerson();

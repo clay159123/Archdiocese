@@ -1,6 +1,7 @@
 import { useState, type Dispatch } from 'react';
 import type { GameAction, GameState } from '../../types';
 import { CLASS_MOTTOS, DIACONATE_AFTER, FORMATION_YEARS, SEMINARIES } from '../../data/clergy/seminary';
+import { seminaryName } from '../../engine/ownSeminary';
 import { juneSaturdays, ordinands, ordinationYear, seminaryCosts } from '../../engine/seminary';
 import { toYMD } from '../../engine/calendar/dates';
 import { shortDate } from '../../engine/time';
@@ -102,7 +103,7 @@ export default function SeminariansPanel({ state, dispatch, testMode = false }: 
               <div className="sem-info">
                 <div><button className="person-link" onClick={() => open({ kind: 'seminarian', id: m.id })}>{m.name}</button>, {year - m.born}, of {m.from}</div>
                 <div className="small">
-                  Year {m.year} of {FORMATION_YEARS}: {STAGE(m.year)} · {SEMINARIES.find((x) => x.id === m.seminary)?.name}
+                  Year {m.year} of {FORMATION_YEARS}: {STAGE(m.year)} · {seminaryName(state, m.seminary)}
                 </div>
                 <div className="small muted">
                   Deacon in June {deaconYear}, a priest in June {deaconYear + 1}, God willing.

@@ -646,3 +646,13 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 .delegation-table { width: 100%; border-collapse: collapse; margin: 0.4rem 0; }
 .delegation-table td { padding: 0.25rem 0.2rem; border-bottom: 1px dotted var(--border); vertical-align: middle; }
 .delegation-table td:last-child { white-space: nowrap; text-align: right; }
+
+/* 7c: our own seminary */
+.seal-row { display: flex; gap: 0.8rem; align-items: flex-start; margin-bottom: 0.5rem; }
+.seal-row select, .seal-row input { display: block; font: inherit; font-size: 0.85rem; margin: 0.15rem 0; padding: 0.15rem 0.3rem; border: 1px solid var(--border); border-radius: 5px; background: #fffdf8; max-width: 15rem; }
+.seminary-stage { border-bottom: 1px dotted var(--border); padding: 0.4rem 0; }
+.staff-pick { list-style: none; padding: 0; max-height: 16rem; overflow-y: auto; }
+.staff-pick li { padding: 0.15rem 0; border-bottom: 1px dotted var(--border); }
+.link-button:disabled { color: #aaa; text-decoration: none; cursor: not-allowed; }
+.good { color: #3f7a3f; }
+.bad { color: #9b3b3b; }

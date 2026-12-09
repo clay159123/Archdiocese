@@ -9,6 +9,7 @@ import { isPriest, parishRef } from './clergy';
 import { VOCATION_PROGRAMS, NAMES_BY_LANGUAGE } from '../data/clergy/vocations';
 import { advanceVocations } from './vocations';
 import { advanceFormation, skillsAtOrdination } from './formation';
+import { seminaryName, studiesAtHome } from './ownSeminary';
 
 // The road to ordination, until the archdiocese has its own seminary (Stage 7): applicants, seminarians studying
 // elsewhere, and the June ordinations at the cathedral. Ages and intervals follow c. 1031; candidacy and the
@@ -29,7 +30,7 @@ export function ordinationYear(state: GameState): number {
 /** The archdiocese's weekly bill for its seminarians. */
 export function seminaryCosts(state: GameState): number {
   const programs = (state.seminary?.programs ?? []).reduce((sum, id) => sum + (VOCATION_PROGRAMS.find((p) => p.id === id)?.cost ?? 0), 0);
-  return (state.seminary?.seminarians ?? []).filter((s) => !s.awayUntil).reduce((sum, s) => sum + seminaryOf(s.seminary).cost, 0) + programs;
+  return (state.seminary?.seminarians ?? []).filter((s) => !s.awayUntil && s.seminary !== 'home').reduce((sum, s) => sum + seminaryOf(s.seminary).cost, 0) + programs;
 }
 
 /** The Saturdays of June in a year (day numbers), for the ordinations. */
@@ -70,6 +71,12 @@ export function acceptApplicant(state: GameState, id: string, seminaryId: string
   const sem = state.seminary;
   const a = sem?.applicants.find((x) => x.id === id);
   if (!sem || !a || !SEMINARIES.some((x) => x.id === seminaryId)) return state;
+  // With a propaedeutic house of your own, open and staffed, he begins at home.
+  if (studiesAtHome(state, 1)) {
+    const home: Seminarian = { ...a, year: 1, seminary: 'home' };
+    const next = { ...state, seminary: { ...sem, applicants: sem.applicants.filter((x) => x.id !== id), seminarians: [...sem.seminarians, home] } };
+    return addLog(next, `You accept ${a.name} as a seminarian for the archdiocese. He begins the propaedeutic year at ${seminaryName(state, 'home')}.`, 'good');
+  }
   const s: Seminarian = { ...a, year: 1, seminary: seminaryId };
   const next = { ...state, seminary: { ...sem, applicants: sem.applicants.filter((x) => x.id !== id), seminarians: [...sem.seminarians, s] } };
   return addLog(next, `You accept ${a.name} as a seminarian for the archdiocese. He begins the propaedeutic year at ${seminaryOf(seminaryId).name} (${formatMoney(seminaryOf(seminaryId).cost)} a week).`, 'good');
@@ -139,7 +146,7 @@ function ordain(state: GameState, year = yearOf(state)): GameState {
       languages: [...new Set([...m.languages, ...(info.languages ?? [])])],
       degrees: [rome ? 'STB' : 'MDiv'], health: 95, morale: 85, traits: m.traits, known: [], appearance: m.appearance,
       assignment: { parishId, role: 'deacon', since: year },
-      history: [{ year: year - m.year, text: `Entered formation at ${info.name}` }, { year, text: 'Ordained a transitional deacon at the cathedral' }],
+      history: [{ year: year - m.year, text: `Entered formation at ${m.seminary === 'home' ? seminaryName(state, 'home') : info.name}` }, { year, text: 'Ordained a transitional deacon at the cathedral' }],
     };
     s = { ...s, clergy: [...s.clergy, cleric] };
     newDeacons.push(`Deacon ${m.name}`);

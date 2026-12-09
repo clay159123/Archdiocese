@@ -2,8 +2,9 @@ import type { FormationDims, GameState, Seminarian } from '../types';
 import { addLog, clamp } from './log';
 import { nextStep, openEvent, registerEvent, registerOpener } from './events';
 import { dn, toYMD } from './calendar/dates';
-import { DIACONATE_AFTER, SEMINARIES } from '../data/clergy/seminary';
+import { DIACONATE_AFTER } from '../data/clergy/seminary';
 import { languageOf } from './assignments';
+import { homeGrowth, ownSeminary, seminaryName, seminaryTitle, studiesAtHome } from './ownSeminary';
 
 // Formation, man by man (7b), after the US Program of Priestly Formation (6th ed., 2022) and the Ratio Fundamentalis
 // (2016): four dimensions (human, spiritual, intellectual, pastoral) grown through four stages; a yearly evaluation
@@ -86,7 +87,7 @@ registerEvent({
     const d = dimsOf(m);
     if (ev.step) return `Where will ${m.name} spend the summer? (Human ${d.human}, spiritual ${d.spiritual}, intellectual ${d.intellectual}, pastoral ${d.pastoral}.)`;
     const rec = recommend(m);
-    const sem = SEMINARIES.find((x) => x.id === m.seminary)?.name;
+    const sem = seminaryName(s, m.seminary);
     return `The rector of ${sem} reports on ${m.name}, in the ${stage(m.year)} stage: human ${d.human}, spiritual ${d.spiritual}, intellectual ${d.intellectual}, pastoral ${d.pastoral}. He recommends: ${{ advance: 'that he advance', repeat: 'that he repeat the year', away: 'a year away from formation, to mature', dismiss: 'that he leave formation' }[rec]}.`;
   },
   options: (ev, s) => {
@@ -235,7 +236,8 @@ export function advanceFormation(state: GameState, rnd: () => number): GameState
       // A year of formation: growth in every dimension, more where his seminary is strong, and the summer's fruit.
       const d = { ...dimsOf(m) };
       const emph = EMPHASIS[m.seminary];
-      for (const k of Object.keys(d) as (keyof FormationDims)[]) d[k] = r1(d[k] + 0.5 + rnd() * 0.5 + (k === emph ? 0.4 : 0));
+      const home = m.seminary === 'home' ? homeGrowth(s) : {};
+      for (const k of Object.keys(d) as (keyof FormationDims)[]) d[k] = r1(d[k] + 0.5 + rnd() * 0.5 + (k === emph ? 0.4 : 0) + (home[k] ?? 0));
       const summer = m.summer ? SUMMERS[m.summer] : undefined;
       for (const [k, v] of Object.entries(summer?.add ?? {})) d[k as keyof FormationDims] = r1(d[k as keyof FormationDims] + (v ?? 0));
       const languages = summer?.language && !m.languages.includes(summer.language) ? [...m.languages, summer.language] : m.languages;
@@ -243,7 +245,10 @@ export function advanceFormation(state: GameState, rnd: () => number): GameState
       const year2 = advance ? m.year + 1 : m.year;
       if (advance && year2 === 4) s = addLog(s, `${m.name} is admitted to candidacy for holy orders (c. 1034).`);
       if (advance && year2 === 5) s = addLog(s, `${m.name} is instituted lector and acolyte (c. 1035).`);
-      out.push({ ...m, year: year2, dims: d, languages, next: undefined, summers: [...(m.summers ?? []), ...(m.summer ? [m.summer] : [])], summer: undefined });
+      // Where he studies next year: at home if your seminary takes that year, and has its staff; else elsewhere.
+      const where = studiesAtHome(s, year2) ? 'home' : m.seminary === 'home' ? (m.summers?.length ? 'mundelein' : 'kenrick') : m.seminary;
+      if (where === 'home' && m.seminary !== 'home') s = addLog(s, `${m.name} begins his year ${year2} at ${seminaryTitle(ownSeminary(s))}.`);
+      out.push({ ...m, seminary: where, year: year2, dims: d, languages, next: undefined, summers: [...(m.summers ?? []), ...(m.summer ? [m.summer] : [])], summer: undefined });
     }
     s = { ...s, seminary: { ...s.seminary!, seminarians: out } };
   }
