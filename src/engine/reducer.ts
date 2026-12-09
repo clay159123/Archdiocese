@@ -1,3 +1,4 @@
+import './confession';
 import { letChancellorDraft, queueDoc, setSeal } from './letters';
 import { holderName, holderOf } from './curia';
 import { OFFICES } from '../data/clergy/curia';

@@ -430,6 +430,21 @@ The duties and travel of a cardinal are big enough for a stage of their own.
   - **The seal designer:** pointed oval or round; your arms, patron, the Lamb, or the Chi-Rho; border; wax; a Latin
     legend that fits itself to the seal.
   - **Hints** cover every step.
+- **12c (done):** confession and questions about the faith, each once a week, with hints and automation.
+  - **Confessions on Saturday at the cathedral:** three penitents from ten ordinary struggles (grief, temper, gossip,
+    missed Mass, doubt, a teen's lies, a strained marriage, drink, a neighbor refused, a return after twenty years).
+    Never graphic, nothing touching abuse. For each you:
+    - listen
+    - counsel: true and kind, too lax, or too harsh
+    - give a penance: fitting, too light, or too heavy
+    - absolve
+  - **The seal:** some Saturdays end with a test, from a reporter, a detective, or a husband. Silence is right; even
+    confirming who came is wrong (c. 983 §1); revealing it incurs excommunication reserved to the Holy See
+    (c. 1386 §1).
+  - **Questions about the faith:** four of fourteen, from children, catechumens, teens, skeptics, and the press, at a
+    school, the catechumens' evening, the Newman Center, a radio call-in, or a press interview. Answers are true and
+    pastoral, true but cold, or wrong, with Catechism references. Wrong answers bring letters of correction.
+  - **Practice** in pastoral care, preaching, and diplomacy.
 - **Worth adding (your "anything worthwhile"):** blessing a church's new bells; a radio or newspaper interview; sitting
   as judge on a tribunal case; anointing the sick at a hospital; a prison visit; a school visit; dinner with
   benefactors; meeting the mayor about the city's poor; a priest in trouble coming to you at night.

@@ -20,7 +20,7 @@ export const DUTY_NAMES: Record<DutyKind, string> = {
   mass: 'Celebrating Mass', letters: 'Letters and decrees', confession: 'Hearing confessions', questions: 'Questions about the faith', teaching: 'Teaching', rites: 'The great rites',
 };
 /** Built so far; the rest come in 12b-12d. */
-export const DUTIES_BUILT: DutyKind[] = ['mass', 'letters'];
+export const DUTIES_BUILT: DutyKind[] = ['mass', 'letters', 'confession', 'questions'];
 
 /** `text`: for a document being drawn up, the words this choice adds to it. */
 export interface SceneChoice { label: string; score?: number; note?: string; next?: string; text?: string }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type Dispatch } from 'react';
 import type { GameAction, GameState } from '../types';
 import { DUTIES_BUILT, DUTY_NAMES, dutyMode, nextVisit, type DutyKind, type DutyMode } from '../engine/scenes';
 import { docsOf, letterOccasion, sealOf, type Seal } from '../engine/letters';
+import { doneThisWeek } from '../engine/confession';
 import { shortDate } from '../engine/time';
 import SealSvg from './SealSvg';
 
@@ -45,6 +46,16 @@ export default function DutiesPanel({ state, dispatch }: { state: GameState; dis
           ))}
         </div>
       )}
+      {(dutyMode(state, 'confession') === 'play' && !doneThisWeek(state, 'confession')) || (dutyMode(state, 'questions') === 'play' && !doneThisWeek(state, 'questions')) ? (
+        <div className="duty-offer small">
+          {dutyMode(state, 'confession') === 'play' && !doneThisWeek(state, 'confession') && (
+            <button onClick={() => go({ op: 'start', kind: 'confession' })}>Hear confessions on Saturday</button>
+          )}{' '}
+          {dutyMode(state, 'questions') === 'play' && !doneThisWeek(state, 'questions') && (
+            <button onClick={() => go({ op: 'start', kind: 'questions' })}>Answer questions about the faith</button>
+          )}
+        </div>
+      ) : null}
       {dutyMode(state, 'letters') !== 'auto' && letterOccasion(state) && (
         <div className="duty-offer small">
           {letterOccasion(state) === 'advent' ? 'It is Advent: ' : letterOccasion(state) === 'lent' ? 'It is Lent: ' : ''}a pastoral letter to be read at every Mass?{' '}
@@ -107,7 +118,7 @@ function SceneView({ state, dispatch }: { state: GameState; dispatch: Dispatch<G
           {hint && !sc.done && (
             <p className="scene-hint">
               Hint: {node.hint ? `${node.hint} ` : ''}
-              {allEqual ? 'Any choice will do here.' : <>The best choice is <strong>{best + 1}. {node.choices[best].label}</strong>.</>}
+              {allEqual ? 'Any choice will do here.' : <>The best choice is <strong>{best + 1}. {node.choices[best].label}</strong>{/[.!?”]$/.test(node.choices[best].label) ? '' : '.'}</>}
             </p>
           )}
           {sc.doc && sc.doc.length > 0 && <DocumentView lines={sc.doc} sealed={!!sc.done && sc.doc.includes('[L.S.]')} state={state} />}

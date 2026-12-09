@@ -263,7 +263,7 @@ export interface GameState {
   /** A scene of the Archbishop's own duties being played (Stage 12). */
   scene?: import('./engine/scenes').Scene;
   /** How each kind of duty is handled, and whom you have visited. */
-  duties?: { modes?: Partial<Record<import('./engine/scenes').DutyKind, import('./engine/scenes').DutyMode>>; lastVisit?: Record<string, number>; lastLetter?: number };
+  duties?: { modes?: Partial<Record<import('./engine/scenes').DutyKind, import('./engine/scenes').DutyMode>>; lastVisit?: Record<string, number>; lastLetter?: number; lastConfession?: number; lastQuestions?: number };
   /** Acts to be put in writing, and the archive of signed documents (12b). */
   documents?: { pending: import('./engine/letters').PendingDoc[]; archive: import('./engine/letters').ArchivedDoc[] };
   /** Your episcopal seal (12b). */

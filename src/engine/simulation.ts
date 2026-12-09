@@ -1,3 +1,4 @@
+import { advanceConfession } from './confession';
 import { advanceLetters } from './letters';
 import { advanceDuties } from './scenes';
 import { advanceSynod, lawFx } from './synod';
@@ -160,6 +161,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
   next = advanceSynod(next, modeOf(next, 'synod') === 'delegate');
   next = advanceDuties(next);
   next = advanceLetters(next);
+  next = advanceConfession(next);
   next = advanceAbuse(next);
   next = applyDelegation(next);
   const clergyLife = advanceClergyLife(next);
