@@ -396,7 +396,25 @@ The duties and travel of a cardinal are big enough for a stage of their own.
   - At 75 he offers his resignation as archbishop (c. 401), but remains a cardinal for life.
   - Other duties to be listed when we talk it through.
 
-## Stage 12: The Archbishop's own duties (gameplay; to be discussed before building)
+## Stage 12: The Archbishop's own duties (in progress; moved ahead of Stages 10-11)
+- **Decisions (Dec 2026):**
+  - scenes in text, like the old text adventures, with structured choices
+  - order 12a Mass, 12b letters, decrees and seal, 12c confession and questions of faith, 12d teaching and the great rites
+  - each kind of duty: "I'll do it myself", "Only the important ones", or "Let it happen"
+  - practice raises his skills, up to +2 each
+  - Latin, Douay-Rheims, and descriptions rather than copyrighted English liturgical texts
+  - confession: ordinary struggles, never graphic, with scenes that test the seal
+- **12a (done):** celebrating Mass. "Your own duties" on the dashboard offers this Sunday's Mass at a parish (the one
+  longest without your visit, or any you choose). The scene:
+  - **Vesting:** in the real order, with the traditional vesting prayers.
+  - **The day's options:** the Gloria (GIRM 53) and the Creed (GIRM 68), with what the master of ceremonies says.
+  - **The homily:** a theme fitting the day or season, an approach suited to the parish, and a length.
+  - **Afterward:** greeting the people.
+  - **Outcome:** the parish's attendance and the Faith rise; practice in liturgy and preaching. Number keys choose.
+    Left to take its course, you visit a parish each month as your skills allow.
+- **Worth adding (your "anything worthwhile"):** blessing a church's new bells; a radio or newspaper interview; sitting
+  as judge on a tribunal case; anointing the sick at a hospital; a prison visit; a school visit; dinner with
+  benefactors; meeting the mayor about the city's poor; a priest in trouble coming to you at night.
 Moments where you do the work yourself, as mini-games or role-play scenes. Each to be talked through first: what
 fits, how long it takes, and how it ties into the simulation. Ideas so far:
 - **Celebrating Mass:** the parts of the Mass in order; choosing the proper texts for the day; the homily.

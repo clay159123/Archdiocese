@@ -1,3 +1,4 @@
+import { chooseInScene, closeScene, setDutyMode, startScene } from './scenes';
 import { callSynod, decreeLaw, dissolveSynod, promulgate, setAgenda } from './synod';
 import { closeSchool, hireDirector, openSchool, setLever, setTuition, type Tuition } from './institutions';
 import { buildChurch, decreeMerger, foundParish, setAssessment } from './parishes';
@@ -44,7 +45,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'ADVANCE':
       // Not before the churches are staffed.
       if (state.staffingSetup) return state;
-      return advance(state, action.mode);
+      // A scene left unfinished is set aside when the week turns.
+      return advance(state.scene ? closeScene(state) : state, action.mode);
     case 'TAKE_ACTION':
       return applyAction(state, action.action, action.parishId);
     case 'LOAD':
@@ -118,6 +120,14 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (action.op === 'elect') return holdElection(state);
       if (!action.body || !action.id) return state;
       return action.op === 'add' ? addMember(state, action.body, action.id) : removeMember(state, action.body, action.id);
+    case 'SCENE':
+      switch (action.op) {
+        case 'start': return action.kind ? startScene(state, action.kind, action.target) : state;
+        case 'choose': return chooseInScene(state, action.index ?? 0);
+        case 'close': return closeScene(state);
+        case 'mode': return action.kind && action.mode ? setDutyMode(state, action.kind, action.mode) : state;
+      }
+      return state;
     case 'SYNOD':
       switch (action.op) {
         case 'call': return callSynod(state);

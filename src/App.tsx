@@ -24,6 +24,7 @@ import CathedralPanel from './components/cathedral/CathedralPanel';
 import AgendaPanel from './components/AgendaPanel';
 import LatinMassPanel from './components/LatinMassPanel';
 import DelegationPanel from './components/DelegationPanel';
+import DutiesPanel from './components/DutiesPanel';
 import SeminaryPanel from './components/seminary/SeminaryPanel';
 
 /** Test mode is a setting of this browser, not part of the saved game. */
@@ -179,6 +180,7 @@ export default function App() {
         </section>
         <section className="panel actions">
           <AgendaPanel state={state} dispatch={dispatch} testMode={testMode} />
+          <DutiesPanel state={state} dispatch={dispatch} />
           <DelegationPanel state={state} dispatch={dispatch} />
           <ActionPanel state={state} dispatch={dispatch} testMode={testMode} onGo={(w) => setTab(w)} />
         </section>

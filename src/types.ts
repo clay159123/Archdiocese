@@ -260,6 +260,10 @@ export interface GameState {
   /** The archdiocese's own seminary (7c). */
   ownSeminary?: OwnSeminary;
   /** What you hand to your curia, by kind of decision, and the sum above which everything comes to you. */
+  /** A scene of the Archbishop's own duties being played (Stage 12). */
+  scene?: import('./engine/scenes').Scene;
+  /** How each kind of duty is handled, and whom you have visited. */
+  duties?: { modes?: Partial<Record<import('./engine/scenes').DutyKind, import('./engine/scenes').DutyMode>>; lastVisit?: Record<string, number> };
   /** A diocesan synod under way (9e). */
   synod?: import('./engine/synod').Synod;
   /** The archdiocese's particular laws (9e): what you have changed from how things stood. */
@@ -359,6 +363,7 @@ export type GameAction =
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
   | { type: 'NEW_GAME'; options?: NewGameOptions }
   | { type: 'COUNCIL'; op: 'add' | 'remove' | 'pastoral' | 'elect'; body?: 'finance' | 'presbyteral' | 'consultors'; id?: string; on?: boolean }
+  | { type: 'SCENE'; op: 'start' | 'choose' | 'close' | 'mode'; kind?: import('./engine/scenes').DutyKind; target?: string; index?: number; mode?: import('./engine/scenes').DutyMode }
   | { type: 'SYNOD'; op: 'call' | 'agenda' | 'sign' | 'dissolve' | 'decree'; agenda?: { law: string; option: string }[]; signed?: string[]; law?: string; option?: string }
   | { type: 'INSTITUTIONS'; op: 'hire' | 'lever' | 'tuition' | 'open' | 'close'; agency?: import('./data/institutions').AgencyId; id?: string | null; key?: 'charities' | 'perpetual'; value?: string; parishId?: string }
   | { type: 'PARISHES'; op: 'assessment' | 'found' | 'merge' | 'build' | 'care'; value?: number; spec?: import('./engine/parishes').FoundSpec; from?: string; into?: string; parishId?: string; care?: Partial<import('./engine/parishCare').ParishCare> }
@@ -871,6 +876,8 @@ export interface Archbishop {
   installed: number;
   /** Test mode: extra points. */
   bonusPoints?: number;
+  /** Practice in his own duties (Stage 12): every 10 points adds 1 to a skill, up to 2. */
+  practice?: Partial<Record<'preaching' | 'pastoral' | 'administration' | 'liturgy' | 'governance' | 'diplomacy', number>>;
   /** A religious with a habit: wear it in choir too, as many religious bishops do since 1969 (default), or the bishop's choir dress. */
   choirHabit?: boolean;
   /** A Dominican or Carmelite: wear the order's cloak over the habit in choir (default). */

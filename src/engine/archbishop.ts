@@ -50,6 +50,10 @@ export function effectiveSkills(a: Archbishop): Skills6 {
   };
   add(BISHOP_SEMINARIES.find((s) => s.id === a.seminary)?.bonus);
   for (const d of a.degrees) add(DEGREES.find((x) => x.id === d)?.bonus);
+  // Practice in his own duties (Stage 12): +1 for every 10 points, up to +2.
+  const p: Partial<Skills6> = {};
+  for (const [k, v] of Object.entries(a.practice ?? {})) p[k as BishopSkill] = Math.min(2, Math.floor((v ?? 0) / 10));
+  add(p);
   return out;
 }
 
