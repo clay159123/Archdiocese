@@ -161,4 +161,45 @@ export const GARMENTS: Record<GarmentId, GarmentDef> = {
     meaning: 'It is Christ in the Blessed Sacrament who blesses, not the minister.',
     source: 'Holy Communion and Worship of the Eucharist outside Mass 92; c. 943',
   },
+  maniple: {
+    id: 'maniple',
+    name: 'Maniple',
+    description:
+      'A short band of the vestment’s fabric worn over the left forearm by the subdeacon, deacon, priest, and bishop at Mass in the Missal of 1962. Never formally abolished, it fell out of use with the current Missal, which does not mention it.',
+    meaning: 'Once a napkin; the tears and toil of the priestly ministry.',
+    prayer: 'May I be worthy, O Lord, to bear the maniple of weeping and sorrow, that I may receive the reward of my labor with rejoicing.',
+    source: 'Missale Romanum (1962), Ritus servandus I, 3',
+  },
+  tunicle: {
+    id: 'tunicle',
+    name: 'Tunicle',
+    description:
+      'The subdeacon’s vestment, like a dalmatic but plainer. At a Pontifical Mass in the 1962 form the bishop wears both tunicle and dalmatic beneath the chasuble, showing that he holds every order. Their use by the bishop became optional in 1968.',
+    prayer: 'May the Lord clothe me with the tunic of delight and the garment of rejoicing.',
+    source: 'Caeremoniale Episcoporum (1886) II, 8; Pontificalis ritus (1968)',
+  },
+  buskins: {
+    id: 'buskins',
+    name: 'Buskins and sandals',
+    description:
+      'Liturgical stockings (buskins) and low slippers (sandals) of silk in the color of the day, put on first, before the amice. Worn at Pontifical Mass in the 1962 form, but not at Masses for the dead. Made optional in 1968.',
+    prayer: 'Shod my feet, O Lord, in readiness for the Gospel of peace, and protect me in the shelter of your wings.',
+    source: 'Caeremoniale Episcoporum (1886) II, 8; Pontificalis ritus (1968)',
+  },
+  gloves: {
+    id: 'gloves',
+    name: 'Pontifical gloves',
+    description:
+      'Silk gloves in the color of the day, often worked with a cross on the back. The bishop wears them from vesting until the Offertory, and the ring is put on over the right glove. Not used at Masses for the dead. Made optional in 1968.',
+    meaning: 'Clean hands for the holy things: Jacob covered his hands to receive his father’s blessing (Gen 27:16).',
+    prayer: 'Clothe my hands, O Lord, with the cleanness of the new man who came down from heaven, that, as Jacob your beloved covered his hands with the skins of kids and, offering his father most pleasing food and drink, obtained his father’s blessing, so I too may be worthy to obtain the blessing of your grace.',
+    source: 'Caeremoniale Episcoporum (1886) II, 8; Pontificalis ritus (1968)',
+  },
+  'cappa-magna': {
+    id: 'cappa-magna',
+    name: 'Cappa magna',
+    description:
+      'The great choir cloak of bishops and cardinals: a violet wool mantle with a long train and a hooded cape over the shoulders, worn over the rochet. Since 1969 it is without ermine and is no longer required; it may be worn only within his own diocese on the most solemn feasts. A train-bearer carries the train in procession.',
+    source: 'Ut sive sollicite (1969); Caeremoniale Episcoporum (1886) I, 3',
+  },
 };

@@ -71,3 +71,56 @@ describe('vesting rules', () => {
     expect(defaultSolemn(day(2027, 3, 26))).toBe(false);
   });
 });
+
+describe('Missal of 1962 (8c)', () => {
+  const sunday = day(2026, 7, 12); // a green Sunday
+  const advMon = day(2026, 12, 9); // an Advent weekday, violet
+  const ids = (o: ClericalOrder, d = sunday, extra: Partial<VestingOptions> = {}) =>
+    vestFor(o, d, { chasubleStyle: 'roman', solemn: false, form: '1962', ...extra }).garments.map((g) => g.id);
+
+  it('the priest wears the maniple, put on before the stole, and the biretta', () => {
+    const g = ids('priest');
+    expect(g).toContain('maniple');
+    expect(g.indexOf('maniple')).toBeLessThan(g.indexOf('stole'));
+    expect(g).toContain('biretta');
+    expect(ids('priest', sunday, { form: 'current' })).not.toContain('maniple');
+  });
+
+  it('the deacon wears the dalmatic even on violet days: folded chasubles ended in 1960', () => {
+    const v = vestFor('deacon', advMon, { chasubleStyle: 'roman', solemn: true, form: '1962', deaconKind: 'transitional' });
+    expect(v.color).toBe('violet');
+    expect(v.garments.map((g) => g.id)).toContain('dalmatic');
+    expect(v.notes.join(' ')).toMatch(/n\. 137/);
+  });
+
+  it('a Pontifical Mass: buskins first, tunicle and dalmatic under the chasuble, gloves, ring, maniple last', () => {
+    const g = ids('archbishop', sunday, { solemn: true });
+    expect(g.indexOf('buskins')).toBeLessThan(g.indexOf('amice'));
+    expect(g.indexOf('tunicle')).toBeLessThan(g.indexOf('dalmatic'));
+    expect(g.indexOf('dalmatic')).toBeLessThan(g.indexOf('chasuble'));
+    expect(g).toContain('gloves');
+    expect(g).toContain('mitre');
+    expect(g[g.length - 1]).toBe('maniple');
+  });
+
+  it('no buskins, gloves, or pallium at a Pontifical Requiem', () => {
+    const g = vestFor('archbishop', sunday, { chasubleStyle: 'roman', solemn: true, form: '1962', color: 'black', anyColor: true }).garments.map((x) => x.id);
+    expect(g).not.toContain('buskins');
+    expect(g).not.toContain('gloves');
+    expect(g).not.toContain('pallium');
+  });
+
+  it('a bishop’s Low Mass: no mitre or crosier', () => {
+    const g = ids('archbishop');
+    expect(g).not.toContain('mitre');
+    expect(g).not.toContain('crosier');
+    expect(g).toContain('maniple');
+  });
+
+  it('the cappa magna replaces the mozzetta in choir', () => {
+    const g = vestFor('archbishop', sunday, { chasubleStyle: 'roman', solemn: false, rite: 'choir', cappaMagna: true }).garments.map((x) => x.id);
+    expect(g).toContain('cappa-magna');
+    expect(g).not.toContain('mozzetta');
+    expect(g.indexOf('rochet')).toBeLessThan(g.indexOf('cappa-magna'));
+  });
+});

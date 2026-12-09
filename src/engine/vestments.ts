@@ -111,8 +111,14 @@ export function vestFor(order: ClericalOrder, day: LiturgicalDay, opts: VestingO
     } else if (isBishop) {
       g.push({ id: 'fascia', rule: 'CUSTOM', note: 'Violet silk sash with fringed ends (Ut sive sollicite, 1969; CE 1199).' });
       g.push({ id: 'rochet', rule: 'CUSTOM', note: 'The bishop’s white linen tunic with narrow sleeves, often with lace (CE 1199).' });
-      g.push({ id: 'mozzetta', rule: 'CUSTOM', note: 'Violet cape to the elbows, buttoned in front: worn by a bishop within his own diocese (CE 1199).' });
-      g.push({ id: 'pectoral-cross', rule: 'LAW', note: 'Over the mozzetta, on a cord of green and gold (CE 1199).' });
+      if (opts.cappaMagna) {
+        g.push({ id: 'cappa-magna', rule: 'CUSTOM', note: 'Violet wool, without ermine, with its hooded cape and long train. Permitted only within his own diocese, on the most solemn feasts (Ut sive sollicite, 1969).' });
+        g.push({ id: 'pectoral-cross', rule: 'LAW', note: 'Over the cappa’s cape, on a cord of green and gold.' });
+        notes.push('The cappa magna replaces the mozzetta. A train-bearer carries the train in procession; in choir it is spread around the seat. The winter cape of ermine was abolished in 1969, so the cape is lined with silk all year.');
+      } else {
+        g.push({ id: 'mozzetta', rule: 'CUSTOM', note: 'Violet cape to the elbows, buttoned in front: worn by a bishop within his own diocese (CE 1199).' });
+        g.push({ id: 'pectoral-cross', rule: 'LAW', note: 'Over the mozzetta, on a cord of green and gold (CE 1199).' });
+      }
       g.push({ id: 'biretta', rule: 'CUSTOM', note: 'Violet, with a violet tuft (CE 1199).' });
       notes.push('In choir dress a bishop’s cassock is violet (CE 1199); shown here in black for clarity of drawing.');
     } else if (permanentDeacon) {
@@ -127,6 +133,7 @@ export function vestFor(order: ClericalOrder, day: LiturgicalDay, opts: VestingO
     }
     return { order, occasion: RITE_NAMES.choir, color, colorOptions, garments: g, mitre: undefined, notes };
   }
+  if (rite === 'mass' && opts.form === '1962') return vest1962(order, day, opts, color, colorOptions, g, notes);
   g.push({ id: 'amice', rule: 'LAW', note: 'Required when the alb does not cover the collar (GIRM 336).' });
   g.push({ id: 'alb', rule: 'LAW', note: 'Common vestment of all ministers (GIRM 336).' });
   g.push({ id: 'cincture', rule: 'LAW', note: 'Unless the alb is made to fit without one (GIRM 336).' });
@@ -196,4 +203,73 @@ export function vestFor(order: ClericalOrder, day: LiturgicalDay, opts: VestingO
   if (rite === 'mass' && day.id === 'holy-saturday') notes.push('No Mass is celebrated during the day; these are the vestments of the Easter Vigil.');
 
   return { order, occasion: rite === 'mass' ? occasionFor(day) : RITE_NAMES[rite], color, colorOptions, garments: g, mitre, notes };
+}
+
+/**
+ * Mass in the Missal of 1962 (the extraordinary form). Ritus servandus I; Caeremoniale Episcoporum (1886) II, 8;
+ * Code of Rubrics (1960). The archbishop's solemn Mass is a Pontifical Mass at the throne; otherwise a Low Mass.
+ */
+function vest1962(
+  order: ClericalOrder, day: LiturgicalDay, opts: VestingOptions,
+  color: LiturgicalColor, colorOptions: LiturgicalColor[], g: VestedGarment[], notes: string[],
+): Vesting {
+  const isBishop = order === 'archbishop';
+  const pontifical = isBishop && opts.solemn;
+  const dead = color === 'black';
+  const style = SLOTS.chasubleCut.options.find((o) => o.id === opts.chasubleStyle)?.label ?? 'Gothic';
+  // Buskins and sandals are put on first, over the stockings, before the amice.
+  if (pontifical && !dead) {
+    g.push({ id: 'buskins', color, rule: 'LAW', note: 'Silk buskins and sandals in the color of the day, put on over the cassock first, while the vesting psalms are said (CE 1886 II, 8).' });
+  }
+  g.push({ id: 'amice', rule: 'LAW', note: 'Put on first of the linens, laid briefly over the head (Ritus servandus I, 3).' });
+  g.push({ id: 'alb', rule: 'LAW', note: 'Ritus servandus I, 3.' });
+  g.push({ id: 'cincture', rule: 'LAW', note: 'Ritus servandus I, 3.' });
+  if (isBishop) g.push({ id: 'pectoral-cross', rule: 'LAW', hidden: true, note: 'Over the alb, beneath the stole and chasuble.' });
+  if (!pontifical) g.push({ id: 'maniple', color, rule: 'LAW', note: 'On the left forearm, put on before the stole (Ritus servandus I, 3).' });
+  if (order === 'deacon') {
+    g.push({ id: 'stole', color, rule: 'LAW', hidden: true, note: 'Over the left shoulder, tied at the right side.' });
+    g.push({ id: 'dalmatic', color, rule: 'LAW', note: 'At a Solemn High Mass; the deacon serves with the celebrant and the subdeacon.' });
+    if (color === 'violet' || color === 'black') {
+      notes.push('Before 1960 the deacon wore a folded chasuble on penitential days, and the broad stole from the Gospel to the Communion. The Code of Rubrics of 1960 (n. 137), which the Missal of 1962 follows, abolished both, so he wears the dalmatic.');
+    }
+  } else {
+    g.push({
+      id: 'stole', color, rule: 'LAW', hidden: true,
+      note: isBishop
+        ? 'A bishop does not cross the stole: it hangs straight, since he wears the pectoral cross.'
+        : 'Crossed over the breast and held by the cincture (Ritus servandus I, 3).',
+    });
+    if (pontifical) {
+      g.push({ id: 'tunicle', color, rule: 'LAW', hidden: true, note: 'Beneath the dalmatic: the bishop holds every order (CE 1886 II, 8).' });
+      g.push({ id: 'dalmatic', color, rule: 'LAW', hidden: true, note: 'Beneath the chasuble (CE 1886 II, 8).' });
+    }
+    g.push({ id: 'chasuble', color, rule: 'LAW', note: `${style} cut. Both the Roman and the fuller Gothic cut are used in the 1962 form.` });
+  }
+  if (pontifical && !dead) {
+    g.push({ id: 'gloves', color, rule: 'LAW', note: 'Put on after the chasuble and worn until the Offertory, when he washes his hands (CE 1886 II, 8).' });
+  }
+
+  let mitre: MitreKind | undefined;
+  if (pontifical) {
+    if (!dead) g.push({ id: 'pallium', rule: 'LAW', note: 'On the days listed in the Pontifical, within his own province, put on over the chasuble at the throne.' });
+    mitre = mitreFor(day, color, true);
+    g.push({ id: 'mitre', rule: 'LAW', note: `The ${MITRE_NAMES[mitre]}. In the 1962 form the precious and gold mitres are both used, changed at set points of the rite.` });
+    g.push({ id: 'crosier', rule: 'LAW', note: 'Carried in procession and held for the Gospel (CE 1886).' });
+    g.push({ id: 'ring', rule: 'LAW', note: dead ? 'Always worn.' : 'Put on over the right glove.' });
+    g.push({ id: 'maniple', color, rule: 'LAW', note: 'The bishop receives the maniple only at the foot of the altar, at the Indulgentiam after the Confiteor.' });
+    if (dead) notes.push('At a Pontifical Requiem the bishop wears no buskins, sandals, or gloves, and no pallium.');
+    notes.push('The Pontifical Mass at the throne: the bishop vests in the sanctuary while the psalms of preparation are said. Since 1968 the current form no longer requires buskins, gloves, or the tunicle; in the 1962 form they remain.');
+  } else {
+    if (isBishop) {
+      g.push({ id: 'ring', rule: 'LAW', note: 'Always worn.' });
+      notes.push('A Low Mass by a bishop: no mitre or crosier. He vests at the altar, and two chaplains assist him.');
+    }
+    if (g.some((x) => x.id === 'cassock')) {
+      g.push({ id: 'biretta', rule: 'LAW', note: `${isBishop ? 'Violet. ' : ''}Worn going to and from the altar, ${order === 'deacon' ? 'in procession behind the celebrant' : 'with the chalice in his hands'} (Ritus servandus II, 1).` });
+    }
+  }
+  if (!colorOptions.includes(color)) notes.push(`Shown in ${color} for designing; ${color} is not used on this day in the current calendar.`);
+  if (color === 'gold') notes.push('In the 1962 form, cloth of gold may stand in for white, red, or green.');
+  notes.push('The calendar of 1962 can differ from the current one, so the color can too. That calendar comes in 8b.');
+  return { order, occasion: pontifical ? 'Pontifical Mass (1962)' : opts.solemn && !isBishop ? 'Solemn High Mass (1962)' : 'Low Mass (1962)', color, colorOptions, garments: g, mitre, notes };
 }

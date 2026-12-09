@@ -199,6 +199,13 @@ A tab of its own. Following the US Program of Priestly Formation (6th ed., 2022)
   the King. Cards, always yours: the existing group at St. Therese (since 2007) whose dispensation must be renewed by
   Rome, a priest asking to celebrate it, a new group asking (art. 3 §6). Even-handed: its families are engaged and draw
   vocations; some priests are uneasy; ending it grieves its families.
+- **8c (done):** the vestment designer switches between the current Missal and the Missal of 1962. In the 1962 form:
+  the maniple on the left forearm (put on before the stole); the priest's stole crossed; the biretta going to the altar;
+  the archbishop's Low Mass (no mitre or crosier) or Pontifical Mass at the throne: buskins and sandals in the color of
+  the day, tunicle and dalmatic beneath the chasuble, gloves with the ring over them, the maniple received at the
+  Indulgentiam; none of the pontificals at a Requiem. The deacon wears the dalmatic all year, because the 1960 rubrics
+  (n. 137) abolished folded chasubles; a note explains it. The cappa magna in choir dress, violet wool without ermine,
+  with its train (Ut sive sollicite, 1969). The traditional vesting prayers are on each garment.
 - **Done ahead of Stage 8:** at the dedication you choose whether the new cathedral is also a parish church (families,
   collections, a pastor-rector with parochial vicars, visitation) or the mother church only (no families of its own,
   which all go to the old church; it lives on visitors, shop, and endowment; a rector of a church, c. 556-563, with
@@ -208,7 +215,7 @@ A tab of its own. Following the US Program of Priestly Formation (6th ed., 2022)
 Validate against a 1962 Ordo (a 2026-27 Traditional Latin Mass Ordo is available for testing).
 Authorization under *Traditionis custodes* (requests from groups and priests, moved here from Stage 6, with the
 2023 rescript reserving some permissions to Rome); the 1962 calendar; Extraordinary Form vestments
-(maniple, tunicle, folded chasubles, pontificals) and color rules.
+(maniple, tunicle, pontificals) and color rules.
 
 ## Stage 9: The wider archdiocese
 Finance Council, Presbyteral Council, College of Consultors, Pastoral Council; suffragan dioceses

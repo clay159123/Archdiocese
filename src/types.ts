@@ -447,7 +447,12 @@ export type GarmentId =
   | 'biretta'
   | 'ring'
   | 'cope'
-  | 'humeral-veil';
+  | 'humeral-veil'
+  | 'maniple'
+  | 'tunicle'
+  | 'buskins'
+  | 'gloves'
+  | 'cappa-magna';
 
 /** Law: required by the liturgical books. Custom: traditional, not required. Regional: varies by place. */
 export type RuleKind = 'LAW' | 'CUSTOM' | 'REGIONAL';
@@ -494,6 +499,10 @@ export interface VestingOptions {
   monsignor?: 'prelate' | 'chaplain';
   /** A religious bishop's habit, worn in place of the cassock; `choir`: also in choir, rather than the bishop's choir dress. */
   habit?: HabitInfo;
+  /** Which Missal: the current one (default) or the Missal of 1962 (the extraordinary form, under Traditionis custodes). */
+  form?: 'current' | '1962';
+  /** For an archbishop in choir: the cappa magna in place of the mozzetta. */
+  cappaMagna?: boolean;
 }
 
 export interface HabitInfo {

@@ -313,6 +313,11 @@ export const NO_CHOICE: Partial<Record<GarmentId, string>> = {
     'The cassock is everyday clerical dress, not a vestment, so it is not part of the design. A bishop’s cassock has amaranth-red piping and buttons (Ut sive sollicite, 1969).',
   zucchetto:
     'Not a design choice: a bishop’s zucchetto is violet (amethyst), a cardinal’s scarlet, the Pope’s white (Ut sive sollicite, 1969).',
+  maniple: 'The maniple is made with the set, to match the chasuble or dalmatic: it follows the set’s fabric and edging.',
+  tunicle: 'Made with the set, to match the dalmatic, and worn beneath it.',
+  buskins: 'Made with the set, in the color of the day.',
+  gloves: 'Made with the set, in the color of the day, with a cross worked on the back.',
+  'cappa-magna': 'Not a design choice: violet wool, without ermine, as Ut sive sollicite (1969) prescribes.',
   pallium:
     'Not a design choice: the pallium is woven from the wool of lambs blessed on the feast of St. Agnes and blessed by the Pope on the Solemnity of Sts. Peter and Paul for new metropolitan archbishops. It is always white wool with black crosses.',
 };

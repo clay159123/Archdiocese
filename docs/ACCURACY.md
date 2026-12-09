@@ -81,9 +81,17 @@ and it will be fixed and cited.
   (CDW Notification, March 24, 2018). The Immaculate Heart is different: when it meets another
   obligatory memorial both become optional (CDW Notification, December 8, 1998).
 
+- **Folded chasubles in the 1962 form:** abolished. Code of Rubrics (1960) n. 137: *Planetae plicatae et stola
+  latior amplius non adhibentur* (AAS 52, 1960, p. 621). The Missal of 1962 follows it, so the deacon wears the
+  dalmatic on violet days and the game shows no folded chasuble.
+- **Pontificals:** buskins, sandals, gloves, and the bishop's tunicle remain in the 1962 form. *Pontificalis ritus*
+  (1968) made them optional in the current form. None of them is used at a Pontifical Requiem.
+- **Cappa magna:** kept, without ermine, for use within his own diocese on the most solemn feasts (*Ut sive
+  sollicite*, 1969).
+
 ## Open items to verify
 
-- Folded chasubles for deacon and subdeacon in the 1962 rubrics: required, optional, or abolished?
+- Exact paragraph references in the *Caeremoniale Episcoporum* (1886) for the pontifical vesting order
 - Prelate of Honour: biretta tuft color and choir dress details
 - Transfer rules for St. Joseph (Mar 19) and the Annunciation (Mar 25) in every collision case
 - Exact paragraph numbers for the bishop's insignia in the *Ceremonial of Bishops*

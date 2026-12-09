@@ -210,6 +210,8 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
   const look = man ? man.appearance : appearanceFor(state.designs, order);
   const [step, setStep] = useState<number | null>(null);
   const [rite, setRite] = useState<Rite>('mass');
+  const [form, setForm] = useState<'current' | '1962'>('current');
+  const [cappa, setCappa] = useState(false);
   // A religious archbishop wears his order's habit in place of the cassock (5g-3).
   const habit = habitInfo(state, rite);
   const [view, setView] = useState<'vesting' | 'altar' | 'planner'>('vesting');
@@ -262,6 +264,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
       const v = vestFor(order, day, {
         color: shownColor, anyColor: true, solemn, rite: shownRite, deaconKind, monsignor: order === 'priest' && man?.monsignor ? man.monsignorRank ?? 'chaplain' : undefined,
         habit: order === 'archbishop' ? habit : undefined,
+        form, cappaMagna: order === 'archbishop' && cappa,
         chasubleStyle: design.chasubleCut as ChasubleStyle,
       });
       // From the sacristy: without a cope in this color, the priest presides in alb and stole.
@@ -269,7 +272,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
       return v;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [date, shownColor, solemn, order, design.chasubleCut, shownRite, mode, state.sacristy, deaconKind, shownTier, man?.monsignor, man?.monsignorRank, habit?.color, habit?.choir, habit?.cloak],
+    [date, shownColor, solemn, order, design.chasubleCut, shownRite, mode, state.sacristy, deaconKind, shownTier, man?.monsignor, man?.monsignorRank, habit?.color, habit?.choir, habit?.cloak, form, cappa],
   );
   const copeDesign = mode === 'sacristy' ? ownedCopeDesign(state.sacristy, order, vesting.color, shownTier) ?? undefined : undefined;
   const sacristyNote =
@@ -390,8 +393,20 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
           ))}
         </span>
         {rite === 'mass' && view === 'vesting' && (
+          <span className="form-switch" title="The Missal of 1962 (the extraordinary form) is used where the archbishop has authorized it under Traditionis custodes.">
+            <button className={form === 'current' ? 'active' : ''} onClick={() => { setForm('current'); setStep(null); }}>Current Missal</button>
+            <button className={form === '1962' ? 'active' : ''} onClick={() => { setForm('1962'); setStep(null); }}>Missal of 1962</button>
+          </span>
+        )}
+        {rite === 'mass' && view === 'vesting' && (
           <label>
-            <input type="checkbox" checked={solemn} onChange={(e) => setSolemn(e.target.checked)} /> Solemn Mass (stational)
+            <input type="checkbox" checked={solemn} onChange={(e) => setSolemn(e.target.checked)} />{' '}
+            {form === '1962' ? (order === 'archbishop' ? 'Pontifical Mass at the throne' : 'Solemn High Mass') : 'Solemn Mass (stational)'}
+          </label>
+        )}
+        {rite === 'choir' && view === 'vesting' && order === 'archbishop' && !habit?.choir && (
+          <label title="Violet wool, without ermine: only within his own diocese, on the most solemn feasts (Ut sive sollicite, 1969).">
+            <input type="checkbox" checked={cappa} onChange={(e) => { setCappa(e.target.checked); setStep(null); }} /> Cappa magna
           </label>
         )}
       </div>
@@ -436,7 +451,7 @@ export default function VestmentsPanel({ state, dispatch, testMode = false }: Pr
         Nothing here is scheduled: on every day the clergy wear the sacristy&rsquo;s vestments in that day&rsquo;s color automatically.
         These controls only let you look at, and design for, any day and rite.
       </div>
-      {rite === 'mass' && view === 'vesting' && <SolemnTip day={day} solemn={solemn} order={order} />}
+      {rite === 'mass' && view === 'vesting' && form === 'current' && <SolemnTip day={day} solemn={solemn} order={order} />}
       {rite !== 'mass' && view === 'vesting' && (
         <div className="solemn-tip">
           {rite === 'vespers' ? (

@@ -1121,13 +1121,76 @@ export function Head({ look }: { look: Appearance }) {
   );
 }
 
-function Hands({ ring, look }: { ring: string | null; look: Appearance }) {
+/**
+ * The maniple, over the left forearm (the viewer's right), its two ends hanging together below the wrist.
+ * Worn in the Missal of 1962.
+ */
+function Maniple({ color, d: design, ids }: { color: LiturgicalColor; d: VestmentDesign; ids: Ids }) {
+  const band = bandFor(color, design.orphreyColor);
+  const strip = 'M145,232 L159,235 L164,304 Q153,309 141,304 Z';
+  const clip = ids.clip('maniple');
+  return (
+    <g>
+      <clipPath id={clip}><path d={strip} /></clipPath>
+      <Cloth d={strip} color={color} fabric={design.fabric} ids={ids} />
+      {/* Where it passes over the forearm */}
+      <path d="M142,236 Q152,242 162,240" stroke="#000" strokeOpacity="0.3" fill="none" />
+      <Edging d={strip} kind={design.edging === 'none' ? 'galloon' : design.edging} band={band} clip={clip} hemY={300} ids={ids} />
+      <path d="M153,284 v14 M147,290 h12" stroke={band.fill} strokeWidth="2.4" />
+    </g>
+  );
+}
+
+/** Buskins and sandals: silk slippers in the color of the day, a small cross worked on each. */
+function Sandals({ color }: { color: LiturgicalColor }) {
+  const trim = trimFor(color);
+  return (
+    <g>
+      {[82, 118].map((x) => (
+        <g key={x}>
+          <ellipse cx={x} cy="408" rx="15" ry="6" fill={FABRIC[color]} stroke={trim} strokeWidth="1.4" />
+          <path d={`M${x},404 v6 M${x - 3},406.5 h6`} stroke={trim} strokeWidth="1.2" />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+const CAPPA = '#6b2d8a';
+const CAPPA_DARK = '#4a1f60';
+
+/** The cappa magna's train, spread on the floor behind him. */
+function CappaTrain() {
+  return <path d="M26,392 Q100,382 174,392 L198,417 Q100,426 2,417 Z" fill={shade(CAPPA, 0.25)} stroke={CAPPA_DARK} />;
+}
+
+/** The cappa magna: a great violet mantle to the floor, open in front below the cape, under a hooded cape. */
+function CappaMagna() {
+  return (
+    <g>
+      <path d="M84,90 Q50,94 40,150 L18,402 Q56,410 88,406 L92,214 Q96,150 100,98 Z" fill={CAPPA} stroke={CAPPA_DARK} />
+      <path d="M116,90 Q150,94 160,150 L182,402 Q144,410 112,406 L108,214 Q104,150 100,98 Z" fill={CAPPA} stroke={CAPPA_DARK} />
+      {/* Deep folds of wool */}
+      <path d="M44,200 L32,400 M64,190 L60,404 M156,200 L168,400 M136,190 L140,404" stroke={CAPPA_DARK} strokeOpacity="0.55" fill="none" />
+      {/* The hooded cape, closed in front, to below the elbows; lined with silk since 1969 */}
+      <path d="M84,89 Q100,99 116,89 L134,89 Q166,96 170,176 Q134,190 100,188 Q66,190 30,176 Q34,96 66,89 Z" fill={CAPPA} stroke={CAPPA_DARK} />
+      <path d="M30,176 Q66,190 100,188 Q134,190 170,176" fill="none" stroke="#b0183a" strokeWidth="1.2" />
+      <path d="M84,89 Q100,99 116,89" fill="none" stroke={CAPPA_DARK} strokeWidth="1.2" />
+      <path d="M54,124 Q62,152 60,182 M146,124 Q138,152 140,182" stroke={CAPPA_DARK} strokeWidth="0.6" fill="none" />
+    </g>
+  );
+}
+
+function Hands({ ring, look, glove }: { ring: string | null; look: Appearance; glove?: LiturgicalColor }) {
   const metal = ring === 'silver' ? SILVER : GOLD;
   const skin = APPEARANCE.skin.options.find((o) => o.id === look.skin)?.swatch ?? SKIN;
+  const trim = glove ? trimFor(glove) : 'none';
   return (
-    <g fill={skin}>
-      <ellipse cx="46" cy="258" rx="8" ry="10" />
-      <ellipse cx="154" cy="258" rx="8" ry="10" />
+    <g fill={glove ? FABRIC[glove] : skin}>
+      <ellipse cx="46" cy="258" rx="8" ry="10" stroke={trim} />
+      <ellipse cx="154" cy="258" rx="8" ry="10" stroke={trim} />
+      {/* Pontifical gloves: a cross worked on the back of each, and the ring over the right glove */}
+      {glove && <path d="M46,252 v9 M42.5,255.5 h7 M154,252 v9 M150.5,255.5 h7" stroke={trim} strokeWidth="1.3" />}
       {ring && <circle cx="45" cy="262" r="2.4" fill="none" stroke={metal} strokeWidth="1.8" />}
       {ring === 'amethyst' && <circle cx="45" cy="259.6" r="1.7" fill="#7b3fa0" stroke="#3d1552" strokeWidth="0.4" />}
     </g>
@@ -1200,14 +1263,26 @@ export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, appea
     mitre: () => null,
     crosier: () => null,
     ring: () => null,
+    // Drawn apart from the layers: the maniple and gloves over the hands, the sandals on the feet.
+    maniple: () => null,
+    gloves: () => null,
+    buskins: () => null,
+    // Beneath the dalmatic, which covers it.
+    tunicle: () => null,
+    'cappa-magna': () => <CappaMagna />,
   };
 
   return (
     <svg viewBox="0 -20 200 440" className="vestment-figure" role="img" aria-label={title ?? `${vesting.order} vested for ${vesting.occasion}`}>
       <Defs ids={ids} fabric={design.fabric} />
       <ellipse cx="100" cy="414" rx="70" ry="7" fill="#000" opacity="0.12" />
-      <ellipse cx="82" cy="408" rx="15" ry="6" fill="#111" />
-      <ellipse cx="118" cy="408" rx="15" ry="6" fill="#111" />
+      {has('cappa-magna') && <CappaTrain />}
+      {has('buskins') ? <Sandals color={colorOf('buskins')} /> : (
+        <g>
+          <ellipse cx="82" cy="408" rx="15" ry="6" fill="#111" />
+          <ellipse cx="118" cy="408" rx="15" ry="6" fill="#111" />
+        </g>
+      )}
       {has('crosier') && <Crosier kind={design.crosier} />}
       <Base suit={deacon && !vesting.garments.some((g) => g.id === 'cassock')} />
       {shown.map((g) => (
@@ -1231,7 +1306,10 @@ export default function VestmentFigure({ vesting, design = DEFAULT_DESIGN, appea
         <g className={highlight === 'mitre' ? 'garment highlighted' : 'garment'}><Mitre kind={vesting.mitre} style={design.mitreStyle} /></g>
       )}
       {/* At Benediction the hands are hidden under the humeral veil, holding the monstrance. */}
-      {!has('humeral-veil') && <Hands ring={has('ring') ? design.ring : null} look={look} />}
+      {has('maniple') && (
+        <g className={highlight === 'maniple' ? 'garment highlighted' : 'garment'}><Maniple color={colorOf('maniple')} d={design} ids={ids} /></g>
+      )}
+      {!has('humeral-veil') && <Hands ring={has('ring') ? design.ring : null} look={look} glove={has('gloves') ? colorOf('gloves') : undefined} />}
       {has('cope') && <CopeBack color={colorOf('cope')} d={copeDesign ?? design} arms={arms} />}
     </svg>
   );
