@@ -120,6 +120,7 @@ export default function App() {
       {after && state.ended && (
         <NewGameDialog
           testMode={testMode}
+          successorName={after === 'succeed' && state.myResignation?.coadjutor?.here ? state.myResignation.coadjutor : undefined}
           successorTo={after === 'succeed' ? (state.ended.kind === 'pope' ? `${state.ended.formerly}, now ${state.ended.title}` : state.ended.formerly) : undefined}
           popeNote={after === 'afresh' && state.ended.kind === 'pope' ? `In the new game, ${state.ended.title} (formerly ${state.ended.formerly}) reigns in Rome.` : undefined}
           onCancel={() => setAfter(null)}
@@ -145,7 +146,7 @@ export default function App() {
         <button className="cath-alert" onClick={() => setConclaveHidden(false)}>⚑ The conclave waits: return to the Sistine Chapel</button>
       )}
       {state.staffingSetup && state.archbishop && !newGame && <StaffingSetup state={state} dispatch={dispatch} />}
-      {!newGame && !state.staffingSetup && (
+      {!newGame && !state.staffingSetup && !state.ended && (
         <AnnouncementCard state={state} dispatch={dispatch} onGo={(g) => {
           if (g === 'vestments' || g === 'arms') { setTab(g); return; }
           if (g === 'conclave') { setConclaveHidden(false); return; }
@@ -232,7 +233,7 @@ export default function App() {
           {dioView === 'province' && <ProvincePanel state={state} />}
           {dioView === 'synod' && <SynodPanel state={state} dispatch={dispatch} />}
           {dioView === 'religious' && <ReligiousPanel state={state} dispatch={dispatch} />}
-          {dioView === 'rome' && <RomePanel state={state} />}
+          {dioView === 'rome' && <RomePanel state={state} dispatch={dispatch} />}
         </section>
         <section className="panel actions">
           <AgendaPanel state={state} dispatch={dispatch} testMode={testMode} />

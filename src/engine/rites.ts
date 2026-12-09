@@ -4,6 +4,7 @@ import { addLog, clamp } from './log';
 import { effectiveSkills } from './archbishop';
 import { dimsOf } from './formation';
 import { titularOf } from '../data/cardinal';
+import { endTenure, resignationOf } from './resignation';
 
 // 12d: teaching, and the great rites. Teaching: a catechesis for those to be confirmed, a talk to the seminarians (which
 // helps their formation), or a lecture at the university, once a week. The great rites follow the game's own events:
@@ -11,7 +12,7 @@ import { titularOf } from '../data/cardinal';
 // after the dedication of the new cathedral, the Order of the Dedication of a Church and an Altar (1977; 2018 English).
 // The event itself has happened; the scene is how well you celebrated it.
 
-export interface PendingRite { kind: 'ordination' | 'dedication' | 'abbatial' | 'consistory' | 'possession'; week: number; names?: string; relics?: boolean; abbess?: boolean }
+export interface PendingRite { kind: 'ordination' | 'dedication' | 'abbatial' | 'consistory' | 'possession' | 'farewell'; week: number; names?: string; relics?: boolean; abbess?: boolean }
 
 function shuffle<T>(xs: T[], seed: number): T[] {
   const a = [...xs];
@@ -152,6 +153,8 @@ function buildDedication(_s: GameState, r: PendingRite): Scene {
 }
 
 function riteOutcome(s: GameState, sc: Scene, ratio: number, played: boolean): GameState {
+  // The farewell ends your tenure (11d).
+  if (sc.data.rite === 'farewell') return endTenure({ ...s, duties: { ...s.duties, pendingRite: undefined } }, ratio * 1.5);
   const ord = sc.data.rite === 'ordination';
   let next: GameState = {
     ...s,
@@ -308,6 +311,52 @@ function buildPossession(r: PendingRite): Scene {
   return { kind: 'rites', title: `Taking possession of ${name}`, nodes, node: 'intro', score: 0, max: steps.length + 3, transcript: [nodes.intro.text], data: { rite: 'possession' } };
 }
 
+// ---- The farewell Mass (11d) ----
+
+function buildFarewell(s: GameState, r: PendingRite): Scene {
+  const c = resignationOf(s).coadjutor;
+  const successor = c?.here ? `Bishop ${c.given} ${c.surname}, your coadjutor` : 'your successor, whoever he will be';
+  const seed = r.week + 29;
+  const nodes: Record<string, SceneNode> = {
+    intro: { text: 'The cathedral, full to the doors. Your priests concelebrate; the deacons, the religious, the schools, the parishes with their banners. Your last Mass as their archbishop.', hint: 'A farewell: gratitude, and making room for the one who comes after.', choices: [{ label: 'Begin', next: 'homily' }] },
+    homily: {
+      text: 'Your homily:',
+      hint: 'Thank God and the people; commend them to your successor; preach Christ, who remains when bishops pass.',
+      choices: shuffle<SceneChoice>([
+        { label: 'Thanksgiving: for the people, the priests, the years; and Christ, who stays when bishops go', score: 1, note: 'Many are in tears; it is quoted for years.', next: 'priests' },
+        { label: 'A review of what you accomplished', score: 0, note: 'True, and a little long; it sounds like a report.', next: 'priests' },
+        { label: 'What you were not allowed to do, and who stood in the way', score: 0, note: 'The cathedral goes quiet in the wrong way.', next: 'priests' },
+      ], seed),
+    },
+    priests: {
+      text: 'Afterward, your priests come forward one by one. What do you say to them?',
+      hint: 'A bishop is a father to his priests (c. 384); a farewell is a time to thank, and to ask pardon.',
+      choices: shuffle<SceneChoice>([
+        { label: 'Thank each by name, and ask their pardon for your failings', score: 1, note: 'An old pastor embraces you. Even those you clashed with soften.', next: 'successor' },
+        { label: 'A word of general thanks to all', score: 0.5, note: 'Warm enough.', next: 'successor' },
+      ], seed + 1),
+    },
+    successor: {
+      text: `A reporter asks: what will you do for ${successor}?`,
+      hint: 'The emeritus keeps his title but no governance; the wise one supports his successor quietly and does not stand in his light (c. 402).',
+      choices: shuffle<SceneChoice>([
+        { label: '“Pray for him, help when he asks, and otherwise keep out of his way.”', score: 1, note: 'Exactly what an emeritus should say (c. 402).', next: 'home' },
+        { label: '“I will go on advising the curia, of course.”', score: 0, note: 'The curia exchanges glances: they will have one archbishop, not two.', next: 'home' },
+      ], seed + 2),
+    },
+    home: {
+      text: 'Where will you live?',
+      hint: 'An emeritus may keep a residence in the diocese (c. 402 §1); the diocese provides for him (§2). The archbishop’s house is your successor’s.',
+      choices: shuffle<SceneChoice>([
+        { label: 'A modest house near a parish, helping with confirmations when asked', score: 1, note: 'The parish is delighted to have you.' },
+        { label: 'Stay on in the archbishop’s residence', score: 0, note: 'It is your successor’s; the chancellor gently finds you somewhere else.' },
+        ...(s.religious?.houses.monks || s.religious?.houses.nuns ? [{ label: 'Retire to the monastery you founded, to pray', score: 1, note: 'The community welcomes its founder home.' }] : []),
+      ], seed + 3),
+    },
+  };
+  return { kind: 'rites', title: 'Your farewell Mass', nodes, node: 'intro', score: 0, max: 4, transcript: [nodes.intro.text], data: { rite: 'farewell' } };
+}
+
 // ---- Teaching ----
 
 const AUDIENCES = [
@@ -390,7 +439,7 @@ registerDuty('teaching', buildTeaching, (s, sc, r) => teachingOutcome(s, sc, r))
 registerDuty('rites', (s) => {
   const r = s.duties?.pendingRite;
   if (!r) return null;
-  return r.kind === 'ordination' ? buildOrdination(s, r) : r.kind === 'abbatial' ? buildAbbatial(r) : r.kind === 'consistory' ? buildConsistory(r) : r.kind === 'possession' ? buildPossession(r) : buildDedication(s, r);
+  return r.kind === 'ordination' ? buildOrdination(s, r) : r.kind === 'abbatial' ? buildAbbatial(r) : r.kind === 'consistory' ? buildConsistory(r) : r.kind === 'possession' ? buildPossession(r) : r.kind === 'farewell' ? buildFarewell(s, r) : buildDedication(s, r);
 }, (s, sc, r) => riteOutcome(s, sc, r, true));
 
 /** A rite awaits: played, or (by your settings, or after a month) taken from your liturgical skill. Teaching, left

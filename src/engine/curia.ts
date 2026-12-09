@@ -163,6 +163,8 @@ export function appoint(state: GameState, office: CuriaOffice, id: string | null
 export function decisionsPerWeek(state: GameState): number {
   // In Rome (11b), no decisions of the week at home.
   if (state.rome?.away && state.weekStart < state.rome.away.until) return 0;
+  // A coadjutor, your vicar general, is another pair of hands (11d).
+  if (state.myResignation?.coadjutor?.here) return 2;
   return skill(holderOf(state, 'vicarGeneral'), 'administration') >= 6 ? 2 : 1;
 }
 

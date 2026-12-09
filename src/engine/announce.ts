@@ -27,6 +27,7 @@ const RITE: Record<string, { title: string; text: string }> = {
   dedication: { title: 'The new cathedral is dedicated', text: 'The new cathedral is dedicated to God. Celebrate the rite yourself, or let it take its course.' },
   abbatial: { title: 'The blessing of an abbot', text: 'The new abbey awaits the blessing of its first superior, at your hands.' },
   possession: { title: 'Your titular church in Rome', text: 'The day has come to take possession of your titular church.' },
+  farewell: { title: 'The Holy Father accepts your resignation', text: 'It takes effect in four weeks. Celebrate your farewell Mass at the cathedral, or let it take its course.' },
 };
 
 /** What happened this week that you should not miss. */
@@ -78,6 +79,11 @@ export function announceChanges(before: GameState, after: GameState): GameState 
       s = push(s, { title: def.title(ev, after), text: def.text(ev, after), go: 'agenda', goLabel: 'Decide it now', tone: 'good' });
     }
   }
+  // Seventy-five and eighty (11d).
+  const m0 = before.myResignation ?? {};
+  const m1 = after.myResignation ?? {};
+  if (!m0.coadjutor?.here && m1.coadjutor?.here) s = push(s, { title: 'Your coadjutor', text: `The Holy Father names Bishop ${m1.coadjutor.given} ${m1.coadjutor.surname} coadjutor archbishop, with the right of succession (c. 403 §3). As your vicar general he takes a share of the work: two decisions each week.`, tone: 'good' });
+  if (!m0.eighty && m1.eighty) s = push(s, { title: 'Your eightieth year', text: 'You cease to belong to the dicasteries and no longer vote in a conclave (Ingravescentem aetatem; UDG 33). You remain a cardinal.', go: 'rome', goLabel: 'See Rome' });
   // The See of Peter (11c).
   if (!r0.vacancy && r1.vacancy) {
     const cardinal = !!after.archbishop.cardinal;

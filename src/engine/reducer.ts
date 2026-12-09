@@ -1,3 +1,4 @@
+import { askCoadjutor } from './resignation';
 import { announceChanges } from './announce';
 import { succeed } from './succession';
 import { answerElection, castBallot, takeItsCourse, takeName, takeOath } from './conclave';
@@ -202,6 +203,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const label = OFFICES.find((o) => o.id === action.office)?.label ?? 'an office';
       return queueDoc(next, 'appointment', `Decree of appointment: ${h ? holderName(h) : 'N.'}, ${label}`, { name: h ? holderName(h) : 'N.', office: label });
     }
+    case 'RESIGN':
+      return askCoadjutor(state);
     case 'CONCLAVE':
       switch (action.op) {
         case 'oath': return takeOath(state);

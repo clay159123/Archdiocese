@@ -60,7 +60,7 @@ function SeeChooser({ value, onChange }: { value: { preset: string; city: string
 
 // Starting a new game: your Archbishop (5g) and the curia. The same creator sets up the Archbishop of an older save.
 
-export default function NewGameDialog({ onStart, onCancel, testMode, setup, initialLook, fresh, successorTo, popeNote }: {
+export default function NewGameDialog({ onStart, onCancel, testMode, setup, initialLook, fresh, successorTo, successorName, popeNote }: {
   onStart: (o: NewGameOptions) => void;
   onCancel: () => void;
   testMode?: boolean;
@@ -71,17 +71,20 @@ export default function NewGameDialog({ onStart, onCancel, testMode, setup, init
   fresh?: boolean;
   /** 11c-11d: a new Archbishop for this archdiocese as it stands, after the one named. */
   successorTo?: string;
+  /** His coadjutor, who succeeds him (c. 409 §1): the name to begin from. */
+  successorName?: { given: string; surname: string };
   /** A fresh game in which your old Archbishop reigns as Pope. */
   popeNote?: string;
 }) {
   const [curia, setCuria] = useState<'default' | 'empty' | 'nobody'>('default');
   const [see, setSee] = useState({ preset: 'port-saint-clare', city: '', proCathedral: '' });
   const full = (!setup || fresh) && !successorTo;
+  const predecessor = successorTo?.replace(/^The /, 'the ').replace(/^His /, 'his ');
   const [abuse, setAbuse] = useState(true);
   const [redHat, setRedHat] = useState<CardinalSee | ''>('');
   const tradition = redHat || SEE_TRADITION[see.preset] || 'sometimes';
   // A successor is a different man: another name to begin from.
-  const [archbishop, setArchbishop] = useState<Archbishop>(() => (successorTo ? { ...defaultArchbishop(), given: 'Edward', surname: 'Hale' } : defaultArchbishop()));
+  const [archbishop, setArchbishop] = useState<Archbishop>(() => (successorTo ? { ...defaultArchbishop(), given: successorName?.given ?? 'Edward', surname: successorName?.surname ?? 'Hale' } : defaultArchbishop()));
   const [look, setLook] = useState<Appearance>({ ...DEFAULT_APPEARANCE.archbishop, ...initialLook });
   const issues = problems(archbishop);
   return (
@@ -90,7 +93,7 @@ export default function NewGameDialog({ onStart, onCancel, testMode, setup, init
         <h2>{successorTo ? 'Who succeeds him?' : fresh ? 'Who is the new Archbishop?' : setup ? 'Set up your Archbishop' : 'Start a new game'}</h2>
         <p className="muted">
           {successorTo
-            ? `The Holy Father names a new Archbishop to succeed ${successorTo}. The archdiocese is as he left it: its parishes, clergy, treasury, and laws.`
+            ? `${successorName ? `Your coadjutor, ${successorName.given} ${successorName.surname}, succeeds ${predecessor} (c. 409 §1): make him your own.` : `The Holy Father names a new Archbishop to succeed ${predecessor}.`} The archdiocese is as he left it: its parishes, clergy, treasury, and laws.`
             : popeNote
             ? `${popeNote} Unsaved progress in the current game will be lost.`
             : fresh

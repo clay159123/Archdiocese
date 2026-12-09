@@ -40,7 +40,7 @@ export default function Epilogue({ state, onSucceed, onAfresh, onLook }: { state
         <h4>A chronicle of your years</h4>
         <ul className="chronicle">{lines.map((l) => <li key={l}>{l}</li>)}</ul>
         <p className="muted small">
-          {e.kind === 'pope' ? `In the next game, ${e.title} reigns in Rome.` : `In the next game, ${e.formerly} is remembered as your predecessor.`}
+          {e.kind === 'pope' ? `In the next game, ${e.title} reigns in Rome.` : `In the next game, ${e.formerly.replace(/^The /, 'the ').replace(/^His /, 'his ')} is remembered as your predecessor.`}
         </p>
         <div className="announcement-buttons">
           <button className="primary" onClick={onSucceed}>Begin as his successor here</button>

@@ -317,6 +317,8 @@ export interface GameState {
   announceOff?: boolean;
   /** The game has ended (11c, 11d): elected Pope, or retired. */
   ended?: { kind: 'pope' | 'retired'; week: number; title: string; formerly: string };
+  /** Your own resignation at seventy-five, a coadjutor, and the eightieth year (11d). */
+  myResignation?: import('./engine/resignation').MyResignation;
   /** The Archbishop before you, when you succeeded him. */
   predecessor?: string;
   /** Clergy of the archdiocese with a credible allegation, published as the Charter asks. */
@@ -381,6 +383,7 @@ export type GameAction =
   | { type: 'NEW_GAME'; options?: NewGameOptions }
   | { type: 'COUNCIL'; op: 'add' | 'remove' | 'pastoral' | 'elect'; body?: 'finance' | 'presbyteral' | 'consultors'; id?: string; on?: boolean }
   | { type: 'RELIGIOUS'; op: 'invite'; order: string; site: import('./data/religious').SiteKind }
+  | { type: 'RESIGN'; op: 'coadjutor' }
   | { type: 'CONCLAVE'; op: 'oath' | 'vote' | 'course' | 'accept' | 'refuse' | 'name'; id?: string; index?: number }
   | { type: 'ANNOUNCE'; op: 'dismiss' | 'dismiss-all' | 'off' | 'on'; id?: string }
   | { type: 'ACTIVE'; op: 'invite' | 'end'; order?: string; parishId?: string; work?: import('./data/activeOrders').WorkKind }

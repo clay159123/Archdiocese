@@ -19,6 +19,8 @@ export function succeed(state: GameState, o: NewGameOptions): GameState {
     scene: undefined,
     announcements: [],
     seal: undefined,
+    // His resignation and coadjutor were his own.
+    myResignation: undefined,
     predecessor: state.ended?.kind === 'pope' ? `${state.ended.title} (formerly ${styleOf(prev)})` : `${styleOf(prev)}, Archbishop Emeritus`,
     // The red hat, the dicasteries, and Rome's summonses were his; the reigning Pope remains.
     rome: { nextConsistory: state.weekStart + 60 * 7, pope },

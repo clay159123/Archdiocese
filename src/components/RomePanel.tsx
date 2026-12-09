@@ -1,4 +1,6 @@
-import type { GameState } from '../types';
+import type { Dispatch } from 'react';
+import type { GameAction, GameState } from '../types';
+import { ageOf, resignationOf } from '../engine/resignation';
 import { CARDINAL_SEES, titularOf } from '../data/cardinal';
 import { redHatOutlook, romeOf, seeTradition } from '../engine/cardinal';
 import { dicasteryOf } from '../data/rome';
@@ -11,7 +13,7 @@ import { LEANINGS, THEMES } from '../data/conclave';
 
 const DAY = 86_400_000;
 
-export default function RomePanel({ state }: { state: GameState }) {
+export default function RomePanel({ state, dispatch }: { state: GameState; dispatch: Dispatch<GameAction> }) {
   const a = state.archbishop;
   const c = a?.cardinal;
   const t = titularOf(c?.title);
@@ -65,6 +67,27 @@ export default function RomePanel({ state }: { state: GameState }) {
           </p>
         </div>
       )}
+      <h4>Your years</h4>
+      {(() => {
+        const age = ageOf(state);
+        const r = resignationOf(state);
+        return (
+          <div className="small">
+            <p>
+              You are {age}. {r.accepted ? 'The Holy Father has accepted your resignation; it takes effect soon.' : r.offered ? `You offered your resignation ${r.asked === 'stay' ? 'and asked to serve a while longer' : 'to the Holy Father'}; his answer will come in his time.` : age >= 75 ? 'Your resignation is due (c. 401 §1).' : `At seventy-five you will offer your resignation to the Holy Father (c. 401 §1), in ${75 - age} year${75 - age === 1 ? '' : 's'}.`}
+              {state.archbishop?.cardinal ? (age >= 80 ? ' Past eighty, you no longer vote in a conclave.' : ` You vote in a conclave until eighty.`) : ''}
+            </p>
+            {r.coadjutor ? (
+              <p>{r.coadjutor.here ? `Your coadjutor, Bishop ${r.coadjutor.given} ${r.coadjutor.surname}, is your vicar general and will succeed you (c. 403 §3, 409 §1).` : 'You have asked for a coadjutor; the Holy Father’s choice will come in some months.'}</p>
+            ) : age >= 70 ? (
+              <p>
+                <button onClick={() => dispatch({ type: 'RESIGN', op: 'coadjutor' })}>Ask the Holy Father for a coadjutor</button>{' '}
+                <span className="muted">With the right of succession (c. 403 §3): he helps each week, and succeeds you at once.</span>
+              </p>
+            ) : <p className="muted">From seventy you may ask for a coadjutor to succeed you (c. 403 §3).</p>}
+          </div>
+        );
+      })()}
     </div>
   );
 }

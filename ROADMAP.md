@@ -392,7 +392,7 @@ Talked through in Dec 2026; notes only, nothing built yet. Five parts:
   - Now and then a provincial short of members asks whether to withdraw: plead, support their house, or release them.
     Delegable to the Delegate for Consecrated Life.
 
-## Stage 11: The red hat (in progress)
+## Stage 11: The red hat (done)
 The duties and travel of a cardinal are big enough for a stage of their own.
 - **Decisions (Dec 2026):**
   - a new-game setting for the see: traditionally a cardinal's see, sometimes, or rarely (each preset has its own)
@@ -458,6 +458,19 @@ The duties and travel of a cardinal are big enough for a stage of their own.
     sooner). Shown under Archdiocese -> Rome.
   - **The end of a game:** a chronicle of your years; then the character creator, either as his successor in this
     archdiocese as it stands, or a new game elsewhere, your old Archbishop reigning as Pope. Test mode: "see-vacant".
+- **11d (done):** seventy-five and eighty.
+  - **Seventy-five:** a card asks your resignation (c. 401 §1): leave it to the Holy Father (usually accepted within
+    the year), ask to serve a while longer (granted longer when the archdiocese thrives and Rome knows you), or ask
+    for a coadjutor too. No one is told when the answer comes.
+  - **A coadjutor** (from seventy, under Archdiocese -> Rome, or at seventy-five): named in some months, with the right
+    of succession (c. 403 §3); as your vicar general (c. 406 §1) he gives you a second decision each week; he
+    succeeds you at once (c. 409 §1) and is the name your successor begins with.
+  - **Accepted:** effective in four weeks, with a farewell Mass as a scene: the homily, your priests, what you will
+    do for your successor (c. 402), where you will live. Then the chronicle, and the next game as his successor here
+    (the old Archbishop now emeritus) or a new game elsewhere.
+  - **Eighty:** a cardinal leaves the dicasteries and the electors (Ingravescentem aetatem, 1970; UDG 33); he remains
+    a cardinal and may attend the General Congregations.
+- **Stage 11 complete.**
 - **Notes:**
 - **Becoming one:**
   - A chance to be created a cardinal by the Pope at a consistory (c. 351). It can't be sought, and it depends on the
