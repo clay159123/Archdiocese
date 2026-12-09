@@ -12,6 +12,8 @@ import SynodPanel from './components/SynodPanel';
 import ReligiousPanel from './components/ReligiousPanel';
 import RomePanel from './components/RomePanel';
 import AnnouncementCard from './components/AnnouncementCard';
+import ConclaveView from './components/ConclaveView';
+import Epilogue from './components/Epilogue';
 import ActionPanel from './components/ActionPanel';
 import EventLog from './components/EventLog';
 import CalendarPanel from './components/CalendarPanel';
@@ -37,6 +39,10 @@ export default function App() {
   const [state, dispatch] = useReducer(gameReducer, undefined, () => loadGame() ?? createStartingState());
   const [notice, setNotice] = useState<string | null>(null);
   const [newGame, setNewGame] = useState(false);
+  /** After a game ends: succeed him here, or begin afresh with him as Pope (11c-11d). */
+  const [after, setAfter] = useState<'succeed' | 'afresh' | null>(null);
+  const [epilogueHidden, setEpilogueHidden] = useState(false);
+  const [conclaveHidden, setConclaveHidden] = useState(false);
   const [calView, setCalView] = useState<'calendar' | 'latin'>('calendar');
   const [dioView, setDioView] = useState<'parishes' | 'institutions' | 'province' | 'synod' | 'religious' | 'rome'>('parishes');
   // An older save, or the very first game, without an Archbishop of your own: asked once (5g).
@@ -111,10 +117,38 @@ export default function App() {
           }}
         />
       )}
+      {after && state.ended && (
+        <NewGameDialog
+          testMode={testMode}
+          successorTo={after === 'succeed' ? (state.ended.kind === 'pope' ? `${state.ended.formerly}, now ${state.ended.title}` : state.ended.formerly) : undefined}
+          popeNote={after === 'afresh' && state.ended.kind === 'pope' ? `In the new game, ${state.ended.title} (formerly ${state.ended.formerly}) reigns in Rome.` : undefined}
+          onCancel={() => setAfter(null)}
+          onStart={(options) => {
+            const pope = state.ended?.kind === 'pope' ? state.rome?.pope : undefined;
+            setAfter(null);
+            setEpilogueHidden(false);
+            dispatch({ type: 'NEW_GAME', options: after === 'afresh' ? { ...options, pope } : options });
+            flash(after === 'succeed' ? 'Your successor is installed.' : 'A new game has begun.');
+          }}
+        />
+      )}
+      {state.ended && !after && !newGame && !epilogueHidden && (
+        <Epilogue state={state} onSucceed={() => setAfter('succeed')} onAfresh={() => setAfter('afresh')} onLook={() => setEpilogueHidden(true)} />
+      )}
+      {state.ended && epilogueHidden && (
+        <button className="cath-alert" onClick={() => setEpilogueHidden(false)}>✠ This game has ended: {state.ended.title}. Read the chronicle, and begin the next</button>
+      )}
+      {!state.ended && state.rome?.vacancy?.conclave && state.rome.vacancy.elector && !conclaveHidden && !newGame && !(state.announcements ?? []).length && (
+        <ConclaveView state={state} dispatch={dispatch} onHide={() => setConclaveHidden(true)} />
+      )}
+      {!state.ended && state.rome?.vacancy?.conclave && state.rome.vacancy.elector && conclaveHidden && (
+        <button className="cath-alert" onClick={() => setConclaveHidden(false)}>⚑ The conclave waits: return to the Sistine Chapel</button>
+      )}
       {state.staffingSetup && state.archbishop && !newGame && <StaffingSetup state={state} dispatch={dispatch} />}
       {!newGame && !state.staffingSetup && (
         <AnnouncementCard state={state} dispatch={dispatch} onGo={(g) => {
           if (g === 'vestments' || g === 'arms') { setTab(g); return; }
+          if (g === 'conclave') { setConclaveHidden(false); return; }
           setTab('dashboard');
           if (g === 'rome' || g === 'religious' || g === 'parishes' || g === 'synod') setDioView(g);
         }} />

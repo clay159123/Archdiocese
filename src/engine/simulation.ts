@@ -1,3 +1,4 @@
+import { advanceConclave } from './conclave';
 import { advanceRomeDuties } from './romeDuties';
 import { announceChanges } from './announce';
 import { advanceCardinal, cardinalWeek } from './cardinal';
@@ -174,6 +175,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
   next = advanceActive(next);
   next = advanceCardinal(next);
   next = advanceRomeDuties(next);
+  next = advanceConclave(next);
   next = advanceAbuse(next);
   next = applyDelegation(next);
   const clergyLife = advanceClergyLife(next);

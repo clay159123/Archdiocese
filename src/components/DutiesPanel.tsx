@@ -152,7 +152,7 @@ function SceneView({ state, dispatch }: { state: GameState; dispatch: Dispatch<G
               {allEqual ? 'Any choice will do here.' : <>The best choice is <strong>{best + 1}. {node.choices[best].label}</strong>{/[.!?”]$/.test(node.choices[best].label) ? '' : '.'}</>}
             </p>
           )}
-          {sc.doc && sc.doc.length > 0 && <DocumentView lines={sc.doc} sealed={!!sc.done && sc.doc.includes('[L.S.]')} state={state} />}
+          {sc.doc && sc.doc.some((l) => !l.startsWith('#')) && <DocumentView lines={sc.doc.filter((l) => !l.startsWith('#'))} sealed={!!sc.done && sc.doc.includes('[L.S.]')} state={state} />}
           {sc.done && <p className="scene-end"><strong>{sc.outcome}</strong> (score {Math.round((sc.score / sc.max) * 100)}%)</p>}
           <div ref={end} />
         </div>

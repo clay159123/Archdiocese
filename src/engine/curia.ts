@@ -1,3 +1,4 @@
+import { popeLeaning } from './pope';
 import { religiousWeek } from './religiousFx';
 import { lawFx } from './synod';
 import { archbishopFx } from './archbishopEffects';
@@ -167,6 +168,11 @@ export function decisionsPerWeek(state: GameState): number {
 
 /** Multiplier on the chancery's weekly overhead, from the Moderator. */
 export function overheadFactor(state: GameState): number {
+  // A reforming Pope makes every chancery leaner (11c).
+  if (popeLeaning(state) === 'reformer') return overheadInner(state) * 0.95;
+  return overheadInner(state);
+}
+function overheadInner(state: GameState): number {
   const a = skill(holderOf(state, 'moderator'), 'administration');
   return a ? 1 - (a - 5) * 0.05 : 1.05;
 }

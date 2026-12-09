@@ -4,6 +4,8 @@ import { redHatOutlook, romeOf, seeTradition } from '../engine/cardinal';
 import { dicasteryOf } from '../data/rome';
 import { influenceOf, isAway } from '../engine/romeDuties';
 import { shortDate } from '../engine/time';
+import { popeOf, vacancyOf } from '../engine/conclave';
+import { LEANINGS, THEMES } from '../data/conclave';
 
 // Rome (Stage 11): the red hat; later, a cardinal's duties there.
 
@@ -18,6 +20,14 @@ export default function RomePanel({ state }: { state: GameState }) {
   return (
     <div className="panel parishes-panel rome-panel">
       <h3 className="subpanel-title">Rome</h3>
+      <p className="small">
+        {vacancyOf(state)
+          ? <><strong>Sede vacante</strong> since {shortDate(vacancyOf(state)!.since)}. The conclave about {shortDate(vacancyOf(state)!.conclaveDay)}{vacancyOf(state)!.theme ? `; you spoke of ${THEMES[vacancyOf(state)!.theme!]}` : ''}.</>
+          : popeOf(state).name
+            ? <>The Holy Father: <strong>Pope {popeOf(state).name}</strong>{popeOf(state).formerly ? `, formerly ${popeOf(state).formerly}` : ''}{popeOf(state).leaning ? `: ${LEANINGS[popeOf(state).leaning!].label}. ${LEANINGS[popeOf(state).leaning!].effect}` : '.'}</>
+            : <>The Holy Father reigns in Rome.</>}
+        {state.predecessor ? <span className="muted"> Your predecessor here: {state.predecessor}.</span> : null}
+      </p>
       {c && t ? (
         <div className="small">
           <p>

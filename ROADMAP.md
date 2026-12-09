@@ -440,6 +440,24 @@ The duties and travel of a cardinal are big enough for a stage of their own.
     only the important ones (written opinions to the plenaries), let it happen (all from your gifts).
   - **Pop-ups** for the summons, for leaving for Rome, and for being named to the dicasteries; also for any crisis
     opening and for the synod's decrees awaiting signature.
+- **11c (done):** the conclave (Universi Dominici gregis).
+  - **The vacancy:** about once in a dozen years (not in 2026, nor within two years of the last conclave) the Holy
+    Father dies, or more rarely resigns (c. 332 §2). Everyone sees it; a cardinal leaves for Rome.
+  - **The General Congregations,** as a scene: the oath of the congregations; what the College may and may not do
+    while the See is vacant (UDG 1-2); and what you say the Church most needs (the liturgy and tradition; the poor
+    and the peripheries; a reform of the Curia; unity and stability). It helps the candidates who share it.
+  - **The conclave,** for a cardinal under eighty (UDG 33): the procession, the Veni Creator, the oath in Latin with
+    your name (UDG 53); "Extra omnes"; then ballot by ballot, your choice carried to the altar with the oath (UDG 66),
+    the count, the black smoke; two-thirds needed (86 of 128); after 33 ballots the two leading only. Votes gather
+    toward the leaders; your standing in Rome moves others toward your choice. "Let it take its course" settles it.
+    Usually five to ten ballots. Five fictional candidates, each a leaning.
+  - **Elected yourself** (rare; it takes great standing in Rome): "Acceptasne...?" Refuse (UDG 86) and the voting goes
+    on; accept, choose your name, and the game ends.
+  - **The new Pope's leaning:** tradition (Rome readily grants what is asked for the Mass of 1962), the poor and the
+    peripheries (engagement rises), a reformer (every chancery's overhead falls), a diplomat (vacant sees filled
+    sooner). Shown under Archdiocese -> Rome.
+  - **The end of a game:** a chronicle of your years; then the character creator, either as his successor in this
+    archdiocese as it stands, or a new game elsewhere, your old Archbishop reigning as Pope. Test mode: "see-vacant".
 - **Notes:**
 - **Becoming one:**
   - A chance to be created a cardinal by the Pope at a consistory (c. 351). It can't be sought, and it depends on the

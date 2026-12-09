@@ -1,3 +1,4 @@
+import { popeLeaning } from './pope';
 import { optionOf } from './synod';
 import type { GameState, LatinSite } from '../types';
 import { addLog, clamp } from './log';
@@ -16,7 +17,9 @@ import { dn } from './calendar/dates';
 // Christ the King use the 1962 books by their own right, and may be invited to serve a church by agreement.
 
 export const TC_DATE_YEAR = 2021;
-const ROME_ODDS = 0.65;
+const BASE_ODDS = 0.65;
+/** A Pope who is a guardian of tradition grants readily (11c). */
+const romeOdds = (s: GameState) => (popeLeaning(s) === 'tradition' ? 0.92 : BASE_ODDS);
 
 export const latin = (s: GameState) => s.latinMass ?? { sites: [] };
 const addSite = (s: GameState, site: LatinSite): GameState => ({ ...s, latinMass: { ...latin(s), sites: [...latin(s).sites.filter((x) => x.id !== site.id), site] } });
@@ -98,7 +101,7 @@ registerEvent({
       const c = freeChurches(s)[0];
       return addLog(addSite(s, { ...site, id: `tlm-${c.id}`, place: c.id, label: c.label, families: 70 }), `The Mass of 1962 moves to ${c.label}. Most of its families follow.`);
     }
-    const granted = rnd() < ROME_ODDS + (tradArchbishop(s) ? 0.1 : 0) + ((s.archbishop ? effectiveSkills(s.archbishop).diplomacy : 5) - 5) * 0.03;
+    const granted = rnd() < romeOdds(s) + (tradArchbishop(s) ? 0.1 : 0) + ((s.archbishop ? effectiveSkills(s.archbishop).diplomacy : 5) - 5) * 0.03;
     return addLog(schedule(addSite(s, site), { week: s.weekStart + 8 * 7, kind: 'tlm-rome', data: { site: site.id, granted: granted ? 1 : 0 } }), 'You ask the Dicastery for Divine Worship to renew the dispensation for St. Thérèse.');
   },
 });
@@ -138,7 +141,7 @@ registerEvent({
     if (!c) return s;
     if (choice === 'no') return addLog(cheer(s, -4, (id) => id === c.id), `You decline ${titleOf(c)}’s request.`);
     const after = c.ordained > TC_DATE_YEAR;
-    if (after && rnd() > ROME_ODDS) return addLog(cheer(s, -2, (id) => id === c.id), `Rome declines permission for ${titleOf(c)} to celebrate the Mass of 1962.`);
+    if (after && rnd() > romeOdds(s)) return addLog(cheer(s, -2, (id) => id === c.id), `Rome declines permission for ${titleOf(c)} to celebrate the Mass of 1962.`);
     const next = { ...s, latinMass: { ...latin(s), priests: [...(latin(s).priests ?? []), c.id] } };
     return addLog(cheer(next, 6, (id) => id === c.id), `${titleOf(c)} may celebrate the Mass of 1962${after ? ', with the Holy See’s permission' : ''}.`, 'good');
   },
@@ -161,7 +164,7 @@ registerEvent({
       return addLog({ ...s, latinMass: { ...latin(s), sites: latin(s).sites.map((x) => (x === site ? { ...x, families: x.families + 40 } : x)) } }, `The new families join the Mass of 1962 at ${site.label}.`, 'good');
     }
     if (choice === 'no') return addLog(bump(s, { engagement: -0.6 }), 'You decline the new group’s request. Some of the families begin going to a chapel of the Society of St. Pius X.', 'bad');
-    if (rnd() < ROME_ODDS - 0.15) {
+    if (rnd() < romeOdds(s) - 0.15) {
       const c = freeChurches(s)[0];
       if (c) return addLog(addSite(s, { id: `tlm-${c.id}`, place: c.id, label: c.label, families: 40, since: s.weekStart, until: s.weekStart + 104 * 7 }), `Rome grants a two-year dispensation: the new group may have its Mass at ${c.label}.`, 'good');
     }
@@ -198,7 +201,7 @@ export function advanceLatinMass(state: GameState): GameState {
   if (rnd() < 0.004 && !s.events?.some((e) => e.kind === 'tlm-group')) s = openEvent(s, { kind: 'tlm-group', week: s.weekStart, due: s.weekStart + 6 * 7 });
   // Dispensations that end: renew them, or the Mass must move.
   for (const site of latin(s).sites.filter((x) => x.until && s.weekStart >= x.until)) {
-    const granted = rnd() < ROME_ODDS + 0.1;
+    const granted = rnd() < romeOdds(s) + 0.1;
     s = { ...s, latinMass: { ...latin(s), sites: latin(s).sites.map((x) => (x === site ? { ...x, until: undefined } : x)) } };
     s = schedule(addLog(s, `The dispensation for ${site.label} has run its two years; the chancery asks Rome to renew it.`), { week: s.weekStart + 6 * 7, kind: 'tlm-rome', data: { site: site.id, granted: granted ? 1 : 0 } });
   }

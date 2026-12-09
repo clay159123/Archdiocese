@@ -12,7 +12,7 @@ import { taskTitle } from '../data/rome';
 // Big moments (a red hat, an ordination, a community arriving) shown as a card you must see, not only a line in the
 // Chancery Log. Found by comparing the archdiocese before and after each week, so every system is covered.
 
-export type AnnounceGo = 'rite' | 'rome-scene' | 'agenda' | 'rome' | 'religious' | 'parishes' | 'synod' | 'vestments' | 'arms';
+export type AnnounceGo = 'rite' | 'rome-scene' | 'conclave' | 'agenda' | 'rome' | 'religious' | 'parishes' | 'synod' | 'vestments' | 'arms';
 export interface Announcement { id: string; title: string; text: string; go?: AnnounceGo; goLabel?: string; tone?: 'good' | 'bad' }
 
 export const announcementsOn = (s: GameState) => !s.announceOff;
@@ -78,6 +78,17 @@ export function announceChanges(before: GameState, after: GameState): GameState 
       s = push(s, { title: def.title(ev, after), text: def.text(ev, after), go: 'agenda', goLabel: 'Decide it now', tone: 'good' });
     }
   }
+  // The See of Peter (11c).
+  if (!r0.vacancy && r1.vacancy) {
+    const cardinal = !!after.archbishop.cardinal;
+    s = push(s, {
+      title: r1.vacancy.cause === 'death' ? 'The Holy Father has died' : 'The Holy Father has resigned',
+      text: `The Apostolic See is vacant. ${cardinal ? `You leave for Rome for the General Congregations${r1.vacancy.elector ? ' and the conclave' : ' (over eighty, you do not vote)'}; the curia carries the see.` : 'The cardinals gather in Rome; in about two weeks the electors enter the conclave. Your people pray for the election.'}`,
+      go: cardinal ? 'rome-scene' : 'rome', goLabel: cardinal ? 'Speak at the General Congregations' : 'See Rome', tone: 'bad',
+    });
+  }
+  if (!r0.vacancy?.conclave && r1.vacancy?.conclave && r1.vacancy.elector) s = push(s, { title: 'Extra omnes', text: 'The doors of the Sistine Chapel close. The conclave begins, and you are in it.', go: 'conclave', goLabel: 'Enter the Sistine Chapel', tone: 'good' });
+  if (r0.vacancy && !r1.vacancy && r1.pope?.name && !after.ended) s = push(s, { title: `Habemus Papam: ${r1.pope.name}`, text: after.log[0]?.text ?? '', go: 'rome', goLabel: 'See Rome', tone: 'good' });
   // A crisis opens.
   const had = new Set((before.events ?? []).map((e) => e.id));
   for (const ev of after.events ?? []) {

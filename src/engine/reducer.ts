@@ -1,3 +1,6 @@
+import { announceChanges } from './announce';
+import { succeed } from './succession';
+import { answerElection, castBallot, takeItsCourse, takeName, takeOath } from './conclave';
 import { dismissAnnouncement } from './announce';
 import { endAgreement, inviteActive } from './active';
 import { invite } from './religious';
@@ -53,8 +56,8 @@ import { announceCollection, decideMatter, setPay, testMatter, transferToPension
 export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'ADVANCE':
-      // Not before the churches are staffed.
-      if (state.staffingSetup) return state;
+      // Not before the churches are staffed; not after the game has ended, nor while the conclave awaits your answer.
+      if (state.staffingSetup || state.ended || state.rome?.vacancy?.conclave?.asked || state.rome?.vacancy?.conclave?.accepted) return state;
       // A scene left unfinished is set aside when the week turns.
       return advance(state.scene ? closeScene(state) : state, action.mode);
     case 'TAKE_ACTION':
@@ -199,6 +202,16 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const label = OFFICES.find((o) => o.id === action.office)?.label ?? 'an office';
       return queueDoc(next, 'appointment', `Decree of appointment: ${h ? holderName(h) : 'N.'}, ${label}`, { name: h ? holderName(h) : 'N.', office: label });
     }
+    case 'CONCLAVE':
+      switch (action.op) {
+        case 'oath': return takeOath(state);
+        case 'vote': return announceChanges(state, castBallot(state, action.id));
+        case 'course': return announceChanges(state, takeItsCourse(state));
+        case 'accept': return answerElection(state, true);
+        case 'refuse': return answerElection(state, false);
+        case 'name': return takeName(state, action.index ?? 0);
+      }
+      return state;
     case 'ANNOUNCE':
       if (action.op === 'off') return { ...state, announceOff: true, announcements: [] };
       if (action.op === 'on') return { ...state, announceOff: false };
@@ -273,8 +286,12 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return toggleBishopList(state, action.id);
     case 'NEW_GAME':
     {
-      const s = createStartingState(Date.now(), action.options);
-      return action.options?.archbishop ? setArchbishop(s, action.options.archbishop, 'new', action.options.appearance) : s;
+      if (action.options?.succession) return succeed(state, action.options);
+      let s = createStartingState(Date.now(), action.options);
+      if (action.options?.archbishop) s = setArchbishop(s, action.options.archbishop, 'new', action.options.appearance);
+      // Your old Archbishop reigns, newly elected, as the new game begins.
+      if (action.options?.pope) s = { ...s, rome: { nextConsistory: s.weekStart + 40 * 7, pope: { ...action.options.pope, elected: s.weekStart - 7 } } };
+      return s;
     }
   }
 }

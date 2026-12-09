@@ -208,10 +208,11 @@ export const MISSIONS: { id: string; occasion: string; place: string }[] = [
   { id: 'martyrs', occasion: 'the beatification of martyrs', place: 'Southeast Asia' },
 ];
 
-export type RomeTaskKind = 'plenary' | 'extraordinary' | 'legation';
+export type RomeTaskKind = 'plenary' | 'extraordinary' | 'legation' | 'congregation';
 export interface RomeTask { kind: RomeTaskKind; ref: string; week: number }
 
 export function taskTitle(t: RomeTask): string {
+  if (t.kind === 'congregation') return 'The General Congregations of the College of Cardinals';
   if (t.kind === 'plenary') return `The plenary of the ${dicasteryOf(t.ref)?.name ?? 'dicastery'}`;
   if (t.kind === 'extraordinary') return `An extraordinary consistory on ${EXTRAORDINARY.find((e) => e.id === t.ref)?.topic ?? 'a grave question'}`;
   const m = MISSIONS.find((x) => x.id === t.ref);

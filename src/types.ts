@@ -315,6 +315,10 @@ export interface GameState {
   /** Big moments waiting to be shown, and whether to show them. */
   announcements?: import('./engine/announce').Announcement[];
   announceOff?: boolean;
+  /** The game has ended (11c, 11d): elected Pope, or retired. */
+  ended?: { kind: 'pope' | 'retired'; week: number; title: string; formerly: string };
+  /** The Archbishop before you, when you succeeded him. */
+  predecessor?: string;
   /** Clergy of the archdiocese with a credible allegation, published as the Charter asks. */
   credibleList?: string[];
   /** A Chapter 11 reorganization under way: annual payments to the survivors' trust. */
@@ -377,6 +381,7 @@ export type GameAction =
   | { type: 'NEW_GAME'; options?: NewGameOptions }
   | { type: 'COUNCIL'; op: 'add' | 'remove' | 'pastoral' | 'elect'; body?: 'finance' | 'presbyteral' | 'consultors'; id?: string; on?: boolean }
   | { type: 'RELIGIOUS'; op: 'invite'; order: string; site: import('./data/religious').SiteKind }
+  | { type: 'CONCLAVE'; op: 'oath' | 'vote' | 'course' | 'accept' | 'refuse' | 'name'; id?: string; index?: number }
   | { type: 'ANNOUNCE'; op: 'dismiss' | 'dismiss-all' | 'off' | 'on'; id?: string }
   | { type: 'ACTIVE'; op: 'invite' | 'end'; order?: string; parishId?: string; work?: import('./data/activeOrders').WorkKind }
   | { type: 'SEAL'; patch: Partial<import('./engine/letters').Seal> }
@@ -862,6 +867,9 @@ export interface NewGameOptions {
   /** Your Archbishop, from the character creator (5g). */
   archbishop?: Archbishop;
   appearance?: Appearance;
+  /** 11c-11d: succeed the last Archbishop in this archdiocese as it stands; or begin afresh with him reigning as Pope. */
+  succession?: boolean;
+  pope?: import('./engine/conclave').Pope;
 }
 
 export interface SeeState {

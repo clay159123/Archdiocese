@@ -60,7 +60,7 @@ function SeeChooser({ value, onChange }: { value: { preset: string; city: string
 
 // Starting a new game: your Archbishop (5g) and the curia. The same creator sets up the Archbishop of an older save.
 
-export default function NewGameDialog({ onStart, onCancel, testMode, setup, initialLook, fresh }: {
+export default function NewGameDialog({ onStart, onCancel, testMode, setup, initialLook, fresh, successorTo, popeNote }: {
   onStart: (o: NewGameOptions) => void;
   onCancel: () => void;
   testMode?: boolean;
@@ -69,22 +69,31 @@ export default function NewGameDialog({ onStart, onCancel, testMode, setup, init
   initialLook?: Partial<Appearance>;
   /** The very first game, not yet begun. */
   fresh?: boolean;
+  /** 11c-11d: a new Archbishop for this archdiocese as it stands, after the one named. */
+  successorTo?: string;
+  /** A fresh game in which your old Archbishop reigns as Pope. */
+  popeNote?: string;
 }) {
   const [curia, setCuria] = useState<'default' | 'empty' | 'nobody'>('default');
   const [see, setSee] = useState({ preset: 'port-saint-clare', city: '', proCathedral: '' });
-  const full = !setup || fresh;
+  const full = (!setup || fresh) && !successorTo;
   const [abuse, setAbuse] = useState(true);
   const [redHat, setRedHat] = useState<CardinalSee | ''>('');
   const tradition = redHat || SEE_TRADITION[see.preset] || 'sometimes';
-  const [archbishop, setArchbishop] = useState<Archbishop>(defaultArchbishop());
+  // A successor is a different man: another name to begin from.
+  const [archbishop, setArchbishop] = useState<Archbishop>(() => (successorTo ? { ...defaultArchbishop(), given: 'Edward', surname: 'Hale' } : defaultArchbishop()));
   const [look, setLook] = useState<Appearance>({ ...DEFAULT_APPEARANCE.archbishop, ...initialLook });
   const issues = problems(archbishop);
   return (
     <div className="zoom-overlay" role="dialog" aria-modal="true">
       <div className="new-game wide">
-        <h2>{fresh ? 'Who is the new Archbishop?' : setup ? 'Set up your Archbishop' : 'Start a new game'}</h2>
+        <h2>{successorTo ? 'Who succeeds him?' : fresh ? 'Who is the new Archbishop?' : setup ? 'Set up your Archbishop' : 'Start a new game'}</h2>
         <p className="muted">
-          {fresh
+          {successorTo
+            ? `The Holy Father names a new Archbishop to succeed ${successorTo}. The archdiocese is as he left it: its parishes, clergy, treasury, and laws.`
+            : popeNote
+            ? `${popeNote} Unsaved progress in the current game will be lost.`
+            : fresh
             ? 'The Holy Father has named a new Archbishop, to be installed this week. Before you begin, choose who he is.'
             : setup
               ? 'Your game began before you could make the Archbishop your own. Choose who he is; this is asked once, and your game goes on as it was.'
@@ -150,8 +159,8 @@ export default function NewGameDialog({ onStart, onCancel, testMode, setup, init
         <div className="new-game-buttons">
           {issues.length > 0 && <span className="muted small">{issues.length === 1 ? 'One thing to settle above.' : `${issues.length} things to settle above.`}</span>}
           <button onClick={onCancel}>{setup ? 'Not now' : 'Cancel'}</button>
-          <button className="primary" disabled={issues.length > 0} onClick={() => onStart({ curia: curia === 'nobody' ? 'empty' : curia, ...(curia === 'nobody' ? { staffing: 'choose' as const } : {}), abuse, archbishop, appearance: look, see: { preset: see.preset, city: see.city.trim() || undefined, proCathedral: see.proCathedral || undefined, cardinalSee: tradition } })}>
-            {fresh ? 'Begin' : setup ? 'This is who I am' : 'Start the new game'}
+          <button className="primary" disabled={issues.length > 0} onClick={() => onStart(successorTo ? { archbishop, appearance: look, succession: true } : { curia: curia === 'nobody' ? 'empty' : curia, ...(curia === 'nobody' ? { staffing: 'choose' as const } : {}), abuse, archbishop, appearance: look, see: { preset: see.preset, city: see.city.trim() || undefined, proCathedral: see.proCathedral || undefined, cardinalSee: tradition } })}>
+            {successorTo ? 'Install him' : fresh ? 'Begin' : setup ? 'This is who I am' : 'Start the new game'}
           </button>
         </div>
       </div>

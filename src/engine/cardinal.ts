@@ -23,6 +23,9 @@ export interface Rome {
   task?: import('./romeDuties').RomeTask;
   nextExtraordinary?: number;
   nextLegation?: number;
+  /** 11c: the reigning Pope (unnamed at the start), and a vacancy of the See with its conclave. */
+  pope?: import('./conclave').Pope;
+  vacancy?: import('./conclave').Vacancy;
 }
 
 const DAY = 86_400_000;
@@ -121,7 +124,9 @@ registerScheduled('consistory', (s, e) => {
 
 /** A cardinal's standing: more given, more attention. */
 export function cardinalWeek(s: GameState): { engagement: number; giving: number } {
-  return isCardinal(s) ? { engagement: 0.02, giving: 1.04 } : { engagement: 0, giving: 1 };
+  // A Pope of the poor and the peripheries draws people in (11c).
+  const pastor = s.rome?.pope?.leaning === 'pastor' ? 0.015 : 0;
+  return isCardinal(s) ? { engagement: 0.02 + pastor, giving: 1.04 } : { engagement: pastor, giving: 1 };
 }
 
 /** His style in documents: "N. Cardinal N." */

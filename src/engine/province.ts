@@ -90,7 +90,7 @@ export function advanceProvince(state: GameState): GameState {
       if ((age >= 75 && rnd() < 1 / 30) || rnd() < (age >= 70 ? 1 / 2500 : 1 / 6000) + (see.bishop.style === 'ailing' ? 1 / 400 : 0)) {
         vacated.push(see);
         // A cardinal with standing in Rome hastens the choice (11b).
-        const haste = state.archbishop?.cardinal ? 1.15 - (state.rome?.influence ?? 30) / 200 : 1;
+        const haste = (state.archbishop?.cardinal ? 1.15 - (state.rome?.influence ?? 30) / 200 : 1) * (state.rome?.pope?.leaning === 'diplomat' ? 0.8 : 1);
         see = { ...see, bishop: null, newBishopWeek: state.weekStart + 7 * Math.round((26 + rnd() * 34) * haste) };
       }
     } else if (see.newBishopWeek && state.weekStart >= see.newBishopWeek) {

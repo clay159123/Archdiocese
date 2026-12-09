@@ -1,5 +1,7 @@
 import type { GameState } from '../types';
 import { DICASTERIES, EXTRAORDINARY, MISSIONS, dicasteryOf, type RomeQuestion } from '../data/rome';
+import { THEMES, type Leaning } from '../data/conclave';
+import { setTheme } from './conclave';
 import { addLog, clamp, formatMoney } from './log';
 import { bump, decideEvent, openEvent, registerEvent, registerOpener, registerScheduled, schedule } from './events';
 import { randomRange } from './rng';
@@ -17,7 +19,7 @@ export { taskTitle, type RomeTask, type RomeTaskKind };
 
 const W = 7;
 export const TRAVEL = 8_000;
-const WEEKS_AWAY: Record<RomeTaskKind, number> = { plenary: 1, extraordinary: 2, legation: 1 };
+const WEEKS_AWAY: Record<RomeTaskKind, number> = { plenary: 1, extraordinary: 2, legation: 1, congregation: 2 };
 
 export const influenceOf = (s: GameState) => romeOf(s).influence ?? 30;
 export const isAway = (s: GameState) => { const a = romeOf(s).away; return !!a && s.weekStart < a.until; };
@@ -83,7 +85,7 @@ export function advanceRomeDuties(state: GameState): GameState {
   }
   // The task in Rome, left unplayed, takes its course from your gifts when you come home.
   const t = romeOf(s).task;
-  if (t && !isAway(s) && s.weekStart > t.week) s = romeOutcome(s, autoScene(t), autoRatio(s, t), false);
+  if (t && (!isAway(s) || (t.kind === 'congregation' && s.weekStart > t.week)) && s.weekStart > t.week) s = romeOutcome(s, autoScene(t), autoRatio(s, t), false);
   return s;
 }
 
@@ -163,7 +165,23 @@ function buildRome(s: GameState): Scene | null {
   const seed = t.week / 7;
   const nodes: Record<string, SceneNode> = {};
   let max = 0;
-  if (t.kind === 'plenary') {
+  if (t.kind === 'congregation') {
+    nodes.intro = { text: 'The New Synod Hall. The See is vacant; the cardinals, electors and those over eighty alike, meet each morning in General Congregation (UDG 7-13). Each may speak of what the Church needs in her next Pope.', hint: 'What you stress helps the candidates who share it, in the votes to come.', choices: [{ label: 'Take your seat', next: 'oath' }] };
+    nodes.oath = {
+      text: 'First, each cardinal swears to keep the norms of the constitution and its secrecy (UDG 12). Then the matters before the College:',
+      hint: 'During a vacancy the College governs only ordinary business and what cannot be put off; it may change nothing in the Church’s law, nor anything the Pope alone may do (UDG 1-2).',
+      choices: [
+        { label: 'Leave the great decisions to the new Pope; deal only with what cannot wait', score: 1, note: 'As the constitution requires (UDG 2).', next: 'speak' },
+        { label: 'Propose that the College settle a long-disputed question while it can', score: 0, note: 'The camerlengo reminds you: the College may not do what belongs to the Pope alone (UDG 1).', next: 'speak' },
+      ],
+    };
+    nodes.speak = {
+      text: 'Your turn to speak. What do you say the Church most needs?',
+      hint: 'No answer is wrong: each speaks to a real need, and each favors different men.',
+      choices: (Object.keys(THEMES) as (keyof typeof THEMES)[]).map((k) => ({ label: `Above all, ${THEMES[k]}`, score: 1, note: 'Heads nod; some cardinals seek you out at the coffee break.', next: 'time', text: `#theme:${k}` })),
+    };
+    max = 2;
+  } else if (t.kind === 'plenary') {
     const d = dicasteryOf(t.ref)!;
     nodes.intro = { text: `The plenary of the ${d.name}: the prefect presides; the members, cardinals and bishops from every continent, sit around a long table. ${d.about}`, hint: 'Each member speaks briefly to each question.', choices: [{ label: 'Take your seat', next: 'q0' }] };
     nodes.q0 = questionNode(d.questions[0], 'q1', seed);
@@ -226,6 +244,13 @@ function buildRome(s: GameState): Scene | null {
 
 function romeOutcome(s: GameState, sc: Scene, ratio: number, played: boolean): GameState {
   const kind = sc.data.task as RomeTaskKind;
+  if (kind === 'congregation') {
+    const mark = (sc.doc ?? []).find((l) => l.startsWith('#theme:'));
+    const k = effectiveSkills(s.archbishop!);
+    const theme = (mark?.slice(7) as Leaning | undefined) ?? (k.liturgy >= k.pastoral ? 'tradition' : 'pastor');
+    const next = withRome(setTheme(raise(s, ratio * 3), theme), { task: undefined });
+    return addLog(next, `At the General Congregations you speak of ${THEMES[theme]}.`);
+  }
   const gain = kind === 'extraordinary' ? 8 : kind === 'legation' ? 5 : 6;
   let next = withRome(raise(s, ratio * gain - 1), { task: undefined });
   if (kind === 'legation') next = bump(next, { engagement: ratio, faith: ratio * 0.5 });

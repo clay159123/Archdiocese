@@ -20,7 +20,9 @@ const PLACE: Record<BlockerPlace, string> = { dashboard: 'your agenda, above', c
 
 export default function ActionPanel({ state, dispatch, testMode, onGo }: Props) {
   const waiting = blockers(state);
-  const held = waiting.length > 0 && !testMode;
+  // Nothing moves while the game has ended, or while the conclave awaits your answer (11c).
+  const c = state.rome?.vacancy?.conclave;
+  const held = (waiting.length > 0 && !testMode) || !!state.ended || !!c?.asked || !!c?.accepted;
   const [parishId, setParishId] = useState(state.parishes[0]?.id ?? '');
   const remaining = decisionsPerWeek(state) - state.actionsUsed;
 
