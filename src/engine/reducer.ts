@@ -19,6 +19,7 @@ import { setCathedral } from './cathedral';
 import { setArchbishop } from './archbishop';
 import { decideEvent, testEvent } from './events';
 import { setDelegation } from './delegation';
+import { authorizeAt, endSite, inviteSociety, setDelegate } from './latinMass';
 import { accept as acceptDeacon, decline as declineDeacon, openProgram, setDirector, toggleWives } from './diaconate';
 import { found as foundSeminary, removeStaff, sendToRome, setDesign as setOwnDesign, setStaff } from './ownSeminary';
 import './calendarEvents';
@@ -27,6 +28,7 @@ import './adminCrises';
 import './doctrineCrises';
 import './formation';
 import './diaconate';
+import './latinMass';
 import './routineEvents';
 import './abuseEvents';
 import { announceCollection, decideMatter, setPay, testMatter, transferToPensions } from './clergyLife';
@@ -136,6 +138,14 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         case 'wives': return toggleWives(state);
         case 'accept': return acceptDeacon(state, action.id ?? '');
         case 'decline': return declineDeacon(state, action.id ?? '');
+        default: return state;
+      }
+    case 'LATIN_MASS':
+      switch (action.op) {
+        case 'authorize': return authorizeAt(state, action.place ?? '');
+        case 'invite': return inviteSociety(state, action.society ?? 'fssp', action.place ?? '');
+        case 'delegate': return setDelegate(state, action.site ?? '', action.priest ?? '');
+        case 'end': return endSite(state, action.site ?? '');
         default: return state;
       }
     case 'EVENT':

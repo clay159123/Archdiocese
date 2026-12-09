@@ -21,11 +21,13 @@ import './adminCrises';
 import './doctrineCrises';
 import './formation';
 import './diaconate';
+import './latinMass';
 import { advanceRoutine } from './routineEvents';
 import { advanceAbuse } from './abuseEvents';
 import { applyDelegation } from './delegation';
 import { advanceOwnSeminary, ownSeminaryCost } from './ownSeminary';
 import { advanceDiaconateWeek, diaconateCost } from './diaconate';
+import { advanceLatinMass } from './latinMass';
 
 // Tuning constants. The treasury is the consolidated finances of the archdiocese and its parishes.
 export const WEEKS_PER_MONTH = 4.33;
@@ -128,6 +130,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
   next = advanceSeminary(next);
   next = advanceOwnSeminary(next);
   next = advanceDiaconateWeek(next);
+  next = advanceLatinMass(next);
   next = advanceHonors(next);
   next = advanceArchbishop(next);
   next = advanceEvents(next);

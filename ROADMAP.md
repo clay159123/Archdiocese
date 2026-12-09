@@ -192,6 +192,13 @@ A tab of its own. Following the US Program of Priestly Formation (6th ed., 2022)
   the user will upload again; never committed), 8c (vestments of the older form, with the cappa magna for you);
   even-handed effects; the Fraternity of St. Peter and the Institute of Christ the King can be invited, and are
   choices in character creation (done); the current law re-checked under Pope Leo XIV before building.
+- **8a (done):** the law re-checked: Traditionis custodes unchanged under Pope Leo XIV (Nov. 2026), dispensations
+  reportedly granted for two years at a time. A Mass of 1962 panel in the Liturgical Calendar tab: where it is offered,
+  families attending, your priest delegate (Latin, ordained before July 2021), churches that are not parish churches
+  (yours to authorize; a non-parish cathedral counts), inviting the Fraternity of St. Peter or the Institute of Christ
+  the King. Cards, always yours: the existing group at St. Therese (since 2007) whose dispensation must be renewed by
+  Rome, a priest asking to celebrate it, a new group asking (art. 3 §6). Even-handed: its families are engaged and draw
+  vocations; some priests are uneasy; ending it grieves its families.
 - **Done ahead of Stage 8:** at the dedication you choose whether the new cathedral is also a parish church (families,
   collections, a pastor-rector with parochial vicars, visitation) or the mother church only (no families of its own,
   which all go to the old church; it lives on visitors, shop, and endowment; a rector of a church, c. 556-563, with

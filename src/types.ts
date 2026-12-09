@@ -251,6 +251,8 @@ export interface GameState {
   see?: SeeState;
   /** You (5g). Older saves are asked to set him up once. */
   archbishop?: Archbishop;
+  /** The Mass of the 1962 Missal: where it is authorized, and the priests who may celebrate it (8a). */
+  latinMass?: { sites: LatinSite[]; priests?: string[]; started?: boolean };
   /** The permanent diaconate program (7d). */
   diaconate?: Diaconate;
   /** The archdiocese's own seminary (7c). */
@@ -338,6 +340,7 @@ export type GameAction =
   | { type: 'NEW_GAME'; options?: NewGameOptions }
   | { type: 'MATTER'; id: string; choice: string }
   | { type: 'EVENT'; id: string; choice: string }
+  | { type: 'LATIN_MASS'; op: 'authorize' | 'invite' | 'delegate' | 'end'; place?: string; society?: 'fssp' | 'icksp'; site?: string; priest?: string }
   | { type: 'DIACONATE'; op: 'open' | 'director' | 'wives' | 'accept' | 'decline'; id?: string }
   | { type: 'OWN_SEMINARY'; op: 'design' | 'found' | 'staff' | 'unstaff' | 'rome'; key?: string; value?: string; id?: string; shared?: boolean }
   | { type: 'SET_DELEGATION'; key: string; value: string }
@@ -850,6 +853,20 @@ export interface Applicant {
   traits: string[];
   appearance: Appearance;
   waitUntil?: number;
+}
+
+export interface LatinSite {
+  id: string;
+  /** A church that is not a parish church ('convent', 'cathedral', 'chapel-<id>'), or 'parish:<id>' under a dispensation. */
+  place: string;
+  label: string;
+  families: number;
+  since: number;
+  /** A dispensation from Rome runs until this week. */
+  until?: number;
+  /** Your priest delegate (art. 3 §4), or a society that serves it. */
+  priest?: string;
+  society?: 'fssp' | 'icksp';
 }
 
 export interface Diaconate {

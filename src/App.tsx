@@ -17,6 +17,7 @@ import PersonnelCard from './components/clergy/PersonnelCard';
 import { OpenPerson, type PersonRef } from './components/clergy/people';
 import CathedralPanel from './components/cathedral/CathedralPanel';
 import AgendaPanel from './components/AgendaPanel';
+import LatinMassPanel from './components/LatinMassPanel';
 import DelegationPanel from './components/DelegationPanel';
 import SeminaryPanel from './components/seminary/SeminaryPanel';
 
@@ -27,6 +28,7 @@ export default function App() {
   const [state, dispatch] = useReducer(gameReducer, undefined, () => loadGame() ?? createStartingState());
   const [notice, setNotice] = useState<string | null>(null);
   const [newGame, setNewGame] = useState(false);
+  const [calView, setCalView] = useState<'calendar' | 'latin'>('calendar');
   // An older save, or the very first game, without an Archbishop of your own: asked once (5g).
   const [setupLater, setSetupLater] = useState(false);
   const fresh = state.log.length === 1 && state.log[0].id === 0;
@@ -153,7 +155,11 @@ export default function App() {
       )}
       {tab === 'calendar' && (
         <section className="panel">
-          <CalendarPanel weekStart={state.weekStart} />
+          <div className="cath-views">
+            <button className={calView === 'calendar' ? 'active' : ''} onClick={() => setCalView('calendar')}>The calendar</button>
+            <button className={calView === 'latin' ? 'active' : ''} onClick={() => setCalView('latin')}>The Mass of 1962</button>
+          </div>
+          {calView === 'latin' ? <LatinMassPanel state={state} dispatch={dispatch} /> : <CalendarPanel weekStart={state.weekStart} />}
         </section>
       )}
       <main className="layout" hidden={tab !== 'dashboard'}>
