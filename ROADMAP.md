@@ -242,7 +242,7 @@ Authorization under *Traditionis custodes* (requests from groups and priests, mo
 - **Beginning:** "Begin" unlocks once every church has its pastor or rector (c. 515, 519; a priest, c. 521). The week
   can't advance before then.
 
-## Stage 9: The wider archdiocese
+## Stage 9: The wider archdiocese (done)
 Talked through in Dec 2026; notes only, nothing built yet. Five parts:
 
 - **9a (done):** the councils, in the Clergy tab:
@@ -330,7 +330,25 @@ Talked through in Dec 2026; notes only, nothing built yet. Five parts:
   - **Appeals:** your tribunal hears their appeals (c. 1438).
   - **Bishops:** the lists of priests suited to be bishop (c. 377 §2).
   - **Abuse:** the existing *Vos estis* case against a suffragan ties in here.
-- **9e: Diocesan synod** (cc. 460–468). A rare, multi-year project that you call; you are its only lawgiver.
+- **9e (done):** the diocesan synod and the laws of the archdiocese, under Archdiocese -> Parishes -> "The synod and
+  the laws":
+  - **Calling it:** after hearing the Presbyteral Council (c. 461), $150k, at most every five years.
+  - **The stages:**
+    - six months of listening sessions, whose concerns come from the state of the archdiocese
+    - you set the agenda (up to six laws, and the change proposed for each)
+    - five months of sessions
+    - the consultative vote of priests, religious, and laity
+    - you sign the decrees you choose (c. 466); unsigned after a year, the synod closes with what it supported
+    - you can dissolve it (c. 468)
+  - **The laws (17):** Confirmation age, marriage and baptism preparation, priests' retreat, pastors' terms, a day off,
+    Sunday Masses per priest, parish pastoral councils, missions, giving to Charities, sacred music, perpetual
+    adoration, a Latin Mass policy (which sets the usual course of the requests), catechist certification, a tuition
+    fund, a youth office, and stewardship. Each has a cost as well as a gain.
+  - **Decree:** any law may also be changed by decree at any time (c. 391), received coolly.
+  - **Reception:** laws signed against the synod's vote stir backlash in proportion.
+  - **Delegation:** the synod's secretary (the Chancellor, or the Moderator) can set the agenda if you leave it
+    ("A diocesan synod"); signing is always yours.
+- **9e: Diocesan synod (original notes)** (cc. 460–468). A rare, multi-year project that you call; you are its only lawgiver.
   - The laws you choose are real policies that change play, for example: sacramental preparation rules, Latin Mass
     policy, school requirements, clergy rules.
 

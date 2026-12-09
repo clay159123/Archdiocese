@@ -701,3 +701,10 @@ button.small-btn { font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-left: 0.4r
 .province-table th { text-align: left; font-weight: 600; padding-right: 0.8rem; }
 .province-table td { vertical-align: top; padding-right: 0.8rem; }
 .province-table .meter { width: 6rem; display: inline-block; margin-right: 0.3rem; vertical-align: middle; }
+
+/* The synod (9e) */
+.synod-item { margin: 0.25rem 0; }
+.synod-item select { margin-left: 0.4rem; max-width: 100%; }
+.law-area { margin: 0.4rem 0; }
+.law-row { margin: 0.15rem 0 0.15rem 0.6rem; }
+.law-row select { max-width: 18rem; }

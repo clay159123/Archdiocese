@@ -1,3 +1,4 @@
+import { lawFx } from './synod';
 import { archbishopFx } from './archbishopEffects';
 import type { Cleric, GameState } from '../types';
 import { DEFAULT_CURIA, LAY_CANDIDATES, OFFICES, type CuriaOffice, type LayPerson } from '../data/clergy/curia';
@@ -191,7 +192,8 @@ export function tribunalEngagement(state: GameState): number {
 export function vocationsFactor(state: GameState): number {
   const h = holderOf(state, 'vocations');
   // A former seminary rector draws vocations himself (5g-3).
-  const rector = state.archbishop?.background === 'rector' ? 1.15 : 1;
+  // ... and the archdiocese's laws: adoration, a youth office (9e).
+  const rector = (state.archbishop?.background === 'rector' ? 1.15 : 1) * lawFx(state).vocations;
   if (!h || h.kind !== 'cleric') return rector;
   return (1.2 + (h.cleric.skills.pastoral - 5) * 0.05 + (h.cleric.traits.includes('youth') ? 0.3 : 0)) * rector;
 }

@@ -22,9 +22,10 @@ import type { CuriaOffice } from '../data/clergy/curia';
 // decrees, the merger of parishes, what you propose to Rome; and anything above the sum you set.
 
 export type DelegationMode = 'ask' | 'delegate' | 'auto';
-export type DelegationKey = 'province' | 'tribunal' | 'schools' | 'charities' | 'cemeteries' | 'health' | 'parishes' | 'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation' | 'diaconate';
+export type DelegationKey = 'synod' | 'province' | 'tribunal' | 'schools' | 'charities' | 'cemeteries' | 'health' | 'parishes' | 'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation' | 'diaconate';
 
 export const DELEGATION: { key: DelegationKey; label: string; office?: CuriaOffice; agency?: AgencyId; modes: DelegationMode[]; tip: string }[] = [
+  { key: 'synod', label: 'A diocesan synod: its agenda, when the listening sessions are done', office: 'chancellor', modes: ['ask', 'delegate'], tip: 'Delegated: the Chancellor (or the Moderator), as secretary of the synod, sets the agenda from what the faithful raised, if you have not within the month. Signing its decrees is always yours (c. 466).' },
   { key: 'province', label: 'The province: administrators for vacant sees, reports of abuses, visitations', office: 'vicarGeneral', modes: ['ask', 'delegate', 'auto'], tip: 'Delegated: the Vicar General advises and acts in your name. Usual course: the former Vicar General as administrator, a fraternal word, no visitation. The episcopal lists (c. 377) are always yours.' },
   { key: 'tribunal', label: 'The appeal tribunal: a backlog of appeals from the suffragans', office: 'judicialVicar', modes: ['ask', 'delegate', 'auto'], tip: 'Delegated: the Judicial Vicar decides. Usual course: the appeals wait.' },
   { key: 'schools', label: 'Schools: religion teachers to approve (c. 805), a school that is struggling', agency: 'schools', modes: ['ask', 'delegate', 'auto'], tip: 'Delegated: the Superintendent decides, as well as her gifts allow. Opening or closing a school by your own decision is always yours.' },

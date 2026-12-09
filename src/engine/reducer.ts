@@ -1,3 +1,4 @@
+import { callSynod, decreeLaw, dissolveSynod, promulgate, setAgenda } from './synod';
 import { closeSchool, hireDirector, openSchool, setLever, setTuition, type Tuition } from './institutions';
 import { buildChurch, decreeMerger, foundParish, setAssessment } from './parishes';
 import { setCare } from './parishCare';
@@ -117,6 +118,15 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (action.op === 'elect') return holdElection(state);
       if (!action.body || !action.id) return state;
       return action.op === 'add' ? addMember(state, action.body, action.id) : removeMember(state, action.body, action.id);
+    case 'SYNOD':
+      switch (action.op) {
+        case 'call': return callSynod(state);
+        case 'agenda': return setAgenda(state, action.agenda ?? []);
+        case 'sign': return promulgate(state, action.signed ?? []);
+        case 'dissolve': return dissolveSynod(state);
+        case 'decree': return action.law && action.option ? decreeLaw(state, action.law, action.option) : state;
+      }
+      return state;
     case 'INSTITUTIONS':
       switch (action.op) {
         case 'hire': return action.agency ? hireDirector(state, action.agency, action.id ?? null) : state;

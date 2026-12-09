@@ -260,6 +260,12 @@ export interface GameState {
   /** The archdiocese's own seminary (7c). */
   ownSeminary?: OwnSeminary;
   /** What you hand to your curia, by kind of decision, and the sum above which everything comes to you. */
+  /** A diocesan synod under way (9e). */
+  synod?: import('./engine/synod').Synod;
+  /** The archdiocese's particular laws (9e): what you have changed from how things stood. */
+  laws?: Record<string, import('./engine/synod').LawState>;
+  /** The week the last synod closed. */
+  lastSynod?: number;
   /** Your province: the suffragan sees and the appeal tribunal (9d); undefined in an older save, when the see's stand. */
   province?: import('./engine/province').Province;
   /** Schools, Catholic Charities, cemeteries, and health care (9c); undefined in an older save, when the usual stand. */
@@ -272,7 +278,7 @@ export interface GameState {
   councils?: import('./engine/councils').Councils;
   /** Before the first week of a game begun with nobody in office: you staff the churches and the curia. */
   staffingSetup?: true;
-  delegation?: { modes: Partial<Record<'province' | 'tribunal' | 'schools' | 'charities' | 'cemeteries' | 'health' | 'parishes' | 'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation' | 'diaconate', 'ask' | 'delegate' | 'auto'>>; limit?: number };
+  delegation?: { modes: Partial<Record<'synod' | 'province' | 'tribunal' | 'schools' | 'charities' | 'cemeteries' | 'health' | 'parishes' | 'routine' | 'calendar' | 'clergy' | 'funerals' | 'retirements' | 'personnel' | 'admin' | 'cathedral' | 'applicants' | 'formation' | 'diaconate', 'ask' | 'delegate' | 'auto'>>; limit?: number };
   /** Events and crises awaiting your decision (Stage 6), and their bookkeeping. */
   events?: GameEvent[];
   /** Effects that land on a later week: an Easter Vigil, a verdict, a settlement. */
@@ -353,6 +359,7 @@ export type GameAction =
   | { type: 'COMMISSION'; item: CommissionItem; order: ClericalOrder; color?: LiturgicalColor; tier?: Tier }
   | { type: 'NEW_GAME'; options?: NewGameOptions }
   | { type: 'COUNCIL'; op: 'add' | 'remove' | 'pastoral' | 'elect'; body?: 'finance' | 'presbyteral' | 'consultors'; id?: string; on?: boolean }
+  | { type: 'SYNOD'; op: 'call' | 'agenda' | 'sign' | 'dissolve' | 'decree'; agenda?: { law: string; option: string }[]; signed?: string[]; law?: string; option?: string }
   | { type: 'INSTITUTIONS'; op: 'hire' | 'lever' | 'tuition' | 'open' | 'close'; agency?: import('./data/institutions').AgencyId; id?: string | null; key?: 'charities' | 'perpetual'; value?: string; parishId?: string }
   | { type: 'PARISHES'; op: 'assessment' | 'found' | 'merge' | 'build' | 'care'; value?: number; spec?: import('./engine/parishes').FoundSpec; from?: string; into?: string; parishId?: string; care?: Partial<import('./engine/parishCare').ParishCare> }
   | { type: 'STAFFING'; op: 'post' | 'create' | 'fill' | 'finish'; clericId?: string; parishId?: string; role?: ClericRole; spec?: import('./engine/staffingSetup').NewClericSpec }

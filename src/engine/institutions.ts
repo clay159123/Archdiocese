@@ -1,3 +1,4 @@
+import { lawFx, optionOf } from './synod';
 import type { GameState } from '../types';
 import type { LayPerson } from '../data/clergy/curia';
 import { AGENCIES, DIRECTORS, STARTING_SCHOOLS, type AgencyId } from '../data/institutions';
@@ -163,7 +164,7 @@ export function advanceInstitutions(state: GameState): GameState {
   for (const [pid, sc] of Object.entries(i.schools)) {
     const p = state.parishes.find((x) => x.id === pid);
     if (!p) continue;
-    const target = sc.capacity * TUITION[sc.tuition].share * clamp(0.55 + p.attendance / 50, 0.5, 1.1) * run(state, 'schools');
+    const target = Math.min(sc.capacity, sc.capacity * TUITION[sc.tuition].share * clamp(0.55 + p.attendance / 50, 0.5, 1.1) * run(state, 'schools') * lawFx(state).enrollment);
     schools[pid] = { ...sc, enrollment: Math.round(clamp(sc.enrollment + (target - sc.enrollment) * 0.02 + (rnd() - 0.5) * 2, 0, sc.capacity) * 10) / 10 };
   }
   const families = state.parishes.reduce((n, p) => n + p.families, 0);
@@ -227,7 +228,8 @@ registerEvent({
         { id: 'approve', label: 'Approve', detail: 'The usual course.' },
         { id: 'withhold', label: 'Withhold approval', detail: 'The school must find another teacher.' },
       ],
-  fallback: (ev) => (ev.data?.variant === 'dissent' ? 'meet' : 'approve'),
+  // With certification required by law (9e), the usual course includes it.
+  fallback: (ev, s) => (ev.data?.variant === 'dissent' ? 'meet' : optionOf(s, 'catechists') === 'required' ? 'formation' : 'approve'),
   apply: (s, ev, choice, rnd) => {
     const who = String(ev.data?.teacher);
     const school = schoolName(s, ev.data?.parish);

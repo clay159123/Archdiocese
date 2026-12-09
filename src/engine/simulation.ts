@@ -1,3 +1,5 @@
+import { advanceSynod, lawFx } from './synod';
+import { modeOf } from './delegation';
 import { advanceProvince, provinceWeek } from './province';
 import { advanceInstitutions, institutionsWeek, schoolAttendance } from './institutions';
 import { advanceParishes, assessmentFx, HALL_RENT } from './parishes';
@@ -93,6 +95,10 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
   const inst = institutionsWeek(state);
   income += inst.income;
   expenses += inst.expenses + provinceWeek(state).expenses;
+  // The archdiocese's particular laws (9e).
+  const law = lawFx(state);
+  income = Math.round(income * law.income);
+  expenses += law.expenses;
   let next: GameState = state;
 
   const parishes = state.parishes.map((p) => {
@@ -100,7 +106,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
     const bonus = p.id === 'cathedral' && state.cathedral.stage === 'dedicated' ? lifeWeek(state).attendance : 0;
     // What its clergy do for it (5b).
     const pfx = parishEffect(state, p);
-    const target = targetAttendance(p, faith, engagement) + bonus + schoolAttendance(state, p.id) + pfx.attendance + languageBonus(state, p) + (p.id === 'cathedral' ? fx.cathedral : 0)
+    const target = targetAttendance(p, faith, engagement) + bonus + schoolAttendance(state, p.id) + law.attendance + pfx.attendance + languageBonus(state, p) + (p.id === 'cathedral' ? fx.cathedral : 0)
       + fx.attendance + (state.see?.attendanceBias ?? 0);
     const attendance = clamp(p.attendance + (target - p.attendance) * 0.025 + roll(-0.25, 0.25), 2, 60);
     // A higher assessment leaves the parishes less for their own upkeep (9b).
@@ -117,9 +123,9 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
     }
   }
 
-  const clergyEngagement = state.parishes.reduce((sum, p) => sum + parishEffect(state, p).engagement, 0) + tribunalEngagement(state) + fx.tribunal + pastoralDrift(state) + assessmentFx(state).engagement + inst.engagement;
+  const clergyEngagement = state.parishes.reduce((sum, p) => sum + parishEffect(state, p).engagement, 0) + tribunalEngagement(state) + fx.tribunal + pastoralDrift(state) + assessmentFx(state).engagement + inst.engagement + law.engagement;
   const resources = {
-    faith: Math.round(clamp(faith + (FAITH_BASELINE + fx.faith - faith) * DRIFT_PER_WEEK + inst.faith + roll(-0.25, 0.25), 0, 100) * 10) / 10,
+    faith: Math.round(clamp(faith + (FAITH_BASELINE + fx.faith - faith) * DRIFT_PER_WEEK + inst.faith + law.faith + roll(-0.25, 0.25), 0, 100) * 10) / 10,
     engagement: Math.round(
       clamp(engagement + (ENGAGEMENT_BASELINE + fx.engagement - engagement) * DRIFT_PER_WEEK + clergyEngagement + roll(-0.25, 0.25), 0, 100) * 10,
     ) / 10,
@@ -149,6 +155,7 @@ export function advanceWeek(state: GameState): { state: GameState; income: numbe
   next = advanceParishes(next);
   next = advanceInstitutions(next);
   next = advanceProvince(next);
+  next = advanceSynod(next, modeOf(next, 'synod') === 'delegate');
   next = advanceAbuse(next);
   next = applyDelegation(next);
   const clergyLife = advanceClergyLife(next);

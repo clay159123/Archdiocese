@@ -1,3 +1,4 @@
+import { optionOf } from './synod';
 import type { GameState, LatinSite } from '../types';
 import { addLog, clamp } from './log';
 import { bump, cheer, openEvent, registerEvent, registerOpener, registerScheduled, schedule } from './events';
@@ -130,7 +131,8 @@ registerEvent({
       { id: 'no', label: 'Decline', detail: 'He accepts it, with some sorrow.' },
     ];
   },
-  fallback: () => 'no',
+  // The usual course follows your policy for the Mass of 1962 (9e).
+  fallback: (_ev, s) => (optionOf(s, 'latin-policy') === 'generous' ? 'yes' : 'no'),
   apply: (s, ev, choice, rnd) => {
     const c = s.clergy.find((x) => x.id === ev.data?.priest);
     if (!c) return s;
@@ -152,7 +154,7 @@ registerEvent({
     { id: 'rome', label: 'Ask Rome for a dispensation', detail: 'Rome may agree, for two years.' },
     { id: 'no', label: 'Decline, kindly', detail: 'They are grieved; some go to the Society of St. Pius X, outside full communion.' },
   ],
-  fallback: (_ev, s) => (latin(s).sites.length ? 'welcome' : 'no'),
+  fallback: (_ev, s) => (optionOf(s, 'latin-policy') === 'restrictive' ? 'no' : latin(s).sites.length ? 'welcome' : optionOf(s, 'latin-policy') === 'generous' ? 'rome' : 'no'),
   apply: (s, _ev, choice, rnd) => {
     if (choice === 'welcome') {
       const site = latin(s).sites[0];
