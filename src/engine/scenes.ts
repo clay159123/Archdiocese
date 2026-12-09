@@ -23,7 +23,8 @@ export const DUTY_NAMES: Record<DutyKind, string> = {
 export const DUTIES_BUILT: DutyKind[] = ['mass'];
 
 export interface SceneChoice { label: string; score?: number; note?: string; next?: string }
-export interface SceneNode { text: string; choices: SceneChoice[] }
+/** `hint`: what the Hint button explains here; without one, it names the best choice and why. */
+export interface SceneNode { text: string; choices: SceneChoice[]; hint?: string }
 export interface Scene {
   kind: DutyKind;
   title: string;
@@ -99,7 +100,7 @@ export function buildMass(s: GameState, parishId: string): Scene {
   const nodes: Record<string, SceneNode> = {};
   const seed = s.weekStart + p.id.length * 97;
   nodes.intro = {
-    text: `${day.title}. You are to celebrate the Sunday Mass at ${parishRef(p.name)}${pastor ? `, where ${titleOf(pastor)} is pastor` : ''}. ${p.families.toLocaleString('en-US')} families belong to the parish; about ${Math.round(p.attendance)}% come on Sunday. In the sacristy the vestments are laid out in ${v.color}.`,
+    text: `${day.title}. You are to celebrate the Sunday Mass at ${parishRef(p.name)}${pastor ? `, where ${titleOf(pastor)} is ${pastor.assignment.role === 'rector' ? 'rector' : 'pastor'}` : ''}. ${p.families.toLocaleString('en-US')} families belong to the parish; about ${Math.round(p.attendance)}% come on Sunday. In the sacristy the vestments are laid out in ${v.color}.`,
     choices: [{ label: 'Go to the sacristy and vest', next: 'vest-0' }],
   };
   order.forEach((id, i) => {
@@ -111,6 +112,7 @@ export function buildMass(s: GameState, parishId: string): Scene {
     const prayer = GARMENTS[id as keyof typeof GARMENTS]?.prayer;
     nodes[`vest-${i}`] = {
       text: i === 0 ? 'Over your cassock, which do you put on first?' : 'What next?',
+      hint: 'The linens first, from the neck down: amice, alb, cincture. Then the pectoral cross and the stole; then the dalmatic (at a solemn Mass), the chasuble over all, and the pallium on top. Next here: the ' + (GARMENTS[id as keyof typeof GARMENTS]?.name ?? id).toLowerCase() + '.',
       choices: options.map((g) => g === id
         ? { label: name(g), score: 1, note: `You put on the ${name(g).toLowerCase()}${prayer ? `, praying: “${prayer}”` : '.'}`, next: i + 1 < order.length ? `vest-${i + 1}` : 'gloria' }
         : { label: name(g), score: 0, note: `The master of ceremonies hands you the ${name(id).toLowerCase()} instead: it comes first.`, next: i + 1 < order.length ? `vest-${i + 1}` : 'gloria' }),
@@ -120,6 +122,7 @@ export function buildMass(s: GameState, parishId: string): Scene {
   const c = creedToday(day);
   nodes.gloria = {
     text: 'Vested, you process in. After the Penitential Act, is the Gloria sung today?',
+    hint: `The Gloria is sung on Sundays outside Advent and Lent, and on solemnities and feasts (GIRM 53). Today: ${day.title}, ${day.season}${day.kind === 'SOLEMNITY' || day.kind === 'FEAST' ? `, a ${day.kind.toLowerCase()}` : ''}.`,
     choices: [
       { label: 'Yes', score: g ? 1 : 0, note: g ? 'The Gloria is sung, as on Sundays outside Advent and Lent, and on solemnities and feasts (GIRM 53).' : 'The deacon whispers: not today, in this season (GIRM 53). You go straight to the Collect.', next: 'creed' },
       { label: 'No', score: g ? 0 : 1, note: g ? 'The choir stands ready; the master of ceremonies reminds you the Gloria is sung today (GIRM 53).' : 'Rightly omitted in this season (GIRM 53).', next: 'creed' },
@@ -127,6 +130,7 @@ export function buildMass(s: GameState, parishId: string): Scene {
   };
   nodes.creed = {
     text: 'After the homily, the Creed?',
+    hint: `The Creed is said on Sundays and solemnities (GIRM 68). Today is ${day.weekday === 0 ? 'a Sunday' : 'not a Sunday'}${day.kind === 'SOLEMNITY' ? ', and a solemnity' : ''}.`,
     choices: [
       { label: 'Yes', score: c ? 1 : 0, note: c ? 'The Creed is said on Sundays and solemnities (GIRM 68).' : 'Not on a weekday that is no solemnity (GIRM 68); the deacon moves to the Prayer of the Faithful.', next: 'theme' },
       { label: 'No', score: c ? 0 : 1, note: c ? 'It is a Sunday or a solemnity: the Creed is said (GIRM 68).' : 'Rightly omitted (GIRM 68).', next: 'theme' },
@@ -136,12 +140,14 @@ export function buildMass(s: GameState, parishId: string): Scene {
   const themes = shuffle([t.right, ...shuffle(t.wrong, seed).slice(0, 2)], seed + 11);
   nodes.theme = {
     text: `The Gospel is proclaimed. You go to the ambo to preach. What will you preach on?`,
+    hint: `Preach on the day itself: ${day.kind === 'SOLEMNITY' || day.kind === 'FEAST' ? `the ${day.kind.toLowerCase()} of ${day.title}` : `a Sunday of ${day.season}`}.`,
     choices: themes.map((x) => (x === t.right
       ? { label: x, score: 2, note: 'The theme fits the day; the people follow you.', next: 'approach' }
       : { label: x, score: 0.5, note: 'A good theme, but not this day’s; some look puzzled.', next: 'approach' })),
   };
   const struggling = p.attendance < 22;
   nodes.approach = {
+    hint: struggling ? `Only about ${Math.round(p.attendance)}% come on Sunday here: first draw them in, with a story or by speaking to their lives.` : 'A parish that comes faithfully is ready to be taught; speaking to their lives also serves well.',
     text: `How will you preach it to the people of ${parishRef(p.name)}${p.language ? `, many of whom speak ${p.language}` : ''}?`,
     choices: [
       { label: 'Teach the doctrine clearly', score: struggling ? 0.5 : 1, note: struggling ? 'Sound, but many here need first to be drawn in.' : 'They are hungry for it, and listen closely.', next: 'length' },
@@ -151,6 +157,7 @@ export function buildMass(s: GameState, parishId: string): Scene {
   };
   nodes.length = {
     text: 'How long?',
+    hint: 'A Sunday homily of ten to twelve minutes is long enough to say something and short enough to be remembered.',
     choices: [
       { label: 'About eight minutes', score: 0.6, note: 'Brief and clear; some wished for more.', next: 'dismissal' },
       { label: 'About twelve minutes', score: 1, note: 'Long enough to say something, short enough to be remembered.', next: 'dismissal' },

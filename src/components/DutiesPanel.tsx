@@ -58,14 +58,20 @@ function SceneView({ state, dispatch }: { state: GameState; dispatch: Dispatch<G
   const sc = state.scene!;
   const node = sc.nodes[sc.node];
   const end = useRef<HTMLDivElement>(null);
+  // The hint for this step: shown until you choose.
+  const [hint, setHint] = useState(false);
+  useEffect(() => setHint(false), [sc.node, sc.transcript.length]);
+  const best = node ? node.choices.reduce((b, c, k) => ((c.score ?? 0) > (node.choices[b].score ?? 0) ? k : b), 0) : 0;
+  const allEqual = !node || node.choices.every((c) => (c.score ?? 0) === (node.choices[0].score ?? 0));
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'end' });
-  }, [sc.transcript.length, sc.done]);
+  }, [sc.transcript.length, sc.done, hint]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const n = Number(e.key);
       if (!sc.done && n >= 1 && n <= (node?.choices.length ?? 0)) dispatch({ type: 'SCENE', op: 'choose', index: n - 1 });
       if (sc.done && e.key === 'Enter') dispatch({ type: 'SCENE', op: 'close' });
+      if (!sc.done && (e.key === 'h' || e.key === 'H')) setHint(true);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -76,20 +82,29 @@ function SceneView({ state, dispatch }: { state: GameState; dispatch: Dispatch<G
         <h2>{sc.title}</h2>
         <div className="scene-text">
           {sc.transcript.map((t, i) => <p key={i} className={t.startsWith('> ') ? 'scene-you' : ''}>{t}</p>)}
+          {hint && !sc.done && (
+            <p className="scene-hint">
+              Hint: {node.hint ? `${node.hint} ` : ''}
+              {allEqual ? 'Any choice will do here.' : <>The best choice is <strong>{best + 1}. {node.choices[best].label}</strong>.</>}
+            </p>
+          )}
           {sc.done && <p className="scene-end"><strong>{sc.outcome}</strong> (score {Math.round((sc.score / sc.max) * 100)}%)</p>}
           <div ref={end} />
         </div>
         {!sc.done ? (
           <ol className="scene-choices">
             {node.choices.map((c, i) => (
-              <li key={i}><button onClick={() => dispatch({ type: 'SCENE', op: 'choose', index: i })}>{c.label}</button></li>
+              <li key={i}><button className={hint && !allEqual && i === best ? 'hinted' : ''} onClick={() => dispatch({ type: 'SCENE', op: 'choose', index: i })}>{c.label}</button></li>
             ))}
           </ol>
         ) : null}
         <div className="new-game-buttons">
           {sc.done
             ? <button className="primary" onClick={() => dispatch({ type: 'SCENE', op: 'close' })}>Close</button>
-            : <button onClick={() => dispatch({ type: 'SCENE', op: 'close' })} title="Set it aside; nothing happens.">Leave it for now</button>}
+            : <>
+                <button disabled={hint} onClick={() => setHint(true)} title="Shortcut: H. Hints are free.">Hint</button>
+                <button onClick={() => dispatch({ type: 'SCENE', op: 'close' })} title="Set it aside; nothing happens.">Leave it for now</button>
+              </>}
         </div>
       </div>
     </div>

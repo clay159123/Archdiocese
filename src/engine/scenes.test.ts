@@ -62,6 +62,14 @@ describe('the Archbishop’s own duties: Mass (12a)', () => {
     expect(Object.keys(after.duties?.lastVisit ?? {}).length).toBe(1);
   });
 
+  it('every step with a real choice explains itself to the Hint button', () => {
+    const sc = buildMass(start(), 'st-joseph');
+    for (const [id, n] of Object.entries(sc.nodes)) {
+      const differs = n.choices.some((c) => (c.score ?? 0) !== (n.choices[0].score ?? 0));
+      if (differs && id !== 'dismissal') expect(n.hint, id).toBeTruthy();
+    }
+  });
+
   it('a scene is set aside when the week turns', () => {
     const s = gameReducer(start(), { type: 'SCENE', op: 'start', kind: 'mass' });
     expect(s.scene).toBeDefined();
